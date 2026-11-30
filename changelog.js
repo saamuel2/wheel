@@ -1,6 +1,6 @@
 // what's new: newest first, one short line each (shown in settings on the phone and desktop)
 window.CHANGES = [
-  ['11/30', ['desktop: pressing enter on the feedback page no longer squishes the page', 'sidebar: the top corners step back and forward a week', 'sidebar: click the lamp to poke the wax; drag or click the wheel to spin it']],
+  ['11/30', ['desktop: pressing enter on the feedback page no longer squishes the page', 'sidebar: the top corners step back and forward a week', 'sidebar: click the lamp to poke the wax; drag or click the wheel to spin it', 'sidebar: three new choices, fireflies, pond and tree, picked from little pictures in settings → appearance']],
   ['11/29', ['desktop: double-click sheet to jump to to grade']],
   ['11/25', ['desktop: a lamp for the sidebar, in settings → appearance → sidebar', 'the lamp sits in a window into the sidebar', 'desktop: hover an assignment to split it into check off and edit', 'ipad and phone: tap the circle to check off, hold to edit; delete is in the phone editor', 'grades widget lines up like the report card', 'finals (FI) stand out in bold italic like exams and projects']],
   ['11/24', ['attendance-based grades say where they come from: 3 absences, 3 free', 'same words everywhere: course, credit hours, no hint text', 'delete asks in the app instead of a browser pop-up', 'your main calendar shows as personal', 'both apps share one set of sizes, corners, spacing and motion', 'phone dates read sun 11/22 like desktop; its second tab is called sheet']],
