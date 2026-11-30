@@ -286,7 +286,11 @@
   .swheel { width: 100%; height: auto; aspect-ratio: 1; padding: 0 6px; margin: 0 0 24px; display: block; flex: none; }
   .slamp { position: relative; height: clamp(240px, 42vh, 368px); margin: 0 0 18px; flex: none; border-radius: 20px; overflow: hidden; background: var(--well); box-shadow: inset 0 2px 5px rgba(0,0,0,.16), inset 0 0 0 .5px var(--sep); }
   .slamp::before { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 55% at 50% 108%, var(--bulb), transparent 70%); pointer-events: none; }   /* an opening into the lamp behind the page, lit warm from below */
-  :root { --well: color-mix(in srgb, var(--bg) 92%, #000); --bulb: rgba(255, 176, 92, .10); } html[data-theme=moody] { --well: #0A0A0A; --bulb: rgba(255, 176, 92, .07); } html:not([data-theme]) { --well: #0C0C0E; --bulb: rgba(255, 176, 92, .08); } .slamp[hidden], .swheel[hidden] { display: none; } .slamp canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; will-change: transform; } .slamp { contain: strict; isolation: isolate; }   /* the lamp repaints every frame: keep that on its own layer, away from the rest of the page */   .subnav { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px; } .nav.sub { padding: 6px 12px; font-size: var(--fs-sub); gap: 12px; } .nav.sub i { width: 7px; height: 7px; border-radius: 50%; flex: none; margin: 0 7.5px; }
+  :root { --well: color-mix(in srgb, var(--bg) 92%, #000); --bulb: rgba(255, 176, 92, .10); } html[data-theme=moody] { --well: #0A0A0A; --bulb: rgba(255, 176, 92, .07); } html:not([data-theme]) { --well: #0C0C0E; --bulb: rgba(255, 176, 92, .08); } .slamp[hidden], .swheel[hidden], .swwrap[hidden] { display: none; }
+  .swwrap { position: relative; flex: none; } .swwrap, .slamp { transition: opacity .18s var(--ease); } .swwrap.fade, .slamp.fade { opacity: 0; }
+  .wkc { position: absolute; top: 0; width: 40px; height: 40px; border: 0; padding: 0; background: none; opacity: 0; cursor: pointer; z-index: 3; } .wkc.l { left: 0; } .wkc.r { right: 0; }   /* invisible week buttons in the top corners */
+  .wkc:focus-visible { opacity: 1; outline: 2px solid var(--tint); outline-offset: -4px; border-radius: 10px; }
+  #swheel { cursor: grab; touch-action: none; } .slamp canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; will-change: transform; } .slamp { contain: strict; isolation: isolate; }   /* the lamp repaints every frame: keep that on its own layer, away from the rest of the page */   .subnav { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px; } .nav.sub { padding: 6px 12px; font-size: var(--fs-sub); gap: 12px; } .nav.sub i { width: 7px; height: 7px; border-radius: 50%; flex: none; margin: 0 7.5px; }
   .cgrid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 16px; margin-bottom: 16px; } @media (max-width: 1100px) { .cgrid { grid-template-columns: 1fr; } }
   .recut.r12 { grid-template-columns: repeat(12, minmax(44px, 1fr)); } @media (max-width: 1000px) { .recut.r12 { grid-template-columns: repeat(6, 1fr); } }
   .tscroll { overflow-x: auto; margin: 0 -4px; } .ctab { min-width: 980px; } .ctab td { vertical-align: middle; padding: 6px 4px; } .ctab .txt { height: 32px; padding: 0 8px; width: 100%; font-size: var(--fs-sub); }
@@ -469,7 +473,7 @@
   @media (max-width: 980px) { .glance { grid-template-columns: 1fr 1fr; } .pair, .tri { grid-template-columns: 1fr; } }
   @media (max-width: 900px) {
     .app { grid-template-columns: 68px 1fr; } .side { padding: 20px 10px; align-items: center; }
-    .brand { font-size: 0; gap: 0; padding: 0 0 20px; justify-content: center; } .swheel, .slamp, .subnav, .sync { display: none !important; }
+    .brand { font-size: 0; gap: 0; padding: 0 0 20px; justify-content: center; } .swwrap, .swheel, .slamp, .subnav, .sync { display: none !important; }
     .nav { font-size: 0; gap: 0; width: 44px; height: 44px; padding: 0; justify-content: center; } .nav svg { width: 22px; height: 22px; }
     .toolbar { flex-wrap: wrap; } .toolbar .cchips { order: 3; flex-basis: 100%; } .accs { flex-wrap: wrap; justify-content: flex-end; }
     .days { grid-template-columns: 1fr; gap: 8px; } .day { flex-direction: row; flex-wrap: wrap; align-items: flex-start; min-height: 0; padding: 12px; gap: 8px; }
@@ -526,8 +530,8 @@
 <div class="app">
   <nav class="side" id="side">
     <div class="brand"><svg class="logo" id="logo" viewBox="0 0 64 64" width="22" height="22" aria-hidden="true"><circle cx="32" cy="32" r="25" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-dasharray="117.81 157.08" transform="rotate(-90 32 32)"/><circle cx="32" cy="32" r="6.5" fill="currentColor"/></svg>assignments</div>
-    <svg class="swheel" id="swheel" viewBox="0 0 100 100" aria-hidden="true"></svg>
-    <div class="slamp" id="slamp" hidden><canvas aria-hidden="true"></canvas></div>
+    <div class="swwrap" id="swwrap"><svg class="swheel" id="swheel" viewBox="0 0 100 100" aria-hidden="true"></svg><button class="wkc l" data-act="sidewk" data-d="-1" aria-label="previous week"></button><button class="wkc r" data-act="sidewk" data-d="1" aria-label="next week"></button></div>
+    <div class="slamp" id="slamp" hidden><canvas aria-hidden="true"></canvas><button class="wkc l" data-act="sidewk" data-d="-1" aria-label="previous week"></button><button class="wkc r" data-act="sidewk" data-d="1" aria-label="next week"></button></div>
     <button class="nav" data-view="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9" opacity=".3"/><circle cx="12" cy="12" r="9" stroke-dasharray="42 100" transform="rotate(-90 12 12)"/><circle cx="12" cy="12" r="5" opacity=".3"/><circle cx="12" cy="12" r="5" stroke-dasharray="20 100" transform="rotate(-90 12 12)"/></svg>dashboard</button>
     <button class="nav" data-view="sheet"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>sheet</button>
     <button class="nav" data-view="grades"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2.12-1.15V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72l5 2.73 5-2.73v3.72z"/></svg>grades</button>
@@ -560,7 +564,7 @@
 <script>
 'use strict';
 const IC = { plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd3.8 (11/30 12:35pm)';
+const BUILD = 'd3.9 (11/30 12:55pm)';
 // ===================== connection =====================
 const API = 'https://script.google.com/macros/s/AKfycbyE5xal4egIeVobrupwSZYgtbmTQL781t3pHox0GeEMQCsSQe7T65qXm1P4pBzDonN5/exec';
 const FALL26_ID = '1qtYm2XQwOKEK4u-cE_PcxbEWTcJYpa8EZ-6ceO_hwJ0';
@@ -1591,18 +1595,19 @@ function saveRules() {
     .catch(err => { R.saving = false; R.err = String(err.message || err); rulesPreview(); });
 }
 // wheel2 (sidebar): always this week's rings, no numbers or labels; rings grow when something is checked off and spin when you scroll or change pages
-let SIDE = store.get('desk-side', 'wheel'), LAMP = null;   // what sits under the logo: the wheel, or the lava lamp
+let SIDE = store.get('desk-side', 'wheel'), LAMP = null, SIDEOFF = 0, SIDEFRESH = false;   // what sits under the logo: the wheel or the lamp; SIDEOFF: which week it shows (0 = this one), set by its invisible corners
 function sideWheel() {
   const el = $('swheel'); if (!el) return;
-  const A = (data && data.assignments) || [], ws = weekStart(Date.now()), we = addDays(ws, 7), wk = A.filter(a => a.t >= ws && a.t < we), cs = wheelCourses(wk);
-  const lp = $('slamp');
+  const A = (data && data.assignments) || [], ws = addDays(weekStart(Date.now()), 7 * SIDEOFF), we = addDays(ws, 7), wk = A.filter(a => a.t >= ws && a.t < we), cs = wheelCourses(wk);
+  const lp = $('slamp'), wrap = $('swwrap');
   if (lp) { const on = SIDE === 'lamp' && !!window.Lamp; lp.hidden = !on;
-    if (on) { el.toggleAttribute('hidden', true);   // an svg has no .hidden property, so set the attribute
+    if (on) { if (wrap) wrap.hidden = true;
       if (!LAMP) LAMP = Lamp.create(lp.querySelector('canvas'));
       // this week's graded courses only: one cell per assignment, coloured once it's done
       const g = cs.filter(c => !EXTRA.includes(c)).map(c => { const mine = wk.filter(a => a.c === c); return { c, n: mine.length, d: mine.filter(a => a.d).length, color: colorFor(c) }; });
-      LAMP.setTheme(THEME); LAMP.setStill(!MO.all); LAMP.setCalm(matchMedia('(prefers-reduced-motion: reduce)').matches); LAMP.setWeek(g); return; } }
-  el.toggleAttribute('hidden', !cs.length); if (!cs.length) return;
+      LAMP.setTheme(THEME); LAMP.setStill(!MO.all); LAMP.setCalm(matchMedia('(prefers-reduced-motion: reduce)').matches); LAMP.setWeek(g, SIDEFRESH); SIDEFRESH = false; return; } }
+  if (wrap) wrap.hidden = !cs.length && !SIDEOFF;   // an empty week elsewhere keeps its corners, so you can step back
+  if (!cs.length) { el.innerHTML = ''; el.dataset.geo = ''; return; }
   const R = 49, IN = 7, GAP = 1.3, th = (R - IN) / cs.length, w = Math.max(th - GAP, 1.5);
   const bg = (getComputedStyle(document.documentElement).getPropertyValue('--bg') || '').trim();
   const rings = cs.map((c, i) => { const mine = wk.filter(a => a.c === c); return { c, rad: R - i * th - th / 2, w, col: colorFor(c), p: mine.filter(a => a.d).length / mine.length }; });
@@ -1658,6 +1663,11 @@ function spinWheel2(kick) {
 }
 (() => { let y = 0; const m = $('main'); if (!m) return; y = m.scrollTop;
   m.addEventListener('scroll', () => { const d = m.scrollTop - y; y = m.scrollTop; if (Math.abs(d) < 200) { if (LAMP && SIDE === 'lamp') LAMP.kick(Math.min(Math.abs(d), 120) / 300); else spinWheel2(d * .022); } }, { passive: true }); })();
+;(() => { let d = null;   // the sidebar wheel: drag sideways to spin its rings, click to give them a push
+  document.addEventListener('pointerdown', e => { const w = e.target.closest && e.target.closest('#swheel'); if (!w) return; d = { x: e.clientX, lx: e.clientX, moved: false }; w.setPointerCapture(e.pointerId); w.style.cursor = 'grabbing'; });
+  document.addEventListener('pointermove', e => { if (!d) return; const dx = e.clientX - d.lx; d.lx = e.clientX; if (Math.abs(e.clientX - d.x) > 4) d.moved = true; if (d.moved) spinWheel2(dx * .12); });
+  document.addEventListener('pointerup', () => { if (!d) return; if (!d.moved) spinWheel2(7); d = null; const w = $('swheel'); if (w) w.style.cursor = ''; });
+})();
 function brandColor() { const l = $('logo'); if (l) l.style.color = colorFor('gn427'); }   // the tab icon stays the google sheets one
 // completion bars grow from where they were, like the wheel's rings
 function growBars() {
@@ -2165,6 +2175,8 @@ document.addEventListener('click', e => {
     case 'nc-add': NEWC.cats.push({ name: '', type: '', weight: '', items: '', drop: '' }); renderAll(); setTimeout(() => { const r = document.querySelectorAll('.nctab tbody tr'); const i = r.length && r[r.length - 1].querySelector('input'); if (i) i.focus(); }, 30); return;
     case 'nc-rm': NEWC.cats.splice(+t.dataset.i, 1); return renderAll();
     case 'term-back': { const c = termCur(); if (c) switchTerm(c.id); return; }
+    case 'sidewk': { SIDEOFF += +t.dataset.d || 0; SIDEFRESH = true; const box = SIDE === 'lamp' ? $('slamp') : $('swwrap'); if (box) box.classList.add('fade');
+      setTimeout(() => { sideWheel(); if (box) box.classList.remove('fade'); }, 180); return; }
     case 'side': SIDE = t.dataset.s === 'lamp' ? 'lamp' : 'wheel'; store.set('desk-side', SIDE); return renderAll();
     case 'accent': ACC = t.dataset.c || ''; store.set('desk-accent', ACC); applyAccent(); return renderAll();
     case 'setslot': SLOT = t.dataset.v; store.set('desk-slot', SLOT); renderPop(); return renderAll();

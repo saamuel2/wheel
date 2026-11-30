@@ -1,6 +1,6 @@
 // lava lamp for the sidebar: this week's graded assignments as wax.
 // one round cell per assignment, grey until it's submitted, then its course's colour; a slow bulb keeps the wax rising, pinching off and sinking.
-// Lamp.create(canvas) → { setWeek([{ c, n, d, color }]), setTheme('light'|'default'|'elegant'|'moody'), setStill(bool), setCalm(bool), kick(amount) }
+// Lamp.create(canvas) → { setWeek([{ c, n, d, color }], fresh), setTheme('light'|'default'|'elegant'|'moody'), setStill(bool), setCalm(bool), kick(amount) }
 (function () {
 const LOOK = { light: { L: .68, C: .12, gL: .93 }, dark: { L: .74, C: .12, gL: .40 }, elegant: { L: .60, C: .085, gL: .91 }, moody: { L: .60, C: .085, gL: .34 } };
 const toLin = c => (c /= 255) <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4);
@@ -142,10 +142,10 @@ function paint() { const k = LOOK[THEME], H0 = WEEK.map(w => oklch(w.color || '#
   for (let it = 0; it < 40; it++) H0.forEach((a, i) => H0.forEach((b, j) => { if (i === j) return; const d = ((b - a + 540) % 360) - 180; if (Math.abs(d) < 32) { const p = (32 - Math.abs(d)) * .25 * Math.sign(d || 1); H0[i] = (H0[i] - p + 360) % 360; H0[j] = (H0[j] + p + 360) % 360; } }));
   PAL = H0.map(h => rgbOf(k.L, k.C, h)); GREY = rgbOf(k.gL, 0, 0); }
 
-function setWeek(list) {
+function setWeek(list, fresh) {
   list = (list || []).filter(x => x && x.c).map(x => ({ c: x.c, n: Math.max(0, x.n | 0), d: Math.max(0, Math.min(x.n | 0, x.d | 0)), color: x.color }));
   const N = list.reduce((s, x) => s + x.n, 0);
-  if (!CELLS.length && !EMPTY || !BUILT || (N > 0) === EMPTY || N / BUILT < .6 || N / BUILT > 1.6) { WEEK = list; paint(); return build(); }
+  if (fresh || !CELLS.length && !EMPTY || !BUILT || (N > 0) === EMPTY || N / BUILT < .6 || N / BUILT > 1.6) { WEEK = list; paint(); return build(); }   // fresh: another week, built from scratch with no pulses
   // the same week, changed a little: add or take away cells, colour or un-colour them, and keep everything else where it is
   list.forEach(x => { if (!WEEK.some(w => w.c === x.c)) WEEK.push({ c: x.c, n: 0, d: 0 }); });
   const drop = new Set();
@@ -164,11 +164,17 @@ function setWeek(list) {
 const M = { x: -999, y: -999, vx: 0, vy: 0, in: false, grab: null };
 const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 const near = (x, y, r) => P.filter(p => Math.hypot(p.x - x, p.y - y) < r);
-cv.addEventListener('pointermove', e => { const [x, y] = pos(e); if (M.in) { M.vx = M.vx * .5 + (x - M.x) * .5; M.vy = M.vy * .5 + (y - M.y) * .5; } M.x = x; M.y = y; M.in = true; if (!M.grab) cv.style.cursor = !STILL && near(x, y, S).length ? 'grab' : ''; });
+cv.addEventListener('pointermove', e => { const [x, y] = pos(e); if (DOWN && Math.hypot(x - DOWN.x, y - DOWN.y) > 6) DOWN.moved = true; if (M.in) { M.vx = M.vx * .5 + (x - M.x) * .5; M.vy = M.vy * .5 + (y - M.y) * .5; } M.x = x; M.y = y; M.in = true; if (!M.grab) cv.style.cursor = !STILL && near(x, y, S).length ? 'grab' : ''; });
 cv.addEventListener('pointerleave', () => { if (!M.grab) { M.in = false; M.x = M.y = -999; } });
-cv.addEventListener('pointerdown', e => { if (STILL) return; const [x, y] = pos(e), hitc = new Set(near(x, y, S * 1.6).map(p => p.c)); if (!hitc.size) return;
+let DOWN = null;
+cv.addEventListener('pointerdown', e => { if (STILL) return; const [x, y] = pos(e), hitc = new Set(near(x, y, S * 1.6).map(p => p.c)); DOWN = { x, y, t: performance.now(), hitc, moved: false }; if (!hitc.size) return;
   M.grab = P.filter(p => hitc.has(p.c)).map(p => ({ p, ox: p.x - x, oy: p.y - y })); cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
-const drop = () => { if (M.grab) { M.grab.forEach(g => { g.p.vx = M.vx * 40; g.p.vy = M.vy * 40; }); M.grab = null; cv.style.cursor = 'grab'; } };
+// a click (no drag) pokes the wax: the cells under it swell, warm up and start to rise; clicking empty space stirs the wax nearby
+function poke(x, y, hitc) { if (hitc.size) { hitc.forEach(i => { if (CELLS[i]) CELLS[i].pulse = 1; }); P.forEach(p => { if (hitc.has(p.c)) { p.T = Math.min(1, p.T + .5); p.vy -= 40; } }); }
+  else P.forEach(p => { const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy) || 1; if (d < 70) { p.vx += dx / d * 70 * (1 - d / 70); p.vy += dy / d * 70 * (1 - d / 70); } }); }
+const drop = () => { const d = DOWN; DOWN = null;
+  if (d && !d.moved && performance.now() - d.t < 400) { M.grab = null; cv.style.cursor = ''; return poke(d.x, d.y, d.hitc); }
+  if (M.grab) { M.grab.forEach(g => { g.p.vx = M.vx * 40; g.p.vy = M.vy * 40; }); M.grab = null; cv.style.cursor = 'grab'; } };
 cv.addEventListener('pointerup', drop); cv.addEventListener('pointercancel', drop);
 
 new ResizeObserver(fit).observe(cv); fit();
