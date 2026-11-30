@@ -149,6 +149,7 @@ tree: {
         // a smaller branch from the other side of the bottom, up into the empty space; only grown in a heavy week
         { P: [[X(.84 + R() * .1), H + 8], [X(.95 + R() * .05), H * (.78 + R() * .06)], [X(.7 + R() * .15), H * (.62 + R() * .06)], [X(.78 + R() * .14), H * (.4 + R() * .1)]], w: 7 + R() * 2 }]; }
     const S = this.stems, sz = Math.max(15, Math.min(28, 28 - (N - 8) * .45));
+    const cnt = c => list.filter(x => x.c === c).length; ks.sort((a, b) => cnt(b) - cnt(a));   // fuller twigs low on the branch, lighter ones higher up
     const flip = R() < .5 ? 1 : -1, heavy = N >= 22 && ks.length >= 4, extra = heavy ? (ks.length >= 7 ? 2 : 1) : 0;   // a heavy week moves one or two courses onto the small branch
     this.active = extra ? 2 : 1; const main = ks.slice(0, ks.length - extra), side = ks.slice(ks.length - extra);
     this.twigs = main.map((c, j) => { const n = list.filter(x => x.c === c).length;
