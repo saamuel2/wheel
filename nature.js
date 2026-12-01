@@ -17,7 +17,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const rng = seed => { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 
 function create(cv, kind) {
-  let THEME = 'dark', ENERGY = 0, T = 0, STILL = false, CALM = false, HUE = {};
+  let THEME = 'dark', ENERGY = 0, T = 0, STILL = false, CALM = false, HUE = {}, COLS = {};   // COLS: each course's own colour from the app, as rgb
   const DARK = () => THEME === 'dark' || THEME === 'moody';
   const col = (c, L, C) => rgbOf(L, C, HUE[c] == null ? 0 : HUE[c]);
 const SKY = [[0, '#0B1020', '#1A2235'], [5, '#0F1628', '#2A2F45'], [6.5, '#3A4A78', '#F0B38A'], [8, '#8FB4DC', '#E8EEF2'], [12, '#7FB0E0', '#DBE9F2'], [16, '#8FB0D8', '#F2E2C8'], [18.5, '#5A6AA0', '#F2A072'], [20, '#2A3360', '#7A5A78'], [21.5, '#121A33', '#2A2C48'], [24, '#0B1020', '#1A2235']];
@@ -129,7 +129,7 @@ pond: {
       ctx.rotate(p.rot); ctx.fillStyle = css(pad); ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, r, .3, 6.283 - .02); ctx.closePath(); ctx.fill();   // the pad, with its notch
       ctx.strokeStyle = css(mix(pad, [255, 255, 255], .18), .7); ctx.lineWidth = .6; for (let v = 0; v < 7; v++) { const a = .5 + v * .82; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * r * .85, Math.sin(a) * r * .85); ctx.stroke(); }
       ctx.rotate(-p.rot);
-      const o = p.open, base = DARK() ? [150, 146, 140] : [214, 208, 200], c = col(p.c, DARK() ? .78 : .74, .13), pr = r * (.38 + .32 * o);
+      const o = p.open, base = DARK() ? [150, 146, 140] : [214, 208, 200], c = COLS[p.c] || col(p.c, DARK() ? .78 : .74, .13), pr = r * (.38 + .32 * o);   // the flower in the course's own colour
       if (o < .98) { ctx.fillStyle = css(mix(base, c, o)); ctx.beginPath(); ctx.ellipse(0, 0, r * .2 * (1 + o), r * .32 * (1 - o * .3), 0, 0, 6.283); ctx.fill(); }   // a closed bud
       if (o > .02) { for (const [n, len, sp] of [[8, 1, 0], [6, .7, .4]]) { for (let i = 0; i < n; i++) { const a = i / n * 6.283 + sp + t * .02; ctx.save(); ctx.rotate(a); ctx.fillStyle = css(sp ? mix(c, [255, 255, 255], .28) : c, Math.min(1, o * 1.2));
             ctx.beginPath(); ctx.ellipse(pr * len * .55 * o, 0, pr * len * .55 * o, pr * .2 * (len + .2), 0, 0, 6.283); ctx.fill(); ctx.restore(); } }
@@ -249,7 +249,7 @@ tree: {
     requestAnimationFrame(frame); }
   requestAnimationFrame(frame);
   // hues: each course keeps its own, nudged apart from any that are too close
-  const paint = list => { const H0 = {}; list.forEach(w => { H0[w.c] = hueOf(w.color || '#888888'); }); const ks = Object.keys(H0);
+  const paint = list => { const H0 = {}; COLS = {}; list.forEach(w => { const h = String(w.color || ''); if (/^#[0-9a-f]{6}$/i.test(h)) COLS[w.c] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }); list.forEach(w => { H0[w.c] = hueOf(w.color || '#888888'); }); const ks = Object.keys(H0);
     for (let it = 0; it < 40; it++) ks.forEach(a => ks.forEach(b => { if (a === b) return; const d = ((H0[b] - H0[a] + 540) % 360) - 180; if (Math.abs(d) < 32) { const p = (32 - Math.abs(d)) * .25 * Math.sign(d || 1); H0[a] = (H0[a] - p + 360) % 360; H0[b] = (H0[b] + p + 360) % 360; } }));
     HUE = H0; };
   return {
