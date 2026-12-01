@@ -158,6 +158,10 @@
   .chip .mt { font-size: var(--fs-caption); color: var(--sub); } .chip .mt .acode { color: var(--ci, var(--c)); font-weight: 600; }
   .gp + .gp { margin-left: .6em; }
   .chip[data-act=asg]:hover { --cb: color-mix(in srgb, var(--c) 10%, var(--card2)); }
+  .grid.b td.gtd { position: relative; }
+  .g100 { position: absolute; right: 6px; top: 50%; width: 22px; height: 22px; border-radius: 50%; border: 0; padding: 0; display: flex; align-items: center; justify-content: center; background: var(--fill); color: var(--tint); opacity: 0; pointer-events: none; transform: translateY(-50%) scale(.85); transition: opacity var(--dur-fast), transform var(--dur-fast) var(--ease), background-color var(--dur-fast); }
+  .g100 svg { width: 13px; height: 13px; } .g100.on { background: var(--tint); color: #fff; } .g100:hover { background: color-mix(in srgb, var(--tint) 22%, var(--fill)); } .g100.on:hover { background: var(--tint); }
+  .grid.b tr.row:hover .g100, .grid.b tr.row:focus-within .g100 { opacity: 1; pointer-events: auto; transform: translateY(-50%); }   /* full marks: shows on row hover */
   .chip .chk { margin-top: 1px; } .chip.done .chk { width: 14px; height: 14px; margin-top: 0; }
   /* open cards with a mouse: no circle; hovering splits the card into check (left half) and edit (right half) */
   .chip .split { position: absolute; inset: 0; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: inherit; background: var(--cb); opacity: 0; pointer-events: none; transition: opacity var(--dur-fast); }
@@ -568,7 +572,7 @@
 <script>
 'use strict';
 const IC = { plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd4.1 (11/30 1:05pm)';
+const BUILD = 'd4.2 (11/30 11:25pm)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -827,6 +831,7 @@ let LIVE = null;
 function engineItems(list) { return list.map(a => ({ name: a.n, cls: a.c, type: a.y, due: ymd(a.t), grade: a.g === '' ? null : a.g, possible: a.o })); }
 function absences() { const o = {}; ((data && data.attendance) || []).forEach(x => o[String(x.code).toLowerCase()] = x.dates.length); return o; }
 // grade testing: grades typed in the sheet's "to grade" view are only "what if" until you save them
+const fullOf = a => (a.o != null && a.o !== '' && Number(a.o) > 0) ? Number(a.o) : 100;   // full marks: the out-of points, or 100 (same as the phone)
 let TEST = {}, STAY = new Set();   // TEST: grade being typed (preview) · STAY: graded here, keep listed until you leave "to grade"
 const testing = () => VIEW === 'sheet';
 function live() {
@@ -1390,7 +1395,9 @@ function renderSheet(v) {
       <td><input class="cell nm" data-f="n" data-k="${k}n" value="${esc(a.n)}" title="${esc(a.n)}" autocomplete="off"></td>
       <td><select class="cell cl" data-f="c" data-k="${k}c">${classOptions(a.c)}</select></td>
       <td><input class="cell ty" data-f="y" data-k="${k}y" value="${esc(a.y)}" autocomplete="off" spellcheck="false"></td>
-      <td>${(() => { const tg = tst ? TEST[kOf(a)] : null; return `<input class="cell num" data-f="g" data-k="${k}g" value="${esc(fmtG(tg != null ? tg : a.g))}" placeholder="–" autocomplete="off">`; })()}</td>
+      <td class="gtd">${(() => { const tg = tst ? TEST[kOf(a)] : null, none = a.g == null || a.g === '', full = !none && Number(a.g) === fullOf(a);
+        return `<input class="cell num" data-f="g" data-k="${k}g" value="${esc(fmtG(tg != null ? tg : a.g))}" placeholder="–" autocomplete="off">` +
+          (!isExtra(a.c) && (none || full) ? `<button class="g100${full ? ' on' : ''}" data-act="g100" tabindex="-1" aria-label="full marks" title="full marks">${TICK}</button>` : ''); })()}</td>
       ${SF.out ? `<td><input class="cell num" data-f="o" data-k="${k}o" value="${a.o == null ? '' : esc(a.o)}" autocomplete="off"></td>` : ''}<td class="delc"><button class="delbtn" data-act="del" aria-label="delete assignment" title="delete">${IC.x}</button></td></tr>`;
     DRAFTS.filter(d => d.after === i).forEach(d => { rows += draftRow(d); });
   });
@@ -2214,6 +2221,8 @@ document.addEventListener('click', e => {
     case 'calchip': return toggleCal(t.dataset.cal);
     case 'gs': SF.gs = !SF.gs; saveSF(); $('v-sheet').innerHTML = ''; fitGs(); return renderAll();
     case 'add': if (VIEW === 'sheet' && SF.gs) { SF.gs = false; saveSF(); $('v-sheet').innerHTML = ''; fitGs(); } return startAdd();
+    case 'g100': { const tr = t.closest('tr.row'), a = tr && byIdx(tr.dataset.i), inp = tr && tr.querySelector('[data-f="g"]'); if (!a || !inp) return;   // full marks in one click; the row stays until you change tabs
+      const f = String(fullOf(a)); STAY.add(kOf(a)); delete TEST[kOf(a)]; inp.value = f; saveCell(a, 'g', f, inp); return; }
     case 'sf': STAY.clear(); TEST = {}; SF.f = t.dataset.f; SF.sort = 'due'; SF.dir = 1; saveSF();
       if (SF.gs) post({ action: 'sheet_sort', mode: SF.f }).catch(() => toast('couldn’t sort the sheet'));   // embed: sort the real sheet the same way
       return renderAll();
