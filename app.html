@@ -291,6 +291,19 @@
     background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.05)), rgba(60,60,64,.45); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: inset 0 1px 0 rgba(255,255,255,.24), var(--e2); }
   .fab:active { transform: scale(.94); } .fab svg { width: 22px; height: 22px; }
   .topbar[data-v="view-assignments"] ~ .fab, .topbar[data-v="view-attendance"] ~ .fab { display: flex; }
+  /* course filter: a round button beside +, like the filter in messages; a pull-down menu of courses */
+  .ffab { right: 64px; } .topbar[data-v="view-attendance"] ~ .ffab { display: none; }
+  .ffab.on { background: var(--tint) !important; color: #fff !important; }
+  .fmenu { position: fixed; z-index: 950; right: 12px; top: calc(env(safe-area-inset-top) + 72px); min-width: 220px; max-width: calc(100vw - 24px); max-height: 60vh; overflow-y: auto; padding: 6px 0; border-radius: 16px;
+    background: rgba(44,44,46,.82); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); box-shadow: 0 12px 40px rgba(0,0,0,.35), inset 0 0 0 .5px rgba(255,255,255,.1);
+    transform-origin: calc(100% - 74px) 0; transform: scale(.6); opacity: 0; pointer-events: none; transition: transform var(--dur) var(--bounce), opacity var(--dur-fast); }
+  .fmenu.show { transform: none; opacity: 1; pointer-events: auto; }
+  .fmenu button { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; color: var(--text); font: inherit; font-size: var(--fs-headline); line-height: 22px; padding: 11px 16px 11px 12px; text-align: left; touch-action: manipulation; }
+  .fmenu button:active { background: var(--fill); } .fmenu .ck { width: 18px; display: flex; justify-content: center; color: var(--text); } .fmenu .ck svg { width: 15px; height: 15px; }
+  .fmenu .dot { width: 10px; height: 10px; border-radius: 50%; margin-left: auto; flex: none; } .fmenu hr { border: 0; border-top: .5px solid var(--sep); margin: 6px 0; }
+  html[data-theme=light] .fmenu { background: rgba(250,250,252,.86); box-shadow: 0 12px 40px rgba(0,0,0,.16), inset 0 0 0 .5px rgba(0,0,0,.06); }
+  html[data-theme=elegant] .fmenu { background: rgba(244,243,240,.9); box-shadow: 0 12px 40px rgba(24,60,64,.16), inset 0 0 0 .5px rgba(24,60,64,.12); }
+  html[data-theme=moody] .fmenu { background: rgba(30,30,30,.86); }
   .seg { padding: 4px; border-radius: var(--r-ctl); margin-bottom: 8px; }
   .seg i { top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n)); border-radius: var(--r-ctl); }
   .seg button { font-size: var(--fs-body); line-height: 38px; }
@@ -555,6 +568,8 @@
   </div>
 
   <div class="topbar" id="topbar"><span id="tb-title">dashboard</span></div>
+  <button class="fab ffab" id="ffab" aria-label="filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 7.5h14M8 12h8M10.5 16.5h3"/></svg></button>
+  <div class="fmenu" id="fmenu" role="menu"></div>
   <button class="fab" id="fab" aria-label="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 
   <div class="undo" id="undo"><span id="undo-msg"></span><span class="ugf" id="ugf" hidden><b id="ug-n"></b><input id="ug-g" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-label="grade"><i>/</i><input id="ug-o" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-label="out of"></span><button id="ug-btn" hidden>grade</button><button id="undo-btn">undo</button></div>
@@ -828,13 +843,14 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm3.8 (11/25 3:45pm)';
+    const BUILD = 'm3.9 (12/2 5:50am)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});   // opens offline from the saved copy
     let TERM = localStorage.getItem('wheel-term') || '';   // the semester you picked ('' = whichever is current)
     const termQ = () => (appData && appData.term) || TERM;
     let SEM_START = new Date(2026, 7, 16).getTime();   // Sunday of week 1 (classes began Wed Aug 19, 2026)
     let filter = 'upcoming', lastSync = null, pending = null, hold = false;
+    let CF = ''; try { CF = localStorage.getItem('wheel-cfilter') || ''; } catch (e) {}   // sheet tab: show just one course ('' = all)
     const $ = id => document.getElementById(id);
     const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
     const DAYS = ['sun','mon','tue','wed','thu','fri','sat'], MONS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
@@ -993,6 +1009,8 @@
       const ws = new Date(today); ws.setDate(ws.getDate() - ws.getDay()); const we = new Date(ws); we.setDate(ws.getDate() + 7);
       let list = appData.assignments.filter(a => (
         filter === 'upcoming' ? !a.d : filter === 'done' ? a.d : filter === 'grade' ? (a.d && (a.g == null || a.g === '')) : filter === 'all' ? true : (a.t >= ws.getTime() && a.t < we.getTime())) || gradeHold.has(kOf(a)));
+      if (CF && !appData.assignments.some(x => x.c === CF)) setCF('');
+      if (CF) list = list.filter(x => x.c === CF);
       list.sort((x, y) => (x.t - y.t) || (x.r - y.r));
       if (filter === 'done') list.reverse();
       const groupBy = (arr, keyFn, headFn, rowFn) => { let h = '', last = null; arr.forEach(a => { const k = keyFn(a); if (k !== last) { if (last !== null) h += '</div>'; h += headFn(a) + '<div class="group">'; last = k; } h += rowFn(a); }); return h + '</div>'; };
@@ -1721,6 +1739,20 @@
         });
     }
     $('fab').addEventListener('click', () => $('topbar').dataset.v === 'view-attendance' ? openAbs(null) : openSheet(null));
+    // course filter: a pull-down menu like the filter in messages; the button fills in while a course is picked
+    function setCF(c) { CF = c || ''; try { localStorage.setItem('wheel-cfilter', CF); } catch (e) {} $('ffab').classList.toggle('on', !!CF); }
+    function renderFmenu() {
+      const cs = [...new Set(((appData && appData.assignments) || []).map(a => a.c).filter(Boolean))].sort((x, y) => String(x).localeCompare(String(y)));
+      const ck = on => '<span class="ck">' + (on ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' : '') + '</span>';
+      $('fmenu').innerHTML = `<button data-cf="">${ck(!CF)}all courses</button>` + (cs.length ? '<hr>' : '') +
+        cs.map(c => `<button data-cf="${esc(c)}">${ck(CF === c)}${esc(c)}<span class="dot" style="background:${colorFor(c)}"></span></button>`).join('');
+    }
+    function closeFmenu() { $('fmenu').classList.remove('show'); }
+    $('ffab').addEventListener('click', e => { e.stopPropagation(); const m = $('fmenu'); if (m.classList.contains('show')) return closeFmenu(); renderFmenu(); m.classList.add('show'); });
+    $('fmenu').addEventListener('click', e => { const b = e.target.closest('[data-cf]'); if (!b) return; e.stopPropagation(); setCF(b.dataset.cf); gradeHold.clear(); renderTasks(); closeFmenu(); });
+    document.addEventListener('pointerdown', e => { if (!e.target.closest('#fmenu, #ffab')) closeFmenu(); }, true);
+    $('scroll-container').addEventListener('scroll', closeFmenu, { passive: true });
+    setCF(CF);
     $('sh-cancel').addEventListener('click', closeSheet); $('f-del').addEventListener('click', () => { const a = editing; if (!a) return; closeSheet(); deleteAssignment(a); }); $('scrim').addEventListener('click', () => $('wsheet').classList.contains('show') ? closeWpop() : $('rsheet').classList.contains('show') ? closeRules() : $('asheet').classList.contains('show') ? closeAbs() : $('csheet').classList.contains('show') ? closeClass() : closeSheet()); $('sh-save').addEventListener('click', saveSheet);
     ['f-name', 'f-class', 'f-due'].forEach(id => { $(id).addEventListener('input', formOk); $(id).addEventListener('change', formOk); });
     $('f-due').addEventListener('input', updDue); $('f-due').addEventListener('change', updDue);

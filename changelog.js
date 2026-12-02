@@ -1,5 +1,6 @@
 // what's new: newest first, one short line each (shown in settings on the phone and desktop)
 window.CHANGES = [
+  ['12/2', ['phone sheet: filter by course from the button beside +']],
   ['12/1', ['pond flowers use each course’s own colour']],
   ['11/30', ['desktop sheet: hover a row for a full-marks check in the grade box', 'desktop: pressing enter on the feedback page no longer squishes the page', 'sidebar: the top corners step back and forward a week', 'sidebar: click the lamp to poke the wax; drag or click the wheel to spin it', 'sidebar: three new choices, fireflies, pond and tree, picked from little pictures in settings → appearance']],
   ['11/29', ['desktop: double-click sheet to jump to to grade']],
