@@ -140,7 +140,7 @@ const centre = k => { const mine = P.filter(p => p.k === k); return mine.length 
 // hues closer than 32° get nudged apart, so similar course colours stay distinguishable; then each is set to the theme's lightness and chroma
 function paint() { const k = LOOK[THEME], H0 = WEEK.map(w => oklch(w.color || '#888888')[2]);
   for (let it = 0; it < 40; it++) H0.forEach((a, i) => H0.forEach((b, j) => { if (i === j) return; const d = ((b - a + 540) % 360) - 180; if (Math.abs(d) < 32) { const p = (32 - Math.abs(d)) * .25 * Math.sign(d || 1); H0[i] = (H0[i] - p + 360) % 360; H0[j] = (H0[j] + p + 360) % 360; } }));
-  PAL = H0.map(h => rgbOf(k.L, k.C, h)); GREY = rgbOf(k.gL, 0, 0); }
+  PAL = H0.map((h, i) => { const x = String(WEEK[i].color || ''); return /^#[0-9a-f]{6}$/i.test(x) ? [1, 3, 5].map(j => parseInt(x.slice(j, j + 2), 16)) : rgbOf(k.L, k.C, h); }); GREY = rgbOf(k.gL, 0, 0); }   // each course's own colour from the app
 
 function setWeek(list, fresh) {
   list = (list || []).filter(x => x && x.c).map(x => ({ c: x.c, n: Math.max(0, x.n | 0), d: Math.max(0, Math.min(x.n | 0, x.d | 0)), color: x.color }));

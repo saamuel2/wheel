@@ -20,6 +20,7 @@ function create(cv, kind) {
   let THEME = 'dark', ENERGY = 0, T = 0, STILL = false, CALM = false, HUE = {}, COLS = {};   // COLS: each course's own colour from the app, as rgb
   const DARK = () => THEME === 'dark' || THEME === 'moody';
   const col = (c, L, C) => rgbOf(L, C, HUE[c] == null ? 0 : HUE[c]);
+  const own = (c, L, C) => COLS[c] || col(c, L, C);   // the course's own colour from the app, as the pond, fireflies, tree and lamp all show it
 const SKY = [[0, '#0B1020', '#1A2235'], [5, '#0F1628', '#2A2F45'], [6.5, '#3A4A78', '#F0B38A'], [8, '#8FB4DC', '#E8EEF2'], [12, '#7FB0E0', '#DBE9F2'], [16, '#8FB0D8', '#F2E2C8'], [18.5, '#5A6AA0', '#F2A072'], [20, '#2A3360', '#7A5A78'], [21.5, '#121A33', '#2A2C48'], [24, '#0B1020', '#1A2235']];
 const hex3 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 function skyNow() { const n = new Date(), h = n.getHours() + n.getMinutes() / 60; let i = 0; while (SKY[i + 1][0] < h) i++; const a = SKY[i], b = SKY[i + 1], q = (h - a[0]) / (b[0] - a[0]);
@@ -80,7 +81,7 @@ fireflies: {
     if (this.boom && this.boom.t < .9) { const q = this.boom.t / .9, r = 10 + q * 150; ctx.strokeStyle = `rgba(255,244,210,${.5 * (1 - q)})`; ctx.lineWidth = 2 * (1 - q) + .5; ctx.beginPath(); ctx.arc(this.boom.x, this.boom.y, r, 0, 6.283); ctx.stroke(); }   // the flash ring
     this.flies.forEach(f => { const fl = .55 + .45 * Math.sin(t * (f.done ? 1.3 : 2.6) + f.ph * 5), dim = (1 - f.lit) * (.38 + .22 * Math.max(0, Math.sin(t * 2.2 + f.ph * 7)));
       const dimF = dim + (1 - f.lit) * f.flare * .6; if (dimF > .01) { ctx.fillStyle = `rgba(230,222,190,${dimF})`; ctx.beginPath(); ctx.arc(f.x, f.y, 1.8, 0, 6.283); ctx.fill(); }   // not yet: a faint, flickering speck
-      if (f.lit > .01) { const c = col(f.c, .86, .15), r = 17 + 6 * fl + f.flare * 18, gl = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
+      if (f.lit > .01) { const c = own(f.c, .86, .15), r = 17 + 6 * fl + f.flare * 18, gl = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
         gl.addColorStop(0, css(c, .75 * f.lit)); gl.addColorStop(.25, css(c, .3 * f.lit)); gl.addColorStop(1, css(c, 0)); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, 6.283); ctx.fill();
         ctx.fillStyle = css(mix(c, [255, 255, 245], .6), f.lit); ctx.beginPath(); ctx.arc(f.x, f.y, 1.9, 0, 6.283); ctx.fill(); } });
     ctx.globalCompositeOperation = 'source-over';
@@ -91,7 +92,7 @@ fireflies: {
 // ================= lotus pond =================
 // one lily pad per assignment, seen from above. a closed bud until submitted, then it opens into a flower in its course colour. pads drift and cluster by course; your cursor makes ripples
 pond: {
-  pads: [], rip: [], fish: [{ a: 0, x: 60, y: 120, sp: 16, sz: 1, ph: 0 }, { a: 2.6, x: 140, y: 280, sp: 12, sz: .8, ph: 2.1 }],   // two shadows under the water, for life
+  pads: [], rip: [], fish: [[0, 60, 120, 16, 1], [2.6, 140, 280, 12, .8], [4.1, 30, 380, 14, .65], [1.2, 170, 60, 10, .9], [3.3, 100, 220, 18, .55], [5.2, 190, 420, 11, .75], [.7, 20, 300, 13, .5], [2.1, 120, 20, 15, .7]].map(([a, x, y, sp, sz], i) => ({ a, x, y, sp, sz, ph: i * 1.7 })),   // shadows under the water, for life
   set(list) { const { W, H } = this.S, old = this.pads, N = Math.max(1, list.length), R = Math.max(10, Math.min(22, Math.sqrt(W * H * .24 / N / Math.PI)));
     this.R = R; this.pads = list.map(it => { const o = old.find(p => p.c === it.c && p.i === it.i);
       const p = o || { c: it.c, i: it.i, x: rnd(R, W - R), y: rnd(R, H - R), vx: 0, vy: 0, rot: rnd(0, 6.28), vr: rnd(-.08, .08), open: 0, s: rnd(.75, 1.25) };
@@ -129,7 +130,7 @@ pond: {
       ctx.rotate(p.rot); ctx.fillStyle = css(pad); ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, r, .3, 6.283 - .02); ctx.closePath(); ctx.fill();   // the pad, with its notch
       ctx.strokeStyle = css(mix(pad, [255, 255, 255], .18), .7); ctx.lineWidth = .6; for (let v = 0; v < 7; v++) { const a = .5 + v * .82; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * r * .85, Math.sin(a) * r * .85); ctx.stroke(); }
       ctx.rotate(-p.rot);
-      const o = p.open, base = DARK() ? [150, 146, 140] : [214, 208, 200], c = COLS[p.c] || col(p.c, DARK() ? .78 : .74, .13), pr = r * (.38 + .32 * o);   // the flower in the course's own colour
+      const o = p.open, base = DARK() ? [150, 146, 140] : [214, 208, 200], c = own(p.c, DARK() ? .78 : .74, .13), pr = r * (.38 + .32 * o);   // the flower in the course's own colour
       if (o < .98) { ctx.fillStyle = css(mix(base, c, o)); ctx.beginPath(); ctx.ellipse(0, 0, r * .2 * (1 + o), r * .32 * (1 - o * .3), 0, 0, 6.283); ctx.fill(); }   // a closed bud
       if (o > .02) { for (const [n, len, sp] of [[8, 1, 0], [6, .7, .4]]) { for (let i = 0; i < n; i++) { const a = i / n * 6.283 + sp + t * .02; ctx.save(); ctx.rotate(a); ctx.fillStyle = css(sp ? mix(c, [255, 255, 255], .28) : c, Math.min(1, o * 1.2));
             ctx.beginPath(); ctx.ellipse(pr * len * .55 * o, 0, pr * len * .55 * o, pr * .2 * (len + .2), 0, 0, 6.283); ctx.fill(); ctx.restore(); } }
@@ -211,7 +212,7 @@ tree: {
     this.leaves.forEach(l => { const tw = l.tw, p = this.twigAt(tw, Math.min(.98, l.pos)), x = p[0], y = p[1], o = l.open, eo = o * o * (3 - 2 * o);
       const ang = p[2] + l.side * (.95 - eo * .1) + Math.sin(t * 1.7 + l.ph) * (.06 + Math.abs(w) * .05) * eo + w * .1 * eo + l.sw, S = l.sz * (.5 + .5 * eo);
       l.px = x + Math.cos(ang) * S * .6; l.py = y + Math.sin(ang) * S * .6;
-      const c = mix(bud, col(l.c, d ? .72 : .66, d ? .13 : .14), eo), wid = .38 + .04 * eo;   // a closed grey bud unfurls into a full leaf
+      const c = mix(bud, own(l.c, d ? .72 : .66, d ? .13 : .14), eo), wid = .38 + .04 * eo;   // a closed grey bud unfurls into a full leaf
       ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(1, Math.cos(l.sw * 2.5));
       const leaf = () => { ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(S * .5, -S * wid, S * 1.1, 0); ctx.quadraticCurveTo(S * .5, S * wid, 0, 0); };
       ctx.translate(.7, 1.3); leaf(); ctx.fillStyle = 'rgba(0,0,0,.09)'; ctx.fill(); ctx.translate(-.7, -1.3);
