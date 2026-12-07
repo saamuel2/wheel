@@ -164,8 +164,11 @@
 
   /* widget grid: 8 × 2 cells */
   .wgrid { position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(2, 138px); gap: 20px; margin-bottom: 24px; }
-  .gt { position: relative; display: flex; min-width: 0; min-height: 0; } .gt > .card { flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
-  .gt.sz-S > .card, .gt.sz-M > .card { padding: 12px 16px; } .gt.sz-S > .card .ct, .gt.sz-M > .card .ct { margin-bottom: 6px; }
+  .gt { position: relative; min-width: 0; min-height: 0; contain: size layout style; } .gt > .card { position: absolute; inset: 0; min-width: 0; min-height: 0; overflow: hidden; }   /* a widget's insides can never resize its cell or its neighbours */
+  /* every widget's title sits in the same place, at the same size */
+  .wgrid .gt > .card { padding: 14px 18px; } .wgrid .gt > .card > .ct, .wgrid .gt > .card .wk { flex: none; height: 22px; margin: 0 0 8px; font-size: var(--fs-sub); font-weight: 600; color: var(--sub); line-height: 22px; }
+  .wgrid .gt > .card .wk .lbl { font-weight: 600; font-size: var(--fs-sub); } .wgrid .gt > .card .wk .iconbtn { width: 24px; height: 24px; } .wgrid .gt > .card > .ct .r { height: 22px; }
+  .wgrid .gar span { top: 14px; }
   .gar { position: absolute; top: 0; bottom: 0; z-index: 3; width: 18px; display: block; border: 0; padding: 0; background: none; color: var(--sub); cursor: pointer; opacity: 0; transition: opacity var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease); }
   .gar span { position: absolute; top: 14px; left: 1px; width: 16px; height: 22px; display: grid; place-items: center; } .gt.sz-S .gar span, .gt.sz-M .gar span { top: 10px; }
   .gar.l { left: 0; border-radius: var(--r-card) 0 0 var(--r-card); } .gar.r { right: 0; border-radius: 0 var(--r-card) var(--r-card) 0; } .gar:hover { color: var(--text); background: color-mix(in srgb, var(--text) 5%, transparent); }
@@ -192,7 +195,7 @@
   .wsm .ct { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
   .wsm .big { font-size: var(--fs-title2); font-weight: 700; line-height: 1.1; } .wsm .muted { font-size: var(--fs-footnote); }
   .wsm .ev .n { -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; white-space: normal; overflow: hidden; }
-  .wxs { display: grid; justify-items: center; align-content: center; gap: 2px; } .wxs .wxart { width: 64px; height: 50px; }
+  .wxs { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; align-items: center; column-gap: 4px; } .wxs .ct { grid-column: 1 / -1; } .wxs .wxart { width: 52px; height: 42px; }
   .wxb { align-items: flex-start; } .wxb .wxart { width: 120px; height: 96px; margin: 4px 0; } .huge { font-size: 44px; font-weight: 700; line-height: 1.05; letter-spacing: -.01em; }
   .cdb .cdbody { display: grid; gap: 8px; align-content: center; height: 100%; }
   .cmrow { display: flex; align-items: baseline; gap: 10px; } .cmbar { display: flex; gap: 3px; height: 10px; margin-top: 10px; }
@@ -638,7 +641,7 @@
 <script>
 'use strict';
 const IC = { plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd5.1 (12/7 4:30pm)';
+const BUILD = 'd5.2 (12/7 4:45pm)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -1549,7 +1552,7 @@ function nextDayHtml() {   // big: day by day like the ios calendar widget — t
   const all = shownEv().filter(e => (e.e || e.t) > now).sort((a, b) => a.t - b.t);
   const row = e => `<div class="nev" style="--c:${esc(e.col || '#8E8E93')}"><div class="n">${esc(e.n)}</div><div class="w">${e.a ? 'all day' : e.t <= now ? 'now until ' + fmtT(e.e) : fmtT(e.t) + ' – ' + fmtT(e.e)}</div></div>`;
   const head = d0 => { const d = new Date(d0), lbl = d0 === T ? 'today ' : d0 === T + 864e5 ? 'tomorrow ' : ''; return `<div class="nhd">${lbl ? `<b>${lbl.trim()}</b> ` : ''}<span>${DAYS[d.getDay()]} ${d.getDate()}</span></div>`; };
-  let html = '', room = 12, shown = 0;   // a day header takes 1, an event 2
+  let html = '', room = 10, shown = 0;   // a day header takes 1, an event 2
   const todayList = all.filter(e => D0(Math.max(e.t, T)) === T);
   html += head(T); room--;
   if (!todayList.length) { html += '<div class="muted nnone">nothing left today</div>'; room--; }
@@ -1559,7 +1562,7 @@ function nextDayHtml() {   // big: day by day like the ios calendar widget — t
     html += head(d0); room--; list.forEach(e => { if (room >= 2) { html += row(e); room -= 2; shown++; } });
   }
   const more = all.filter(e => e.t < T + 14 * 864e5).length - shown;
-  return `<div class="card up wday" data-act="upcoming"><div class="nlist">${html}${more > 0 ? `<div class="more">+${more} more</div>` : ''}</div></div>`;
+  return `<div class="card up wday" data-act="upcoming"><div class="ct">next up</div><div class="nlist">${html}${more > 0 ? `<div class="more">+${more} more</div>` : ''}</div></div>`;
 }
 function mdBigHtml(k, s) {
   const body = MDERR ? `<div class="muted">${esc(MDERR)}</div>` : !MD ? '<div class="muted">–</div>' : k === 'ann' ? annList() : mdList();
@@ -1589,7 +1592,7 @@ function weatherSized(s) {
   if (s === 'M') return weatherHtml('');
   loadWx();
   if (!WX) return `<div class="card wsm"><div class="ct">weather</div><div class="muted">loading…</div></div>`;
-  if (s === 'S') return `<div class="card wsm wxs"><svg class="wxart" viewBox="0 0 100 80">${wxArt(WX.k, WX.day)}</svg><div class="big">${WX.t}°</div></div>`;
+  if (s === 'S') return `<div class="card wsm wxs"><div class="ct">weather</div><svg class="wxart" viewBox="0 0 100 80">${wxArt(WX.k, WX.day)}</svg><div class="big">${WX.t}°</div></div>`;
   return `<div class="card vcard wxb"><div class="ct">weather</div><svg class="wxart" viewBox="0 0 100 80">${wxArt(WX.k, WX.day)}</svg><div class="huge">${WX.t}°</div><div class="muted">${esc(WXL[WX.k])}</div><div class="muted">${WX.hi}° / ${WX.lo}°</div></div>`;
 }
 
