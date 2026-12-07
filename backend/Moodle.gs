@@ -64,7 +64,7 @@ function moodleStates_(b) {
 }
 
 function readMoodle_() {
-  var ss = homeSS_(), res = { pulled: Number(PropertiesService.getScriptProperties().getProperty('MOODLE_PULLED')) || 0, rows: [], state: {} };
+  var P = PropertiesService.getScriptProperties(), ss = homeSS_(), res = { pulled: Number(P.getProperty('MOODLE_PULLED')) || 0, err: P.getProperty('MOODLE_ERR') || '', rows: [], state: {} };
   var sh = ss.getSheetByName(MOODLE_TAB_);
   if (sh && sh.getLastRow() > 1) {
     var v = sh.getRange(2, 1, sh.getLastRow() - 1, MOODLE_COLS_.length).getDisplayValues();
@@ -72,5 +72,63 @@ function readMoodle_() {
   }
   var st = ss.getSheetByName(MOODLE_STATE_TAB_);
   if (st && st.getLastRow() > 1) st.getRange(2, 1, st.getLastRow() - 1, 2).getDisplayValues().forEach(function (r) { if (!r[0]) return; try { res.state[r[0]] = JSON.parse(r[1]); } catch (e) {} });
+  return res;
+}
+
+// ———— the hourly check: 6am to midnight, the backend reads Moodle itself with the saved key (read-only) ————
+// moodleSetup() is run once by hand from the script editor: it asks Google for permission to reach Moodle and sets the hourly timer.
+function moodleSetup() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'moodleHourly') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('moodleHourly').timeBased().everyHours(1).create();
+  return moodlePullNow_();
+}
+function moodleHourly() {
+  var h = Number(Utilities.formatDate(new Date(), TZ, 'H'));
+  if (h < 6) return;   // quiet from midnight to 6am
+  try { moodlePullNow_(); } catch (e) { PropertiesService.getScriptProperties().setProperty('MOODLE_ERR', String(e && e.message || e).slice(0, 300)); }
+}
+function moodleCalls_(site, token, calls) {   // several web service calls at once; each is [function, params]
+  var reqs = calls.map(function (c) { var p = { moodlewsrestformat: 'json', wsfunction: c[0], wstoken: token }; for (var k in (c[1] || {})) p[k] = String(c[1][k]);
+    return { url: site + '/webservice/rest/server.php', method: 'post', payload: p, muteHttpExceptions: true }; });
+  var out = [];
+  for (var i = 0; i < reqs.length; i += 20) UrlFetchApp.fetchAll(reqs.slice(i, i + 20)).forEach(function (r) {
+    var j; try { j = JSON.parse(r.getContentText()); } catch (e) { j = { exception: 1, message: 'moodle sent something unreadable' }; } out.push(j); });
+  return out;
+}
+function moodlePullNow_() {
+  var P = PropertiesService.getScriptProperties(), token = P.getProperty('MOODLE_TOKEN'), site = P.getProperty('MOODLE_SITE');
+  if (!token || !site) throw new Error('no moodle key saved');
+  var one = function (fn, p) { var j = moodleCalls_(site, token, [[fn, p]])[0]; if (j && j.exception) throw new Error(j.message || j.errorcode); return j; };
+  var me = one('core_webservice_get_site_info'), uid = me.userid;
+  var cs = one('core_enrol_get_users_courses', { userid: uid }).filter(function (c) { return c.visible !== 0; });
+  // course codes: keep whatever the last pull worked out (the app maps them to the tracker's codes); new courses get a best guess
+  var old = readMoodle_().rows, OLD = {}; old.forEach(function (r) { if (r.kind === 'course') OLD[r.key] = { code: r.code, mapped: r.data && r.data.mapped }; });
+  var codeOf = function (c) { if (OLD[c.id]) return OLD[c.id]; var m = String(c.shortname || c.fullname).match(/^([A-Za-z]{1,4})\s*(\d{3})/); return { code: m ? m[1].toLowerCase() + m[2] : String(c.shortname).toLowerCase().replace(/\s+/g, ''), mapped: false }; };
+  var rows = [], R = function (o) { rows.push(MOODLE_COLS_.map(function (k) { return o[k] == null ? '' : o[k]; })); }, CODE = {}, cid = {};
+  cs.forEach(function (c, i) { var m = codeOf(c); CODE[c.id] = m.code; cid['courseids[' + i + ']'] = c.id;
+    R({ kind: 'course', key: c.id, course: c.id, code: m.code, title: c.fullname, url: site + '/course/view.php?id=' + c.id, data: { mapped: !!m.mapped, short: c.shortname } }); });
+  var forums = one('mod_forum_get_forums_by_courses', cid);
+  forums.forEach(function (f) { R({ kind: 'forum', key: f.id, course: f.course, code: CODE[f.course], title: f.name, who: f.type, url: site + '/mod/forum/view.php?f=' + f.id }); });
+  var dres = moodleCalls_(site, token, forums.map(function (f) { return ['mod_forum_get_forum_discussions', { forumid: f.id, page: 0, perpage: 100 }]; }));
+  var discs = []; dres.forEach(function (j, i) { ((j && j.discussions) || []).forEach(function (d) { discs.push({ f: forums[i], d: d }); }); });
+  var withReps = discs.filter(function (x) { return x.d.numreplies > 0; });
+  var rres = moodleCalls_(site, token, withReps.map(function (x) { return ['mod_forum_get_discussion_posts', { discussionid: x.d.discussion }]; })), REPS = {};
+  rres.forEach(function (j, i) { REPS[withReps[i].d.discussion] = ((j && j.posts) || []).filter(function (p) { return p.hasparent; }).sort(function (a, b) { return a.timecreated - b.timecreated; })
+    .map(function (p) { return { who: p.author && p.author.fullname, time: p.timecreated * 1000, msg: p.message }; }); });
+  discs.forEach(function (x) { var f = x.f, d = x.d;
+    R({ kind: 'post', key: d.discussion, course: f.course, code: CODE[f.course], parent: f.id, title: d.subject || d.name, who: d.userfullname, time: d.created * 1000, url: site + '/mod/forum/discuss.php?d=' + d.discussion, data: { msg: d.message, replies: REPS[d.discussion] || [], n: d.numreplies } }); });
+  var both = moodleCalls_(site, token, [['mod_assign_get_assignments', cid], ['mod_quiz_get_quizzes_by_courses', cid]]), INFO = {};
+  ((both[0] && both[0].courses) || []).forEach(function (c) { (c.assignments || []).forEach(function (a) { INFO['assign' + a.id] = { due: a.duedate ? a.duedate * 1000 : null, max: a.grade > 0 ? a.grade : null }; }); });
+  ((both[1] && both[1].quizzes) || []).forEach(function (q) { INFO['quiz' + q.id] = { due: q.timeclose ? q.timeclose * 1000 : null, max: q.grade > 0 ? q.grade : null }; });
+  var strip = function (h) { return String(h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); };
+  var gres = moodleCalls_(site, token, cs.map(function (c) { return ['gradereport_user_get_grade_items', { courseid: c.id, userid: uid }]; }));
+  gres.forEach(function (g, ci) { var c = cs[ci], items = (((g && g.usergrades) || [])[0] || {}).gradeitems || [];
+    items.filter(function (x) { return x.itemtype !== 'course' && x.itemtype !== 'category'; }).forEach(function (x) {
+      var inf = INFO[(x.itemmodule || '') + x.iteminstance] || {}, pct = parseFloat(String(x.percentageformatted || '').replace(/[^\d.\-]/g, ''));
+      var raw = x.graderaw == null ? null : Number(x.graderaw), max = inf.max || (raw != null && pct > 0 ? Math.round(raw / pct * 10000) / 100 : null);
+      R({ kind: 'item', key: 'g' + x.id, course: c.id, code: CODE[c.id], title: x.itemname || '–', who: x.itemmodule || 'manual', time: x.gradedategraded ? x.gradedategraded * 1000 : '', due: inf.due, grade: raw, max: max, pct: isNaN(pct) || raw == null ? null : pct,
+        url: x.cmid ? site + '/mod/' + x.itemmodule + '/view.php?id=' + x.cmid : site + '/grade/report/user/index.php?id=' + c.id, data: { fb: strip(x.feedback).slice(0, 2000) } }); }); });
+  var res = moodleSave_({ rows: rows, pulled: Date.now() });
+  P.deleteProperty('MOODLE_ERR');
   return res;
 }

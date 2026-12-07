@@ -199,7 +199,7 @@
   .wsm .big { font-size: var(--fs-title2); font-weight: 700; line-height: 1.1; } .wsm .muted { font-size: var(--fs-footnote); }
   .wsm .ev .n { -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; white-space: normal; overflow: hidden; }
   .wxs { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; align-items: center; column-gap: 4px; } .wxs .ct { grid-column: 1 / -1; } .wxs .wxart { width: 52px; height: 42px; }
-  .wxb { align-items: flex-start; } .wxb .wxart { width: 120px; height: 96px; margin: 4px 0; } .huge { font-size: 44px; font-weight: 700; line-height: 1.05; letter-spacing: -.01em; }
+  .wxb { align-items: flex-start; } .wxb .wxart { width: 120px; height: 96px; margin: 4px 0; } .big.huge, .huge { font-size: 44px; font-weight: 700; line-height: 1.05; letter-spacing: -.01em; }
   .cdb .cdbody { display: grid; gap: 8px; align-content: center; height: 100%; }
   .cmrow { display: flex; align-items: baseline; gap: 10px; } .cmbar { display: flex; gap: 3px; height: 10px; margin-top: 10px; }
   .cmbar i { position: relative; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--c) 22%, transparent); } .cmbar b { position: absolute; inset: 0 auto 0 0; background: var(--c); }
@@ -213,6 +213,23 @@
   .nev { padding-left: 8px; box-shadow: inset 2.5px 0 0 var(--c); min-width: 0; } .nev .n { font-size: var(--fs-footnote); font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .nev .w { font-size: var(--fs-caption, 11px); color: var(--sub); }
   .mdall { overflow: visible; margin: 0; padding: 0; }
   .mdlk { gap: 10px; } .mdlkt { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; min-width: 0; } .mdlkt .muted { font-size: var(--fs-footnote); } .mdlkb { display: flex; gap: 4px; flex: none; }
+
+  /* weather: theme colors and gentle motion */
+  html { --wx-sun: #FFD60A; --wx-cl: #E5E5EA; --wx-cd: #8E8E93; --wx-rain: #64D2FF; --wx-fog: #AEAEB2; --wx-moon: #F2F2F7; --wx-snow: #fff; }
+  html[data-theme=light] { --wx-sun: #F7B928; --wx-cl: #DCDDE3; --wx-cd: #A4A6AE; --wx-rain: #4BA3E3; --wx-fog: #B8BAC1; --wx-moon: #C9CBD3; --wx-snow: #B9D3EA; }
+  html[data-theme=elegant] { --wx-sun: #D8A24A; --wx-cl: #D9D5CC; --wx-cd: #A29C90; --wx-rain: #6F9AA6; --wx-fog: #BEB8AC; --wx-moon: #C9C2B3; --wx-snow: #E9E5DC; }
+  html[data-theme=moody] { --wx-sun: #CDB36E; --wx-cl: #8E8B84; --wx-cd: #5E5C57; --wx-rain: #8FA6A0; --wx-fog: #6F6D68; --wx-moon: #D8D0BE; --wx-snow: #E6DCC8; }
+  .wxart .wsun { fill: var(--wx-sun); } .wxart .wray { stroke: var(--wx-sun); } .wxart .wcl { fill: var(--wx-cl); } .wxart .wcd { fill: var(--wx-cd); } .wxart .wrain { stroke: var(--wx-rain); }
+  .wxart .wfog { stroke: var(--wx-fog); } .wxart .wmoon { fill: var(--wx-moon); } .wxart .wsnow { fill: var(--wx-snow); } .wxart .bolt { fill: var(--wx-sun); }
+  @media (prefers-reduced-motion: no-preference) {
+    .wxart .rays { animation: wxspin 30s linear infinite; } .wxart .drift { animation: wxdrift 5s ease-in-out infinite alternate; } .wxart .drift.b { animation-duration: 6.5s; animation-direction: alternate-reverse; }
+    .wxart .drop { animation: wxdrop 1.1s linear infinite; } .wxart .flake { animation: wxsnow 2.6s ease-in infinite; } .wxart .bolt { animation: wxflash 3.4s infinite; } .wxart .bob { animation: wxbob 6s ease-in-out infinite alternate; }
+  }
+  @keyframes wxspin { to { transform: rotate(360deg); } } @keyframes wxdrift { from { transform: translateX(-2.5px); } to { transform: translateX(2.5px); } }
+  @keyframes wxdrop { 0% { transform: translate(0, -5px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(-3px, 8px); opacity: 0; } }
+  @keyframes wxsnow { 0% { transform: translate(0, -4px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(2px, 9px); opacity: 0; } }
+  @keyframes wxflash { 0%, 84%, 100% { opacity: 1; } 88% { opacity: .2; } 92% { opacity: 1; } 95% { opacity: .35; } } @keyframes wxbob { from { transform: translateY(-1px); } to { transform: translateY(1.5px); } }
+  .gdot { position: absolute; top: 6px; right: 6px; z-index: 4; width: 8px; height: 8px; border-radius: 50%; background: var(--tint); box-shadow: 0 0 0 2px var(--card); pointer-events: none; }
   .mdi { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 6px; padding: 8px 8px 8px 10px; border-radius: var(--r-ctl); background: var(--card2); }
   .mdi .mh { grid-column: 1; display: flex; gap: 8px; align-items: center; font-size: var(--fs-caption); color: var(--sub); min-width: 0; white-space: nowrap; overflow: hidden; }
   .mc { color: var(--ci, var(--text)); font-weight: 700; } .mdi .mt { grid-column: 1; font-size: var(--fs-footnote); font-weight: 500; line-height: 1.3; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -644,7 +661,7 @@
 <script>
 'use strict';
 const IC = { plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd5.3 (12/7 4:50pm)';
+const BUILD = 'd5.4 (12/7 5:10pm)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -1271,6 +1288,11 @@ function loadMoodle() {
   fetch(API + '?token=' + encodeURIComponent(KEY) + '&part=moodle').then(r => r.json()).then(j => { if (j.error) throw new Error(j.error); MD = j; MD.state = MD.state || {}; mdReadOld(); })
     .catch(e => { MDERR = 'couldn’t load moodle'; console.error(e); }).finally(() => { MDLOAD = false; renderAll(); });
 }
+function mdRefresh() {   // quietly swap in a newer snapshot if the hourly check has made one
+  if (DEMO || !KEY || MDLOAD || !MD || document.visibilityState !== 'visible') return;
+  fetch(API + '?token=' + encodeURIComponent(KEY) + '&part=moodle').then(r => r.json()).then(j => { if (j.error || !j.pulled || j.pulled === MD.pulled) return; MD = j; MD.state = MD.state || {}; renderAll(); }).catch(() => {});
+}
+setInterval(mdRefresh, 10 * 60000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') mdRefresh(); });
 // once: announcements more than a week old start out read (Sam asked on 12/7); new ones arrive unread
 function mdReadOld() {
   if (!MD || MD.state['m:readold'] || !(MD.rows || []).length) return;
@@ -1503,11 +1525,16 @@ const cdTitle = c => c.mode === 'exam' ? 'next exam' : c.mode === 'custom' ? (c.
 function gFindW(id) { for (const t of GRID.tiles) { const w = t.ws.find(x => x.id === id); if (w) return w; } return null; }
 
 // smart rotate: a stack jumps to announcements or moodle when something new arrives there
-function gRotate() {
+function gRotate() {   // when a moodle check brings in new unread things, stacks flip to them; assignments win over announcements
   if (!MD) return;
-  const cur = { ann: annPosts().filter(p => !mdSt('p:' + p.id).r).length, moodle: mdQueue().filter(q => !q.st.r).length }, prev = store.get('desk-rot', null);
-  if (prev) ['moodle', 'ann'].forEach(k => { if (cur[k] > (prev[k] || 0)) GRID.tiles.forEach(t => { const i = t.ws.findIndex(x => x.w === k); if (i >= 0 && t.ws.length > 1) t.at = i; }); });
-  if (!prev || prev.ann !== cur.ann || prev.moodle !== cur.moodle) { store.set('desk-rot', cur); gsave(); }
+  const mu = mdQueue().filter(q => !q.st.r).map(q => String(q.it.key)), au = annPosts().filter(p => !mdSt('p:' + p.id).r).map(p => String(p.id)), prev = store.get('desk-rot', null);
+  if (prev && Array.isArray(prev.mu) && prev.pulled !== MD.pulled) {
+    const nm = mu.some(k => !prev.mu.includes(k)), na = au.some(k => !(prev.au || []).includes(k));
+    GRID.tiles.forEach(t => { if (t.ws.length < 2) return; const im = t.ws.findIndex(x => x.w === 'moodle'), ia = t.ws.findIndex(x => x.w === 'ann');
+      if (nm && im >= 0) t.at = im; else if (na && ia >= 0) t.at = ia; });
+    if (nm || na) gsave();
+  }
+  if (!prev || !Array.isArray(prev.mu) || prev.pulled !== MD.pulled) store.set('desk-rot', { pulled: MD.pulled, mu, au });
 }
 
 function gridHtml(ctx) {
@@ -1516,13 +1543,14 @@ function gridHtml(ctx) {
   const pos = (x, y, s) => { const [w, h] = WSZ[s]; return `grid-column:${x + 1} / span ${w};grid-row:${y + 1} / span ${h}`; };
   let cells = '';
   if (GEDIT) for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (gFits(x, y, 'S')) cells += `<button class="gcell" style="${pos(x, y, 'S')}" data-act="gadd" data-x="${x}" data-y="${y}" aria-label="add a widget">${IC.plus}</button>`;
+  const un = MD ? { ann: annPosts().some(p => !mdSt('p:' + p.id).r), moodle: mdQueue().some(q => !q.st.r) } : {};
   const tall = {};   // id → 'gd' grows down, 'gu' grows up, 'sd' gives up its top, 'su' gives up its bottom
   GRID.tiles.forEach(t => { if (t.s !== 'M' || t.ws.length > 1 || t.ws[0].w !== 'completion') return;
     const o = GRID.tiles.find(x => x !== t && x.s === 'M' && x.x === t.x && Math.abs(x.y - t.y) === 1); if (!o) return;
     if (o.y > t.y) { tall[t.id] = 'gd'; tall[o.id] = 'sd'; } else { tall[t.id] = 'gu'; tall[o.id] = 'su'; } });
   const tiles = GRID.tiles.map(t => { const w = gCur(t), many = t.ws.length > 1;
     const rz = GEDIT && !GPLACE && gSizes(t).length > 1 ? ['tl', 'tr', 'bl', 'br'].map(c => `<i class="grz ${c}" data-c="${c}"></i>`).join('') : '';
-    return `<div class="gt sz-${t.s}${many ? ' stack' : ''}${tall[t.id] ? ' ' + tall[t.id] : ''}${GSEL === t.id && POP === 'gtile' ? ' sel' : ''}${GPLACE ? (gCan(GPLACE, t) ? ' can' : ' cant') : ''}" data-t="${t.id}" style="${pos(t.x, t.y, t.s)}">${safe(wHtml, w, t.s, ctx)}` +
+    return `<div class="gt sz-${t.s}${many ? ' stack' : ''}${tall[t.id] ? ' ' + tall[t.id] : ''}${GSEL === t.id && POP === 'gtile' ? ' sel' : ''}${GPLACE ? (gCan(GPLACE, t) ? ' can' : ' cant') : ''}" data-t="${t.id}" style="${pos(t.x, t.y, t.s)}">${safe(wHtml, w, t.s, ctx)}${t.ws.some(x => un[x.w]) ? '<i class="gdot" title="unread"></i>' : ''}` +
       (many ? `<button class="gar l" data-act="gprev" data-t="${t.id}" aria-label="previous widget"></button><button class="gar r" data-act="gnext" data-t="${t.id}" aria-label="next widget"></button>` : '') + rz + '</div>'; }).join('');
   return `<div class="wgrid${GEDIT ? ' edit' : ''}" id="wgrid">${cells}${tiles}</div>`;
 }
@@ -1600,7 +1628,7 @@ function weatherSized(s) {
   loadWx();
   if (!WX) return `<div class="card wsm"><div class="ct">weather</div><div class="muted">loading…</div></div>`;
   if (s === 'S') return `<div class="card wsm wxs"><div class="ct">weather</div><svg class="wxart" viewBox="0 0 100 80">${wxArt(WX.k, WX.day)}</svg><div class="big">${WX.t}°</div></div>`;
-  return `<div class="card vcard wxb"><div class="ct">weather</div><svg class="wxart" viewBox="0 0 100 80">${wxArt(WX.k, WX.day)}</svg><div class="huge">${WX.t}°</div><div class="muted">${esc(WXL[WX.k])}</div><div class="muted">${WX.hi}° / ${WX.lo}°</div></div>`;
+  return `<div class="card vcard wxb"><div class="ct">weather</div><svg class="wxart" viewBox="0 0 100 80">${wxArt(WX.k, WX.day)}</svg><div class="big huge">${WX.t}°</div><div class="muted">${esc(WXL[WX.k])}</div><div class="muted">${WX.hi}° / ${WX.lo}°</div></div>`;
 }
 
 // ———— widget settings: the same rows show in settings › widgets and in the edit-mode popup ————
@@ -1783,15 +1811,15 @@ let WX = null, wxAt = 0;
 let LOC = { lat: 35.78, lon: -78.64 }; try { const c = JSON.parse(localStorage.getItem('wheel-loc') || 'null'); if (c && isFinite(c.lat) && isFinite(c.lon)) LOC = c; } catch (e) {}
 const WXL = { clear: 'clear', partly: 'partly cloudy', cloudy: 'cloudy', fog: 'foggy', rain: 'rain', snow: 'snow', storm: 'storms' };
 const wxKind = c => c === 0 ? 'clear' : c < 3 ? 'partly' : c === 3 ? 'cloudy' : c < 50 ? 'fog' : c < 70 ? 'rain' : c < 80 ? 'snow' : c < 85 ? 'rain' : c < 90 ? 'snow' : 'storm';
-function wxArt(k, day) {
-  const SUN = '#FFD60A', CL = '#E5E5EA', CD = '#8E8E93', RAIN = '#64D2FF', FOG = '#AEAEB2';
-  const cloud = (x, y, sc, c) => `<g transform="translate(${x} ${y}) scale(${sc})" fill="${c}"><circle cx="18" cy="26" r="11"/><circle cx="32" cy="18" r="15"/><circle cx="46" cy="27" r="10"/><rect x="18" y="26" width="28" height="11"/></g>`;
-  const sun = (x, y, r) => [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<line x1="${x}" y1="${y - r - 5}" x2="${x}" y2="${y - r - 11}" stroke="${SUN}" stroke-width="3" stroke-linecap="round" transform="rotate(${a} ${x} ${y})"/>`).join('') + `<circle cx="${x}" cy="${y}" r="${r}" fill="${SUN}"/>`;
-  const moon = (x, y, r) => `<mask id="mn"><rect width="100" height="80" fill="#fff"/><circle cx="${x + r * .45}" cy="${y - r * .35}" r="${r * .82}" fill="#000"/></mask><circle cx="${x}" cy="${y}" r="${r}" fill="#F2F2F7" mask="url(#mn)"/>`;
-  const P = [[36, 60], [50, 67], [64, 60]], drop = p => `<line x1="${p[0]}" y1="${p[1]}" x2="${p[0] - 4}" y2="${p[1] + 8}" stroke="${RAIN}" stroke-width="3" stroke-linecap="round"/>`, flake = p => `<circle cx="${p[0] - 2}" cy="${p[1] + 4}" r="2.8" fill="#fff"/>`, big = c => cloud(10.6, 6, 1.25, c);
-  return k === 'clear' ? (day ? sun(50, 40, 17) : moon(50, 40, 22)) : k === 'partly' ? (day ? sun(66, 26, 11) : moon(70, 22, 13)) + cloud(10.6, 26, 1.25, CL) : k === 'cloudy' ? cloud(26, 12, 1, CD) + cloud(10.6, 28, 1.25, CL)
-    : k === 'rain' ? big(CL) + P.map(drop).join('') : k === 'snow' ? big(CL) + P.map(flake).join('') : k === 'storm' ? big(CD) + '<path d="M53 42L42 60H50L46 76L62 54H54Z" fill="' + SUN + '"/>' + drop([30, 58]) + drop([72, 58])
-    : cloud(10.6, 4, 1.25, CL) + [22, 17, 12].map((hw, i) => `<line x1="${50 - hw}" x2="${50 + hw}" y1="${58 + i * 7}" y2="${58 + i * 7}" stroke="${FOG}" stroke-width="4" stroke-linecap="round"/>`).join('');
+function wxArt(k, day) {   // colors come from the theme (--wx-*); motion is CSS, off when the system asks for less
+  const cloud = (x, y, sc, c, d) => `<g class="drift${d ? ' b' : ''}"><g transform="translate(${x} ${y}) scale(${sc})" class="${c}"><circle cx="18" cy="26" r="11"/><circle cx="32" cy="18" r="15"/><circle cx="46" cy="27" r="10"/><rect x="18" y="26" width="28" height="11"/></g></g>`;
+  const sun = (x, y, r) => `<g class="rays" style="transform-origin:${x}px ${y}px">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<line class="wray" x1="${x}" y1="${y - r - 5}" x2="${x}" y2="${y - r - 11}" stroke-width="3" stroke-linecap="round" transform="rotate(${a} ${x} ${y})"/>`).join('')}</g><circle class="wsun" cx="${x}" cy="${y}" r="${r}"/>`;
+  const moon = (x, y, r) => `<mask id="mn"><rect width="100" height="80" fill="#fff"/><circle cx="${x + r * .45}" cy="${y - r * .35}" r="${r * .82}" fill="#000"/></mask><g class="bob"><circle class="wmoon" cx="${x}" cy="${y}" r="${r}" mask="url(#mn)"/></g>`;
+  const P = [[36, 60], [50, 67], [64, 60]], drop = (p, i) => `<g class="drop" style="animation-delay:${-i * .37}s"><line class="wrain" x1="${p[0]}" y1="${p[1]}" x2="${p[0] - 4}" y2="${p[1] + 8}" stroke-width="3" stroke-linecap="round"/></g>`,
+    flake = (p, i) => `<g class="flake" style="animation-delay:${-i * .8}s"><circle class="wsnow" cx="${p[0] - 2}" cy="${p[1] + 4}" r="2.8"/></g>`, big = c => cloud(10.6, 6, 1.25, c);
+  return k === 'clear' ? (day ? sun(50, 40, 17) : moon(50, 40, 22)) : k === 'partly' ? (day ? sun(66, 26, 11) : moon(70, 22, 13)) + cloud(10.6, 26, 1.25, 'wcl') : k === 'cloudy' ? cloud(26, 12, 1, 'wcd', 1) + cloud(10.6, 28, 1.25, 'wcl')
+    : k === 'rain' ? P.map(drop).join('') + big('wcl') : k === 'snow' ? P.map(flake).join('') + big('wcl') : k === 'storm' ? drop([30, 58], 0) + drop([72, 58], 1) + big('wcd') + '<path class="bolt" d="M53 42L42 60H50L46 76L62 54H54Z"/>'
+    : cloud(10.6, 4, 1.25, 'wcl') + [22, 17, 12].map((hw, i) => `<g class="drift${i % 2 ? ' b' : ''}"><line class="wfog" x1="${50 - hw}" x2="${50 + hw}" y1="${58 + i * 7}" y2="${58 + i * 7}" stroke-width="4" stroke-linecap="round"/></g>`).join('');
 }
 function loadWx() {
   if (Date.now() - wxAt < 15 * 60000) return; wxAt = Date.now();
@@ -1840,7 +1868,7 @@ function countdownHtml(w, s) {
   const d = Math.round((target - T) / 864e5);
   const num = isNaN(d) ? '–' : d > 1 ? d + ' days' : d === 1 ? '1 day' : d === 0 ? 'today' : 'done', subH = C.mode === 'exam' ? sub : `<div class="one">${esc(sub)}</div>`;
   if (s === 'S') return `<div class="card wsm cds"><div class="ct">${esc(title)}</div><div class="big">${isNaN(d) ? '–' : d > 0 ? d : d === 0 ? 'today' : 'done'}</div>${d > 0 ? `<div class="muted">${d === 1 ? 'day' : 'days'}</div>` : ''}</div>`;
-  if (s === 'B') return `<div class="card vcard cdb"><div class="ct">${esc(title)}</div><div class="cdbody"><div class="huge">${num}</div><div class="muted cdsub">${subH}</div>${bar}</div></div>`;
+  if (s === 'B') return `<div class="card vcard cdb"><div class="ct">${esc(title)}</div><div class="cdbody"><div class="big huge">${num}</div><div class="muted cdsub">${subH}</div>${bar}</div></div>`;
   return `<div class="card"><div class="ct">${esc(title)}</div><div class="cdbody"><div class="big">${num}</div><div class="muted cdsub">${subH}</div>${bar}</div></div>`;
 }
 function dashGradesHtml() {
@@ -2353,7 +2381,7 @@ function setPaneHtml() {
     if (!MD && !MDLOAD && !MDERR) setTimeout(loadMoodle, 0);
     const d = mdData(), byC = {};
     if (d) d.forums.forEach(f => (byC[f.code] = byC[f.code] || []).push(f));
-    const conn = grp('connection', `<div class="row"><span>last pulled</span><span class="muted">${MD && MD.pulled ? dayLabel(D0(MD.pulled)) + ' ' + fmtT(MD.pulled) : MDERR ? esc(MDERR) : '–'}</span></div>` +
+    const conn = grp('connection', `<div class="row"><span>last pulled</span><span class="muted">${MD && MD.pulled ? dayLabel(D0(MD.pulled)) + ' ' + fmtT(MD.pulled) : MDERR ? esc(MDERR) : '–'}</span></div><div class="row"><span>checks</span><span class="muted">${MD && MD.err ? 'last check failed: ' + esc(MD.err) : 'every hour, 6am to midnight'}</span></div>` +
       (MDPULL ? `<div class="row"><span>pulling</span><span class="muted">${esc(MDPULL)}</span></div>` : `<div class="row"><span>moodle key</span><span class="mdkey"><input class="txt" type="password" id="md-key" data-k="md-key" autocomplete="off" spellcheck="false" aria-label="moodle key"><button class="btn sm tint" data-act="md-pull">pull</button></span></div>`));
     const counts = {}; if (d) d.posts.forEach(p => counts[p.forum] = (counts[p.forum] || 0) + 1);
     const forums = !d ? '<div class="row"><span class="muted">–</span></div>' : Object.keys(byC).sort((a, b) => (mdCourseOk(b) - mdCourseOk(a)) || a.localeCompare(b)).map(code => byC[code].map(f =>
