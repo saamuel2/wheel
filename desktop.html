@@ -104,7 +104,7 @@
   .glance .col { display: grid; grid-template-rows: 1fr 1fr; gap: 20px; }
   .wk { display: flex; align-items: center; justify-content: space-between; }
   .wk .lbl { font-weight: 700; color: var(--sub); }
-  .wheel { position: relative; width: 196px; height: 196px; margin: 8px auto 8px; }
+  .wheel { position: relative; width: min(196px, 100%); aspect-ratio: 1; margin: 8px auto 8px; }
   .wheel svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .wheel .c { pointer-events: none; position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .wpct { font-size: var(--fs-title1); font-weight: 700; letter-spacing: -.5px; line-height: 1; } .wpct.full { font-size: var(--fs-title2); }
@@ -200,6 +200,7 @@
   .mdcs { display: grid; gap: 4px; } .mdc { display: flex; align-items: center; gap: 6px; min-width: 0; border: 0; background: var(--fill, rgba(128,128,128,.08)); padding: 5px 8px; border-radius: var(--r-ctl); color: var(--text); font: inherit; font-size: var(--fs-footnote); text-align: left; cursor: pointer; }
   .mdc .t { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .mdc.unread .t { font-weight: 700; } .mdc .k { color: var(--sub); }
   .wday { display: flex; flex-direction: column; } .wday .ndh { gap: 8px; margin-bottom: 6px; } .wday .ndw { font-size: var(--fs-footnote); text-transform: lowercase; } .wday .ndn { font-size: 30px; font-weight: 700; line-height: 1; color: var(--text); }
+  .nhd { font-size: var(--fs-footnote); color: var(--sub); margin-top: 2px; } .nhd b { color: var(--tint); font-weight: 700; } .nhd span { font-weight: 600; } .nlist .nhd:not(:first-child) { margin-top: 6px; }
   .nlist { display: grid; gap: 7px; align-content: start; min-height: 0; } .ntom { margin-top: 4px; font-size: var(--fs-caption, 11px); font-weight: 700; color: var(--sub); } .nnone { font-size: var(--fs-footnote); }
   .wmed .mdl { margin-top: -2px; } .ndays { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; min-height: 0; } .nday { display: grid; align-content: start; gap: 6px; min-width: 0; }
   .ndh { display: flex; align-items: baseline; gap: 6px; } .ndw { font-weight: 700; color: var(--tint); font-size: var(--fs-footnote); } .ndn { color: var(--sub); font-size: var(--fs-footnote); }
@@ -637,7 +638,7 @@
 <script>
 'use strict';
 const IC = { plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd5.0 (12/7 4:25pm)';
+const BUILD = 'd5.1 (12/7 4:30pm)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -1542,15 +1543,23 @@ function nextSmallHtml(s) {
   return `<div class="card up wsm" data-act="upcoming"><div class="ct">next up</div>` + (!ev ? '<div class="muted">–</div>' : !up.length ? '<div class="muted">nothing on the calendar</div>'
     : up.map(e => `<div class="ev"><div class="n">${dot(e)}${esc(e.n)}</div><div class="w">${evWhen(e, now) || fmtT(e.t)}</div></div>`).join('')) + '</div>';
 }
-function nextDayHtml() {   // big: like the ios calendar widget — the date up top, what's left today, then tomorrow
-  const ev = data.events, now = Date.now(), T = today(), day = new Date(T);
-  const list = d0 => ev ? shownEv().filter(e => (e.e || e.t) > Math.max(now, d0) && e.t < d0 + 864e5).sort((a, b) => (b.a - a.a) || a.t - b.t) : [];
+function nextDayHtml() {   // big: day by day like the ios calendar widget — today mon 7, tomorrow tue 8, wed 9 …
+  const ev = data.events, now = Date.now(), T = today();
+  if (!ev) return `<div class="card up wday" data-act="upcoming"><div class="ct">next up</div><div class="muted">–</div></div>`;
+  const all = shownEv().filter(e => (e.e || e.t) > now).sort((a, b) => a.t - b.t);
   const row = e => `<div class="nev" style="--c:${esc(e.col || '#8E8E93')}"><div class="n">${esc(e.n)}</div><div class="w">${e.a ? 'all day' : e.t <= now ? 'now until ' + fmtT(e.e) : fmtT(e.t) + ' – ' + fmtT(e.e)}</div></div>`;
-  const a = list(T), b = list(T + 864e5), room = 4, na = Math.min(a.length, b.length ? Math.max(room - Math.min(b.length, 2), 1) : room), nb = Math.min(b.length, room - na);
-  return `<div class="card up wday" data-act="upcoming"><div class="ndh"><span class="ndw">${DAYS[day.getDay()]}</span><span class="ndn">${day.getDate()}</span></div>` +
-    (!ev ? '<div class="muted">–</div>' : `<div class="nlist">${a.length ? a.slice(0, na).map(row).join('') : '<div class="muted nnone">nothing left today</div>'}` +
-      (nb ? `<div class="ntom">tomorrow</div>${b.slice(0, nb).map(row).join('')}` : !b.length && a.length < room ? '<div class="ntom">tomorrow</div><div class="muted nnone">nothing</div>' : '') +
-      (a.length + b.length > na + nb ? `<div class="more">+${a.length + b.length - na - nb} more</div>` : '') + '</div>') + '</div>';
+  const head = d0 => { const d = new Date(d0), lbl = d0 === T ? 'today ' : d0 === T + 864e5 ? 'tomorrow ' : ''; return `<div class="nhd">${lbl ? `<b>${lbl.trim()}</b> ` : ''}<span>${DAYS[d.getDay()]} ${d.getDate()}</span></div>`; };
+  let html = '', room = 12, shown = 0;   // a day header takes 1, an event 2
+  const todayList = all.filter(e => D0(Math.max(e.t, T)) === T);
+  html += head(T); room--;
+  if (!todayList.length) { html += '<div class="muted nnone">nothing left today</div>'; room--; }
+  todayList.forEach(e => { if (room >= 2) { html += row(e); room -= 2; shown++; } });
+  for (let d0 = T + 864e5; room >= 3 && d0 < T + 14 * 864e5; d0 += 864e5) {
+    const list = all.filter(e => D0(e.t) === d0); if (!list.length) continue;
+    html += head(d0); room--; list.forEach(e => { if (room >= 2) { html += row(e); room -= 2; shown++; } });
+  }
+  const more = all.filter(e => e.t < T + 14 * 864e5).length - shown;
+  return `<div class="card up wday" data-act="upcoming"><div class="nlist">${html}${more > 0 ? `<div class="more">+${more} more</div>` : ''}</div></div>`;
 }
 function mdBigHtml(k, s) {
   const body = MDERR ? `<div class="muted">${esc(MDERR)}</div>` : !MD ? '<div class="muted">–</div>' : k === 'ann' ? annList() : mdList();
