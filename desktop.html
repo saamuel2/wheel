@@ -166,9 +166,14 @@
   .wgrid { position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(2, 138px); gap: 20px; margin-bottom: 24px; }
   .gt { position: relative; display: flex; min-width: 0; min-height: 0; } .gt > .card { flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
   .gt.sz-S > .card, .gt.sz-M > .card { padding: 12px 16px; } .gt.sz-S > .card .ct, .gt.sz-M > .card .ct { margin-bottom: 6px; }
-  .gar { position: absolute; top: 14px; z-index: 3; width: 18px; height: 22px; display: grid; place-items: center; border: 0; padding: 0; background: none; color: var(--sub); border-radius: 6px; cursor: pointer; opacity: 0; transition: opacity var(--dur-fast) var(--ease); }
-  .gt.sz-S .gar, .gt.sz-M .gar { top: 10px; } .gar.l { left: 1px; } .gar.r { right: 1px; } .gar:hover { color: var(--text); background: var(--fill, rgba(128,128,128,.12)); }
-  .gt.stack:hover .gar { opacity: 1; } @media (hover: none) { .gar { opacity: .7; } }
+  .gar { position: absolute; top: 0; bottom: 0; z-index: 3; width: 18px; display: block; border: 0; padding: 0; background: none; color: var(--sub); cursor: pointer; opacity: 0; transition: opacity var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease); }
+  .gar span { position: absolute; top: 14px; left: 1px; width: 16px; height: 22px; display: grid; place-items: center; } .gt.sz-S .gar span, .gt.sz-M .gar span { top: 10px; }
+  .gar.l { left: 0; border-radius: var(--r-card) 0 0 var(--r-card); } .gar.r { right: 0; border-radius: 0 var(--r-card) var(--r-card) 0; } .gar:hover { color: var(--text); background: color-mix(in srgb, var(--text) 5%, transparent); }
+  .gt.stack:hover .gar { opacity: 1; } @media (hover: none) { .gar { opacity: .7; } } .wgrid.edit .gar { width: 14px; }
+  .grz { position: absolute; z-index: 4; width: 18px; height: 18px; cursor: nwse-resize; touch-action: none; } .grz::after { content: ''; position: absolute; width: 9px; height: 9px; border: 2.5px solid var(--tint); border-radius: 2px; }
+  .grz.tl { top: -5px; left: -5px; } .grz.tl::after { top: 4px; left: 4px; border-right: 0; border-bottom: 0; } .grz.tr { top: -5px; right: -5px; cursor: nesw-resize; } .grz.tr::after { top: 4px; right: 4px; border-left: 0; border-bottom: 0; }
+  .grz.bl { bottom: -5px; left: -5px; cursor: nesw-resize; } .grz.bl::after { bottom: 4px; left: 4px; border-right: 0; border-top: 0; } .grz.br { bottom: -5px; right: -5px; } .grz.br::after { bottom: 4px; right: 4px; border-left: 0; border-top: 0; }
+  .gt.rsz > .card { opacity: .6; } .gt.can > .card { box-shadow: inset 0 0 0 2.5px var(--tint) !important; } .gt.cant > .card { opacity: .45; } .wgrid.edit .gt.can { cursor: copy; }
   .gpen { margin-right: 8px; color: var(--sub); } .gpen.on { color: var(--tint); }
   .wgrid.edit .gt { cursor: grab; touch-action: none; } .wgrid.edit .gt > .card { pointer-events: none; }
   .wgrid.edit .gt > .card { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tint) 35%, transparent); }
@@ -184,6 +189,7 @@
   .gseg button.on { background: var(--tint); color: #fff; } .gseg button:disabled { opacity: .35; cursor: default; }
   .gsrow.cur .link { font-weight: 700; } .gsb { display: inline-flex; gap: 2px; align-items: center; } .grm { justify-content: flex-end; gap: 8px; }
   /* small and medium widget bodies */
+  .wsm .ct { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
   .wsm .big { font-size: var(--fs-title2); font-weight: 700; line-height: 1.1; } .wsm .muted { font-size: var(--fs-footnote); }
   .wsm .ev .n { -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; white-space: normal; overflow: hidden; }
   .wxs { display: grid; justify-items: center; align-content: center; gap: 2px; } .wxs .wxart { width: 64px; height: 50px; }
@@ -193,7 +199,9 @@
   .cmbar i { position: relative; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--c) 22%, transparent); } .cmbar b { position: absolute; inset: 0 auto 0 0; background: var(--c); }
   .mdcs { display: grid; gap: 4px; } .mdc { display: flex; align-items: center; gap: 6px; min-width: 0; border: 0; background: var(--fill, rgba(128,128,128,.08)); padding: 5px 8px; border-radius: var(--r-ctl); color: var(--text); font: inherit; font-size: var(--fs-footnote); text-align: left; cursor: pointer; }
   .mdc .t { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .mdc.unread .t { font-weight: 700; } .mdc .k { color: var(--sub); }
-  .ndays { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; min-height: 0; } .nday { display: grid; align-content: start; gap: 6px; min-width: 0; }
+  .wday { display: flex; flex-direction: column; } .wday .ndh { gap: 8px; margin-bottom: 6px; } .wday .ndw { font-size: var(--fs-footnote); text-transform: lowercase; } .wday .ndn { font-size: 30px; font-weight: 700; line-height: 1; color: var(--text); }
+  .nlist { display: grid; gap: 7px; align-content: start; min-height: 0; } .ntom { margin-top: 4px; font-size: var(--fs-caption, 11px); font-weight: 700; color: var(--sub); } .nnone { font-size: var(--fs-footnote); }
+  .wmed .mdl { margin-top: -2px; } .ndays { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; min-height: 0; } .nday { display: grid; align-content: start; gap: 6px; min-width: 0; }
   .ndh { display: flex; align-items: baseline; gap: 6px; } .ndw { font-weight: 700; color: var(--tint); font-size: var(--fs-footnote); } .ndn { color: var(--sub); font-size: var(--fs-footnote); }
   .nev { padding-left: 8px; box-shadow: inset 2.5px 0 0 var(--c); min-width: 0; } .nev .n { font-size: var(--fs-footnote); font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .nev .w { font-size: var(--fs-caption, 11px); color: var(--sub); }
   .mdall { overflow: visible; margin: 0; padding: 0; }
@@ -628,7 +636,7 @@
 <script>
 'use strict';
 const IC = { plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd5.0 (12/7 draft)';
+const BUILD = 'd5.0 (12/7 draft 2)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -1199,7 +1207,7 @@ function renderDash(v) {
       list.map(a => chipHtml(a)).join('') + '</div>';
   }
   const wn = weekNo(ws);
-  v.innerHTML = `<div class="head"><h1>${esc(greet())}</h1><div class="tools"><button class="iconbtn gpen${GEDIT ? ' on' : ''}" data-act="gedit" aria-label="${GEDIT ? 'done editing widgets' : 'edit widgets'}" title="${GEDIT ? 'done' : 'edit widgets'}">${GEDIT ? TICK : PENCIL}</button>${data.historyOnly ? '' : '<button class="btn tint" data-act="add">add assignment</button>'}</div></div>
+  v.innerHTML = `<div class="head"><h1>${esc(greet())}</h1><div class="tools">${GEDIT ? `<button class="iconbtn gpen${GPLACE ? ' on' : ''}" data-act="gplus" aria-label="add a widget" title="add a widget">${IC.plus}</button>` : ''}<button class="iconbtn gpen${GEDIT ? ' on' : ''}" data-act="gedit" aria-label="${GEDIT ? 'done editing widgets' : 'edit widgets'}" title="${GEDIT ? 'done' : 'edit widgets'}">${GEDIT ? TICK : PENCIL}</button>${data.historyOnly ? '' : '<button class="btn tint" data-act="add">add assignment</button>'}</div></div>
     ${gridHtml({ wk, done, rel })}
     ${late.length ? `<div class="overdue"><div class="weekbar"><span class="t late">${late.length} overdue</span></div><div class="row">${late.map(a => chipHtml(a, true)).join('')}</div></div>` : ''}
     <div class="weekbar"><span class="t">${wn < 1 ? 'before the semester' : 'week ' + wn}</span>${weekOff ? '<button class="btn sm" data-act="wk0">this week</button>' : ''}
@@ -1450,10 +1458,10 @@ function demoMoodle() {
 }
 
 // ———— widget grid: 8 × 2 cells; widgets and stacks placed by hand (edit with the pencil by "add assignment") ————
-// sizes are wide × tall: extra 3×2, big 2×2, medium 2×1, small 1×1
+// sizes are wide × tall: big 2×2, medium 2×1, small 1×1
 const GW = 8, GH = 2;
-const WSZ = { E: [3, 2], B: [2, 2], M: [2, 1], S: [1, 1] }, WSZN = { E: 'extra', B: 'big', M: 'medium', S: 'small' };
-const WDEF = { wheel: ['week wheel', 'B'], next: ['next up', 'EBMS'], ann: ['announcements', 'BM'], moodle: ['moodle', 'BM'], completion: ['completion', 'BM'],
+const WSZ = { B: [2, 2], M: [2, 1], S: [1, 1] }, WSZN = { B: 'big', M: 'medium', S: 'small' };
+const WDEF = { wheel: ['week wheel', 'B'], next: ['next up', 'BMS'], ann: ['announcements', 'BM'], moodle: ['moodle', 'BM'], completion: ['completion', 'BM'],
   budget: ['food budget', 'MS'], weather: ['weather', 'BMS'], countdown: ['countdown', 'BMS'], grades: ['grades', 'B'] };
 const GIU = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>', GID = GIU.replace('M6 15l6-6 6 6', 'M6 9l6 6 6-6');
 const WORDER = ['wheel', 'next', 'ann', 'moodle', 'grades', 'completion', 'countdown', 'weather', 'budget'];
@@ -1468,12 +1476,13 @@ function gridDefault() {   // what the dashboard looked like before the grid, so
     { id: 't4', x: 4, y: 1, s: 'M', ws: [{ w: 'countdown', id: 'cd0' }], at: 0 },
     { id: 't5', x: 6, y: 0, s: 'B', ws: [{ w: 'grades' }], at: 0 }] };
 }
-let GRID = (g => g && g.v === 1 && Array.isArray(g.tiles) ? g : gridDefault())(store.get('desk-grid', null)), GEDIT = false, GSEL = null, GADD = null;
+let GRID = (g => g && g.v === 1 && Array.isArray(g.tiles) ? g : gridDefault())(store.get('desk-grid', null)), GEDIT = false, GSEL = null, GADD = null, GPLACE = null;   // GPLACE: a widget picked from the + button, waiting for a spot
+GRID.tiles.forEach(t => { if (!WSZ[t.s]) t.s = 'B'; });   // the extra size is gone
 const gsave = () => store.set('desk-grid', GRID);
 const gTile = id => GRID.tiles.find(t => t.id === id);
 const gCur = t => t.ws[Math.min(t.at || 0, t.ws.length - 1)];
 const gHas = w => GRID.tiles.some(t => t.ws.some(x => x.w === w));
-const gSizes = t => 'EBMS'.split('').filter(s => t.ws.every(x => WDEF[x.w][1].includes(s)));   // a stack can only be a size every widget in it allows
+const gSizes = t => 'BMS'.split('').filter(s => t.ws.every(x => WDEF[x.w][1].includes(s)));   // a stack can only be a size every widget in it allows
 function gFits(x, y, s, skip) {   // does a tile of size s fit with its top-left at (x, y), ignoring tile `skip`?
   const [w, h] = WSZ[s]; if (x < 0 || y < 0 || x + w > GW || y + h > GH) return false;
   return !GRID.tiles.some(t => { if (t.id === skip) return false; const [tw, th] = WSZ[t.s]; return x < t.x + tw && t.x < x + w && y < t.y + th && t.y < y + h; });
@@ -1500,8 +1509,9 @@ function gridHtml(ctx) {
   let cells = '';
   if (GEDIT) for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (gFits(x, y, 'S')) cells += `<button class="gcell" style="${pos(x, y, 'S')}" data-act="gadd" data-x="${x}" data-y="${y}" aria-label="add a widget">${IC.plus}</button>`;
   const tiles = GRID.tiles.map(t => { const w = gCur(t), many = t.ws.length > 1;
-    return `<div class="gt sz-${t.s}${many ? ' stack' : ''}${GSEL === t.id && POP === 'gtile' ? ' sel' : ''}" data-t="${t.id}" style="${pos(t.x, t.y, t.s)}">${safe(wHtml, w, t.s, ctx)}` +
-      (many ? `<button class="gar l" data-act="gprev" data-t="${t.id}" aria-label="previous widget">${IC.l}</button><button class="gar r" data-act="gnext" data-t="${t.id}" aria-label="next widget">${IC.r}</button>` : '') + '</div>'; }).join('');
+    const rz = GEDIT && !GPLACE && gSizes(t).length > 1 ? ['tl', 'tr', 'bl', 'br'].map(c => `<i class="grz ${c}" data-c="${c}"></i>`).join('') : '';
+    return `<div class="gt sz-${t.s}${many ? ' stack' : ''}${GSEL === t.id && POP === 'gtile' ? ' sel' : ''}${GPLACE ? (gCan(GPLACE, t) ? ' can' : ' cant') : ''}" data-t="${t.id}" style="${pos(t.x, t.y, t.s)}">${safe(wHtml, w, t.s, ctx)}` +
+      (many ? `<button class="gar l" data-act="gprev" data-t="${t.id}" aria-label="previous widget"><span>${IC.l}</span></button><button class="gar r" data-act="gnext" data-t="${t.id}" aria-label="next widget"><span>${IC.r}</span></button>` : '') + rz + '</div>'; }).join('');
   return `<div class="wgrid${GEDIT ? ' edit' : ''}" id="wgrid">${cells}${tiles}</div>`;
 }
 
@@ -1510,9 +1520,9 @@ function wHtml(w, s, ctx) {
   const k = w.w;
   if (k === 'wheel') return wheelCard(ctx);
   if (k === 'grades') return dashGradesHtml();
-  if (k === 'next') return s === 'E' ? nextDayHtml() : s === 'B' ? nextUpHtml('') : nextSmallHtml(s);
-  if (k === 'ann' || k === 'moodle') return s === 'B' ? mdBigHtml(k) : mdMedHtml(k);
-  if (k === 'completion') return s === 'B' ? completionHtml('') : completionMed();
+  if (k === 'next') return s === 'B' ? nextDayHtml() : s === 'M' ? nextUpHtml('', 2) : nextSmallHtml(s);
+  if (k === 'ann' || k === 'moodle') return mdBigHtml(k, s);
+  if (k === 'completion') return completionHtml('');
   if (k === 'budget') return s === 'S' ? budgetSmall() : budgetHtml('');
   if (k === 'weather') return weatherSized(s);
   if (k === 'countdown') return countdownHtml(w, s);
@@ -1531,21 +1541,20 @@ function nextSmallHtml(s) {
   return `<div class="card up wsm" data-act="upcoming"><div class="ct">next up</div>` + (!ev ? '<div class="muted">–</div>' : !up.length ? '<div class="muted">nothing on the calendar</div>'
     : up.map(e => `<div class="ev"><div class="n">${dot(e)}${esc(e.n)}</div><div class="w">${evWhen(e, now) || fmtT(e.t)}</div></div>`).join('')) + '</div>';
 }
-function nextDayHtml() {   // today and tomorrow side by side, like the ios calendar's up next
-  const ev = data.events, now = Date.now(), T = today();
-  const col = (d0, label) => {
-    const list = ev ? shownEv().filter(e => (e.e || e.t) > Math.max(now, d0) && e.t < d0 + 864e5).sort((a, b) => (b.a - a.a) || a.t - b.t) : [];
-    const day = new Date(d0);
-    return `<div class="nday"><div class="ndh"><span class="ndw">${label}</span><span class="ndn">${DAYS[day.getDay()]} ${day.getDate()}</span></div>` +
-      (!ev ? '<div class="muted">–</div>' : list.length ? list.slice(0, 5).map(e => `<div class="nev" style="--c:${esc(e.col || '#8E8E93')}"><div class="n">${esc(e.n)}</div><div class="w">${e.a ? 'all day' : e.t <= now ? 'now until ' + fmtT(e.e) : fmtT(e.t) + ' – ' + fmtT(e.e)}</div></div>`).join('') + (list.length > 5 ? `<div class="more">+${list.length - 5} more</div>` : '')
-        : '<div class="muted">nothing</div>') + '</div>';
-  };
-  return `<div class="card up wex" data-act="upcoming"><div class="ct">next up</div><div class="ndays">${col(T, 'today')}${col(T + 864e5, 'tomorrow')}</div></div>`;
+function nextDayHtml() {   // big: like the ios calendar widget — the date up top, what's left today, then tomorrow
+  const ev = data.events, now = Date.now(), T = today(), day = new Date(T);
+  const list = d0 => ev ? shownEv().filter(e => (e.e || e.t) > Math.max(now, d0) && e.t < d0 + 864e5).sort((a, b) => (b.a - a.a) || a.t - b.t) : [];
+  const row = e => `<div class="nev" style="--c:${esc(e.col || '#8E8E93')}"><div class="n">${esc(e.n)}</div><div class="w">${e.a ? 'all day' : e.t <= now ? 'now until ' + fmtT(e.e) : fmtT(e.t) + ' – ' + fmtT(e.e)}</div></div>`;
+  const a = list(T), b = list(T + 864e5), room = 4, na = Math.min(a.length, b.length ? Math.max(room - Math.min(b.length, 2), 1) : room), nb = Math.min(b.length, room - na);
+  return `<div class="card up wday" data-act="upcoming"><div class="ndh"><span class="ndw">${DAYS[day.getDay()]}</span><span class="ndn">${day.getDate()}</span></div>` +
+    (!ev ? '<div class="muted">–</div>' : `<div class="nlist">${a.length ? a.slice(0, na).map(row).join('') : '<div class="muted nnone">nothing left today</div>'}` +
+      (nb ? `<div class="ntom">tomorrow</div>${b.slice(0, nb).map(row).join('')}` : !b.length && a.length < room ? '<div class="ntom">tomorrow</div><div class="muted nnone">nothing</div>' : '') +
+      (a.length + b.length > na + nb ? `<div class="more">+${a.length + b.length - na - nb} more</div>` : '') + '</div>') + '</div>';
 }
-function mdBigHtml(k) {
+function mdBigHtml(k, s) {
   const body = MDERR ? `<div class="muted">${esc(MDERR)}</div>` : !MD ? '<div class="muted">–</div>' : k === 'ann' ? annList() : mdList();
   const n = !MD ? 0 : k === 'ann' ? annPosts().filter(p => !mdSt('p:' + p.id).r).length : mdQueue().filter(q => !q.st.r).length;
-  return `<div class="card mdw"><div class="ct">${k === 'ann' ? 'announcements' : 'moodle'}${n ? `<span class="mdn">${n} new</span>` : ''}</div><div class="mdl">${body}</div></div>`;
+  return `<div class="card mdw${s === 'M' ? ' wmed' : ''}"><div class="ct">${k === 'ann' ? 'announcements' : 'moodle'}${n ? `<span class="mdn">${n} new</span>` : ''}</div><div class="mdl">${body}</div></div>`;
 }
 function mdMedHtml(k) {   // medium: the newest two, one line each; tap for the full thing
   const n = !MD ? 0 : k === 'ann' ? annPosts().filter(p => !mdSt('p:' + p.id).r).length : mdQueue().filter(q => !q.st.r).length;
@@ -1615,6 +1624,16 @@ function gTileBody() {
   return seg + stack + (set ? `<div class="sgl">${esc(wSetLabel[w.w] || 'settings')}</div>${set}` : '') +
     `<div class="row grm">${t.ws.length > 1 ? `<button class="btn sm danger" data-act="grm" data-all="0">remove ${esc(wName(w))}</button><button class="btn sm danger" data-act="grm" data-all="1">remove stack</button>` : `<button class="btn sm danger" data-act="grm" data-all="1">remove</button>`}</div>`;
 }
+const gCan = (k, t) => WDEF[k][1].includes(t.s) && !t.ws.some(z => z.w === 'wheel') && k !== 'wheel' && (k === 'countdown' || !t.ws.some(z => z.w === k));   // can widget k join stack t?
+function gPlusBody() {
+  const ks = WORDER.filter(k => k === 'countdown' || !gHas(k));
+  return ks.length ? ks.map(k => `<button class="row prow" data-act="gpick" data-w="${k}"><span>${esc(WDEF[k][0])}</span><span class="muted">${WDEF[k][1].split('').map(s => WSZN[s]).join(', ')}</span></button>`).join('') : '<div class="row"><span class="muted">every widget is out</span></div>';
+}
+function gPlace(t) {   // drop the picked widget onto a stack
+  const k = GPLACE; if (!k || !gCan(k, t)) return false;
+  const w = { w: k }; if (k === 'countdown') w.id = GRID.tiles.some(x => x.ws.some(z => z.id === 'cd0')) ? 'cd' + Date.now().toString(36) : 'cd0';
+  t.ws.push(w); t.at = t.ws.length - 1; GPLACE = null; gsave(); renderAll(); toast('added to the stack'); return true;
+}
 function gAddBody() {
   const { x, y } = GADD || {}; if (x == null) return '';
   const rows = WORDER.filter(k => k === 'countdown' || !gHas(k)).map(k => {
@@ -1624,16 +1643,20 @@ function gAddBody() {
   return rows || '<div class="row"><span class="muted">nothing fits here</span></div>';
 }
 function gPut(k, s) {   // a new tile at the add spot
-  const { x, y } = GADD; if (!gFits(x, y, s)) return;
+  const { x, y } = GADD; if (!gFits(x, y, s)) return; GPLACE = null;
   const w = { w: k }; if (k === 'countdown') w.id = GRID.tiles.some(t => t.ws.some(z => z.id === 'cd0')) ? 'cd' + Date.now().toString(36) : 'cd0';
   GRID.tiles.push({ id: gNewId(), x, y, s, ws: [w], at: 0 }); gsave(); GADD = null; closePop();
 }
 function gAct(act, t) {   // edit-mode buttons; true when handled
   const T = gTile(GSEL);
   switch (act) {
-    case 'gedit': GEDIT = !GEDIT; if (!GEDIT && POP && POP.startsWith('g')) closePop(); else renderAll(); return true;
+    case 'gedit': GEDIT = !GEDIT; GPLACE = null; if (!GEDIT && POP && POP.startsWith('g')) closePop(); else renderAll(); return true;
     case 'gprev': case 'gnext': { const x = gTile(t.dataset.t); if (!x) return true; x.at = ((x.at || 0) + (act === 'gnext' ? 1 : -1) + x.ws.length) % x.ws.length; gsave(); renderAll(); return true; }
-    case 'gadd': GADD = { x: +t.dataset.x, y: +t.dataset.y }; openPop('gadd', t); return true;
+    case 'gadd': GADD = { x: +t.dataset.x, y: +t.dataset.y };
+      if (GPLACE) { const ok = WDEF[GPLACE][1].split('').filter(s => gFits(GADD.x, GADD.y, s)); if (ok.length) { const k = GPLACE; GPLACE = null; gPut(k, ok[0]); } else toast('it doesn’t fit there'); return true; }
+      openPop('gadd', t); return true;
+    case 'gplus': if (GPLACE) { GPLACE = null; renderAll(); return true; } openPop('gplus', t); return true;
+    case 'gpick': GPLACE = t.dataset.w; closePop(); toast('tap a stack or an empty spot for it'); return true;
     case 'gput': gPut(t.dataset.w, t.dataset.s); return true;
     case 'gsize': if (T && gFits(T.x, T.y, t.dataset.s, T.id) && gSizes(T).includes(t.dataset.s)) { T.s = t.dataset.s; gsave(); renderAll(); renderPop(); } return true;
     case 'gshow': if (T) { T.at = +t.dataset.i; gsave(); renderAll(); renderPop(); } return true;
@@ -1657,14 +1680,25 @@ function gAct(act, t) {   // edit-mode buttons; true when handled
   const clear = () => { document.querySelectorAll('.gt.stackhit').forEach(n => n.classList.remove('stackhit')); const o = $('gdrop'); if (o) o.remove(); };
   document.addEventListener('pointerdown', e => {
     if (!GEDIT || e.button) return; const el = e.target.closest && e.target.closest('.wgrid.edit .gt'); if (!el || e.target.closest('.gar')) return;
-    const r = el.getBoundingClientRect(); d = { el, id: el.dataset.t, x0: e.clientX, y0: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, moved: false, drop: null };
+    const r = el.getBoundingClientRect(), rz = e.target.closest('.grz'); d = { el, id: el.dataset.t, x0: e.clientX, y0: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, moved: false, drop: null, rz: rz ? rz.dataset.c : null };
+    if (rz) e.preventDefault();
   });
   document.addEventListener('pointermove', e => {
     if (!d) return; const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
     if (!d.moved && Math.hypot(dx, dy) < 6) return;
-    if (!d.moved) { d.moved = true; d.el.classList.add('drag'); if (POP) closePop(); }
-    d.el.style.transform = `translate(${dx}px, ${dy}px)`; clear();
+    if (!d.moved) { d.moved = true; if (!d.rz) d.el.classList.add('drag'); else d.el.classList.add('rsz'); if (POP) closePop(); }
     const t = gTile(d.id), g = $('wgrid'); if (!t || !g) return;
+    if (d.rz) {   // resize from a corner: the opposite corner stays put; snap to the nearest size this stack allows
+      clear(); const r = g.getBoundingClientRect(), gap = parseFloat(getComputedStyle(g).columnGap) || 20, cw = (r.width - gap * (GW - 1)) / GW, ch = (r.height - gap * (GH - 1)) / GH;
+      const px = Math.floor((e.clientX - r.left + gap / 2) / (cw + gap)), py = Math.floor((e.clientY - r.top + gap / 2) / (ch + gap)), [tw, th] = WSZ[t.s];
+      const L = d.rz[1] === 'l', U = d.rz[0] === 't', ax = L ? t.x + tw - 1 : t.x, ay = U ? t.y + th - 1 : t.y, dw = Math.abs(px - ax) + 1, dh = Math.abs(py - ay) + 1;
+      let best = null; gSizes(t).forEach(s => { const [w, h] = WSZ[s], x = L ? ax - w + 1 : ax, y = U ? ay - h + 1 : ay; if (!gFits(x, y, s, t.id)) return;
+        const sc = Math.abs(w - dw) + Math.abs(h - dh); if (!best || sc < best.sc) best = { s, x, y, sc }; });
+      d.drop = best ? { size: best.s, x: best.x, y: best.y } : null;
+      if (best) { const [w, h] = WSZ[best.s], m = document.createElement('div'); m.id = 'gdrop'; m.className = 'gdrop'; m.style.cssText = `grid-column:${best.x + 1} / span ${w};grid-row:${best.y + 1} / span ${h}`; g.appendChild(m); }
+      return;
+    }
+    d.el.style.transform = `translate(${dx}px, ${dy}px)`; clear();
     const under = document.elementFromPoint(e.clientX, e.clientY), ot = under && under.closest('.gt'), o = ot && ot.dataset.t !== d.id ? gTile(ot.dataset.t) : null;
     const wheel = x => x.ws.some(z => z.w === 'wheel');
     if (o && o.s === t.s && !wheel(o) && !wheel(t)) { ot.classList.add('stackhit'); d.drop = { stack: o.id }; return; }
@@ -1673,20 +1707,20 @@ function gAct(act, t) {   // edit-mode buttons; true when handled
     else d.drop = null;
   });
   const end = () => {
-    if (!d) return; const x = d; d = null; clear(); x.el.classList.remove('drag'); x.el.style.transform = '';
+    if (!d) return; const x = d; d = null; clear(); x.el.classList.remove('drag', 'rsz'); x.el.style.transform = '';
     const t = gTile(x.id); if (!t) return;
-    if (!x.moved) { GSEL = t.id; openPop('gtile', x.el); renderAll(); return; }
+    if (!x.moved) { if (GPLACE) { if (!gPlace(t)) toast('it can’t go in that stack'); return; } GSEL = t.id; openPop('gtile', x.el); renderAll(); return; }
     HOLDT = Date.now();   // the click that ends a drag doesn't count
     if (x.drop && x.drop.stack) { const o = gTile(x.drop.stack); o.ws = o.ws.concat(t.ws); o.at = o.ws.length - t.ws.length + (t.at || 0); GRID.tiles = GRID.tiles.filter(z => z !== t); }
-    else if (x.drop) { t.x = x.drop.x; t.y = x.drop.y; }
+    else if (x.drop) { t.x = x.drop.x; t.y = x.drop.y; if (x.drop.size) t.s = x.drop.size; }
     gsave(); renderAll();
   };
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
 })();
 
-function nextUpHtml(pen) {
+function nextUpHtml(pen, max) {
   const ev = data.events, now = Date.now(), all = ev ? shownEv().filter(e => (e.e || e.t) > now) : [];
-  const up = all.filter(e => !e.a).slice(0, 4);
+  const up = all.filter(e => !e.a).slice(0, max || 4);
   const dot = e => e.col ? `<i class="cdot" style="background:${esc(e.col)}" title="${esc(calName(e.cal))}"></i>` : '';
   const multi = calList().length > 1;
   return `<div class="card up" data-act="upcoming"><div class="ct">next up${pen || ''}</div>` + (!ev ? '<div class="muted">–</div>' : up.length ? up.map(e => `<div class="ev"><div class="n">${dot(e)}${esc(e.n)}</div><div class="w">${e.t <= now ? 'now until ' + fmtT(e.e) : (D0(e.t) === today() ? 'today' : dayLabel(e.t)) + ', ' + fmtT(e.t)}${e.cal && multi ? '<span class="gp"></span><span class="gp">' + esc(calName(e.cal)) + '</span>' : ''}</div></div>`).join('') : '<div class="muted">nothing on the calendar</div>') +
@@ -2593,6 +2627,7 @@ function popBody(k) {
   if (k === 'new') return newsHtml();
   if (k === 'gtile') return gTileBody();
   if (k === 'gadd') return gAddBody();
+  if (k === 'gplus') return gPlusBody();
   const opt = (val, l) => `<option value="${val}"${CD.mode === val ? ' selected' : ''}>${l}</option>`;
   return k === 'greet' ? `<div class="row"><span>randomize</span><label class="sw"><input type="checkbox" data-gr="rand"${GR.rand ? ' checked' : ''}><i></i></label></div>
       <div class="row"><span>name</span><input class="txt" data-gr="name" maxlength="20" autocomplete="off" value="${esc(GR.name)}"></div>`
@@ -2665,7 +2700,7 @@ function asgBody() {
 }
 function renderPop() {
   const box = $('pop'); if (!box || !POP) return; box.classList.toggle('asg', POP === 'asg'); box.classList.toggle('paste', POP === 'paste'); const body = popBody(POP);
-  box.innerHTML = `<div class="pophd"><span>${(POP === 'asg' ? (a => a ? `<b style="color:${ink(colorFor(a.c))}">${esc(spaceCode(a.c))}</b>` : '')(asgCur()) : ({ greet: 'greeting', cal: 'calendars', cd: 'countdown', var: 'variable', new: 'what’s new', paste: 'paste', gadd: 'add a widget', gtile: (t => t ? esc(wName(gCur(t))) : '')(gTile(GSEL)) })[POP])}</span>${POP === 'asg' ? '' : '<button class="link" data-act="popdone">done</button>'}</div><div class="set popset">${body}</div>`;
+  box.innerHTML = `<div class="pophd"><span>${(POP === 'asg' ? (a => a ? `<b style="color:${ink(colorFor(a.c))}">${esc(spaceCode(a.c))}</b>` : '')(asgCur()) : ({ greet: 'greeting', cal: 'calendars', cd: 'countdown', var: 'variable', new: 'what’s new', paste: 'paste', gadd: 'add a widget', gplus: 'add a widget', gtile: (t => t ? esc(wName(gCur(t))) : '')(gTile(GSEL)) })[POP])}</span>${POP === 'asg' ? '' : '<button class="link" data-act="popdone">done</button>'}</div><div class="set popset">${body}</div>`;
 }
 // ===================== events =====================
 function mdAdd(it) {   // the add-assignment row, filled in from moodle; the type is left for Sam
