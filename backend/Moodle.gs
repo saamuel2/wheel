@@ -50,6 +50,19 @@ function moodleState_(b) {
   return { ok: true };
 }
 
+// many choices at once: { items: [{ key, value }] } (used for marking a batch read)
+function moodleStates_(b) {
+  var items = b.items; if (!Array.isArray(items) || !items.length || items.length > 2000) return { ok: false, error: 'bad items' };
+  var sh = moodleTab_(homeSS_(), MOODLE_STATE_TAB_, ['key', 'value', 'updated']), last = sh.getLastRow(), at = {};
+  var keys = last > 1 ? sh.getRange(2, 1, last - 1, 1).getDisplayValues() : [];
+  keys.forEach(function (k, i) { if (k[0]) at[k[0]] = i + 2; });
+  var now = new Date().toISOString(), add = [];
+  items.forEach(function (it) { var key = String(it.key || ''); if (!key || key.length > 120 || it.value == null) return; var v = JSON.stringify(it.value); if (v.length > 40000) return;
+    if (at[key]) sh.getRange(at[key], 1, 1, 3).setNumberFormat('@').setValues([[key, v, now]]); else add.push([key, v, now]); });
+  if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, 3).setNumberFormat('@').setValues(add);
+  return { ok: true, n: items.length };
+}
+
 function readMoodle_() {
   var ss = homeSS_(), res = { pulled: Number(PropertiesService.getScriptProperties().getProperty('MOODLE_PULLED')) || 0, rows: [], state: {} };
   var sh = ss.getSheetByName(MOODLE_TAB_);

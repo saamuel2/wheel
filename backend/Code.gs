@@ -185,6 +185,7 @@ function write_(parse) {
     // moodle lives on the home sheet too
     if (b.action === 'moodle_save') return out_(moodleSave_(b));
     if (b.action === 'moodle_state') return out_(moodleState_(b));
+    if (b.action === 'moodle_states') return out_(moodleStates_(b));
     if (b.action === 'moodle_key') return out_(moodleKey_(b));
     var tk = pickTerm_(b.term).term;
     if (tk.id && !tk.sheet) return out_({ ok: false, error: 'this semester has no sheet' });
