@@ -205,6 +205,7 @@
   .ndh { display: flex; align-items: baseline; gap: 6px; } .ndw { font-weight: 700; color: var(--tint); font-size: var(--fs-footnote); } .ndn { color: var(--sub); font-size: var(--fs-footnote); }
   .nev { padding-left: 8px; box-shadow: inset 2.5px 0 0 var(--c); min-width: 0; } .nev .n { font-size: var(--fs-footnote); font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .nev .w { font-size: var(--fs-caption, 11px); color: var(--sub); }
   .mdall { overflow: visible; margin: 0; padding: 0; }
+  .mdlk { gap: 10px; } .mdlkt { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; min-width: 0; } .mdlkt .muted { font-size: var(--fs-footnote); } .mdlkb { display: flex; gap: 4px; flex: none; }
   .mdi { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 6px; padding: 8px 8px 8px 10px; border-radius: var(--r-ctl); background: var(--card2); }
   .mdi .mh { grid-column: 1; display: flex; gap: 8px; align-items: center; font-size: var(--fs-caption); color: var(--sub); min-width: 0; white-space: nowrap; overflow: hidden; }
   .mc { color: var(--ci, var(--text)); font-weight: 700; } .mdi .mt { grid-column: 1; font-size: var(--fs-footnote); font-weight: 500; line-height: 1.3; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -636,7 +637,7 @@
 <script>
 'use strict';
 const IC = { plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd5.0 (12/7 draft 2)';
+const BUILD = 'd5.0 (12/7 4:25pm)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -1511,7 +1512,7 @@ function gridHtml(ctx) {
   const tiles = GRID.tiles.map(t => { const w = gCur(t), many = t.ws.length > 1;
     const rz = GEDIT && !GPLACE && gSizes(t).length > 1 ? ['tl', 'tr', 'bl', 'br'].map(c => `<i class="grz ${c}" data-c="${c}"></i>`).join('') : '';
     return `<div class="gt sz-${t.s}${many ? ' stack' : ''}${GSEL === t.id && POP === 'gtile' ? ' sel' : ''}${GPLACE ? (gCan(GPLACE, t) ? ' can' : ' cant') : ''}" data-t="${t.id}" style="${pos(t.x, t.y, t.s)}">${safe(wHtml, w, t.s, ctx)}` +
-      (many ? `<button class="gar l" data-act="gprev" data-t="${t.id}" aria-label="previous widget"><span>${IC.l}</span></button><button class="gar r" data-act="gnext" data-t="${t.id}" aria-label="next widget"><span>${IC.r}</span></button>` : '') + rz + '</div>'; }).join('');
+      (many ? `<button class="gar l" data-act="gprev" data-t="${t.id}" aria-label="previous widget"></button><button class="gar r" data-act="gnext" data-t="${t.id}" aria-label="next widget"></button>` : '') + rz + '</div>'; }).join('');
   return `<div class="wgrid${GEDIT ? ' edit' : ''}" id="wgrid">${cells}${tiles}</div>`;
 }
 
@@ -1604,13 +1605,12 @@ function wSettings(w) {   // '' when a widget has nothing to set
   const k = w.w;
   if (k === 'countdown') return cdRows(w);
   if (k === 'next') return calList().length > 1 ? popBody('cal') : '';
-  if (k === 'ann') { if (!MD && !MDLOAD && !MDERR) setTimeout(loadMoodle, 0); return mdForumRows(); }
-  if (k === 'moodle') { if (!MD && !MDLOAD && !MDERR) setTimeout(loadMoodle, 0); return mdArchRows(); }
+  if (k === 'ann' || k === 'moodle') return `<div class="row"><span>${k === 'ann' ? 'forums' : 'links and archive'}</span><button class="btn sm" data-act="go-mdset">settings › moodle</button></div>`;
   if (k === 'grades') return `<div class="row"><span>show grades</span><label class="sw"><input type="checkbox" data-gs="1"${showGrades ? ' checked' : ''}><i></i></label></div>`;
   if (k === 'weather') return `<div class="row"><span>location</span><span class="muted">${LOC.lat.toFixed(2)}, ${LOC.lon.toFixed(2)}</span></div><div class="row"><span>use where i am</span><button class="btn sm" data-act="wx-here">update</button></div>`;
   return '';
 }
-const wSetLabel = { countdown: '', next: 'calendars', ann: 'forums', moodle: 'archived', grades: '', weather: '' };
+const wSetLabel = { countdown: '', next: 'calendars', ann: 'settings', moodle: 'settings', grades: '', weather: '' };
 
 // ———— the edit-mode popups: a widget's own popup, and the add picker for an empty cell ————
 function gTileBody() {
@@ -2328,7 +2328,7 @@ function setPaneHtml() {
     const cds = []; GRID.tiles.forEach(t => t.ws.forEach(w => { if (w.w === 'countdown') cds.push(w); })); if (!cds.length) cds.push({ w: 'countdown', id: 'cd0' });
     const lay = `<div class="row"><span>arrange widgets</span><button class="btn sm" data-act="gedit-go">edit</button></div><div class="row"><span>start over</span><button class="btn sm" data-act="greset">reset layout</button></div>`;
     const gs = [grp('greeting', popBody('greet')), grp('layout', lay)].concat(cds.map(w => grp(cds.length > 1 ? 'countdown · ' + esc(cdTitle(cdCfg(w))) : 'countdown', cdRows(w))),
-      cl.length > 1 ? [grp('next up · calendars', popBody('cal'))] : [], [grp('weather', wSettings({ w: 'weather' })), grp('grades', wSettings({ w: 'grades' })), grp('announcements · forums', wSettings({ w: 'ann' })), grp('moodle · archived', wSettings({ w: 'moodle' }))]);
+      cl.length > 1 ? [grp('next up · calendars', popBody('cal'))] : [], [grp('weather', wSettings({ w: 'weather' })), grp('grades', wSettings({ w: 'grades' }))]);
     h = ''; for (let i = 0; i < gs.length; i += 2) h += rw('1fr 1fr', gs[i], gs[i + 1] || '');
   } else if (SSEC === 'moodle') {
     if (!MD && !MDLOAD && !MDERR) setTimeout(loadMoodle, 0);
@@ -2340,7 +2340,10 @@ function setPaneHtml() {
     const forums = !d ? '<div class="row"><span class="muted">–</span></div>' : Object.keys(byC).sort((a, b) => (mdCourseOk(b) - mdCourseOk(a)) || a.localeCompare(b)).map(code => byC[code].map(f =>
       `<div class="row"><span>${mdCode(code)} ${esc(f.title)} <span class="muted">${counts[f.id] || 0}</span></span><label class="sw"><input type="checkbox" data-mdf="${esc(f.id)}"${forumOn(f) ? ' checked' : ''}><i></i></label></div>`).join('')).join('');
     const arch = !d ? [] : d.items.filter(it => mdSt('i:' + it.key).arch);
-    h = conn + rw('1fr 1fr', grp('forums in announcements', forums), grp('archived', arch.length ? arch.map(it => `<div class="row"><span>${mdCode(it.code)} ${esc(it.title)}</span><button class="btn sm" data-act="md-unarch" data-key="${esc(it.key)}">restore</button></div>`).join('') : '<div class="row"><span class="muted">–</span></div>'));
+    const linked = !d ? [] : d.items.filter(it => mdSt('i:' + it.key).link && !mdSt('i:' + it.key).arch).sort((a, b) => a.code.localeCompare(b.code) || a.title.localeCompare(b.title));
+    const lrows = linked.length ? linked.map(it => { const l = mdSt('i:' + it.key).link, row = findRow(l);
+      return `<div class="row mdlk"><span class="mdlkt">${mdCode(it.code)} <span>${esc(it.title)}</span><span class="muted">→ ${row ? esc(row.n) : esc(l.n) + ' (row not found)'}</span></span><span class="mdlkb"><button class="btn sm" data-act="md-repick" data-key="${esc(it.key)}">change</button><button class="btn sm" data-act="md-unlink" data-key="${esc(it.key)}">unlink</button><button class="btn sm" data-act="md-arch2" data-key="${esc(it.key)}">archive</button></span></div>`; }).join('') : '<div class="row"><span class="muted">–</span></div>';
+    h = conn + grp('linked assignments <span class="muted">' + linked.length + '</span>', lrows) + rw('1fr 1fr', grp('forums in announcements', forums), grp('archived', arch.length ? arch.map(it => `<div class="row"><span>${mdCode(it.code)} ${esc(it.title)}</span><button class="btn sm" data-act="md-unarch" data-key="${esc(it.key)}">restore</button></div>`).join('') : '<div class="row"><span class="muted">–</span></div>'));
   } else if (SSEC === 'courses') {
     if (NEWC) return newCourseHtml();
     h = data && data.setup ? `<div class="scards sc-${CSTYLE}">${data.setup.map(x => { const col = colorFor(x.code), cats = (x.cats || []).filter(c => !/^extra/i.test(String(c.combine || ''))), cr = x.cfg && x.cfg.credits !== '' ? x.cfg.credits : '';
@@ -2737,6 +2740,10 @@ document.addEventListener('click', e => {
     case 'eye': showGrades = !showGrades; return renderAll();
     case 'cdedit': cdEdit = !cdEdit; return renderAll();
     case 'gedit-go': GEDIT = true; return go('dash');
+    case 'go-mdset': closePop(); GEDIT = false; SSEC = 'moodle'; store.set('desk-setsec', SSEC); return go('settings');
+    case 'md-repick': MDQ = ''; return mdPicker(t.dataset.key);
+    case 'md-unlink': { const id = 'i:' + t.dataset.key, old = mdSt(id); mdSet(id, Object.assign({}, old, { link: null })); toast('unlinked', () => mdSet(id, old)); return; }
+    case 'md-arch2': { const id = 'i:' + t.dataset.key, old = mdSt(id); mdSet(id, Object.assign({}, old, { arch: 1 })); toast('archived', () => mdSet(id, old)); return; }
     case 'md-all': return mdDrawer('all');
     case 'gpa': showGpa = !showGpa; return renderAll();
     case 'course': if (VIEW === 'dash' && !showGrades) { showGrades = true; return renderAll(); } return openCourse(t.dataset.code);
