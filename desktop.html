@@ -160,7 +160,7 @@
   .chip[data-act=asg]:hover { --cb: color-mix(in srgb, var(--c) 10%, var(--card2)); }
   /* moodle: the announcements and moodle widgets, the drawer and the settings key field */
   .card.mdw { display: flex; flex-direction: column; } .card.mdw .ct { flex: none; } .mdn { margin-left: 8px; font-size: var(--fs-caption); font-weight: 600; color: var(--tint); }
-  .mdl { flex: 1; min-height: 0; overflow: auto; display: grid; align-content: start; gap: 6px; margin: 0 -6px; padding: 0 6px 4px; scrollbar-width: thin; }
+  .mdl { flex: 1; min-height: 0; overflow: auto; display: grid; align-content: start; gap: 6px; margin: 0 -6px; padding: 0 6px 4px; scrollbar-width: none; } .mdl::-webkit-scrollbar { display: none; }
   .mdi { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 6px; padding: 8px 8px 8px 10px; border-radius: var(--r-ctl); background: var(--card2); }
   .mdi .mh { grid-column: 1; display: flex; gap: 8px; align-items: center; font-size: var(--fs-caption); color: var(--sub); min-width: 0; white-space: nowrap; overflow: hidden; }
   .mc { color: var(--ci, var(--text)); font-weight: 700; } .mdi .mt { grid-column: 1; font-size: var(--fs-footnote); font-weight: 500; line-height: 1.3; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -592,7 +592,7 @@
 <script>
 'use strict';
 const IC = { plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd4.7 (12/7 3:40pm)';
+const BUILD = 'd4.8 (12/7 3:50pm)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -1259,15 +1259,17 @@ const forumOn = f => { const s = mdSt('f:' + f.id); return s.on != null ? !!s.on
 // ———— linking: the best guess at which tracker row a moodle item is ————
 const mdWords = s => String(s || '').toLowerCase().replace(/&amp;/g, '&').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(w => w && !['the', 'a', 'an', 'of', 'and', 'for', 'to', 'in', 'on'].includes(w) && !/^\d+$/.test(w));   // numbers are compared on their own (below)
 const mdNums = s => (String(s || '').match(/\d+/g) || []).map(Number);
+const MDSEC = /\d+(?:\.\d+)+[a-z]?/gi, mdSec = s => (String(s || '').toLowerCase().match(MDSEC) || []), mdNoSec = s => String(s || '').replace(MDSEC, ' ');   // section codes like 3.1B compare as one unit
 const findRow = l => l && (data.assignments || []).find(a => a.c === l.c && a.n === l.n);
 function mdLinked() { const s = new Set(); Object.entries((MD && MD.state) || {}).forEach(([k, v]) => { if (k.startsWith('i:') && v && v.link) s.add(v.link.c + '|' + v.link.n); }); return s; }
 function mdGuess(it, taken) {
   const rows = (data.assignments || []).filter(a => a.c === it.code && !taken.has(a.c + '|' + a.n)); if (!rows.length) return null;
-  const w1 = mdWords(it.title), n1 = mdNums(it.title);
+  const w1 = mdWords(mdNoSec(it.title)), n1 = mdNums(mdNoSec(it.title)), s1 = mdSec(it.title);
   let best = null, bs = 0;
-  rows.forEach(a => { const w2 = mdWords(a.n), n2 = mdNums(a.n), inter = w1.filter(w => w2.includes(w)).length, uni = new Set(w1.concat(w2)).size || 1;
+  rows.forEach(a => { const w2 = mdWords(mdNoSec(a.n)), n2 = mdNums(mdNoSec(a.n)), s2 = mdSec(a.n), inter = w1.filter(w => w2.includes(w)).length, uni = new Set(w1.concat(w2)).size || 1;
     if (!inter) return;   // a shared number or date alone isn't a match
     let s = inter / uni;
+    if (s1.length && s2.length) { if (s1.some(x => s2.includes(x))) s += .5; else if (s1.some(x => s2.some(y => (x.startsWith(y) && /\d$/.test(y)) || (y.startsWith(x) && /\d$/.test(x))))) s += .1; else return; }   // 3.1B is never 1.1B; 3.1 can hold 3.1B
     if (n1.length && n2.length) s += n1.some(x => n2.includes(x)) ? .35 : -.6;   // "quiz 5" is never "quiz 6"
     if (it.due && a.t) { const dd = Math.abs(D0(it.due) - D0(a.t)) / 864e5; s += dd < 1.5 ? .35 : dd < 4 ? .15 : 0; }
     if (s > bs) { bs = s; best = a; } });
@@ -1313,10 +1315,10 @@ function upSlotHtml() {
   const n = !MD ? 0 : UPSLOT === 'ann' ? annPosts().filter(p => !mdSt('p:' + p.id).r).length : mdQueue().filter(q => !q.st.r).length;
   return `<div class="card mdw"><div class="ct">${UPSLOT === 'ann' ? 'announcements' : 'moodle'}${n ? `<span class="mdn">${n} new</span>` : ''}${pen}</div><div class="mdl">${body}</div></div>`;
 }
-const annPosts = () => { const d = mdData(); if (!d) return []; const rd = p => !!mdSt('p:' + p.id).r && !MDX.has(p.id); /* an open card stays put until it's closed */ const on = new Set(d.forums.filter(forumOn).map(f => f.id)); return d.posts.filter(p => on.has(p.forum)).sort((a, b) => (rd(a) - rd(b)) || (b.time || 0) - (a.time || 0)); };   // unread first, then read; newest first in each
+const annPosts = () => { const d = mdData(); if (!d) return []; const rd = p => !!mdSt('p:' + p.id).r; /* an open card stays put until it's closed */ const on = new Set(d.forums.filter(forumOn).map(f => f.id)); return d.posts.filter(p => on.has(p.forum)).sort((a, b) => (rd(a) - rd(b)) || (b.time || 0) - (a.time || 0)); };   // unread first, then read; newest first in each
 function annList() {
   const ps = annPosts(); if (!ps.length) return '<div class="muted">no announcements</div>';
-  return ps.map(p => { const r = !!mdSt('p:' + p.id).r, open = MDX.has(p.id);
+  return ps.map(p => { const r = !!mdSt('p:' + p.id).r, open = false;
     return `<div class="mdi ann${r ? '' : ' unread'}${open ? ' open' : ''}" data-p="${esc(p.id)}"><div class="mhit" data-act="md-exp"><div class="mh">${mdCode(p.code)}<span>${esc(p.who)}</span><span>${p.time ? dayLabel(D0(p.time)) : ''}</span></div>
       <div class="mt">${esc(p.title)}</div></div><div class="ma">${mdBtn('md-read', r ? MI.read : MI.unread, r ? 'mark unread' : 'mark read')}</div>
       ${open ? `<div class="mdbody"><div class="mdmsg">${cleanHtml(p.msg)}</div>${p.replies.length ? `<div class="mdreps">${p.replies.map(x => `<div class="mdrep"><div class="mh"><span>${esc(x.who)}</span><span>${x.time ? dayLabel(D0(x.time)) : ''}</span></div><div class="mdmsg">${cleanHtml(x.msg)}</div></div>`).join('')}</div>` : ''}${p.url ? `<a class="mdlink" href="${esc(p.url)}" target="_blank" rel="noopener">${MI.ext}<span>open in moodle</span></a>` : ''}</div>` : ''}</div>`; }).join('');
@@ -1348,7 +1350,7 @@ function mdDrawer(id, keep) {
     <div class="mdd"><div class="mh">${mdCode(p.code)}<span>${esc(f ? f.title : '')}</span></div><div class="mh"><span>${esc(p.who)}</span><span>${p.time ? dayLabel(D0(p.time)) + ' ' + fmtT(p.time) : ''}</span><span class="grow"></span>
       <span data-p="${esc(p.id)}">${mdBtn('md-read', r ? MI.read : MI.unread, r ? 'mark unread' : 'mark read')}</span>${mdExt(p.url, 'open on moodle')}</div>
       <div class="mdmsg">${cleanHtml(p.msg)}</div>
-      ${p.replies.length ? `<div class="mdreps">${p.replies.map(x => `<div class="mdrep"><div class="mh"><span>${esc(x.who)}</span><span>${x.time ? dayLabel(D0(x.time)) : ''}</span></div><div class="mdmsg">${cleanHtml(x.msg)}</div></div>`).join('')}</div>` : ''}</div>`;
+      ${p.replies.length ? `<div class="mdreps">${p.replies.map(x => `<div class="mdrep"><div class="mh"><span>${esc(x.who)}</span><span>${x.time ? dayLabel(D0(x.time)) : ''}</span></div><div class="mdmsg">${cleanHtml(x.msg)}</div></div>`).join('')}</div>` : ''}${p.url ? `<a class="mdlink" href="${esc(p.url)}" target="_blank" rel="noopener">${MI.ext}<span>open in moodle</span></a>` : ''}</div>`;
   $('scrim').classList.add('on'); dr.classList.add('on'); dr.scrollTop = st;
   if (!r && !keep) mdSet('p:' + p.id, { r: 1 });   // opening it reads it
 }
@@ -2468,7 +2470,7 @@ document.addEventListener('click', e => {
     case 'md-read': { const p = t.closest('[data-p]'), c = t.closest('.mdi[data-k]');
       if (p) { const id = 'p:' + p.dataset.p; mdSet(id, mdSt(id).r ? null : { r: 1 }); } else if (c) { const id = 'i:' + c.dataset.k, st = mdSt(id); mdSet(id, Object.assign({}, st, { r: st.r ? 0 : 1 })); } return; }
     case 'md-open': { const p = t.closest('[data-p]'); if (p) mdDrawer(p.dataset.p); return; }
-    case 'md-exp': { const p = t.closest('[data-p]'); if (!p) return; const id = p.dataset.p; if (MDX.has(id)) MDX.delete(id); else { MDX.add(id); if (!mdSt('p:' + id).r) return mdSet('p:' + id, { r: 1 }); } return renderAll(); }   // opening it reads it
+    case 'md-exp': { const p = t.closest('[data-p]'); if (p) mdDrawer(p.dataset.p); return; }   // opens big, like a course from the grades widget
     case 'md-accept': { const c = t.closest('.mdi[data-k]'), a = byIdx(t.dataset.i); if (!c || !a) return; const id = 'i:' + c.dataset.k;
       mdSet(id, Object.assign({}, mdSt(id), { link: { n: a.n, c: a.c }, r: 1 })); toast('linked to ' + a.n, () => mdSet(id, Object.assign({}, mdSt(id), { link: null }))); return; }
     case 'md-pick': { const c = t.closest('.mdi[data-k]'); if (c) { MDQ = ''; mdPicker(c.dataset.k); } return; }
