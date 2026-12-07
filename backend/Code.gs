@@ -130,6 +130,7 @@ function closeWeeks_(ss) {
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (!token_() || p.token !== token_()) return out_({ error: 'bad token' });
+  if (p.part === 'moodle') { try { return out_(readMoodle_()); } catch (err) { return out_({ error: 'moodle: ' + err }); } }   // the Moodle snapshot and Sam's choices about it, loaded on their own
   if (p.part === 'events') {   // calendar loads separately so a slow calendar never holds up the sheet
     var cache = CacheService.getScriptCache(), hit = p.fresh ? null : cache.get('events_v1');
     if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
@@ -181,6 +182,10 @@ function write_(parse) {
     if (b.action === 'note_add') return out_(noteAdd_(homeSS_(), b));
     if (b.action === 'note_done') return out_(noteDone_(homeSS_(), b));
     if (b.action === 'claude_ask') return out_(claudeAsk_(homeSS_(), b));
+    // moodle lives on the home sheet too
+    if (b.action === 'moodle_save') return out_(moodleSave_(b));
+    if (b.action === 'moodle_state') return out_(moodleState_(b));
+    if (b.action === 'moodle_key') return out_(moodleKey_(b));
     var tk = pickTerm_(b.term).term;
     if (tk.id && !tk.sheet) return out_({ ok: false, error: 'this semester has no sheet' });
     var ss = termSheet_(tk);

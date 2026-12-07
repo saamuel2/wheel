@@ -41,7 +41,7 @@ jobs:
             cd "$GITHUB_WORKSPACE"
           }
           set -o pipefail
-          sync "$BACKEND_SCRIPT_ID" Code.gs Grades.gs
+          sync "$BACKEND_SCRIPT_ID" Code.gs Grades.gs Moodle.gs
           if [ -n "$BACKEND_DEPLOY_ID" ]; then
             cd "$(mktemp -d)" && echo "{\"scriptId\":\"$BACKEND_SCRIPT_ID\"}" > .clasp.json
             clasp deploy -i "$BACKEND_DEPLOY_ID" -d "github ${GITHUB_SHA::7}" 2>&1 | tee deploy.log
