@@ -169,6 +169,9 @@
   .wgrid .gt > .card { padding: 14px 18px; } .wgrid .gt > .card > .ct, .wgrid .gt > .card .wk { flex: none; height: 22px; margin: 0 0 8px; font-size: var(--fs-sub); font-weight: 600; color: var(--sub); line-height: 22px; }
   .wgrid .gt > .card .wk .lbl { font-weight: 600; font-size: var(--fs-sub); } .wgrid .gt > .card .wk .iconbtn { width: 24px; height: 24px; } .wgrid .gt > .card > .ct .r { height: 22px; }
   .wgrid .gar span { top: 14px; }
+  .gt.gd > .card { bottom: -28px; } .gt.gu > .card { top: -28px; } .gt.sd > .card { top: 28px; } .gt.su > .card { bottom: 28px; }
+  .wgrid .gt.sd > .card, .wgrid .gt.su > .card { padding-top: 11px; padding-bottom: 11px; } .wgrid .gt.sd > .card > .ct, .wgrid .gt.su > .card > .ct { margin-bottom: 2px; }
+  :is(.gt.sd, .gt.su) .cdbody { height: auto; } :is(.gt.sd, .gt.su) .big { font-size: var(--fs-title2); } :is(.gt.sd, .gt.su) .bar { margin-top: 6px; } .gt.sd .gar, .gt.su .gar { top: 28px; } .gt.su .gar { top: 0; bottom: 28px; }
   .gar { position: absolute; top: 0; bottom: 0; z-index: 3; width: 18px; display: block; border: 0; padding: 0; background: none; color: var(--sub); cursor: pointer; opacity: 0; transition: opacity var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease); }
   .gar span { position: absolute; top: 14px; left: 1px; width: 16px; height: 22px; display: grid; place-items: center; } .gt.sz-S .gar span, .gt.sz-M .gar span { top: 10px; }
   .gar.l { left: 0; border-radius: var(--r-card) 0 0 var(--r-card); } .gar.r { right: 0; border-radius: 0 var(--r-card) var(--r-card) 0; } .gar:hover { color: var(--text); background: color-mix(in srgb, var(--text) 5%, transparent); }
@@ -641,7 +644,7 @@
 <script>
 'use strict';
 const IC = { plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd5.2 (12/7 4:45pm)';
+const BUILD = 'd5.3 (12/7 4:50pm)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -1513,9 +1516,13 @@ function gridHtml(ctx) {
   const pos = (x, y, s) => { const [w, h] = WSZ[s]; return `grid-column:${x + 1} / span ${w};grid-row:${y + 1} / span ${h}`; };
   let cells = '';
   if (GEDIT) for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (gFits(x, y, 'S')) cells += `<button class="gcell" style="${pos(x, y, 'S')}" data-act="gadd" data-x="${x}" data-y="${y}" aria-label="add a widget">${IC.plus}</button>`;
+  const tall = {};   // id → 'gd' grows down, 'gu' grows up, 'sd' gives up its top, 'su' gives up its bottom
+  GRID.tiles.forEach(t => { if (t.s !== 'M' || t.ws.length > 1 || t.ws[0].w !== 'completion') return;
+    const o = GRID.tiles.find(x => x !== t && x.s === 'M' && x.x === t.x && Math.abs(x.y - t.y) === 1); if (!o) return;
+    if (o.y > t.y) { tall[t.id] = 'gd'; tall[o.id] = 'sd'; } else { tall[t.id] = 'gu'; tall[o.id] = 'su'; } });
   const tiles = GRID.tiles.map(t => { const w = gCur(t), many = t.ws.length > 1;
     const rz = GEDIT && !GPLACE && gSizes(t).length > 1 ? ['tl', 'tr', 'bl', 'br'].map(c => `<i class="grz ${c}" data-c="${c}"></i>`).join('') : '';
-    return `<div class="gt sz-${t.s}${many ? ' stack' : ''}${GSEL === t.id && POP === 'gtile' ? ' sel' : ''}${GPLACE ? (gCan(GPLACE, t) ? ' can' : ' cant') : ''}" data-t="${t.id}" style="${pos(t.x, t.y, t.s)}">${safe(wHtml, w, t.s, ctx)}` +
+    return `<div class="gt sz-${t.s}${many ? ' stack' : ''}${tall[t.id] ? ' ' + tall[t.id] : ''}${GSEL === t.id && POP === 'gtile' ? ' sel' : ''}${GPLACE ? (gCan(GPLACE, t) ? ' can' : ' cant') : ''}" data-t="${t.id}" style="${pos(t.x, t.y, t.s)}">${safe(wHtml, w, t.s, ctx)}` +
       (many ? `<button class="gar l" data-act="gprev" data-t="${t.id}" aria-label="previous widget"></button><button class="gar r" data-act="gnext" data-t="${t.id}" aria-label="next widget"></button>` : '') + rz + '</div>'; }).join('');
   return `<div class="wgrid${GEDIT ? ' edit' : ''}" id="wgrid">${cells}${tiles}</div>`;
 }
@@ -2286,7 +2293,7 @@ const SI = {   // section icons, same line style as the rest
   search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>'
 };
 const SECS = [['appearance', 'appearance', '#c2c7f8'], ['widgets', 'widgets', '#91e3d6'],
-  ['feedback', 'feedback', '#f6b8c9'], ['about', 'about', '#e4b39b'], ['semesters', 'semesters', '#bfe6ef'], ['courses', 'courses', '#b2e2b6'], ['moodle', 'moodle', '#e2d5f8']];   // course colors, toned per theme like the courses are
+  ['feedback', 'feedback', '#f6b8c9'], ['about', 'about', '#e4b39b'], ['semesters', 'semesters', '#bfe6ef'], ['moodle', 'moodle', '#e2d5f8'], ['courses', 'courses', '#b2e2b6']];   // course colors, toned per theme like the courses are
 const themed = c => (TMAP[THEME] && TMAP[THEME][c]) || c;
 const inkOn = c => { const n = parseInt(c.slice(1), 16), l = (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; return l > .62 ? 'rgba(0,0,0,.72)' : '#fff'; };
 const sicon = (k, sz) => `<svg viewBox="0 0 24 24" width="${sz || 15}" height="${sz || 15}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SI[k]}</svg>`;
