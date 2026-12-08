@@ -1,0 +1,37 @@
+# Pushes duty/backend/Code.gs into the duty Apps Script project whenever it changes on main,
+# then points the existing web app deployment at the new version (same /exec URL).
+# Skips quietly until these repository secrets are set (CLASPRC_JSON is shared with the assignments workflow):
+#   DUTY_SCRIPT_ID   duty backend project → Project Settings → Script ID
+#   DUTY_DEPLOY_ID   duty backend project → Deploy → Manage deployments → Deployment ID
+name: duty apps script
+on:
+  push:
+    branches: [main]
+    paths: ['duty/backend/**']
+  workflow_dispatch:
+jobs:
+  push:
+    runs-on: ubuntu-24.04
+    env:
+      CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+      DUTY_SCRIPT_ID: ${{ secrets.DUTY_SCRIPT_ID }}
+      DUTY_DEPLOY_ID: ${{ secrets.DUTY_DEPLOY_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: skip until the secrets are set
+        id: ready
+        run: if [ -n "$CLASPRC_JSON" ] && [ -n "$DUTY_SCRIPT_ID" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "secrets not set yet — nothing to do"; fi
+      - if: steps.ready.outputs.ok
+        run: |
+          set -o pipefail
+          echo "$CLASPRC_JSON" > ~/.clasprc.json
+          npm i -g @google/clasp@2.4.2
+          cd "$(mktemp -d)" && echo "{\"scriptId\":\"$DUTY_SCRIPT_ID\"}" > .clasp.json
+          clasp pull
+          cp "$GITHUB_WORKSPACE/duty/backend/Code.gs" Code.js
+          clasp push --force 2>&1 | tee push.log
+          if grep -q "Push failed" push.log; then echo "::error::push failed"; exit 1; fi
+          if [ -n "$DUTY_DEPLOY_ID" ]; then
+            clasp deploy -i "$DUTY_DEPLOY_ID" -d "github ${GITHUB_SHA::7}" 2>&1 | tee deploy.log
+            if ! grep -q "$DUTY_DEPLOY_ID" deploy.log; then echo "::error::deploy failed"; exit 1; fi
+          fi

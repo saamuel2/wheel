@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-title" content="duty">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<title>duty</title>
+<meta name="claude:search" content="A dark iPhone-style web app for logging resident assistant on-duty shifts. Tap new call or round done to time-stamp an entry, finish details later, then open prefilled housing forms at the end of the shift. Tabs for now, submit, schedule, history and settings with a frosted glass tab bar. Also called an RA duty log or shift tracker.">
+<style>
+  :root {
+    --bg: #000; --card: #1C1C1E; --text: #FFF; --sub: #8E8E93; --tint: #0A84FF; --warn: #FF9F0A; --red: #FF453A; --green: #30D158;
+    --sep: rgba(84,84,88,.55); --fill: rgba(118,118,128,.24); --spring: cubic-bezier(.32,.72,0,1);
+    --press: #2C2C2E; --chev: #48484A; --ph: #636366; --sheet: rgba(28,28,30,.85); --sgroup: rgba(118,118,128,.22); --segi: #636366; --navtxt: #fff;
+    --serif: "Newsreader", ui-serif, "New York", Georgia, serif; color-scheme: dark;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; position: fixed; inset: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; overflow: hidden; -webkit-text-size-adjust: 100%; }
+  .content { position: absolute; inset: 0; overflow-y: scroll; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    padding: calc(env(safe-area-inset-top) + 22px) 12px 120px; }
+  .content::-webkit-scrollbar { display: none; }
+  .view { display: none; animation: fadeIn .15s ease-out; } .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+  h1 { font-size: 34px; font-weight: 800; letter-spacing: -.5px; text-transform: lowercase; margin: 0 0 20px; }
+  .grp { font-size: 13px; color: var(--sub); margin: 22px 16px 7px; text-transform: lowercase; }
+  .group { background: var(--card); border-radius: 16px; overflow: hidden; }
+  .empty-row { color: var(--sub); text-align: center; padding: 22px 0; font-size: 15px; }
+
+  /* nav: liquid glass, same as assignments */
+  .nav-bar { position: fixed; left: 12px; right: 12px; height: 64px; bottom: max(8px, calc(env(safe-area-inset-bottom) - 20px)); border-radius: 32px; z-index: 1000;
+    display: flex; justify-content: space-evenly; align-items: center; padding: 0 4px; --i: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,.055) 0%, rgba(255,255,255,.01) 48%, rgba(255,255,255,.035) 100%), rgba(24,24,26,.05);
+    -webkit-backdrop-filter: blur(26px) saturate(210%) brightness(1.1); backdrop-filter: blur(26px) saturate(210%) brightness(1.1);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.26), inset 0 -1px 0 rgba(255,255,255,.06), inset 0 0 0 .5px rgba(255,255,255,.14), 0 10px 30px rgba(0,0,0,.5); }
+  .nav-ind { position: absolute; top: 6px; bottom: 6px; left: 4px; width: calc((100% - 8px) / 5); border-radius: 26px; pointer-events: none;
+    background: linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,.07)); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 0 .5px rgba(255,255,255,.15), 0 2px 8px rgba(0,0,0,.25);
+    transition: transform .3s cubic-bezier(.25,1,.35,1); transform: translateX(calc(100% * var(--i))); }
+  .nav-item { position: relative; z-index: 1; flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: var(--navtxt); font-size: 10px; font-weight: 500; text-decoration: none; touch-action: manipulation; }
+  .nav-item.active { color: var(--tint); } .nav-item svg { width: 24px; height: 24px; margin-bottom: 3px; }
+
+  /* now tab */
+  .hero { background: var(--card); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; }
+  .hl { font-size: 13px; color: var(--sub); text-transform: lowercase; }
+  .hv { font-size: 24px; font-weight: 700; letter-spacing: -.4px; line-height: 30px; text-transform: lowercase; }
+  .hs { font-size: 15px; color: var(--sub); margin-top: 2px; margin-bottom: 6px; }
+  .hero .kv { border-top: .5px solid var(--sep); }
+  .live { display: inline-block; width: 8px; height: 8px; border-radius: 4px; background: var(--green); margin-right: 6px; vertical-align: 2px; box-shadow: 0 0 8px var(--green); }
+  .bigs { display: flex; gap: 12px; margin-bottom: 12px; }
+  .big { flex: 1; height: 112px; border: 0; border-radius: 16px; color: #fff; font-family: inherit; font-size: 20px; font-weight: 700; text-transform: lowercase;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; touch-action: manipulation; transition: transform .15s; }
+  .big:active { transform: scale(.96); } .big svg { width: 30px; height: 30px; }
+  .big { background: var(--tint); }
+  .small { width: 100%; height: 48px; border: 0; border-radius: 14px; background: var(--card); color: var(--tint); font-family: inherit; font-size: 17px; text-transform: lowercase; touch-action: manipulation; }
+  .small:active { background: var(--press); }
+
+  /* rows */
+  .row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 8px 16px; }
+  .row:active { background: var(--press); } .row.static:active { background: none; }
+  .row + .row::before { content: ''; position: absolute; top: 0; left: 16px; right: 16px; height: .5px; background: var(--sep); }
+  .rt { width: 64px; flex: none; font-size: 15px; color: var(--sub); font-variant-numeric: tabular-nums; }
+  .rm { flex: 1; min-width: 0; }
+  .rn { font-size: 17px; line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: lowercase; }
+  .rs { font-size: 13px; line-height: 18px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tag { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 8px; flex: none; text-transform: lowercase; }
+  .tag.draft { color: var(--warn); background: rgba(255,159,10,.16); } .tag.cal { color: var(--green); background: rgba(48,209,88,.14); }
+  .chev { width: 8px; height: 14px; flex: none; color: var(--chev); }
+
+  /* submit tab */
+  .card { background: var(--card); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; }
+  .ct { font-size: 20px; font-weight: 700; text-transform: lowercase; margin-bottom: 4px; }
+  .kv { display: flex; gap: 12px; padding: 8px 0; font-size: 15px; } .kv + .kv { border-top: .5px solid var(--sep); }
+  .kv b { font-weight: 400; color: var(--sub); width: 96px; flex: none; text-transform: lowercase; }
+  .kv span { flex: 1; min-width: 0; white-space: pre-wrap; word-break: break-word; }
+  .go { display: block; width: 100%; margin-top: 12px; height: 50px; line-height: 50px; text-align: center; border-radius: 14px; background: var(--tint); color: #fff;
+    text-decoration: none; font-size: 17px; font-weight: 600; text-transform: lowercase; }
+  .go:active { opacity: .7; }
+  .warn { color: var(--warn); font-size: 14px; margin-top: 10px; }
+  .seg { position: relative; display: flex; background: var(--fill); border-radius: 13px; padding: 3px; margin-bottom: 12px; --n: 2; --i: 0; }
+  .seg i { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n)); background: var(--segi); border-radius: 10px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 2px 6px rgba(0,0,0,.3); transition: transform .35s var(--spring); transform: translateX(calc(100% * var(--i))); }
+  .seg button { position: relative; flex: 1; border: 0; background: none; color: var(--text); font: 600 15px/38px -apple-system, sans-serif; text-transform: lowercase; touch-action: manipulation; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  select.pick { width: 100%; height: 44px; border: 0; border-radius: 12px; background: var(--card); color: var(--text); font-size: 17px; padding: 0 14px; margin-bottom: 12px; -webkit-appearance: none; appearance: none; font-family: inherit; }
+
+  /* bottom sheet */
+  .scrim { position: fixed; inset: 0; z-index: 1100; background: rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .35s; } .scrim.show { opacity: 1; pointer-events: auto; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1200; display: flex; flex-direction: column; max-height: calc(100% - 48px);
+    background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02)), var(--sheet); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%);
+    border-radius: 32px 32px 0 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 -10px 40px rgba(0,0,0,.5); transform: translateY(105%); transition: transform .45s var(--spring); }
+  .sheet.show { transform: none; }
+  .grab { width: 36px; height: 5px; border-radius: 3px; background: rgba(235,235,245,.3); margin: 8px auto 0; flex: none; }
+  .sh-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 4px; flex: none; }
+  .sh-bar .t { font-size: 17px; font-weight: 600; text-transform: lowercase; }
+  .sh-bar button { border: 0; background: none; color: var(--tint); font-family: inherit; font-size: 17px; padding: 10px 12px; min-width: 76px; text-transform: lowercase; }
+  .sh-bar .r { font-weight: 600; text-align: right; } .sh-bar .l { text-align: left; }
+  .sh-body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 12px calc(env(safe-area-inset-bottom) + 16px); }
+  .sheet .group { background: var(--sgroup); }
+  .frow { position: relative; display: flex; align-items: center; min-height: 52px; padding: 0 16px; gap: 12px; }
+  .frow + .frow::before { content: ''; position: absolute; top: 0; left: 16px; right: 16px; height: .5px; background: var(--sep); }
+  .frow > label { font-size: 17px; flex: none; text-transform: lowercase; }
+  .frow input, .frow select { flex: 1; min-width: 0; height: 52px; padding: 0; background: none; border: 0; outline: 0; color: var(--text); font-family: inherit; font-size: 17px;
+    text-align: right; text-align-last: right; -webkit-appearance: none; appearance: none; -webkit-user-select: text; user-select: text; }
+  .frow input::placeholder, textarea::placeholder { color: var(--ph); }
+  .frow .val { margin-left: auto; font-size: 17px; color: var(--tint); pointer-events: none; }
+  .frow input.cover { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+  textarea { display: block; width: 100%; min-height: 96px; padding: 14px 16px; border: 0; outline: 0; resize: none; background: none; color: var(--text);
+    font-family: inherit; font-size: 17px; line-height: 22px; -webkit-user-select: text; user-select: text; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 4px 2px; }
+  .chip { border: 0; border-radius: 16px; padding: 7px 12px; background: var(--fill); color: var(--text); font-family: inherit; font-size: 14px; touch-action: manipulation; }
+  .chip.on { background: var(--tint); color: #fff; } .chip:active { transform: scale(.95); }
+  .del { display: block; width: 100%; margin-top: 20px; height: 50px; border: 0; border-radius: 14px; background: var(--sgroup); color: var(--red); font-family: inherit; font-size: 17px; text-transform: lowercase; }
+  .pre { white-space: pre-wrap; font-size: 15px; line-height: 21px; padding: 12px 16px; -webkit-user-select: text; user-select: text; }
+
+  /* toast */
+  .toast { position: fixed; left: 16px; right: 16px; bottom: 92px; z-index: 900; display: flex; justify-content: space-between; align-items: center; min-height: 44px;
+    padding: 4px 6px 4px 18px; border-radius: 22px; font-size: 15px; opacity: 0; transform: translateY(10px) scale(.98); pointer-events: none; transition: opacity .25s, transform .35s var(--spring);
+    background: linear-gradient(180deg, rgba(255,255,255,.17), rgba(255,255,255,.05)), rgba(30,30,32,.6); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 0 0 .5px rgba(255,255,255,.15), 0 8px 24px rgba(0,0,0,.4); }
+  .toast.show { opacity: 1; transform: none; pointer-events: auto; }
+  .toast button { border: 0; background: none; color: var(--tint); font-family: inherit; font-size: 15px; font-weight: 600; padding: 10px 14px; text-transform: lowercase; }
+  .sync { text-align: center; font-size: 12px; color: var(--ph); margin-top: 16px; }
+  /* links card */
+  a.row { text-decoration: none; color: inherit; }
+  .rv { font-size: 17px; color: var(--tint); flex: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* theme picker */
+  .throw { width: 100%; border: 0; background: none; font: 17px -apple-system, sans-serif; color: var(--text); text-align: left; text-transform: lowercase; }
+  .throw .tick { margin-left: auto; color: var(--tint); visibility: hidden; } .throw.on .tick { visibility: visible; }
+
+  /* themes (same four as assignments) */
+  html[data-theme=light] { --bg: #F2F2F7; --card: #FFF; --text: #000; --sub: #6C6C70; --tint: #007AFF; --sep: rgba(60,60,67,.22); --fill: rgba(120,120,128,.12);
+    --press: #E5E5EA; --chev: #C7C7CC; --ph: #C7C7CC; --sheet: rgba(247,247,250,.9); --sgroup: #FFF; --segi: #FFF; --navtxt: #1C1C1E; color-scheme: light; }
+  html[data-theme=light] .nav-bar { background: linear-gradient(180deg, rgba(255,255,255,.62), rgba(255,255,255,.34)), rgba(242,242,247,.3);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 .5px rgba(0,0,0,.08), 0 8px 26px rgba(0,0,0,.16); }
+  html[data-theme=light] .nav-ind { background: rgba(120,120,128,.14); box-shadow: inset 0 0 0 .5px rgba(0,0,0,.06); }
+  html[data-theme=light] .seg i { box-shadow: 0 1px 4px rgba(0,0,0,.14), 0 0 0 .5px rgba(0,0,0,.04); }
+  html[data-theme=light] .sheet { box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 -10px 40px rgba(0,0,0,.18); }
+  html[data-theme=light] .scrim { background: rgba(0,0,0,.28); } html[data-theme=light] .grab { background: rgba(60,60,67,.3); }
+  html[data-theme=light] .toast { background: rgba(255,255,255,.78); color: #000; box-shadow: 0 8px 26px rgba(0,0,0,.16), inset 0 0 0 .5px rgba(0,0,0,.06); }
+
+  /* elegant: tan paper, deep green type, Newsreader serif */
+  html[data-theme=elegant] { --bg: #E4D9C2; --card: #F2EAD9; --text: #183C40; --sub: #5E6E63; --tint: #2F6B4A; --sep: rgba(24,60,64,.17); --fill: rgba(24,60,64,.09);
+    --press: #E8DEC8; --chev: #B6AA8E; --ph: #A39C86; --sheet: rgba(238,229,209,.93); --sgroup: #F8F2E4; --segi: #F8F2E4; --navtxt: #183C40; color-scheme: light; }
+  html[data-theme=elegant] .group, html[data-theme=elegant] .hero, html[data-theme=elegant] .card, html[data-theme=elegant] .small { box-shadow: inset 0 0 0 .5px rgba(24,60,64,.14), 0 1px 3px rgba(24,60,64,.06); }
+  html[data-theme=elegant] .big, html[data-theme=elegant] .go { color: #F2EAD9; }
+  html[data-theme=elegant] .nav-bar { background: linear-gradient(180deg, rgba(255,255,255,.34) 0%, rgba(255,255,255,.08) 48%, rgba(255,255,255,.22) 100%), rgba(24,60,64,.05);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 0 0 .5px rgba(24,60,64,.16), 0 10px 30px rgba(24,60,64,.22);
+    -webkit-backdrop-filter: blur(26px) saturate(100%) brightness(1.03); backdrop-filter: blur(26px) saturate(100%) brightness(1.03); }
+  html[data-theme=elegant] .nav-item.active { color: #396E4C; }
+  html[data-theme=elegant] .nav-ind { background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.2)); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 0 .5px rgba(24,60,64,.12), 0 2px 8px rgba(24,60,64,.14); }
+  html[data-theme=elegant] .seg i { box-shadow: 0 1px 4px rgba(24,60,64,.2); }
+  html[data-theme=elegant] .sheet { box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 -10px 40px rgba(24,60,64,.28); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+  html[data-theme=elegant] .scrim { background: rgba(24,60,64,.32); } html[data-theme=elegant] .grab { background: rgba(24,60,64,.28); }
+  html[data-theme=elegant] .toast { background: linear-gradient(180deg, rgba(255,255,255,.4), rgba(255,255,255,.12)), rgba(242,234,217,.6); color: #183C40; box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 0 0 .5px rgba(24,60,64,.14), 0 8px 24px rgba(24,60,64,.2); }
+
+  /* moody: elegant's palette on raisin black */
+  html[data-theme=moody] { --bg: #111; --card: #1B1B1B; --text: #E6DCC8; --sub: #A3A3A3; --tint: #9DB27F; --sep: rgba(255,255,255,.13); --fill: rgba(255,255,255,.09);
+    --press: #272727; --chev: #4A4A4A; --ph: #666; --sheet: rgba(24,24,24,.88); --sgroup: rgba(255,255,255,.07); --segi: #383838; --navtxt: #E6DCC8; }
+  html[data-theme=moody] .group, html[data-theme=moody] .hero, html[data-theme=moody] .card { box-shadow: inset 0 0 0 .5px rgba(255,255,255,.07); }
+  html[data-theme=moody] .big, html[data-theme=moody] .go { color: #111; }
+  html[data-theme=moody] .nav-item.active { color: #B2C894; }
+
+  /* serif headings on elegant + moody */
+  html[data-theme=elegant] h1, html[data-theme=moody] h1, html[data-theme=elegant] .hv, html[data-theme=moody] .hv, html[data-theme=elegant] .ct, html[data-theme=moody] .ct,
+  html[data-theme=elegant] .sh-bar .t, html[data-theme=moody] .sh-bar .t, html[data-theme=elegant] .big, html[data-theme=moody] .big {
+    font-family: var(--serif); font-weight: 500; letter-spacing: 0; font-variant-numeric: lining-nums tabular-nums; }
+  html[data-theme=elegant] h1, html[data-theme=moody] h1 { font-size: 38px; line-height: 41px; letter-spacing: -.5px; }
+  html[data-theme=elegant] .grp, html[data-theme=moody] .grp { letter-spacing: .06em; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..700&display=swap">
+<script>try{var t=localStorage.getItem('duty-theme');if(t==='light'||t==='elegant'||t==='moody')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+</head>
+<body>
+<div class="content" id="sc">
+
+  <!-- NOW -->
+  <section class="view active" id="v-now">
+    <h1>duty</h1>
+    <div class="hero" id="hero"></div>
+    <div class="bigs">
+      <button class="big call" id="b-call"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>new call</button>
+      <button class="big round" id="b-round"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.6-4.3-4.3 1.4-1.4 2.9 2.9 6-6 1.4 1.4z"/></svg>round done</button>
+    </div>
+    <button class="small" id="b-wo">+ work order</button>
+    <div class="grp" id="now-grp">this shift</div>
+    <div class="group" id="now-list"></div>
+    <div class="grp">helpful links</div>
+    <div class="group" id="links"></div>
+  </section>
+
+  <!-- SUBMIT -->
+  <section class="view" id="v-submit">
+    <h1>submit</h1>
+    <select class="pick" id="sub-shift"></select>
+    <div class="card">
+      <div class="ct">check-in</div>
+      <div id="ci-kv"></div>
+      <a class="go" id="ci-go" target="_blank" rel="noopener">open check-in form</a>
+    </div>
+    <div class="card">
+      <div class="ct">duty log</div>
+      <div id="dl-kv"></div>
+      <div class="warn" id="dl-warn"></div>
+      <a class="go" id="dl-go" target="_blank" rel="noopener">open duty log form</a>
+    </div>
+  </section>
+
+  <!-- SCHEDULE -->
+  <section class="view" id="v-sched">
+    <h1>schedule</h1>
+    <div class="grp" style="margin-top:0">upcoming</div>
+    <div class="group" id="up-list"></div>
+    <div class="grp" id="cal-grp">calendar</div>
+    <div class="group">
+      <div class="row static"><div class="rm"><div class="rn">ra shifts</div><div class="rs" id="cal-status"></div></div></div>
+      <button class="row" id="b-calsync" style="width:100%;border:0;background:none;color:var(--tint);font:17px -apple-system,sans-serif">sync calendar now</button>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="view" id="v-hist">
+    <h1>history</h1>
+    <div class="group" id="hist-list"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view" id="v-set">
+    <h1>settings</h1>
+    <div class="grp" style="margin-top:0">theme</div>
+    <div class="group" id="themes"></div>
+    <div class="grp">you</div>
+    <div class="group">
+      <div class="frow"><label>full name</label><input id="s-name" placeholder="Sam Strimple"></div>
+      <div class="frow"><label>schedule name</label><input id="s-short" placeholder="Sam S."></div>
+    </div>
+    <div class="grp">connection</div>
+    <div class="group">
+      <div class="frow"><label>script url</label><input id="s-api" placeholder="https://script.google.com/..."></div>
+      <div class="frow"><label>token</label><input id="s-token" placeholder="secret"></div>
+    </div>
+    <div class="grp">email</div>
+    <div class="group">
+      <div class="row static"><div class="rm"><div class="rn">duty summary</div><div class="rs">sent about 10 min after each shift ends, with the duty log form prefilled</div></div></div>
+      <button class="row" id="b-testmail" style="width:100%;border:0;background:none;color:var(--tint);font:17px -apple-system,sans-serif">send test email</button>
+    </div>
+    <div class="grp">call reasons (one per line)</div>
+    <div class="group"><textarea id="s-reasons"></textarea></div>
+    <div class="grp">call actions (one per line)</div>
+    <div class="group"><textarea id="s-actions" style="min-height:140px"></textarea></div>
+    <div class="grp">quick open</div>
+    <div class="group"><div class="pre" id="s-quick"></div></div>
+    <div class="sync" id="sync"></div>
+  </section>
+</div>
+
+<nav class="nav-bar" id="nav">
+  <div class="nav-ind"></div>
+  <a class="nav-item active" data-v="v-now"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.4 3.3 3.3-1.4 1.4L11 13.2V6h2z"/></svg>now</a>
+  <a class="nav-item" data-v="v-submit"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>submit</a>
+  <a class="nav-item" data-v="v-sched"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14z"/></svg>schedule</a>
+  <a class="nav-item" data-v="v-hist"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 3a9 9 0 0 0-9 9H1l4 4 4-4H6a7 7 0 1 1 2.1 5l-1.4 1.4A9 9 0 1 0 13 3zm-1 5v5l4.3 2.5.7-1.2-3.5-2.1V8z"/></svg>history</a>
+  <a class="nav-item" data-v="v-set"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7 7 0 0 0-1.7-1L15 3h-4l-.4 2.7a7 7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7 7 0 0 0 1.7 1L11 21h4l.4-2.7a7 7 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>settings</a>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet">
+  <div class="grab"></div>
+  <div class="sh-bar"><button class="l" id="sh-l">cancel</button><div class="t" id="sh-t"></div><button class="r" id="sh-r">done</button></div>
+  <div class="sh-body" id="sh-body"></div>
+</div>
+<div class="toast" id="toast"><span id="toast-t"></span><button id="toast-b">edit</button></div>
+
+<script>
+const BUILD = 'd1.0 (12/07)';
+const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+
+/* ---------- housing forms (field ids read from the live forms 12/07) ---------- */
+/* everything private (housing form links, field ids, staff roster, on-call links) comes from the Config tab of
+   your sheet once the app is connected, so none of it sits in this public file */
+/*@CFG*/const DEMO_CFG = null;/*@END*/
+const RED = { good: 'All good', bad: 'Items missing or broken (email Hallie)', east: 'I am the East Side RA', two: 'Only did 2 rounds tonight (Weekday)' };
+const cfg = () => (S && S.config) || DEMO_CFG || {};
+function fullName(short) {
+  if (!short) return '';
+  const s = short.trim(), m = /^(\S+)\s+(\S)\.?$/.exec(s);
+  if (m) { const f = (cfg().roster || []).find(n => n.split(' ')[0] === m[1] && n.split(' ').slice(-1)[0][0] === m[2]); if (f) return f; }
+  const hits = (cfg().roster || []).filter(n => n.split(' ')[0].toLowerCase() === s.split(' ')[0].toLowerCase());
+  return hits.length === 1 ? hits[0] : s;
+}
+
+/* ---------- store ---------- */
+const DEF_REASONS = ['lock out', 'lock out and misplaced temp keys', 'fire alarm', 'noise complaint', 'maintenance issue', 'access to building', 'guest/visitor', 'medical'];
+const DEF_ACTIONS = ['got the master and let them in', 'directed them to the service desk', 'scanned them into the building', 'called pro staff on call', 'called UPD',
+  'handed it off to my secondary', 'submitted a work order'];
+let S = null;   // loaded at the bottom, once every helper exists
+function load() {
+  let s = null; try { s = JSON.parse(localStorage.getItem('duty-v1') || 'null'); } catch (e) {}
+  s = s || {};
+  s.entries = s.entries || {}; s.schedule = s.schedule || []; s.queue = s.queue || []; s.dels = s.dels || [];
+  s.cfg = Object.assign({ name: 'Sam Strimple', short: 'Sam S.', api: '', token: '', reasons: DEF_REASONS, actions: DEF_ACTIONS }, s.cfg || {});
+  if (DEMO && s.demo !== 2) seedDemo(s);
+  if (!DEMO && s.demo) { s.entries = {}; s.schedule = []; s.queue = []; delete s.demo; }
+  return s;
+}
+function save() { try { localStorage.setItem('duty-v1', JSON.stringify(S)); } catch (e) {} }
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+/* ---------- time helpers ---------- */
+const pad = n => String(n).padStart(2, '0');
+const dkey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const dOf = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const fmtT = d => { d = new Date(d); let h = d.getHours(), a = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + pad(d.getMinutes()) + ' ' + a; };
+const lc = s => s.toLowerCase();
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const fmtD = k => { const d = dOf(k); return DOW[d.getDay()] + ' ' + (d.getMonth() + 1) + '/' + d.getDate(); };
+const localInput = d => { d = new Date(d); return dkey(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+
+/* ---------- shifts ---------- */
+// weekday (Sun–Thu) 5pm–8am; Fri/Sat and "24 Hours" days 5pm–5pm
+function is24(s) { const dw = dOf(s.date).getDay(); return dw === 5 || dw === 6 || /24\s*hour/i.test(s.notes || ''); }
+function win(s) { const st = dOf(s.date); st.setHours(17, 0, 0, 0); const en = new Date(st); en.setDate(en.getDate() + 1); en.setHours(is24(s) ? 17 : 8, 0, 0, 0); return { st, en }; }
+const shifts = () => S.schedule.slice().sort((a, b) => a.date < b.date ? -1 : 1);
+const shiftBy = k => S.schedule.find(s => s.date === k);
+const shiftLabel = s => fmtD(s.date) + ', ' + lc(s.role) + ' ' + lc(s.side);
+function currentShift(t) { t = t || Date.now(); return shifts().find(s => { const w = win(s); return t >= w.st && t < w.en; }); }
+// which shift a log entry belongs to: the one it falls in (3h early grace, 2h late grace), else the nearest
+function shiftFor(t) {
+  t = +new Date(t); let best = null, bd = Infinity;
+  const inside = shifts().find(s => { const w = win(s); return t >= w.st && t < w.en; }); if (inside) return inside;
+  for (const s of shifts()) { const w = win(s); if (t >= w.st - 3 * 3600e3 && t <= +w.en + 2 * 3600e3) return s;
+    const d = Math.min(Math.abs(t - w.st), Math.abs(t - w.en)); if (d < bd) { bd = d; best = s; } }
+  return best;
+}
+function lastShift() { const n = Date.now(); const past = shifts().filter(s => win(s).st <= n); return past[past.length - 1] || shifts()[0]; }
+function nextShift() { const n = Date.now(); return shifts().find(s => win(s).st > n); }
+
+/* ---------- entries ---------- */
+const entriesFor = k => Object.values(S.entries).filter(e => e.shift === k).sort((a, b) => new Date(a.t) - new Date(b.t));
+function put(e) { e.upd = Date.now(); S.entries[e.id] = e; if (!S.queue.includes(e.id)) S.queue.push(e.id); save(); sync(); }
+function drop(id) { delete S.entries[id]; S.queue = S.queue.filter(x => x !== id); S.dels.push(id); save(); sync(); }
+const isDraft = e => e.type === 'call' && (!e.reason || !e.action) || e.type === 'wo' && !e.issue;
+function roundFor(t) { const h = new Date(t).getHours(); return h >= 17 && h < 21 ? 1 : h >= 21 && h < 23 ? 2 : 3; }
+
+/* ---------- form text (same sentences as the old sheet) ---------- */
+function build(s) {
+  const es = entriesFor(s.date), calls = es.filter(e => e.type === 'call'), wos = es.filter(e => e.type === 'wo'), rds = es.filter(e => e.type === 'round');
+  const callTxt = calls.map(e => fmtT(e.t) + ': ' + (e.name || 'A resident') + (e.room ? ' (' + e.room + ')' : '') + ' called about ' + (e.reason || '___') + ', and I ' + (e.action || '___') + '.').join('\n');
+  const woTxt = wos.map(e => fmtT(e.t) + ': I submitted a Work Order' + (e.wo ? ' (#' + e.wo + ')' : '') + ' for ' + (e.room || '___') + ': ' + (e.issue || '___') + '.').join('\n');
+  const rdTxt = rds.map(e => { const n = [e.notes, e.red === RED.bad && e.redNote ? 'Red Hall: ' + e.redNote : ''].filter(Boolean).join('; ');
+    return 'Round ' + e.round + ': ' + fmtT(e.t) + (n ? ' (Notes: ' + n + ')' : ''); }).join('\n');
+  const red = [1, 2, 3].map(n => {
+    if (s.side === 'East') return RED.east;
+    const r = rds.filter(e => e.round === n).pop(); if (r) return r.red || RED.good;
+    return n === 3 ? RED.two : '';
+  });
+  const dw = dOf(s.date).getDay();
+  return { calls, wos, rds, callTxt: callTxt || 'N/A', woTxt: woTxt || 'N/A', rdTxt: rdTxt || 'N/A', red,
+    wk: dw === 5 || dw === 6 ? 'Weekend (Fri - Sat)' : 'Weeknight (Sun - Thurs)',
+    pri: fullName(s.primary), sec: fullName(s.secondary), drafts: es.filter(isDraft).length };
+}
+const q = o => Object.entries(o).filter(([, v]) => v !== '' && v != null).map(([k, v]) => 'entry.' + k + '=' + encodeURIComponent(v)).join('&');
+function logURL(s) {
+  const { F, area: AREA, logForm: LOG_FORM } = cfg(); if (!F) return '#';
+  const b = build(s), o = { [F.area]: AREA[s.side], [F.wk]: b.wk, [F.date]: s.date, [F.pri]: b.pri, [F.sec]: b.sec, [F.calls]: b.callTxt, [F.wos]: b.woTxt, [F.rounds]: b.rdTxt };
+  F.red.forEach((id, i) => o[id] = b.red[i]);
+  return LOG_FORM + '?usp=pp_url&' + q(o);
+}
+function ciURL(s) { const { CI, checkinForm: CHECKIN_FORM } = cfg(); if (!CI) return '#'; const n = new Date(); return CHECKIN_FORM + '?usp=pp_url&' + q({ [CI.name]: S.cfg.name, [CI.date]: dkey(n), [CI.time]: pad(n.getHours()) + ':' + pad(n.getMinutes()), [CI.area]: 'Wolf Village- ' + s.side }); }
+
+/* ---------- render ---------- */
+const CHEV = '<svg class="chev" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+function rowHTML(e) {
+  let n, s;
+  if (e.type === 'call') { n = (e.reason || 'call') ; s = [e.name, e.room, e.action].filter(Boolean).join(', ') || 'tap to finish'; }
+  else if (e.type === 'round') { n = 'round ' + e.round; s = [e.red && e.red !== RED.east ? lc(e.red) : '', e.notes].filter(Boolean).join(', ') || 'no notes'; }
+  else { n = 'work order' + (e.wo ? ' #' + e.wo : ''); s = [e.room, e.issue].filter(Boolean).join(', ') || 'tap to finish'; }
+  return `<div class="row" data-id="${e.id}"><div class="rt">${lc(fmtT(e.t))}</div><div class="rm"><div class="rn">${esc(n)}</div><div class="rs">${esc(s)}</div></div>${isDraft(e) ? '<span class="tag draft">draft</span>' : ''}${CHEV}</div>`;
+}
+function renderNow() {
+  const cur = currentShift(), nx = nextShift(), show = cur || lastShift();
+  const mate = s => { const r = s.role === 'Primary' ? 'secondary' : 'primary', n = s.role === 'Primary' ? s.secondary : s.primary;
+    return `<div class="kv"><b>${r}</b><span>${esc(fullName(n) || 'none listed')}</span></div>`; };
+  const endTxt = s => { const w = win(s); return lc(fmtT(w.en)) + ' ' + lc(DOW[w.en.getDay()]); };
+  let h;
+  if (cur) h = `<div class="hl"><span class="live"></span>on duty now</div><div class="hv">${lc(cur.role)} ${lc(cur.side)}</div>
+    <div class="hs">until ${endTxt(cur)}${cur.notes ? ' (' + esc(lc(cur.notes)) + ')' : ''}</div>${mate(cur)}`;
+  else if (nx) { const w = win(nx), hrs = Math.round((w.st - Date.now()) / 3600e3);
+    h = `<div class="hl">next shift, in ${hrs < 48 ? hrs + ' hr' : Math.round(hrs / 24) + ' days'}</div><div class="hv">${esc(lc(fmtD(nx.date)))}, ${lc(nx.role)} ${lc(nx.side)}</div>
+    <div class="hs">${lc(fmtT(w.st))} to ${endTxt(nx)}${nx.notes ? ' (' + esc(lc(nx.notes)) + ')' : ''}</div>${mate(nx)}`; }
+  else h = `<div class="hl">no shifts</div><div class="hv">nothing scheduled</div><div class="hs">nothing on the Wolf Village Calendar for you</div>`;
+  $('hero').innerHTML = h;
+  $('now-grp').textContent = show ? (cur ? 'this shift' : 'last shift') + ', ' + lc(fmtD(show.date)) : 'this shift';
+  const es = show ? entriesFor(show.date) : [];
+  $('now-list').innerHTML = es.length ? es.map(rowHTML).join('') : '<div class="empty-row">nothing logged yet</div>';
+}
+function shiftOptions(sel, pick) {
+  const n = Date.now();
+  sel.innerHTML = shifts().filter(s => win(s).st - n < 86400e3).reverse().map(s => `<option value="${s.date}" ${s.date === pick ? 'selected' : ''}>${esc(lc(shiftLabel(s)))}</option>`).join('');
+}
+function renderSubmit() {
+  const sel = $('sub-shift'), k = sel.value || (currentShift() || lastShift() || {}).date; shiftOptions(sel, k);
+  const s = shiftBy(sel.value); if (!s) return;
+  const b = build(s), kv = (a, v) => `<div class="kv"><b>${a}</b><span>${esc(v)}</span></div>`;
+  const n = new Date();
+  $('ci-kv').innerHTML = kv('name', S.cfg.name) + kv('date', fmtD(dkey(n))) + kv('time', lc(fmtT(n)) + ' (now)') + kv('area', 'Wolf Village- ' + s.side);
+  $('ci-go').href = ciURL(s);
+  $('dl-kv').innerHTML = kv('area', s.side) + kv('night', b.wk) + kv('date', fmtD(s.date)) + kv('primary', b.pri || '—') + kv('secondary', b.sec || '—') +
+    kv('calls', b.callTxt) + kv('work orders', b.woTxt) + kv('red hall', b.red.map((r, i) => (i + 1) + ': ' + (r || '— (you pick)')).join('\n')) + kv('rounds', b.rdTxt);
+  $('dl-warn').textContent = b.drafts ? b.drafts + ' unfinished entr' + (b.drafts > 1 ? 'ies' : 'y') + ' — finish them on the now tab first' : '';
+  $('dl-go').href = logURL(s);
+}
+function renderSched() {
+  const n = Date.now(), up = shifts().filter(s => win(s).en > n);
+  $('up-list').innerHTML = up.length ? up.map(s => { const w = win(s);
+    return `<div class="row static"><div class="rm"><div class="rn">${esc(lc(shiftLabel(s)))}</div><div class="rs">${lc(fmtT(w.st))} – ${lc(fmtT(w.en))}, w/ ${esc(lc(s.role === 'Primary' ? s.secondary || '—' : s.primary || '—'))}${s.notes ? ', ' + esc(lc(s.notes)) : ''}</div></div>${S.cal ? '<span class="tag cal">on cal</span>' : ''}</div>`; }).join('')
+    : '<div class="empty-row">no upcoming shifts</div>';
+  $('cal-status').textContent = S.cal ? 'last synced ' + new Date(S.cal).toLocaleString([], { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }).toLowerCase() + ', updates daily' : 'not synced yet';
+}
+function renderHist() {
+  const n = Date.now(), past = shifts().filter(s => win(s).st <= n).reverse();
+  $('hist-list').innerHTML = past.length ? past.map(s => { const b = build(s);
+    const sub = [b.calls.length + ' call' + (b.calls.length === 1 ? '' : 's'), b.rds.length + ' round' + (b.rds.length === 1 ? '' : 's'), b.wos.length ? b.wos.length + ' wo' : ''].filter(Boolean).join(', ');
+    return `<div class="row" data-shift="${s.date}"><div class="rm"><div class="rn">${esc(lc(shiftLabel(s)))}</div><div class="rs">${sub}</div></div>${CHEV}</div>`; }).join('')
+    : '<div class="empty-row">no past shifts</div>';
+}
+function renderSet() {
+  $('s-name').value = S.cfg.name; $('s-short').value = S.cfg.short; $('s-api').value = S.cfg.api; $('s-token').value = S.cfg.token;
+  $('s-reasons').value = S.cfg.reasons.join('\n'); $('s-actions').value = S.cfg.actions.join('\n');
+  $('s-quick').textContent = 'add this to your home screen to open straight into a new call:\n' + location.origin + location.pathname + '#call';
+  $('sync').textContent = (DEMO ? 'demo mode, ' : '') + 'build ' + BUILD + (S.lastSync ? ', synced ' + lc(fmtT(S.lastSync)) : '') + (S.queue.length ? ', ' + S.queue.length + ' waiting to sync' : '');
+}
+function render() { renderNow(); renderSubmit(); renderSched(); renderHist(); renderSet(); renderLinks(); renderThemes(); }
+
+/* ---------- sheet (bottom) ---------- */
+let SH = null; // { e, isNew, onDone }
+function openSheet(title, body, opts) {
+  SH = opts || {}; $('sh-t').textContent = title; $('sh-body').innerHTML = body;
+  $('sh-l').textContent = SH.left || 'cancel'; $('sh-r').textContent = SH.right || 'done'; $('sh-r').style.visibility = SH.right === '' ? 'hidden' : '';
+  $('scrim').classList.add('show'); $('sheet').classList.add('show'); $('sh-body').scrollTop = 0;
+}
+function closeSheet() { $('scrim').classList.remove('show'); $('sheet').classList.remove('show'); SH = null; setTimeout(render, 50); }
+$('scrim').onclick = () => $('sh-l').click();
+$('sh-l').onclick = () => { if (SH && SH.cancel) SH.cancel(); closeSheet(); };
+$('sh-r').onclick = () => { if (SH && SH.done) SH.done(); closeSheet(); };
+
+function timeRow(e) {
+  return `<div class="frow"><label>time</label><span class="val" id="e-tv">${lc(fmtT(e.t))}, ${lc(fmtD(dkey(new Date(e.t))))}</span><input class="cover" type="datetime-local" id="e-t" value="${localInput(e.t)}"></div>`;
+}
+function shiftRow(e) {
+  return `<div class="frow"><label>shift</label><select id="e-shift">${shifts().slice().reverse().map(s => `<option value="${s.date}" ${s.date === e.shift ? 'selected' : ''}>${esc(lc(shiftLabel(s)))}</option>`).join('')}</select></div>`;
+}
+const chipsHTML = (list, cur, key) => `<div class="chips" data-for="${key}">${list.map(x => `<button class="chip ${x === cur ? 'on' : ''}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+function wireCommon(e) {
+  const t = $('e-t'); if (t) t.onchange = () => { if (!t.value) return; e.t = new Date(t.value).toISOString(); $('e-tv').textContent = lc(fmtT(e.t)) + ', ' + lc(fmtD(dkey(new Date(e.t)))); };
+  const sh = $('e-shift'); if (sh) sh.onchange = () => e.shift = sh.value;
+  document.querySelectorAll('#sh-body .chips').forEach(c => c.onclick = ev => {
+    const b = ev.target.closest('.chip'); if (!b) return; const inp = $(c.dataset.for); inp.value = b.dataset.v;
+    c.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b)); });
+  const d = $('e-del'); if (d) d.onclick = () => { drop(e.id); SH = null; closeSheet(); };
+}
+const val = id => ($(id) ? $(id).value.trim() : '');
+
+function editCall(e, isNew) {
+  openSheet(isNew ? 'new call' : 'call', `
+    <div class="group">${timeRow(e)}${shiftRow(e)}</div>
+    <div class="grp">caller</div>
+    <div class="group"><div class="frow"><label>name</label><input id="e-name" placeholder="resident name" autocomplete="off" value="${esc(e.name)}"></div>
+      <div class="frow"><label>room</label><input id="e-room" placeholder="C-312" autocapitalize="characters" autocomplete="off" value="${esc(e.room)}"></div></div>
+    <div class="grp">called about…</div>
+    <div class="group"><div class="frow"><input id="e-reason" style="text-align:left;text-align-last:left" placeholder="lock out" value="${esc(e.reason)}"></div></div>
+    ${chipsHTML(S.cfg.reasons, e.reason, 'e-reason')}
+    <div class="grp">and I…</div>
+    <div class="group"><textarea id="e-action" placeholder="got the master and let them in">${esc(e.action)}</textarea></div>
+    ${chipsHTML(S.cfg.actions, e.action, 'e-action')}
+    ${isNew ? '' : '<button class="del" id="e-del">delete call</button>'}`, {
+    left: isNew ? 'discard' : 'cancel', right: 'save',
+    done: () => { Object.assign(e, { name: val('e-name'), room: val('e-room').toUpperCase(), reason: val('e-reason'), action: val('e-action') }); put(e);
+      toast(isDraft(e) ? 'saved as draft — finish it later' : 'call saved', null); },
+    cancel: () => { if (isNew) drop(e.id); }
+  });
+  wireCommon(e);
+}
+function editRound(e) {
+  const west = (shiftBy(e.shift) || {}).side !== 'East';
+  openSheet('round ' + e.round, `
+    <div class="group">${timeRow(e)}${shiftRow(e)}</div>
+    <div class="grp">round</div>
+    <div class="seg" id="e-rseg" style="--n:3;--i:${e.round - 1}"><i></i><button>1 (8pm)</button><button>2 (10pm)</button><button>3 (12am)</button></div>
+    ${west ? `<div class="grp">red hall game table</div>
+    <div class="seg" id="e-red" style="--n:2;--i:${e.red === RED.bad ? 1 : 0}"><i></i><button>all good</button><button>missing / broken</button></div>
+    <div class="group" id="e-rn" style="${e.red === RED.bad ? '' : 'display:none'}"><div class="frow"><input id="e-rnote" style="text-align:left;text-align-last:left" placeholder="what's missing or broken" value="${esc(e.redNote)}"></div></div>` : ''}
+    <div class="grp">notes</div>
+    <div class="group"><textarea id="e-notes" placeholder="optional">${esc(e.notes)}</textarea></div>
+    <button class="del" id="e-del">delete round</button>`, {
+    right: 'save',
+    done: () => { e.notes = val('e-notes'); if (west) e.redNote = val('e-rnote'); put(e); }
+  });
+  wireCommon(e);
+  segWire('e-rseg', i => { e.round = i + 1; $('sh-t').textContent = 'round ' + e.round; });
+  if (west) segWire('e-red', i => { e.red = i ? RED.bad : RED.good; $('e-rn').style.display = i ? '' : 'none'; });
+}
+function editWO(e, isNew) {
+  openSheet(isNew ? 'new work order' : 'work order', `
+    <div class="group">${timeRow(e)}${shiftRow(e)}</div>
+    <div class="grp">work order</div>
+    <div class="group"><div class="frow"><label>wo #</label><input id="e-wo" inputmode="numeric" placeholder="optional" value="${esc(e.wo)}"></div>
+      <div class="frow"><label>room / area</label><input id="e-room" placeholder="D-314" value="${esc(e.room)}"></div></div>
+    <div class="grp">issue</div>
+    <div class="group"><textarea id="e-issue" placeholder="leaking sink">${esc(e.issue)}</textarea></div>
+    ${isNew ? '' : '<button class="del" id="e-del">delete work order</button>'}`, {
+    left: isNew ? 'discard' : 'cancel', right: 'save',
+    done: () => { Object.assign(e, { wo: val('e-wo'), room: val('e-room'), issue: val('e-issue') }); put(e); },
+    cancel: () => { if (isNew) drop(e.id); }
+  });
+  wireCommon(e);
+}
+function segWire(id, fn) { const s = $(id); s.querySelectorAll('button').forEach((b, i) => b.onclick = () => { s.style.setProperty('--i', i); fn(i); }); }
+function edit(e) { const c = JSON.parse(JSON.stringify(e)); (e.type === 'call' ? editCall : e.type === 'round' ? editRound : editWO)(c, false); }
+
+/* ---------- actions ---------- */
+function newEntry(type) { const t = new Date().toISOString(), s = shiftFor(t); return { id: uid(), type, t, shift: s ? s.date : dkey(new Date()) }; }
+function newCall() { const e = newEntry('call'); S.entries[e.id] = e; save(); editCall(e, true); }   // stored right away so the time is never lost
+function roundDone() {
+  const e = newEntry('round'), s = shiftBy(e.shift);
+  e.round = roundFor(e.t); e.red = s && s.side === 'East' ? RED.east : RED.good; e.notes = '';
+  put(e); render(); toast('round ' + e.round + ' logged, ' + lc(fmtT(e.t)), () => edit(e));
+}
+$('b-call').onclick = newCall;
+$('b-round').onclick = roundDone;
+$('b-wo').onclick = () => { const e = newEntry('wo'); S.entries[e.id] = e; save(); editWO(e, true); };
+$('now-list').onclick = ev => { const r = ev.target.closest('.row'); if (r && S.entries[r.dataset.id]) edit(S.entries[r.dataset.id]); };
+$('sub-shift').onchange = renderSubmit;
+$('hist-list').onclick = ev => {
+  const r = ev.target.closest('.row'); if (!r) return; const s = shiftBy(r.dataset.shift), b = build(s), es = entriesFor(s.date);
+  openSheet(lc(shiftLabel(s)), `<div class="group">${es.length ? es.map(rowHTML).join('') : '<div class="empty-row">nothing logged</div>'}</div>
+    <div class="grp">calls (as submitted)</div><div class="group"><div class="pre">${esc(b.callTxt)}</div></div>
+    <div class="grp">rounds</div><div class="group"><div class="pre">${esc(b.rdTxt)}</div></div>
+    <div class="grp">work orders</div><div class="group"><div class="pre">${esc(b.woTxt)}</div></div>`, { left: 'close', right: '' });
+  $('sh-body').querySelector('.group').onclick = ev2 => { const x = ev2.target.closest('.row'); if (x && S.entries[x.dataset.id]) { closeSheet(); setTimeout(() => edit(S.entries[x.dataset.id]), 350); } };
+};
+
+let tT = null;
+function toast(msg, fn) {
+  $('toast-t').textContent = msg; $('toast-b').style.display = fn ? '' : 'none'; $('toast-b').onclick = () => { $('toast').classList.remove('show'); fn && fn(); };
+  $('toast').classList.add('show'); clearTimeout(tT); tT = setTimeout(() => $('toast').classList.remove('show'), 4000);
+}
+
+/* ---------- nav ---------- */
+const VIEWS = ['v-now', 'v-submit', 'v-sched', 'v-hist', 'v-set'];
+document.querySelectorAll('.nav-item').forEach(a => a.onclick = () => {
+  document.querySelectorAll('.nav-item').forEach(x => x.classList.toggle('active', x === a));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === a.dataset.v));
+  $('nav').style.setProperty('--i', VIEWS.indexOf(a.dataset.v)); $('sc').scrollTop = 0; render();
+});
+
+/* ---------- settings ---------- */
+const lines = s => s.split('\n').map(x => x.trim()).filter(Boolean);
+['s-name', 's-short', 's-api', 's-token', 's-reasons', 's-actions'].forEach(id => $(id).onchange = () => {
+  Object.assign(S.cfg, { name: val('s-name') || 'Sam Strimple', short: val('s-short') || 'Sam S.', api: val('s-api'), token: val('s-token'),
+    reasons: lines($('s-reasons').value), actions: lines($('s-actions').value) }); save(); sync(true); });
+
+/* ---------- sync with Apps Script (offline-first: phone is the source until the sheet confirms) ---------- */
+let syncing = false;
+async function api(body) {
+  const r = await fetch(S.cfg.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ token: S.cfg.token }, body)) });
+  const j = await r.json(); if (j.error) throw new Error(j.error); return j;
+}
+async function sync(pull) {
+  if (DEMO || !S.cfg.api || syncing) return; syncing = true;
+  try {
+    const sent = {}; S.queue.forEach(id => { if (S.entries[id]) sent[id] = S.entries[id].upd; });
+    const dels = S.dels.slice();
+    const j = await api({ action: 'sync', upsert: Object.keys(sent).map(id => S.entries[id]), del: dels, short: S.cfg.short });
+    // anything edited again while the request was in flight stays queued
+    S.queue = S.queue.filter(id => S.entries[id] && !(id in sent && S.entries[id].upd === sent[id])); S.dels = S.dels.filter(x => !dels.includes(x));
+    const keep = Object.values(S.entries).filter(e => S.queue.includes(e.id) || !e.upd);   // unsynced edits + a call still being typed
+    S.entries = Object.fromEntries([...(j.log || []).filter(e => !S.dels.includes(e.id)), ...keep].map(e => [e.id, e]));
+    S.schedule = j.schedule || S.schedule; S.cal = j.cal || S.cal; if (j.config) S.config = j.config; S.lastSync = Date.now(); save();
+    if (!SH) render();
+  } catch (err) { console.error(err); if (/token/.test(err.message)) toast('the connection key is wrong (settings)'); } finally { syncing = false; }
+}
+$('b-calsync').onclick = async () => {
+  if (DEMO) { S.cal = Date.now(); save(); renderSched(); toast('calendar synced (demo)'); return; }
+  if (!S.cfg.api) { toast('connect the app first (settings)'); return; }
+  toast('syncing calendar…');
+  try { const j = await api({ action: 'calendar', short: S.cfg.short }); S.cal = j.cal; S.schedule = j.schedule || S.schedule; save(); renderSched();
+    toast(j.calCount ? 'added ' + j.calCount + ' events to ra shifts' : 'calendar is up to date'); }
+  catch (e) { toast("couldn't sync: " + e.message); }
+};
+$('b-testmail').onclick = async () => {
+  if (DEMO) { toast('test email works once the app is connected'); return; }
+  if (!S.cfg.api) { toast('connect the app first (settings)'); return; }
+  toast('sending…');
+  try { const j = await api({ action: 'testemail' }); toast('test email sent for ' + lc(fmtD(j.sent))); }
+  catch (e) { toast("couldn't send: " + e.message); }
+};
+// the setup link from appLink() carries the connection after the #, so it never leaves the phone
+(function connect() {
+  const h = new URLSearchParams(location.hash.slice(1)); if (!h.get('api') || !h.get('token')) return;
+  const c = JSON.parse(localStorage.getItem('duty-v1') || '{}'); c.cfg = Object.assign(c.cfg || {}, { api: h.get('api'), token: h.get('token') });
+  localStorage.setItem('duty-v1', JSON.stringify(c)); history.replaceState(null, '', location.pathname); window.__connected = true;
+})();
+window.addEventListener('online', () => sync());
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { sync(); if (!SH) render(); } });
+setInterval(() => { if (!SH) renderNow(); }, 60000);
+
+
+/* ---------- helpful links (from the header of your old duty log form) ---------- */
+function renderLinks() {
+  const { links: LINKS = [], phones: PHONES = [] } = cfg();
+  $('links').innerHTML = (PHONES.length + LINKS.length ? '' : '<div class="empty-row">connect the app to load these</div>') + PHONES.map(([n, p]) => `<a class="row" href="tel:${p.replace(/\D/g, '')}"><div class="rm"><div class="rn" style="text-transform:none;white-space:normal">${esc(n)}</div></div><span class="rv">${p}</span></a>`).join('') +
+    LINKS.map(([n, u]) => `<a class="row" href="${esc(u)}" target="_blank" rel="noopener"><div class="rm"><div class="rn" style="text-transform:none">${esc(n)}</div></div>${CHEV}</a>`).join('');
+}
+
+/* ---------- themes ---------- */
+const THEMES = ['dark', 'light', 'elegant', 'moody'];
+const curTheme = () => document.documentElement.getAttribute('data-theme') || 'dark';
+function renderThemes() {
+  $('themes').innerHTML = THEMES.map(t => `<button class="row throw ${t === curTheme() ? 'on' : ''}" data-t="${t}"><span>${t}</span><svg class="tick" width="16" height="16" viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('');
+}
+$('themes').onclick = ev => { const b = ev.target.closest('.throw'); if (!b) return; const t = b.dataset.t;
+  if (t === 'dark') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem('duty-theme', t); } catch (e) {}
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  renderThemes(); };
+
+/* ---------- demo data (your real fall shifts + a few real log lines) ---------- */
+/*@SEED*/function seedDemo(s) { s.demo = 2; }/*@END*/
+
+S = load();
+render();
+if (window.__connected) toast('connected to your sheet');
+if (location.hash === '#call') { history.replaceState(null, '', location.pathname + location.search); setTimeout(newCall, 150); }
+sync(true);
+</script>
+</body>
+</html>
