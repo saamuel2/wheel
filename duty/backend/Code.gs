@@ -49,7 +49,7 @@ function doPost(e) {
     if (b.action === 'calendar') res.calCount = syncCalendar(short);
     if (b.action === 'testemail') res.sent = sendSummary_(b.shift || null, true);
     var sched = mySchedule(short);
-    res.log = readLog_(); res.schedule = sched; res.cal = Number(P.getProperty('CAL_LAST')) || null; res.config = cfg_();
+    res.log = readLog_(); res.schedule = sched; res.cal = Number(P.getProperty('CAL_LAST')) || null; res.config = cfg_(); res.sheetUrl = SpreadsheetApp.getActive().getUrl();
     return out_(res);
   } catch (err) {
     return out_({ error: String(err && err.message || err) });

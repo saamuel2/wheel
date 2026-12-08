@@ -139,13 +139,17 @@
   .leg { flex: 1; min-width: 0; } .leg div { display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 26px; }
   .leg i { width: 10px; height: 10px; border-radius: 5px; flex: none; } .leg span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .leg b { font-weight: 400; color: var(--sub); font-variant-numeric: tabular-nums; }
+  .srow { justify-content: space-between; min-height: 50px; } .srow > span:first-child { font-size: 17px; flex: none; text-transform: lowercase; }
+  .sv { margin-left: auto; color: var(--sub); font-size: 17px; display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 62%; text-transform: none; }
+  .lbtn { width: 100%; border: 0; background: none; color: var(--tint); font: 17px -apple-system, BlinkMacSystemFont, sans-serif; text-align: left; min-height: 50px; text-transform: lowercase; }
+  .throw .tick { margin-left: auto; color: var(--tint); display: flex; }
+  .scale { text-align: center; font-size: 13px; color: var(--sub); margin: 12px 12px 0; line-height: 18px; }
   .sync { text-align: center; font-size: 12px; color: var(--ph); margin-top: 16px; }
   /* links card */
   a.row { text-decoration: none; color: inherit; }
   .rv { font-size: 17px; color: var(--tint); flex: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
   /* theme picker */
   .throw { width: 100%; border: 0; background: none; font: 17px -apple-system, sans-serif; color: var(--text); text-align: left; text-transform: lowercase; }
-  .throw .tick { margin-left: auto; color: var(--tint); visibility: hidden; } .throw.on .tick { visibility: visible; }
 
   /* themes (same four as assignments) */
   html[data-theme=light] { --bg: #F2F2F7; --card: #FFF; --text: #000; --sub: #6C6C70; --tint: #007AFF; --sep: rgba(60,60,67,.22); --fill: rgba(120,120,128,.12);
@@ -242,36 +246,13 @@
   <!-- HISTORY -->
   <section class="view" id="v-hist">
     <h1>history</h1>
-    <div class="group" id="hist-list"></div>
+    <div id="hist-list"></div>
   </section>
 
   <!-- SETTINGS -->
   <section class="view" id="v-set">
     <h1>settings</h1>
-    <div class="grp" style="margin-top:0">theme</div>
-    <div class="group" id="themes"></div>
-    <div class="grp">you</div>
-    <div class="group">
-      <div class="frow"><label>full name</label><input id="s-name"></div>
-      <div class="frow"><label>schedule name</label><input id="s-short"></div>
-    </div>
-    <div class="grp">connection</div>
-    <div class="group">
-      <div class="frow"><label>script url</label><input id="s-api"></div>
-      <div class="frow"><label>token</label><input id="s-token"></div>
-    </div>
-    <div class="grp">email</div>
-    <div class="group">
-      <div class="row static"><div class="rm"><div class="rn">duty summary</div><div class="rs">sent about 10 min after each shift ends, with the duty log form prefilled</div></div></div>
-      <button class="row" id="b-testmail" style="width:100%;border:0;background:none;color:var(--tint);font:17px -apple-system,sans-serif">send test email</button>
-    </div>
-    <div class="grp">call reasons (one per line)</div>
-    <div class="group"><textarea id="s-reasons"></textarea></div>
-    <div class="grp">call actions (one per line)</div>
-    <div class="group"><textarea id="s-actions" style="min-height:140px"></textarea></div>
-    <div class="grp">quick open</div>
-    <div class="group"><div class="pre" id="s-quick"></div></div>
-    <div class="sync" id="sync"></div>
+    <div id="settings-card"></div>
   </section>
 </div>
 
@@ -294,7 +275,7 @@
 <div class="toast" id="toast"><span id="toast-t"></span><button id="toast-b">edit</button></div>
 
 <script>
-const BUILD = 'd1.3 (12/07)';
+const BUILD = 'd1.4 (12/07)';
 const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
@@ -472,18 +453,54 @@ function renderPie() {
     `<div style="color:var(--sub);font-size:13px">${tot} call${tot === 1 ? '' : 's'} total</div></div></div>`;
 }
 function renderHist() {
-  const n = Date.now(), past = shifts().filter(s => win(s).st <= n).reverse();
-  $('hist-list').innerHTML = past.length ? past.map(s => { const b = build(s);
+  const n = Date.now(), past = shifts().filter(s => win(s).st <= n).reverse(), months = [];
+  past.forEach(s => { const d = dOf(s.date), k = d.getFullYear() * 12 + d.getMonth(); let m = months[months.length - 1];
+    if (!m || m.k !== k) months.push(m = { k, name: d.toLocaleString('en-US', { month: 'long' }).toLowerCase() + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''), rows: [] });
+    m.rows.push(s); });
+  $('hist-list').innerHTML = months.length ? months.map((m, i) => `<div class="grp"${i ? '' : ' style="margin-top:0"'}>${m.name}, ${m.rows.length} shift${m.rows.length === 1 ? '' : 's'}</div><div class="group">` + m.rows.map(s => { const b = build(s);
     const sub = [b.calls.length + ' call' + (b.calls.length === 1 ? '' : 's'), b.rds.length + ' round' + (b.rds.length === 1 ? '' : 's'), b.wos.length ? b.wos.length + ' wo' : ''].filter(Boolean).join(', ');
-    return `<div class="row" data-shift="${s.date}"><div class="rm"><div class="rn">${esc(lc(shiftLabel(s)))}</div><div class="rs">${sub}</div></div>${CHEV}</div>`; }).join('')
-    : '<div class="empty-row">no past shifts</div>';
+    return `<div class="row" data-shift="${s.date}"><div class="rm"><div class="rn">${esc(lc(shiftLabel(s)))}</div><div class="rs">${sub}</div></div>${CHEV}</div>`; }).join('') + '</div>').join('')
+    : '<div class="group"><div class="empty-row">no past shifts</div></div>';
 }
+const TICK = '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function renderSet() {
-  $('s-name').value = S.cfg.name; $('s-short').value = S.cfg.short; $('s-api').value = S.cfg.api; $('s-token').value = S.cfg.token;
-  $('s-reasons').value = S.cfg.reasons.join('\n'); $('s-actions').value = S.cfg.actions.join('\n');
-  const base = location.href.replace(/[#&]call\b/, ''); $('s-quick').textContent = 'a second home screen icon that opens straight into a new call (open this link in Safari, then Add to Home Screen):\n' + base + (location.hash ? '&call' : '#call');
-  $('sync').textContent = (DEMO ? 'demo mode, ' : '') + 'build ' + BUILD + (S.lastSync ? ', synced ' + lc(fmtT(S.lastSync)) : '') + (S.queue.length ? ', ' + S.queue.length + ' waiting to sync' : '');
+  const ae = document.activeElement; if (ae && ae.closest && ae.closest('#settings-card') && /INPUT|TEXTAREA/.test(ae.tagName)) return;
+  const r = (k, v) => `<div class="row static srow"><span>${k}</span><span class="sv">${v}</span></div>`;
+  const prow = (k, v, key) => `<button class="row srow lbtn" data-pop="${key}" style="color:var(--text)"><span>${k}</span><span class="sv">${esc(v)}</span>${CHEV}</button>`;
+  const act = (k, id) => `<button class="row lbtn" id="${id}">${k}</button>`;
+  const grp = (t, inner, first) => `<div class="grp"${first ? ' style="margin-top:0"' : ''}>${t}</div><div class="group">${inner}</div>`;
+  const connected = !!(S.cfg.api && S.cfg.token);
+  $('settings-card').innerHTML =
+    grp('theme', THEMES.map(t => `<button class="row lbtn srow throw" data-t="${t}" style="color:var(--text)"><span>${t}</span><span class="tick">${t === curTheme() ? TICK : ''}</span></button>`).join(''), true) +
+    grp('you', prow('name', S.cfg.name, 'name') + prow('on the schedule as', S.cfg.short, 'name')) +
+    grp('quick picks', prow('call reasons', S.cfg.reasons.length + ' picks', 'reasons') + prow('what I did', S.cfg.actions.length + ' picks', 'actions')) +
+    grp('email', r('duty summary', '10 min after a shift') + act('send test email', 'b-testmail')) +
+    grp('home screen', prow('quick call icon', 'opens a new call', 'quick')) +
+    grp('app info', r('build', BUILD) +
+      r('source', DEMO ? 'demo snapshot' : S.sheetUrl ? `<a href="${esc(S.sheetUrl)}" target="_blank" rel="noopener" style="color:var(--tint);text-decoration:none">google sheets</a>` : '—') +
+      r('last synced', S.lastSync ? lc(fmtT(S.lastSync)) : '—') + (S.queue.length ? r('waiting to sync', S.queue.length) : '') +
+      (DEMO ? '' : prow('connection', connected ? 'connected' : 'not connected', 'conn')));
 }
+$('settings-card').addEventListener('click', ev => {
+  const th = ev.target.closest('.throw'); if (th) { setTheme(th.dataset.t); return; }
+  if (ev.target.closest('#b-testmail')) { testMail(); return; }
+  const p = ev.target.closest('[data-pop]'); if (!p) return; const k = p.dataset.pop;
+  if (k === 'name') { openSheet('you', `<div class="group"><div class="frow"><label>name</label><input id="s-name" autocomplete="off" value="${esc(S.cfg.name)}"></div>
+      <div class="frow"><label>on the schedule as</label><input id="s-short" autocomplete="off" value="${esc(S.cfg.short)}"></div></div>
+      <div class="scale">your name goes on the check-in form; the schedule name is how you appear on the Wolf Village Calendar</div>`,
+      { right: 'save', done: () => { S.cfg.name = val('s-name') || S.cfg.name; S.cfg.short = val('s-short') || S.cfg.short; save(); sync(true); } }); }
+  if (k === 'reasons' || k === 'actions') { const t = k === 'reasons' ? 'call reasons' : 'what I did';
+    openSheet(t, `<div class="group"><textarea id="s-list" style="min-height:260px">${esc(S.cfg[k].join('\n'))}</textarea></div><div class="scale">one per line, shown as quick picks when you log a call</div>`,
+      { right: 'save', done: () => { S.cfg[k] = lines($('s-list').value); save(); } }); }
+  if (k === 'quick') { const link = location.href.replace(/[#&]call\b/, '') + (location.hash ? '&call' : '#call');
+    openSheet('quick call icon', `<div class="group"><div class="pre">${esc(link)}</div><button class="row lbtn" id="s-copy">copy link</button></div>
+      <div class="scale">open this link in Safari, then Share and Add to Home Screen. That icon opens duty straight into a new call.</div>`, { left: 'close', right: '' });
+    $('s-copy').onclick = () => { navigator.clipboard.writeText(link).then(() => toast('link copied'), () => toast("couldn't copy")); }; }
+  if (k === 'conn') { openSheet('connection', `<div class="group"><div class="frow"><label>script url</label><input id="s-api" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.cfg.api)}"></div>
+      <div class="frow"><label>connection key</label><input id="s-token" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc" value="${esc(S.cfg.token)}"></div></div>
+      <div class="scale">both come from appLink() in the script; the link it gives fills these in for you</div>`,
+      { right: 'save', done: () => { S.cfg.api = val('s-api'); S.cfg.token = val('s-token'); save(); sync(true); } }); }
+});
 function render() { renderNow(); renderSubmit(); renderSched(); renderPie(); renderHist(); renderSet(); renderLinks(); renderThemes(); }
 
 /* ---------- sheet (bottom) ---------- */
@@ -615,9 +632,6 @@ document.querySelectorAll('.nav-item').forEach(a => a.onclick = () => {
 
 /* ---------- settings ---------- */
 const lines = s => s.split('\n').map(x => x.trim()).filter(Boolean);
-['s-name', 's-short', 's-api', 's-token', 's-reasons', 's-actions'].forEach(id => $(id).onchange = () => {
-  Object.assign(S.cfg, { name: val('s-name') || 'Sam Strimple', short: val('s-short') || 'Sam S.', api: val('s-api'), token: val('s-token'),
-    reasons: lines($('s-reasons').value), actions: lines($('s-actions').value) }); save(); sync(true); });
 
 /* ---------- sync with Apps Script (offline-first: phone is the source until the sheet confirms) ---------- */
 let syncing = false;
@@ -635,7 +649,7 @@ async function sync(pull) {
     S.queue = S.queue.filter(id => S.entries[id] && !(id in sent && S.entries[id].upd === sent[id])); S.dels = S.dels.filter(x => !dels.includes(x));
     const keep = Object.values(S.entries).filter(e => S.queue.includes(e.id) || !e.upd);   // unsynced edits + a call still being typed
     S.entries = Object.fromEntries([...(j.log || []).filter(e => !S.dels.includes(e.id)), ...keep].map(e => [e.id, e]));
-    S.schedule = j.schedule || S.schedule; S.cal = j.cal || S.cal; if (j.config) S.config = j.config; S.lastSync = Date.now(); save();
+    S.schedule = j.schedule || S.schedule; S.cal = j.cal || S.cal; if (j.config) S.config = j.config; if (j.sheetUrl) S.sheetUrl = j.sheetUrl; S.lastSync = Date.now(); save();
     if (!SH) render();
   } catch (err) { console.error(err); if (/token/.test(err.message)) toast('the connection key is wrong (settings)'); } finally { syncing = false; }
 }
@@ -647,13 +661,13 @@ $('b-calsync').onclick = async () => {
     toast(j.calCount ? 'added ' + j.calCount + ' events to ra shifts' : 'calendar is up to date'); }
   catch (e) { toast("couldn't sync: " + e.message); }
 };
-$('b-testmail').onclick = async () => {
+async function testMail() {
   if (DEMO) { toast('test email works once the app is connected'); return; }
   if (!S.cfg.api) { toast('connect the app first (settings)'); return; }
   toast('sending…');
   try { const j = await api({ action: 'testemail' }); toast('test email sent for ' + lc(fmtD(j.sent))); }
   catch (e) { toast("couldn't send: " + e.message); }
-};
+}
 // the setup link from appLink() carries the connection after the #, so it never leaves the phone
 (function connect() {
   const h = new URLSearchParams(location.hash.slice(1)); if (!h.get('api') || !h.get('token')) return;
@@ -707,14 +721,13 @@ function renderLinks() {
 /* ---------- themes ---------- */
 const THEMES = ['dark', 'light', 'elegant', 'moody'];
 const curTheme = () => document.documentElement.getAttribute('data-theme') || 'dark';
-function renderThemes() {
-  $('themes').innerHTML = THEMES.map(t => `<button class="row throw ${t === curTheme() ? 'on' : ''}" data-t="${t}"><span>${t}</span><svg class="tick" width="16" height="16" viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('');
-}
-$('themes').onclick = ev => { const b = ev.target.closest('.throw'); if (!b) return; const t = b.dataset.t;
+function renderThemes() {}
+function setTheme(t) {
   if (t === 'dark') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
   try { localStorage.setItem('duty-theme', t); } catch (e) {}
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
-  renderThemes(); if (navigator.standalone) toast('close and reopen duty to update the top bar'); };
+  renderSet(); if (navigator.standalone) toast('close and reopen duty to update the top bar');
+}
 
 /* ---------- demo data (your real fall shifts + a few real log lines) ---------- */
 /*@SEED*/function seedDemo(s) { s.demo = 2; }/*@END*/
