@@ -234,13 +234,13 @@
     <div class="group" id="themes"></div>
     <div class="grp">you</div>
     <div class="group">
-      <div class="frow"><label>full name</label><input id="s-name" placeholder="Sam Strimple"></div>
-      <div class="frow"><label>schedule name</label><input id="s-short" placeholder="Sam S."></div>
+      <div class="frow"><label>full name</label><input id="s-name"></div>
+      <div class="frow"><label>schedule name</label><input id="s-short"></div>
     </div>
     <div class="grp">connection</div>
     <div class="group">
-      <div class="frow"><label>script url</label><input id="s-api" placeholder="https://script.google.com/..."></div>
-      <div class="frow"><label>token</label><input id="s-token" placeholder="secret"></div>
+      <div class="frow"><label>script url</label><input id="s-api"></div>
+      <div class="frow"><label>token</label><input id="s-token"></div>
     </div>
     <div class="grp">email</div>
     <div class="group">
@@ -470,13 +470,13 @@ function editCall(e, isNew) {
   openSheet(isNew ? 'new call' : 'call', `
     <div class="group">${timeRow(e)}${shiftRow(e)}</div>
     <div class="grp">caller</div>
-    <div class="group"><div class="frow"><label>name</label><input id="e-name" placeholder="resident name" autocomplete="off" value="${esc(e.name)}"></div>
-      <div class="frow"><label>room</label><input id="e-room" placeholder="C-312" autocapitalize="characters" autocomplete="off" value="${esc(e.room)}"></div></div>
+    <div class="group"><div class="frow"><label>name</label><input id="e-name" autocomplete="off" value="${esc(e.name)}"></div>
+      <div class="frow"><label>room</label><input id="e-room" autocapitalize="characters" autocomplete="off" value="${esc(e.room)}"></div></div>
     <div class="grp">called about…</div>
-    <div class="group"><div class="frow"><input id="e-reason" style="text-align:left;text-align-last:left" placeholder="lock out" value="${esc(e.reason)}"></div></div>
+    <div class="group"><div class="frow"><input id="e-reason" style="text-align:left;text-align-last:left" value="${esc(e.reason)}"></div></div>
     ${chipsHTML(S.cfg.reasons, e.reason, 'e-reason')}
     <div class="grp">and I…</div>
-    <div class="group"><textarea id="e-action" placeholder="got the master and let them in">${esc(e.action)}</textarea></div>
+    <div class="group"><textarea id="e-action">${esc(e.action)}</textarea></div>
     ${chipsHTML(S.cfg.actions, e.action, 'e-action')}
     ${isNew ? '' : '<button class="del" id="e-del">delete call</button>'}`, {
     left: isNew ? 'discard' : 'cancel', right: 'save',
@@ -494,9 +494,9 @@ function editRound(e) {
     <div class="seg" id="e-rseg" style="--n:3;--i:${e.round - 1}"><i></i><button>1 (8pm)</button><button>2 (10pm)</button><button>3 (12am)</button></div>
     ${west ? `<div class="grp">red hall game table</div>
     <div class="seg" id="e-red" style="--n:2;--i:${e.red === RED.bad ? 1 : 0}"><i></i><button>all good</button><button>missing / broken</button></div>
-    <div class="group" id="e-rn" style="${e.red === RED.bad ? '' : 'display:none'}"><div class="frow"><input id="e-rnote" style="text-align:left;text-align-last:left" placeholder="what's missing or broken" value="${esc(e.redNote)}"></div></div>` : ''}
+    <div class="group" id="e-rn" style="${e.red === RED.bad ? '' : 'display:none'}"><div class="frow"><input id="e-rnote" style="text-align:left;text-align-last:left" value="${esc(e.redNote)}"></div></div>` : ''}
     <div class="grp">notes</div>
-    <div class="group"><textarea id="e-notes" placeholder="optional">${esc(e.notes)}</textarea></div>
+    <div class="group"><textarea id="e-notes">${esc(e.notes)}</textarea></div>
     <button class="del" id="e-del">delete round</button>`, {
     right: 'save',
     done: () => { e.notes = val('e-notes'); if (west) e.redNote = val('e-rnote'); put(e); }
@@ -509,10 +509,10 @@ function editWO(e, isNew) {
   openSheet(isNew ? 'new work order' : 'work order', `
     <div class="group">${timeRow(e)}${shiftRow(e)}</div>
     <div class="grp">work order</div>
-    <div class="group"><div class="frow"><label>wo #</label><input id="e-wo" inputmode="numeric" placeholder="optional" value="${esc(e.wo)}"></div>
-      <div class="frow"><label>room / area</label><input id="e-room" placeholder="D-314" value="${esc(e.room)}"></div></div>
+    <div class="group"><div class="frow"><label>wo #</label><input id="e-wo" inputmode="numeric" value="${esc(e.wo)}"></div>
+      <div class="frow"><label>room / area</label><input id="e-room" value="${esc(e.room)}"></div></div>
     <div class="grp">issue</div>
-    <div class="group"><textarea id="e-issue" placeholder="leaking sink">${esc(e.issue)}</textarea></div>
+    <div class="group"><textarea id="e-issue">${esc(e.issue)}</textarea></div>
     ${isNew ? '' : '<button class="del" id="e-del">delete work order</button>'}`, {
     left: isNew ? 'discard' : 'cancel', right: 'save',
     done: () => { Object.assign(e, { wo: val('e-wo'), room: val('e-room'), issue: val('e-issue') }); put(e); },
