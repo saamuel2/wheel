@@ -212,6 +212,9 @@
   .ndh { display: flex; align-items: baseline; gap: 6px; } .ndw { font-weight: 700; color: var(--tint); font-size: var(--fs-footnote); } .ndn { color: var(--sub); font-size: var(--fs-footnote); }
   .nev { padding-left: 8px; box-shadow: inset 2.5px 0 0 var(--c); min-width: 0; } .nev .n { font-size: var(--fs-footnote); font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .nev .w { font-size: var(--fs-caption, 11px); color: var(--sub); }
   .mdall { overflow: visible; margin: 0; padding: 0; }
+  .nmtd { position: relative; } .mmk { position: absolute; left: -15px; top: 50%; transform: translateY(-50%); font-size: 12px; line-height: 1; color: var(--ci, var(--tint)); opacity: .85; pointer-events: none; }
+  .ctxm { position: fixed; z-index: 200; min-width: 150px; padding: 5px; border-radius: 10px; background: var(--card); box-shadow: var(--e2, 0 8px 30px rgba(0,0,0,.25)), inset 0 0 0 .5px var(--sep); }
+  .ctxm button { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: none; color: var(--text); font: inherit; font-size: var(--fs-footnote); padding: 7px 10px; border-radius: 7px; cursor: pointer; text-align: left; } .ctxm button:hover { background: var(--tint); color: #fff; }
   .mdlk { gap: 10px; } .mdlkt { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; min-width: 0; } .mdlkt .muted { font-size: var(--fs-footnote); } .mdlkb { display: flex; gap: 4px; flex: none; }
 
   /* weather: theme colors and gentle motion */
@@ -661,7 +664,7 @@
 <script>
 'use strict';
 const IC = { plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd5.5 (12/7 7:45pm)';
+const BUILD = 'd5.6 (12/7 draft)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -1480,10 +1483,10 @@ function demoMoodle() {
   const cs = courseList().map(c => c.code).filter(c => !isExtra(c)).slice(0, 4), A = data.assignments || [];
   cs.forEach((c, i) => { R({ kind: 'course', key: 'c' + i, course: 'c' + i, code: c, title: c, data: { mapped: true } }); R({ kind: 'forum', key: 'f' + i, course: 'c' + i, code: c, title: 'announcements', who: 'news' }); R({ kind: 'forum', key: 'q' + i, course: 'c' + i, code: c, title: 'q&a', who: 'general' });
     R({ kind: 'post', key: 'p' + i, course: 'c' + i, code: c, parent: 'f' + i, title: ['exam review session thursday', 'lab moved to room 2104', 'office hours this week', 'project groups posted'][i], who: ['dr. lee', 'dr. patel', 'prof. kim', 'dr. ortiz'][i], time: d(i * 2 + .3), data: { msg: '<p>hi all,</p><p>quick note about <b>this week</b>: details are on the course page. <a href="https://example.com">see the schedule</a>.</p>' } });
-    const mine = A.filter(a => a.c === c);
-    if (mine[0]) R({ kind: 'item', key: 'g' + i + 'a', course: 'c' + i, code: c, title: mine[0].n, who: 'assign', time: d(1), due: mine[0].t, grade: 18, max: 20, pct: 90 });
+    const mine = A.filter(a => a.c === c && !a.d).concat(A.filter(a => a.c === c && a.d));   // upcoming first, so the demo's linked rows show on the sheet
+    if (mine[0]) R({ kind: 'item', key: 'g' + i + 'a', course: 'c' + i, code: c, title: mine[0].n, who: 'assign', time: d(1), due: mine[0].t, grade: 18, max: 20, pct: 90, url: 'https://example.com/moodle-demo/assign/' + i });
     R({ kind: 'item', key: 'g' + i + 'b', course: 'c' + i, code: c, title: 'reading check ' + (i + 3), who: 'quiz', due: d(-3 - i) }); });
-  const st = {}; cs.forEach((c, i) => { const m = A.filter(a => a.c === c)[0]; if (m) st['i:g' + i + 'a'] = { link: { n: m.n, c: m.c } }; });
+  const st = {}; cs.forEach((c, i) => { const m = A.filter(a => a.c === c && !a.d).concat(A.filter(a => a.c === c && a.d))[0]; if (m) st['i:g' + i + 'a'] = { link: { n: m.n, c: m.c } }; });
   return { pulled: T, rows, state: st };
 }
 
@@ -1941,6 +1944,28 @@ function fitGs() {
   w.style.height = Math.max(240, innerHeight - w.getBoundingClientRect().top - 20) + 'px';
 }
 addEventListener('resize', () => { if (VIEW === 'sheet' && SF.gs) fitGs(); });
+// moodle links on tracker rows: Ⓜ by the name; ctrl/cmd+click or right-click › open link opens it in moodle
+let MDURL = null, MDURLAT = null;
+function mdUrlOf(a) {
+  if (!MD) { if (!MDLOAD && !MDERR) setTimeout(loadMoodle, 0); return ''; }
+  if (MDURLAT !== MD) { MDURLAT = MD; MDURL = {}; const d = mdData(); if (d) d.items.forEach(it => { const l = mdSt('i:' + it.key).link; if (l && it.url) MDURL[l.c + '|' + l.n] = it.url; }); }
+  return MDURL[a.c + '|' + a.n] || '';
+}
+function rowUrl(el) { const tr = el.closest && el.closest('tr.row[data-i]'); if (!tr) return ''; const a = data.assignments[+tr.dataset.i]; return a ? mdUrlOf(a) : ''; }
+function ctxClose() { const m = $('ctxm'); if (m) m.remove(); }
+document.addEventListener('contextmenu', e => {
+  const u = VIEW === 'sheet' ? rowUrl(e.target) : ''; ctxClose(); if (!u) return;
+  e.preventDefault(); const m = document.createElement('div'); m.id = 'ctxm'; m.className = 'ctxm';
+  m.innerHTML = `<button data-u="${esc(u)}">${MI.ext}<span>open link</span></button>`;
+  document.body.appendChild(m); const r = m.getBoundingClientRect();
+  m.style.left = Math.min(e.clientX, innerWidth - r.width - 8) + 'px'; m.style.top = Math.min(e.clientY, innerHeight - r.height - 8) + 'px';
+});
+document.addEventListener('mousedown', e => {
+  const b = e.target.closest && e.target.closest('#ctxm button'); if (b) { e.preventDefault(); window.open(b.dataset.u, '_blank', 'noopener'); ctxClose(); return; }
+  if (!(e.target.closest && e.target.closest('#ctxm'))) ctxClose();
+  if ((e.ctrlKey || e.metaKey) && e.button === 0 && VIEW === 'sheet') { const u = rowUrl(e.target); if (u) { e.preventDefault(); window.open(u, '_blank', 'noopener'); } }
+}, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') ctxClose(); }); addEventListener('scroll', ctxClose, true);
 function renderSheet(v) {
   const A = data.assignments, T = today(), ws = weekStart(Date.now()), nws = addDays(ws, 7);
   const F = [['upcoming', 'upcoming'], ['week', 'this week'], ['grade', 'to grade'], ['done', 'done'], ['all', 'all']];
@@ -1977,7 +2002,7 @@ function renderSheet(v) {
     rows += `<tr class="row${a.d ? ' done' : ''}${late ? ' late' : ''}${bigType(a.y) ? ' xp' : ''}" style="--c:${col};--ci:${ink(col)}" data-i="${i}">
       <td class="w36"><button class="ins" data-act="insert" data-i="${i}" aria-label="add a row below">${IC.plus}</button><button class="chk${a.d ? ' on' : ''}" data-act="done">${CHECK}</button></td>
       <td>${dateCell(a.t, `data-f="t" data-k="${k}t"`)}</td>
-      <td><input class="cell nm" data-f="n" data-k="${k}n" value="${esc(a.n)}" title="${esc(a.n)}" autocomplete="off"></td>
+      <td class="nmtd">${(u => u ? `<span class="mmk" title="linked to moodle · ctrl+click or right-click to open">Ⓜ</span>` : '')(mdUrlOf(a))}<input class="cell nm" data-f="n" data-k="${k}n" value="${esc(a.n)}" title="${esc(a.n)}" autocomplete="off"></td>
       <td><select class="cell cl" data-f="c" data-k="${k}c">${classOptions(a.c)}</select></td>
       <td><input class="cell ty" data-f="y" data-k="${k}y" value="${esc(a.y)}" autocomplete="off" spellcheck="false"></td>
       <td class="gtd">${(() => { const tg = tst ? TEST[kOf(a)] : null, none = a.g == null || a.g === '', full = !none && Number(a.g) === fullOf(a);
