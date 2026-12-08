@@ -192,17 +192,31 @@
   .pt.sz-S .pev .n { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .pdh { font-size: var(--fs-caption, 12px); color: var(--sub); font-weight: 600; margin-top: 4px; } .pdh:first-of-type { margin-top: 0; } .pdh b { color: var(--tint); }
   .mc { flex: none; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 5px; }
-  .pmr { display: flex; gap: 6px; align-items: center; min-width: 0; font-size: var(--fs-footnote); margin-top: 4px; } .pmr .x { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pmr.u .x { font-weight: 700; } .pmr .k { color: var(--sub); font-size: var(--fs-caption, 12px); }
+  .pmr { display: flex; gap: 6px; align-items: center; min-width: 0; font-size: var(--fs-footnote); margin-top: 3px; padding-left: 8px; box-shadow: inset 3px 0 0 var(--c); line-height: 18px; } .pmr .x { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pmr.u .x { font-weight: 700; } .pmr .k { color: var(--sub); font-size: var(--fs-caption, 12px); }
   .pbars { flex: 1; min-height: 0; display: flex; gap: 5px; align-items: stretch; } .pb { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; min-width: 0; }
   .pb i { width: 100%; height: var(--h); min-height: 3px; border-radius: 4px; background: var(--c); } .pb span { font-size: 9.5px; line-height: 1.15; color: var(--sub); text-align: center; }
-  .pwx { flex: 1; min-height: 0; display: flex; align-items: center; } .pwx .wxart { width: 52px; height: 42px; flex: none; } .pwx.s { gap: 2px; } .pwx.s .wxart { width: 34px; height: 28px; } .pwx.s .pv { font-size: 20px; }
-  .pwx.m { justify-content: space-between; } .pwx.m .wxart { width: 64px; height: 52px; } .pwx.b { flex-direction: column; align-items: flex-start; justify-content: center; } .pwx.b .wxart { width: 96px; height: 76px; }
+  .pwx { position: relative; flex: 1; min-height: 0; display: flex; } .pwx .wxtx { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
+  .pwx .wxart { position: absolute; top: 0; right: 0; bottom: 0; width: 64%; height: 100%; } .pwx.m .wxart { width: 52%; } .pwx.s .wxart { width: 88%; bottom: auto; height: 72%; } .pwx.b .wxart { width: 78%; bottom: auto; height: 66%; }   /* the icon fills the right side, under the title */
+  .pwx.s .pv { font-size: 20px; }
   .pt.w-wheel { padding: 6px; } .pw-wheel { flex: 1; min-height: 0; display: flex; } .pw-wheel .lcol { width: 100% !important; max-width: none !important; height: 100%; }
   .pw-wheel .week-header { margin-bottom: 2px !important; } .pw-wheel .wheel-container { width: auto !important; flex: 1; min-height: 0; aspect-ratio: 1; margin: 0 auto !important; }
   .pw-wheel .wheel-pct { font-size: 26px !important; letter-spacing: -.5px; } .pw-wheel .wheel-frac { font-size: 11px !important; }
   .pt.sz-M .pev { display: flex; gap: 6px; align-items: baseline; margin-top: 5px; } .pt.sz-M .pev .n { flex: 1; min-width: 0; } .pt.sz-M .pev .m { flex: none; }
   .task.xp .tname { font-weight: 700; font-style: italic; }
   .gcols { display: inline-grid; grid-template-columns: 4.2em 2.2em; gap: 8px; align-items: baseline; } .gcols .gn { text-align: right; font-variant-numeric: tabular-nums; } .gcols .gl { text-align: left; font-weight: 700; }
+
+  /* settings, ios style */
+  .sback { border: 0; background: none; color: var(--tint); font: inherit; font-size: var(--fs-headline); padding: 0; margin: 0 0 2px; } .sback[hidden] { display: none; }
+  .sme { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 22px; } .sme .av { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--tint); color: #fff; font-size: 24px; font-weight: 600; flex: none; }
+  .sme b { display: block; font-size: var(--fs-title3, 20px); font-weight: 600; } .sme .tg { font-size: var(--fs-footnote); }
+  .sgroup { margin-bottom: 22px; } .srow2 { color: var(--text) !important; gap: 12px; padding-left: 14px; } .srow2 .sl { flex: 1; text-align: left; }
+  .stile { width: 29px; height: 29px; border-radius: 7px; display: grid; place-items: center; flex: none; }
+  .gchart { padding: 12px 12px 10px; } .cleg { display: flex; gap: 14px; font-size: var(--fs-caption, 12px); color: var(--sub); margin: 0 0 6px 4px; } .cleg span { display: inline-flex; align-items: center; gap: 5px; }
+  .cleg i { width: 14px; height: 0; border-top: 2px solid var(--c); } .cleg i.dash { border-top-style: dashed; }
+  .csvg { width: 100%; height: auto; display: block; } .cgrid { stroke: var(--sep); stroke-width: 1; } .cax { fill: var(--sub); font-size: 10px; } .cval { font-size: 10.5px; font-weight: 700; }
+  .gkeys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; } .gkeys div { display: grid; gap: 1px; text-align: center; } .gkeys span { font-size: 11px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gkeys b { font-size: var(--fs-headline); font-variant-numeric: tabular-nums; }
+  .smt { display: grid; text-align: left; } .smt .tg { font-size: var(--fs-footnote); }
+  .hcn { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-right: 8px; } .cdot2 { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
   .pdot { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--tint); box-shadow: 0 0 0 2px var(--card); }
   .pt.in-r { animation: pin-r .32s var(--spring, ease); } .pt.in-l { animation: pin-l .32s var(--spring, ease); }
   @keyframes pin-r { from { transform: translateX(30px); opacity: .3; } } @keyframes pin-l { from { transform: translateX(-30px); opacity: .3; } }
@@ -574,7 +588,7 @@
     <div id="view-assignments" class="view"><div class="hrow"><h1>sheet</h1></div><div class="seg" id="seg"></div><div id="task-list"></div></div>
     <div id="view-grades" class="view"><h1>grades</h1><div id="grades-box"></div></div>
     <div id="view-attendance" class="view"><div class="hrow"><h1>attendance</h1></div><div id="att-box"></div></div>
-    <div id="view-settings" class="view"><h1>settings</h1><div id="settings-card"></div>
+    <div id="view-settings" class="view"><button class="sback" id="set-back" hidden>‹ settings</button><h1 id="set-title">settings</h1><div id="settings-card"></div>
       
 </div>
   </div>
@@ -906,7 +920,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm4.0 (12/7 11:30pm)';
+    const BUILD = 'm4.1 (12/7 11:55pm)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});   // opens offline from the saved copy
     let TERM = localStorage.getItem('wheel-term') || '';   // the semester you picked ('' = whichever is current)
@@ -1335,16 +1349,17 @@
       const wg = '<div class="grp">widgets</div><div class="group">' + prow('greeting', (GR.rand ? 'random' : 'plain') + (GR.name ? ', ' + GR.name : ''), 'greet') +
         (cl.length > 1 ? prow('calendars', on + ' of ' + cl.length, 'cal') : '') +
         prow('countdown', CD.mode === 'exam' ? 'next exam' : CD.mode === 'custom' ? (CD.title || 'custom day') : 'last day ' + pd2(CD.ldoc), 'cd') +
-        prow('variable', (VOPTS.find(o => o[0] === SLOT2) || VOPTS[0])[1], 'slot') + '</div>';
+        '</div>';
       const iss = '<div class="grp">feedback</div><div class="group">' + ISS.map((i, n) => `<div class="task srow iss-row"><span class="iss">${esc(i.x)}</span><button class="rm" data-rmi="${n}">remove</button></div>`).join('') +
         '<div class="task srow iss-row"><input class="sin iss-in" id="iss-in"  autocomplete="off" maxlength="300" value="' + esc(ISSDRAFT) + '"><button class="iss-add" id="iss-add">add</button></div>' +
         (ISS.length ? '<button class="lrow" id="iss-copy">copy list</button>' : '') + '</div>';
       const cs = appData && appData.setup ? '<div class="grp">courses</div><div class="group">' + appData.setup.map(x => `<button class="lrow" data-rules="${esc(x.code)}" style="color:var(--text)"><b style="color:${ink(colorFor(x.code))};margin-right:8px">${esc(x.code)}</b>${esc(x.cfg ? x.cfg.name : '')}<span class="push tg">${x.cfg && x.cfg.credits !== '' ? esc(x.cfg.credits) + ' cr' : ''} ${IC.r}</span></button>`).join('') + '</div>' : '';
       const T = termsOf(), sem = T.length ? '<div class="grp">semesters</div><div class="group">' + T.slice().reverse().map(t => `<button class="lrow" data-term="${esc(t.id)}" style="color:var(--text)">${esc(t.name)}<span class="push tg">${t.status === 'current' ? 'current' : t.status === 'finished' ? 'finished' : ''}${t.id === (appData && appData.term) ? ' ' + TICK : !t.sheet ? ' ' + IC.r : ''}</span></button>`).join('') + '</div>' : '';
-      $('settings-card').innerHTML = th + cs + sem + wg + iss + '<div class="grp">app info</div><div class="group">' + ((window.CHANGES || []).length ? prow('what’s new', window.CHANGES[0][0], 'new') : '') + r('build', BUILD) + r('source', DEMO ? 'demo snapshot' : '<a href="' + sheetUrlOf() + '" target="_blank" rel="noopener" style="color:var(--tint);text-decoration:none">google sheets ' + IC.ext + '</a>') +
+      const info = '<div class="grp">app info</div><div class="group">' + ((window.CHANGES || []).length ? prow('what’s new', window.CHANGES[0][0], 'new') : '') + r('build', BUILD) + r('source', DEMO ? 'demo snapshot' : '<a href="' + sheetUrlOf() + '" target="_blank" rel="noopener" style="color:var(--tint);text-decoration:none">google sheets ' + IC.ext + '</a>') +
         r('last synced', lastSync ? lastSync.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '—') +
         (DEMO ? '' : '<div class="task srow iss-row"><span style="flex:none;margin-right:12px">connection key</span><input class="sin iss-in" id="key-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" style="-webkit-text-security: disc; text-align: right" value="' + esc(TOKEN) + '"><button class="iss-add" id="key-save">save</button></div>') +
         '</div>';
+      $('settings-card').innerHTML = setPage({ th, cs, wg, iss, info });
     }
 
     $('seg').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; gradeHold.clear(); renderTasks(); } });
@@ -1598,10 +1613,10 @@
       }
       if (k === 'ann' || k === 'moodle') {
         if (!MD && !MDLOAD && !MDERR) setTimeout(loadMoodle, 0);
-        const n = !MD ? 0 : k === 'ann' ? annPosts().filter(p => !mdSt('p:' + p.id).r).length : mdQueue().filter(q => !q.st.r).length, cap = s === 'B' ? 4 : 2;
+        const n = !MD ? 0 : k === 'ann' ? annPosts().filter(p => !mdSt('p:' + p.id).r).length : mdQueue().filter(q => !q.st.r).length, cap = s === 'B' ? 6 : 2;
         const rows = MDERR ? `<div class="pm">${esc(MDERR)}</div>` : !MD ? '<div class="pm">–</div>' : k === 'ann'
-          ? (annPosts().slice(0, cap).map(p => `<div class="pmr${mdSt('p:' + p.id).r ? '' : ' u'}">${mdCode(p.code)}<span class="x">${esc(p.title)}</span></div>`).join('') || '<div class="pm">no announcements</div>')
-          : (mdQueue().slice(0, cap).map(q => `<div class="pmr${q.st.r ? '' : ' u'}">${mdCode(q.it.code)}<span class="x">${esc(q.it.title)}</span>${s === 'B' ? `<span class="k">${q.kind === 'grade' ? mdGradeTxt(q.it) : 'link'}</span>` : ''}</div>`).join('') || '<div class="pm">all caught up</div>');
+          ? (annPosts().slice(0, cap).map(p => `<div class="pmr${mdSt('p:' + p.id).r ? '' : ' u'}" style="--c:${colorFor(p.code)}"><span class="x">${esc(p.title)}</span></div>`).join('') || '<div class="pm">no announcements</div>')
+          : (mdQueue().slice(0, cap).map(q => `<div class="pmr${q.st.r ? '' : ' u'}" style="--c:${colorFor(q.it.code)}"><span class="x">${esc(q.it.title)}</span>${s === 'B' ? `<span class="k">${q.kind === 'grade' ? mdGradeTxt(q.it) : 'link'}</span>` : ''}</div>`).join('') || '<div class="pm">all caught up</div>');
         return `<div class="pt-t">${k === 'ann' ? 'announcements' : 'moodle'}${n ? `<span class="pn"> · ${n} new</span>` : ''}</div>${rows}`;
       }
       if (k === 'completion') { const rows = completionRows();
@@ -1612,10 +1627,9 @@
         return title(s === 'S' ? 'budget' : 'food budget') + `<div class="pv">$${v}</div><div class="pm">${s === 'S' ? 'by ' + DAYS[new Date(nb.t).getDay()] : 'left by ' + dayLabel(nb.t)}</div>`; }
       if (k === 'weather') {
         if (!WX) return title('weather') + `<div class="pm">${WXFAIL ? '–' : 'loading…'}</div>`;
-        const art = `<svg class="wxart" viewBox="0 0 100 80">${wxArt(WX.k, WX.day)}</svg>`;
-        if (s === 'S') return title('weather') + `<div class="pwx s">${art}<div class="pv">${WX.t}°</div></div>`;
-        if (s === 'M') return title('weather') + `<div class="pwx m"><div><div class="pv">${WX.t}°</div><div class="pm">${esc(WXL[WX.k])}</div><div class="pm">${WX.hi}° / ${WX.lo}°</div></div>${art}</div>`;
-        return title('weather') + `<div class="pwx b">${art}<div class="pv big">${WX.t}°</div><div class="pm">${esc(WXL[WX.k])} · ${WX.hi}° / ${WX.lo}°</div></div>`;
+        const art = `<svg class="wxart" viewBox="0 0 100 80" preserveAspectRatio="xMaxYMid meet">${wxArt(WX.k, WX.day)}</svg>`;   // the icon fills the space right of the numbers, under the title
+        if (s === 'S') return title('weather') + `<div class="pwx s"><div class="wxtx"><div class="pv">${WX.t}°</div></div>${art}</div>`;
+        return title('weather') + `<div class="pwx ${s === 'B' ? 'b' : 'm'}"><div class="wxtx"><div class="pv${s === 'B' ? ' big' : ''}">${WX.t}°</div>${s === 'B' ? `<div class="pm">${esc(WXL[WX.k])}</div>` : ''}<div class="pm">${WX.hi}° / ${WX.lo}°</div></div>${art}</div>`;
       }
       if (k === 'countdown') { const c = cdOf(w), { d, lab } = cdInfo(c), name = cdName(c);
         const num = isNaN(d) ? '–' : d > 0 ? d : d === 0 ? 'today' : 'done', unit = d > 0 ? (d === 1 ? 'day' : 'days') : '';
@@ -1766,6 +1780,95 @@
       if (d.pcdk) { const w = d.pcd && d.pcd !== 'cd0' ? pgFindW(d.pcd) : null, c = w ? cdOf(w) : CD; c[d.pcdk] = t.value; if (w) pgSave(); else saveCD(); renderPG(); if (d.pcdk === 'mode') renderWpop(); return; }
       if (d.ppk && t.value) { const k = 'i:' + d.ppk, it = mdData().items.find(x => x.key === d.ppk); mdSet(k, Object.assign({}, mdSt(k), { link: { n: t.value, c: it.code }, r: 1 })); ptoast('linked to ' + t.value); }
     });
+
+    // ———— settings, organised like ios: a list of sections with icons, each opening its own page ————
+    let SPAGE = '';
+    const SI = {
+      appearance: '<path d="M12 3a9 9 0 1 0 0 18z" fill="currentColor"/><circle cx="12" cy="12" r="9"/>',
+      widgets: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+      courses: '<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11v5c3 2 7 2 10 0v-5"/>',
+      feedback: '<path d="M5 5h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>',
+      about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+      semesters: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+      moodle: '<path d="M3 9l9-4 9 4-9 4-9-4z"/><path d="M7 11v4.5c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V11M21 9v5"/>' };
+    const SPAGES = [[['appearance', 'appearance', '#7C83E8'], ['widgets', 'widgets', '#2FB9A4']], [['semesters', 'semesters', '#3AA7C8'], ['moodle', 'moodle', '#9A78D8'], ['courses', 'courses', '#4FAE5B']], [['feedback', 'feedback', '#E06B8B'], ['about', 'about', '#C98557']]];
+    const stile = (k, c) => `<span class="stile" style="background:${c}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SI[k]}</svg></span>`;
+    const CHART_COLS = { default: ['#0A84FF', '#D9714A', '#9A62D8'], light: ['#007AFF', '#D9714A', '#8A5AC8'], elegant: ['#2E7D52', '#5A62B8', '#B8608F'], moody: ['#78A04A', '#CC5C7C', '#6C8BDA'] };
+    function gpaSeries() {
+      const out = []; let P = 0, H = 0, P2 = 0; const L = appData && appData.grades;
+      termsOf().forEach(t => { let pts = 0, hrs = 0, pts2 = 0;
+        if (t.id === (appData && appData.term) && L && !appData.historyOnly && t.status !== 'finished') (L.courses || []).forEach(c => { const cr = +c.credits; if (cr > 0 && c.gp != null && !c.passFail) { pts += c.gp * cr; pts2 += Math.min(c.gp, 4) * cr; hrs += cr; } });
+        else termReport(t).rows.forEach(r => { if (r.hours > 0 && r.gp != null && r.gp !== '') { pts += r.gp * r.hours; pts2 += Math.min(r.gp, 4) * r.hours; hrs += r.hours; } });
+        if (!hrs) return; P += pts; H += hrs; P2 += pts2; out.push({ hours: H, termHours: hrs, name: t.name, id: t.id, term: pts / hrs, overall: P / H, unw: P2 / H, live: t.id === (appData && appData.term) }); });
+      return out;
+    }
+    function gpaChart() {
+      const S = gpaSeries(), C = CHART_COLS[THEME] || CHART_COLS.default, ser = [['term', 'term', C[0], ''], ['overall', 'overall', C[1], ''], ['unw', 'unweighted', C[2], '5 4']];
+      if (!S.length) return '<div class="group"><div class="task srow"><span class="tg">–</span></div></div>';
+      const W = 340, Hh = 190, l = 30, r = 40, top = 10, bot = 24, vals = S.flatMap(x => [x.term, x.overall, x.unw]);
+      const lo = Math.min(3.6, Math.floor((Math.min(...vals) - .05) * 5) / 5), hi = Math.max(4.4, Math.ceil((Math.max(...vals) + .05) * 5) / 5), n = S.length;
+      const X = i => n === 1 ? (l + W - r) / 2 : l + i * (W - l - r) / (n - 1), Y = v => top + (hi - v) / (hi - lo) * (Hh - top - bot), gs = hi - lo > 1.2 ? .4 : .2, grid = [];
+      for (let g = Math.ceil(lo / gs - 1e-9) * gs; g <= hi + 1e-9; g += gs) grid.push(`<line x1="${l}" x2="${W - r}" y1="${Y(g)}" y2="${Y(g)}" class="cgrid"/><text x="${l - 6}" y="${Y(g) + 3.5}" class="cax" text-anchor="end">${g.toFixed(1)}</text>`);
+      const last = S[n - 1], labs = ser.map(([k, , c]) => ({ v: last[k], y: Y(last[k]), c })).sort((a, b) => a.y - b.y);
+      for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 12) labs[i].y = labs[i - 1].y + 12;
+      const short = s => String(s).replace(/^(fall|spring|summer|winter)\s*(\d{2})?(\d{2})$/i, (m, a, b, y) => a.slice(0, 2) + ' ' + y);
+      return `<div class="group gchart"><div class="cleg">${ser.map(([, lab, c, dash]) => `<span><i class="${dash ? 'dash' : ''}" style="--c:${c}"></i>${lab}</span>`).join('')}</div>
+        <svg viewBox="0 0 ${W} ${Hh}" class="csvg" role="img" aria-label="gpa by semester">${grid.join('')}${S.map((x, i) => `<text x="${X(i)}" y="${Hh - 6}" class="cax" text-anchor="middle">${esc(n > 5 ? short(x.name) : x.name)}</text>`).join('')}
+        ${ser.map(([k, , c, dash]) => `<polyline fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''} points="${S.map((x, i) => X(i) + ',' + Y(x[k])).join(' ')}"/>` + S.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x[k])}" r="3.5" fill="${c}" stroke="var(--card)" stroke-width="1.5"/>`).join('')).join('')}
+        ${labs.map(o => `<text x="${W - r + 7}" y="${o.y + 3.5}" class="cval" fill="${o.c}">${o.v.toFixed(2)}</text>`).join('')}</svg>
+        <div class="gkeys">${[['overall', last.overall.toFixed(3)], ['unweighted', last.unw.toFixed(3)], ['hours', String(last.hours)], [last.live ? 'this term' : last.name, last.term.toFixed(3)]].map(([k, v]) => `<div><span>${esc(k)}</span><b>${v}</b></div>`).join('')}</div></div>`;
+    }
+    function semPage() {
+      const T = termsOf().slice().reverse(), S = gpaSeries(), on = appData && appData.term;
+      const list = T.length ? '<div class="grp">semesters</div><div class="group">' + T.map(t => { const g = S.find(x => x.id === t.id), st = t.id === on ? 'open' : t.status === 'current' ? 'current' : t.status === 'finished' || !t.sheet ? 'finished' : 'upcoming';
+        const hrs = t.id === on ? ((appData.grades && appData.grades.courses) || []).reduce((a, c) => a + (+c.credits > 0 ? +c.credits : 0), 0) : termReport(t).total;
+        return `<button class="lrow" data-term="${esc(t.id)}" style="color:var(--text)"><span class="smt"><b>${esc(t.name)}</b><span class="tg">${st}${hrs ? ' · ' + hrs + ' hours' : ''}</span></span><span class="push tg">${g ? g.term.toFixed(2) : '–'} ${IC.r}</span></button>`; }).join('') + '</div>' : '';
+      let hist = '';
+      T.forEach(t => { const rows = t.id === on && appData.grades && !appData.historyOnly ? (appData.grades.courses || []).map(c => ({ code: c.code, name: cname(c), grade: c.raw, letter: c.letter })) : termReport(t).rows.map(r => ({ code: String(r.code).replace(/\s+/g, '').toLowerCase(), name: r.name, grade: r.grade, letter: r.letter }));
+        if (!rows.length) return;
+        hist += `<div class="grp">${esc(t.name)}</div><div class="group">` + rows.map(r => `<div class="task srow"><span class="hcn"><b style="color:${ink(colorFor(r.code))}">${esc(r.code)}</b> ${esc(r.name || '')}</span><span class="gcols tg"><span class="gn">${r.grade != null && r.grade !== '' ? (isNaN(+r.grade) ? esc(r.grade) : (+r.grade).toFixed(2)) : '–'}</span><span class="gl">${esc(r.letter || '')}</span></span></div>`).join('') + '</div>'; });
+      return '<div class="grp" style="margin-top:0">gpa</div>' + gpaChart() + list + hist;
+    }
+    function mdPage() {
+      if (!MD && !MDLOAD && !MDERR) setTimeout(loadMoodle, 0);
+      const d = mdData(), r = (k, v) => `<div class="task srow"><span>${k}</span><span class="tg">${v}</span></div>`;
+      let h = '<div class="grp" style="margin-top:0">connection</div><div class="group">' + r('last check', MD && MD.pulled ? dayLabel(MD.pulled) + ' ' + fmtT(MD.pulled) : MDERR ? esc(MDERR) : '–') + r('checks', MD && MD.err ? 'last check failed' : 'hourly, 6am–midnight') + '</div>';
+      if (!d) return h;
+      const byC = {}; d.forums.forEach(f => (byC[f.code] = byC[f.code] || []).push(f));
+      h += '<div class="grp">forums in announcements</div><div class="group">' + Object.keys(byC).sort((a, b) => (mdCourseOk(b) - mdCourseOk(a)) || a.localeCompare(b)).map(code => byC[code].map(f =>
+        `<div class="task srow"><span class="hcn"><i class="cdot2" style="background:${colorFor(code)}"></i>${esc(code)} ${esc(f.title)}</span><label class="sw"><input type="checkbox" data-mdf="${esc(f.id)}"${forumOn(f) ? ' checked' : ''}><i></i></label></div>`).join('')).join('') + '</div>';
+      const linked = d.items.filter(it => mdSt('i:' + it.key).link && !mdSt('i:' + it.key).arch);
+      h += `<div class="grp">linked assignments · ${linked.length}</div><div class="group">` + (linked.length ? linked.map(it => `<div class="task srow"><span class="hcn"><i class="cdot2" style="background:${colorFor(it.code)}"></i>${esc(it.title)}<span class="tg"> → ${esc(mdSt('i:' + it.key).link.n)}</span></span><button class="rm" data-munlink="${esc(it.key)}">unlink</button></div>`).join('') : r('–', '')) + '</div>';
+      const arch = d.items.filter(it => mdSt('i:' + it.key).arch);
+      h += `<div class="grp">archived · ${arch.length}</div><div class="group">` + (arch.length ? arch.map(it => `<div class="task srow"><span class="hcn"><i class="cdot2" style="background:${colorFor(it.code)}"></i>${esc(it.title)}</span><button class="rm" data-munarch="${esc(it.key)}" style="color:var(--tint)">restore</button></div>`).join('') : r('–', '')) + '</div>';
+      return h;
+    }
+    function setPage(P) {
+      const title = $('set-title'), back = $('set-back');
+      const all = SPAGES.flat(), cur = all.find(x => x[0] === SPAGE);
+      if (title) title.textContent = cur ? cur[1] : 'settings'; if (back) back.hidden = !cur;
+      if (!cur) {
+        const crs = ((appData && appData.grades && appData.grades.courses) || []).reduce((a, c) => a + (+c.credits > 0 ? +c.credits : 0), 0), t = termNow();
+        const sum = { appearance: THEME === 'default' ? 'dark' : THEME, widgets: PG.tiles.length + ' on the dashboard', semesters: t ? t.name : '', moodle: MD && MD.pulled ? 'checked ' + fmtT(MD.pulled) : '', courses: appData && appData.setup ? appData.setup.length + '' : '', feedback: ISS.length ? String(ISS.length) : '', about: BUILD.split(' ')[0] };
+        return `<div class="group sme"><span class="av">${esc(String(GR.name || '–')[0] || '–').toLowerCase()}</span><span><b>${esc(GR.name || 'you')}</b><span class="tg">${esc(t ? t.name : '')}${crs ? ' · ' + crs + ' hours' : ''}</span></span></div>` +
+          SPAGES.map(g => '<div class="group sgroup">' + g.map(([k, l, c]) => `<button class="lrow srow2" data-spage="${k}">${stile(k, c)}<span class="sl">${l}</span><span class="push tg">${esc(sum[k] || '')} ${IC.r}</span></button>`).join('') + '</div>').join('');
+      }
+      if (SPAGE === 'appearance') return P.th;
+      if (SPAGE === 'widgets') return '<div class="group" style="margin-top:0"><button class="lrow" data-parr="1">arrange widgets</button></div>' + P.wg;
+      if (SPAGE === 'semesters') return semPage();
+      if (SPAGE === 'moodle') return mdPage();
+      if (SPAGE === 'courses') return P.cs.replace('<div class="grp">', '<div class="grp" style="margin-top:0">');
+      if (SPAGE === 'feedback') return P.iss.replace('<div class="grp">', '<div class="grp" style="margin-top:0">');
+      return P.info.replace('<div class="grp">', '<div class="grp" style="margin-top:0">');
+    }
+    document.addEventListener('click', e => {
+      const sp = e.target.closest && e.target.closest('[data-spage]'); if (sp) { SPAGE = sp.dataset.spage; renderSettings(); const sc = $('scroll-container'); if (sc) sc.scrollTop = 0; return; }
+      if (e.target.closest && e.target.closest('#set-back')) { SPAGE = ''; renderSettings(); return; }
+      if (e.target.closest && e.target.closest('[data-parr]')) { const it = document.querySelector('.nav-item[data-target="view-dashboard"]'); if (it) it.click(); setTimeout(() => pgEdit(true), 250); return; }
+      const ul = e.target.closest && e.target.closest('[data-munlink]'); if (ul) { const k = 'i:' + ul.dataset.munlink; mdSet(k, Object.assign({}, mdSt(k), { link: null })); renderSettings(); return; }
+      const ua = e.target.closest && e.target.closest('[data-munarch]'); if (ua) { const k = 'i:' + ua.dataset.munarch; mdSet(k, Object.assign({}, mdSt(k), { arch: 0 })); renderSettings(); return; }
+    });
+    document.addEventListener('change', e => { const f = e.target.dataset && e.target.dataset.mdf; if (f && e.target.closest('#settings-card')) { mdSet('f:' + f, { on: e.target.checked ? 1 : 0 }); } });
 
     let RE = null, rsT = null;
     const RLET = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'D-'];
