@@ -206,7 +206,8 @@
   .gcols { display: inline-grid; grid-template-columns: 4.2em 2.2em; gap: 8px; align-items: baseline; } .gcols .gn { text-align: right; font-variant-numeric: tabular-nums; } .gcols .gl { text-align: left; font-weight: 700; }
 
   /* settings, ios style */
-  .sback { border: 0; background: none; color: var(--tint); font: inherit; font-size: var(--fs-headline); padding: 0; margin: 0 0 2px; } .sback[hidden] { display: none; }
+  .sback { display: block; border: 0; background: none; color: var(--tint); font: inherit; font-size: var(--fs-headline); padding: 10px 8px 10px 4px; margin: 4px 0 2px; }
+  :is(html[data-theme=elegant], html[data-theme=moody]) :is(.gkeys b, .pv, .sme b) { font-family: var(--serif); font-weight: 500; letter-spacing: 0; } .sback[hidden] { display: none; }
   .sme { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 22px; } .sme .av { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--tint); color: #fff; font-size: 24px; font-weight: 600; flex: none; }
   .sme b { display: block; font-size: var(--fs-title3, 20px); font-weight: 600; } .sme .tg { font-size: var(--fs-footnote); }
   .sgroup { margin-bottom: 22px; } .srow2 { color: var(--text) !important; gap: 12px; padding-left: 14px; } .srow2 .sl { flex: 1; text-align: left; }
@@ -920,7 +921,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm4.1 (12/7 11:55pm)';
+    const BUILD = 'm4.2 (12/7 11:35pm)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});   // opens offline from the saved copy
     let TERM = localStorage.getItem('wheel-term') || '';   // the semester you picked ('' = whichever is current)
@@ -1236,6 +1237,10 @@
     const fmtT = ms => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).toLowerCase();
     const untilTxt = ms => { const m = Math.max(1, Math.round(ms / 60000)); return m < 60 ? 'in ' + m + 'm' : m < 1440 ? 'in ' + Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : 'later'; };
     // One icon family: same cloud shape, same sun/moon, same precipitation strokes, one palette, shared 100x80 grid
+    function fitWx() {   // trim each weather icon's viewBox to what's drawn, so the icon fills its space instead of floating in padding
+      document.querySelectorAll('svg.wxart:not([data-fit])').forEach(sv => { try { const b = sv.getBBox(); if (!b.width || !b.height) return; const p = 3;
+        sv.setAttribute('viewBox', `${b.x - p} ${b.y - p} ${b.width + p * 2} ${b.height + p * 2}`); sv.dataset.fit = '1'; } catch (e) {} });
+    }
     function wxArt(k, day) {   // colors come from the theme (--wx-*); motion is CSS, off when the system asks for less
       const cloud = (x, y, sc, c, d) => `<g class="drift${d ? ' b' : ''}"><g transform="translate(${x} ${y}) scale(${sc})" class="${c}"><circle cx="18" cy="26" r="11"/><circle cx="32" cy="18" r="15"/><circle cx="46" cy="27" r="10"/><rect x="18" y="26" width="28" height="11"/></g></g>`;
       const sun = (x, y, r) => `<g class="rays" style="transform-origin:${x}px ${y}px">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<line class="wray" x1="${x}" y1="${y - r - 5}" x2="${x}" y2="${y - r - 11}" stroke-width="3" stroke-linecap="round" transform="rotate(${a} ${x} ${y})"/>`).join('')}</g><circle class="wsun" cx="${x}" cy="${y}" r="${r}"/>`;
@@ -1655,6 +1660,7 @@
       box.innerHTML = cells + tiles;
       const slot = box.querySelector('.pw-wheel'); if (slot && lc) slot.appendChild(lc);
       const cw = (box.clientWidth - 10 * (PGW - 1)) / PGW; if (cw > 0) box.style.setProperty('--cell', cw + 'px');
+      requestAnimationFrame(fitWx);
     }
     addEventListener('resize', () => { const box = $('pgrid'); if (box) { const cw = (box.clientWidth - 10 * (PGW - 1)) / PGW; if (cw > 0) box.style.setProperty('--cell', cw + 'px'); } });
     function pgEdit(on) { PEDIT = on; PPICK = null; if (!on && WPOP && WPOP[0] === 'p') closeWpop(); renderPG(); if (on && navigator.vibrate) try { navigator.vibrate(12); } catch (e) {} }
