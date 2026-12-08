@@ -195,11 +195,14 @@
   .pmr { display: flex; gap: 6px; align-items: center; min-width: 0; font-size: var(--fs-footnote); margin-top: 3px; padding-left: 8px; box-shadow: inset 3px 0 0 var(--c); line-height: 18px; } .pmr .x { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pmr.u .x { font-weight: 700; } .pmr .k { color: var(--sub); font-size: var(--fs-caption, 12px); }
   .pbars { flex: 1; min-height: 0; display: flex; gap: 5px; align-items: stretch; } .pb { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; min-width: 0; }
   .pb i { width: 100%; height: var(--h); min-height: 3px; border-radius: 4px; background: var(--c); } .pb span { font-size: 9.5px; line-height: 1.15; color: var(--sub); text-align: center; }
-  .pwx { position: relative; flex: 1; min-height: 0; display: flex; } .pwx .wxtx { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
-  .pwx .wxart { position: absolute; top: 0; right: 0; bottom: 0; width: 64%; height: 100%; } .pwx.m .wxart { width: 52%; } .pwx.s .wxart { width: 88%; bottom: auto; height: 72%; } .pwx.b .wxart { width: 78%; bottom: auto; height: 66%; }   /* the icon fills the right side, under the title */
-  .pwx.s .pv { font-size: 20px; }
+  .pwx { flex: 1; min-height: 0; display: flex; align-items: center; } .pwx .wxtx { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .wxd { display: grid; gap: 1px; font-size: var(--fs-caption, 12px); line-height: 1.2; } .wxd b { font-weight: 600; } .wxd span { color: var(--sub); }
+  .pt.w-weather .wxart { position: absolute; top: 10px; right: 10px; width: 42%; height: calc(100% - 20px); }   /* full height, down the right side */
+  .pt.w-weather.sz-M .wxart { width: 36%; } .pt.w-weather.sz-S .wxart { width: 62%; top: 46px; height: calc(100% - 52px); } .pwx.s { align-items: flex-start; } .pwx.s .pv { font-size: 20px; }
+  .pwx.b { align-items: flex-end; } .pt.w-weather.sz-B .wxart { width: 80%; height: 58%; }
   .pt.w-wheel { padding: 6px; } .pw-wheel { flex: 1; min-height: 0; display: flex; } .pw-wheel .lcol { width: 100% !important; max-width: none !important; height: 100%; }
-  .pw-wheel .week-header { margin-bottom: 2px !important; } .pw-wheel .wheel-container { width: auto !important; flex: 1; min-height: 0; aspect-ratio: 1; margin: 0 auto !important; }
+  .pw-wheel .week-header { height: 16px; margin: 0 0 2px !important; justify-content: space-between; } .pw-wheel .week-label { order: -1; flex: 1; min-width: 0; text-align: left; font-size: var(--fs-caption, 12px) !important; font-weight: 600 !important; color: var(--sub) !important; font-family: inherit !important; }
+  .pw-wheel .week-nav-btn { width: 22px !important; height: 16px; font-size: 13px; padding: 0; } .pw-wheel .week-nav-btn svg { width: 13px; height: 13px; } .pt.w-wheel { padding: 10px 12px 6px; } .pw-wheel .wheel-container { width: auto !important; flex: 1; min-height: 0; aspect-ratio: 1; margin: 0 auto !important; }
   .pw-wheel .wheel-pct { font-size: 26px !important; letter-spacing: -.5px; } .pw-wheel .wheel-frac { font-size: 11px !important; }
   .pt.sz-M .pev { display: flex; gap: 6px; align-items: baseline; margin-top: 5px; } .pt.sz-M .pev .n { flex: 1; min-width: 0; } .pt.sz-M .pev .m { flex: none; }
   .task.xp .tname { font-weight: 700; font-style: italic; }
@@ -209,6 +212,7 @@
   .sback { display: block; border: 0; background: none; color: var(--tint); font: inherit; font-size: var(--fs-headline); padding: 10px 8px 10px 4px; margin: 4px 0 2px; }
   :is(html[data-theme=elegant], html[data-theme=moody]) :is(.gkeys b, .pv, .sme b) { font-family: var(--serif); font-weight: 500; letter-spacing: 0; } .sback[hidden] { display: none; }
   .sme { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 22px; } .sme .av { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--tint); color: #fff; font-size: 24px; font-weight: 600; flex: none; }
+  .sme .av { overflow: hidden; } .sme .av img { width: 100%; height: 100%; object-fit: cover; }
   .sme b { display: block; font-size: var(--fs-title3, 20px); font-weight: 600; } .sme .tg { font-size: var(--fs-footnote); }
   .sgroup { margin-bottom: 22px; } .srow2 { color: var(--text) !important; gap: 12px; padding-left: 14px; } .srow2 .sl { flex: 1; text-align: left; }
   .stile { width: 29px; height: 29px; border-radius: 7px; display: grid; place-items: center; flex: none; }
@@ -921,7 +925,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm4.2 (12/7 11:35pm)';
+    const BUILD = 'm4.3 (12/7 11:45pm)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});   // opens offline from the saved copy
     let TERM = localStorage.getItem('wheel-term') || '';   // the semester you picked ('' = whichever is current)
@@ -1633,8 +1637,8 @@
       if (k === 'weather') {
         if (!WX) return title('weather') + `<div class="pm">${WXFAIL ? '–' : 'loading…'}</div>`;
         const art = `<svg class="wxart" viewBox="0 0 100 80" preserveAspectRatio="xMaxYMid meet">${wxArt(WX.k, WX.day)}</svg>`;   // the icon fills the space right of the numbers, under the title
-        if (s === 'S') return title('weather') + `<div class="pwx s"><div class="wxtx"><div class="pv">${WX.t}°</div></div>${art}</div>`;
-        return title('weather') + `<div class="pwx ${s === 'B' ? 'b' : 'm'}"><div class="wxtx"><div class="pv${s === 'B' ? ' big' : ''}">${WX.t}°</div>${s === 'B' ? `<div class="pm">${esc(WXL[WX.k])}</div>` : ''}<div class="pm">${WX.hi}° / ${WX.lo}°</div></div>${art}</div>`;
+        if (s === 'S') return title('weather') + `<div class="pwx s"><div class="wxtx"><div class="pv">${WX.t}°</div></div></div>${art}`;
+        return title('weather') + `<div class="pwx ${s === 'B' ? 'b' : 'm'}"><div class="wxtx"><div class="pv${s === 'B' ? ' big' : ''}">${WX.t}°</div><div class="wxd"><b>${esc(WXL[WX.k])}</b><span>${WX.hi}° / ${WX.lo}°</span></div></div></div>${art}`;
       }
       if (k === 'countdown') { const c = cdOf(w), { d, lab } = cdInfo(c), name = cdName(c);
         const num = isNaN(d) ? '–' : d > 0 ? d : d === 0 ? 'today' : 'done', unit = d > 0 ? (d === 1 ? 'day' : 'days') : '';
@@ -1856,7 +1860,8 @@
       if (!cur) {
         const crs = ((appData && appData.grades && appData.grades.courses) || []).reduce((a, c) => a + (+c.credits > 0 ? +c.credits : 0), 0), t = termNow();
         const sum = { appearance: THEME === 'default' ? 'dark' : THEME, widgets: PG.tiles.length + ' on the dashboard', semesters: t ? t.name : '', moodle: MD && MD.pulled ? 'checked ' + fmtT(MD.pulled) : '', courses: appData && appData.setup ? appData.setup.length + '' : '', feedback: ISS.length ? String(ISS.length) : '', about: BUILD.split(' ')[0] };
-        return `<div class="group sme"><span class="av">${esc(String(GR.name || '–')[0] || '–').toLowerCase()}</span><span><b>${esc(GR.name || 'you')}</b><span class="tg">${esc(t ? t.name : '')}${crs ? ' · ' + crs + ' hours' : ''}</span></span></div>` +
+        const PF = appData && appData.profile, nm = String((PF && PF.name) || GR.name || '').toLowerCase();
+        return `<div class="group sme"><span class="av">${PF && PF.photo ? `<img src="${esc(PF.photo)}" alt="" referrerpolicy="no-referrer">` : esc(nm[0] || '–')}</span><span><b>${esc(nm || 'you')}</b><span class="tg">${esc(t ? t.name : '')}${crs ? ' · ' + crs + ' hours' : ''}</span></span></div>` +
           SPAGES.map(g => '<div class="group sgroup">' + g.map(([k, l, c]) => `<button class="lrow srow2" data-spage="${k}">${stile(k, c)}<span class="sl">${l}</span><span class="push tg">${esc(sum[k] || '')} ${IC.r}</span></button>`).join('') + '</div>').join('');
       }
       if (SPAGE === 'appearance') return P.th;
