@@ -195,6 +195,18 @@
   .pmr { display: flex; gap: 6px; align-items: center; min-width: 0; font-size: var(--fs-footnote); margin-top: 3px; padding-left: 8px; box-shadow: inset 3px 0 0 var(--c); line-height: 18px; } .pmr .x { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pmr.u .x { font-weight: 700; } .pmr .k { color: var(--sub); font-size: var(--fs-caption, 12px); }
   .pbars { flex: 1; min-height: 0; display: flex; gap: 5px; align-items: stretch; } .pb { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; min-width: 0; }
   .pb i { width: 100%; height: var(--h); min-height: 3px; border-radius: 4px; background: var(--c); } .pb span { font-size: 9.5px; line-height: 1.15; color: var(--sub); text-align: center; }
+
+  /* weather scene: a faded landscape window on the right — a suggestion, not a picture */
+  .wxscene { position: absolute; top: 0; right: 0; bottom: 0; height: 100%; width: 72%; pointer-events: none; opacity: .85;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,.1) 22%, rgba(0,0,0,.45) 55%, rgba(0,0,0,.85) 100%); mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,.1) 22%, rgba(0,0,0,.45) 55%, rgba(0,0,0,.85) 100%); }
+  @media (prefers-reduced-motion: no-preference) {
+    .wxscene .sdrift { animation: wxdrift 7s ease-in-out infinite alternate; } .wxscene .sdrift.b { animation-duration: 9s; animation-direction: alternate-reverse; }
+    .wxscene .sdrop { animation: sdrop 1.3s linear infinite; } .wxscene .sflake { animation: sflake 3.2s ease-in infinite; } .wxscene .stw { animation: stw 3.5s ease-in-out infinite; } .wxscene .sbolt { animation: wxflash 4s infinite; }
+  }
+  @keyframes sdrop { 0% { transform: translate(0, -8px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(-4px, 14px); opacity: 0; } }
+  @keyframes sflake { 0% { transform: translate(0, -6px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(3px, 16px); opacity: 0; } } @keyframes stw { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+  .pt.w-weather > .pt-t, .pt.w-weather > .pwx { position: relative; z-index: 1; } .pt.w-weather .pv { font-size: 32px; line-height: 1; } .pt.w-weather .pv.big { font-size: 46px; } .pt.w-weather.sz-S .pv { font-size: 26px; }
+  .pt.w-weather.sz-B .wxscene { width: 82%; } .pt.w-weather.sz-S .wxscene { width: 100%; } .pt.w-weather.sz-M .wxscene { width: 64%; }
   .pwx { flex: 1; min-height: 0; display: flex; align-items: center; } .pwx .wxtx { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
   .wxd { display: grid; gap: 1px; font-size: var(--fs-caption, 12px); line-height: 1.2; } .pt.w-weather.sz-M .wxd b { max-width: 56px; }   /* 'partly cloudy' wraps instead of running under the icon */ .wxd b { font-weight: 600; } .wxd span { color: var(--sub); }
   .pt.w-weather .wxart { position: absolute; top: 15px; right: 13px; width: 38%; height: calc(100% - 30px); }   /* full height, down the right side */
@@ -925,7 +937,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm4.3 (12/7 11:45pm)';
+    const BUILD = 'm4.4 (12/7 11:55pm)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});   // opens offline from the saved copy
     let TERM = localStorage.getItem('wheel-term') || '';   // the semester you picked ('' = whichever is current)
@@ -1244,6 +1256,31 @@
     function fitWx() {   // trim each weather icon's viewBox to what's drawn, so the icon fills its space instead of floating in padding
       document.querySelectorAll('svg.wxart:not([data-fit])').forEach(sv => { try { const b = sv.getBBox(); if (!b.width || !b.height) return; const p = 3;
         sv.setAttribute('viewBox', `${b.x - p} ${b.y - p} ${b.width + p * 2} ${b.height + p * 2}`); sv.dataset.fit = '1'; } catch (e) {} });
+    }
+    // weather scene: a small landscape window on the right of the weather widget; faded long into the card so it's a suggestion, not a picture
+    // drawn in a 160 × 138 box anchored to the right edge; sky follows the condition and day/night; motion is CSS (off with reduced motion)
+    function wxScene(k, day) {
+      const SK = { clear: day ? ['#8FB4D6', '#C9DCEA'] : ['#25324A', '#4D5A72'], partly: day ? ['#9DB8D2', '#D3DFE8'] : ['#2C374C', '#525D72'], cloudy: day ? ['#9AA2AB', '#C6CBD0'] : ['#3A414C', '#5C636E'],
+        rain: day ? ['#8A939C', '#B8BEC4'] : ['#323944', '#545B66'], snow: day ? ['#B4BEC8', '#DDE3E8'] : ['#3E4757', '#69727F'], storm: day ? ['#5E6670', '#858C95'] : ['#262B33', '#454C57'], fog: day ? ['#A9ADB1', '#CDD0D2'] : ['#454A50', '#6A6F74'] }[k] || ['#9AA2AB', '#C6CBD0'];
+      const id = 'sk' + Math.random().toString(36).slice(2, 7), night = !day;
+      const cloud = (x, y, s, c, cls) => `<g class="${cls || 'sdrift'}"><g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><circle cx="18" cy="26" r="11"/><circle cx="32" cy="18" r="15"/><circle cx="46" cy="27" r="10"/><rect x="18" y="26" width="28" height="11"/></g></g>`;
+      const lightC = night ? '#6B7386' : '#EEF0F2', darkC = night ? '#4A5160' : '#9A9FA6';
+      const sun = `<circle cx="122" cy="40" r="22" fill="#F3D9A0" opacity=".35"/><circle cx="122" cy="40" r="13" fill="#F1C76E"/>`;
+      const moon = `<mask id="${id}m"><rect width="160" height="138" fill="#fff"/><circle cx="129" cy="33" r="11" fill="#000"/></mask><circle cx="122" cy="40" r="13" fill="#ECE4CF" mask="url(#${id}m)"/>`;
+      const stars = night ? [[70, 18], [98, 12], [148, 22], [88, 46], [142, 62], [60, 40], [110, 70]].map(([x, y], i) => `<circle class="stw" style="animation-delay:${-i * .7}s" cx="${x}" cy="${y}" r="${i % 3 ? .8 : 1.1}" fill="#EDE6D3"/>`).join('') : '';
+      const drops = (n, c) => Array.from({ length: n }, (_, i) => { const x = 70 + (i * 37) % 86, y = 58 + (i * 23) % 26; return `<g class="sdrop" style="animation-delay:${-i * .29}s"><line x1="${x}" y1="${y}" x2="${x - 3}" y2="${y + 8}" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/></g>`; }).join('');
+      const flakes = n => Array.from({ length: n }, (_, i) => { const x = 66 + (i * 31) % 90, y = 54 + (i * 19) % 30; return `<g class="sflake" style="animation-delay:${-i * .6}s"><circle cx="${x}" cy="${y}" r="1.6" fill="#F4F6F8"/></g>`; }).join('');
+      let mid = '';
+      if (k === 'clear') mid = (day ? sun : moon) + stars;
+      else if (k === 'partly') mid = (day ? sun : moon) + stars + cloud(82, 30, 1.05, lightC);
+      else if (k === 'cloudy') mid = cloud(96, 10, 1.1, darkC, 'sdrift b') + cloud(66, 28, 1.25, lightC);
+      else if (k === 'rain') mid = drops(9, night ? '#9DB3C4' : '#6E8FA0') + cloud(96, 8, 1.1, darkC, 'sdrift b') + cloud(64, 22, 1.2, lightC);
+      else if (k === 'snow') mid = flakes(10) + cloud(70, 16, 1.25, lightC);
+      else if (k === 'storm') mid = drops(7, '#8FA6B4') + cloud(70, 14, 1.35, night ? '#3A404B' : '#6E747C') + `<path class="sbolt" d="M112 58L104 72H110L106 86L119 67H112Z" fill="#F1C76E"/>`;
+      else mid = cloud(76, 12, 1.15, lightC) + [60, 70, 80].map((y, i) => `<g class="sdrift${i % 2 ? ' b' : ''}"><line x1="${60 + i * 6}" x2="158" y1="${y}" y2="${y}" stroke="#E8EAEB" stroke-width="5" stroke-linecap="round" opacity=".55"/></g>`).join('');
+      const h1 = night ? '#3D4A46' : '#8FA08A', h2 = night ? '#2C3834' : '#73866F';
+      return `<svg class="wxscene" viewBox="0 0 160 138" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SK[0]}"/><stop offset="1" stop-color="${SK[1]}"/></linearGradient></defs>
+        <rect width="160" height="138" fill="url(#${id})"/>${mid}<path d="M0 108 Q34 94 66 103 T128 97 T160 100 V138 H0Z" fill="${h1}"/><path d="M0 121 Q44 109 88 117 T160 114 V138 H0Z" fill="${h2}"/></svg>`;
     }
     function wxArt(k, day) {   // colors come from the theme (--wx-*); motion is CSS, off when the system asks for less
       const cloud = (x, y, sc, c, d) => `<g class="drift${d ? ' b' : ''}"><g transform="translate(${x} ${y}) scale(${sc})" class="${c}"><circle cx="18" cy="26" r="11"/><circle cx="32" cy="18" r="15"/><circle cx="46" cy="27" r="10"/><rect x="18" y="26" width="28" height="11"/></g></g>`;
@@ -1636,7 +1673,7 @@
         return title(s === 'S' ? 'budget' : 'food budget') + `<div class="pv">$${v}</div><div class="pm">${s === 'S' ? 'by ' + DAYS[new Date(nb.t).getDay()] : 'left by ' + dayLabel(nb.t)}</div>`; }
       if (k === 'weather') {
         if (!WX) return title('weather') + `<div class="pm">${WXFAIL ? '–' : 'loading…'}</div>`;
-        const art = `<svg class="wxart" viewBox="0 0 100 80" preserveAspectRatio="xMaxYMid meet">${wxArt(WX.k, WX.day)}</svg>`;   // the icon fills the space right of the numbers, under the title
+        const art = wxScene(WX.k, WX.day);   // the icon fills the space right of the numbers, under the title
         if (s === 'S') return title('weather') + `<div class="pwx s"><div class="wxtx"><div class="pv">${WX.t}°</div></div></div>${art}`;
         return title('weather') + `<div class="pwx ${s === 'B' ? 'b' : 'm'}"><div class="wxtx"><div class="pv${s === 'B' ? ' big' : ''}">${WX.t}°</div><div class="wxd"><b>${esc(WXL[WX.k])}</b><span>${WX.hi}° / ${WX.lo}°</span></div></div></div>${art}`;
       }

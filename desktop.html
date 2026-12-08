@@ -198,7 +198,18 @@
   .wsm .ct { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
   .wsm .big { font-size: var(--fs-title2); font-weight: 700; line-height: 1.1; } .wsm .muted { font-size: var(--fs-footnote); }
   .wsm .ev .n { -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; white-space: normal; overflow: hidden; }
-  .wxw { position: relative; } .wxbox { flex: 1; min-height: 0; display: flex; align-items: center; } .wxbox .wxtx { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+  /* weather scene: a faded landscape window on the right — a suggestion, not a picture */
+  .wxscene { position: absolute; top: 0; right: 0; bottom: 0; height: 100%; width: 72%; pointer-events: none; opacity: .85;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,.1) 22%, rgba(0,0,0,.45) 55%, rgba(0,0,0,.85) 100%); mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,.1) 22%, rgba(0,0,0,.45) 55%, rgba(0,0,0,.85) 100%); }
+  @media (prefers-reduced-motion: no-preference) {
+    .wxscene .sdrift { animation: wxdrift 7s ease-in-out infinite alternate; } .wxscene .sdrift.b { animation-duration: 9s; animation-direction: alternate-reverse; }
+    .wxscene .sdrop { animation: sdrop 1.3s linear infinite; } .wxscene .sflake { animation: sflake 3.2s ease-in infinite; } .wxscene .stw { animation: stw 3.5s ease-in-out infinite; } .wxscene .sbolt { animation: wxflash 4s infinite; }
+  }
+  @keyframes sdrop { 0% { transform: translate(0, -8px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(-4px, 14px); opacity: 0; } }
+  @keyframes sflake { 0% { transform: translate(0, -6px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(3px, 16px); opacity: 0; } } @keyframes stw { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+  .wxw { position: relative; } .wxw > .ct, .wxw .wxtx { position: relative; z-index: 1; } .wxw > .wxbox { position: static; }   /* the scene sits against the card's edges, under the text */ .wxbox { flex: 1; min-height: 0; display: flex; align-items: center; } .wxw .wxbox .big { font-size: 46px; line-height: 1; }
+  .wxb .wxscene { width: 80%; } .wsm .wxscene { width: 100%; } .wxw .wxbox .big.huge { font-size: 60px; } .wsm.wxw .wxbox .big { font-size: 32px; } .wxb .wxbox .wxd { font-size: var(--fs-sub); } .wxbox .wxtx { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; min-width: 0; }
   .wxd { display: grid; gap: 2px; font-size: var(--fs-footnote); line-height: 1.2; } .wxd b { font-weight: 600; } .wxd span { color: var(--sub); }
   .wxw .wxart { position: absolute; top: 20px; right: 18px; width: 40%; height: calc(100% - 40px); }   /* the icon runs the full height of the card, down the right side */
   .wsm.wxw .wxtx { flex-direction: column; align-items: flex-start; gap: 0; } .wsm.wxw .wxd { display: none; } .wsm.wxw .wxbox { align-items: flex-start; } .wsm.wxw .wxart { width: 56%; top: 66px; height: calc(100% - 80px); }   /* small: number under the title, icon in the lower right */
@@ -669,7 +680,7 @@
 <script>
 'use strict';
 const IC = { plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd5.9 (12/7 11:45pm)';
+const BUILD = 'd6.0 (12/7 11:55pm)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -1635,8 +1646,8 @@ function weatherSized(s) {
   if (s === 'M') return weatherHtml('');
   loadWx();
   if (!WX) return `<div class="card wsm"><div class="ct">weather</div><div class="muted">loading…</div></div>`;
-  if (s === 'S') return `<div class="card wsm wxw"><div class="ct">weather</div><div class="wxbox"><div class="wxtx"><div class="big">${WX.t}°</div></div><svg class="wxart" viewBox="0 0 100 80" preserveAspectRatio="xMaxYMid meet">${wxArt(WX.k, WX.day)}</svg></div></div>`;
-  return `<div class="card vcard wxw wxb"><div class="ct">weather</div><div class="wxbox"><div class="wxtx"><div class="big huge">${WX.t}°</div><div class="wxd"><b>${esc(WXL[WX.k])}</b><span>${WX.hi}° / ${WX.lo}°</span></div></div><svg class="wxart" viewBox="0 0 100 80" preserveAspectRatio="xMaxYMid meet">${wxArt(WX.k, WX.day)}</svg></div></div>`;
+  if (s === 'S') return `<div class="card wsm wxw"><div class="ct">weather</div><div class="wxbox"><div class="wxtx"><div class="big">${WX.t}°</div></div>${wxScene(WX.k, WX.day)}</div></div>`;
+  return `<div class="card vcard wxw wxb"><div class="ct">weather</div><div class="wxbox"><div class="wxtx"><div class="big huge">${WX.t}°</div><div class="wxd"><b>${esc(WXL[WX.k])}</b><span>${WX.hi}° / ${WX.lo}°</span></div></div>${wxScene(WX.k, WX.day)}</div></div>`;
 }
 
 // ———— widget settings: the same rows show in settings › widgets and in the edit-mode popup ————
@@ -1823,6 +1834,31 @@ function fitWx() {   // trim each weather icon's viewBox to what's drawn, so the
   document.querySelectorAll('svg.wxart:not([data-fit])').forEach(sv => { try { const b = sv.getBBox(); if (!b.width || !b.height) return; const p = 3;
     sv.setAttribute('viewBox', `${b.x - p} ${b.y - p} ${b.width + p * 2} ${b.height + p * 2}`); sv.dataset.fit = '1'; } catch (e) {} });
 }
+// weather scene: a small landscape window on the right of the weather widget; faded long into the card so it's a suggestion, not a picture
+// drawn in a 160 × 138 box anchored to the right edge; sky follows the condition and day/night; motion is CSS (off with reduced motion)
+function wxScene(k, day) {
+  const SK = { clear: day ? ['#8FB4D6', '#C9DCEA'] : ['#25324A', '#4D5A72'], partly: day ? ['#9DB8D2', '#D3DFE8'] : ['#2C374C', '#525D72'], cloudy: day ? ['#9AA2AB', '#C6CBD0'] : ['#3A414C', '#5C636E'],
+    rain: day ? ['#8A939C', '#B8BEC4'] : ['#323944', '#545B66'], snow: day ? ['#B4BEC8', '#DDE3E8'] : ['#3E4757', '#69727F'], storm: day ? ['#5E6670', '#858C95'] : ['#262B33', '#454C57'], fog: day ? ['#A9ADB1', '#CDD0D2'] : ['#454A50', '#6A6F74'] }[k] || ['#9AA2AB', '#C6CBD0'];
+  const id = 'sk' + Math.random().toString(36).slice(2, 7), night = !day;
+  const cloud = (x, y, s, c, cls) => `<g class="${cls || 'sdrift'}"><g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><circle cx="18" cy="26" r="11"/><circle cx="32" cy="18" r="15"/><circle cx="46" cy="27" r="10"/><rect x="18" y="26" width="28" height="11"/></g></g>`;
+  const lightC = night ? '#6B7386' : '#EEF0F2', darkC = night ? '#4A5160' : '#9A9FA6';
+  const sun = `<circle cx="122" cy="40" r="22" fill="#F3D9A0" opacity=".35"/><circle cx="122" cy="40" r="13" fill="#F1C76E"/>`;
+  const moon = `<mask id="${id}m"><rect width="160" height="138" fill="#fff"/><circle cx="129" cy="33" r="11" fill="#000"/></mask><circle cx="122" cy="40" r="13" fill="#ECE4CF" mask="url(#${id}m)"/>`;
+  const stars = night ? [[70, 18], [98, 12], [148, 22], [88, 46], [142, 62], [60, 40], [110, 70]].map(([x, y], i) => `<circle class="stw" style="animation-delay:${-i * .7}s" cx="${x}" cy="${y}" r="${i % 3 ? .8 : 1.1}" fill="#EDE6D3"/>`).join('') : '';
+  const drops = (n, c) => Array.from({ length: n }, (_, i) => { const x = 70 + (i * 37) % 86, y = 58 + (i * 23) % 26; return `<g class="sdrop" style="animation-delay:${-i * .29}s"><line x1="${x}" y1="${y}" x2="${x - 3}" y2="${y + 8}" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/></g>`; }).join('');
+  const flakes = n => Array.from({ length: n }, (_, i) => { const x = 66 + (i * 31) % 90, y = 54 + (i * 19) % 30; return `<g class="sflake" style="animation-delay:${-i * .6}s"><circle cx="${x}" cy="${y}" r="1.6" fill="#F4F6F8"/></g>`; }).join('');
+  let mid = '';
+  if (k === 'clear') mid = (day ? sun : moon) + stars;
+  else if (k === 'partly') mid = (day ? sun : moon) + stars + cloud(82, 30, 1.05, lightC);
+  else if (k === 'cloudy') mid = cloud(96, 10, 1.1, darkC, 'sdrift b') + cloud(66, 28, 1.25, lightC);
+  else if (k === 'rain') mid = drops(9, night ? '#9DB3C4' : '#6E8FA0') + cloud(96, 8, 1.1, darkC, 'sdrift b') + cloud(64, 22, 1.2, lightC);
+  else if (k === 'snow') mid = flakes(10) + cloud(70, 16, 1.25, lightC);
+  else if (k === 'storm') mid = drops(7, '#8FA6B4') + cloud(70, 14, 1.35, night ? '#3A404B' : '#6E747C') + `<path class="sbolt" d="M112 58L104 72H110L106 86L119 67H112Z" fill="#F1C76E"/>`;
+  else mid = cloud(76, 12, 1.15, lightC) + [60, 70, 80].map((y, i) => `<g class="sdrift${i % 2 ? ' b' : ''}"><line x1="${60 + i * 6}" x2="158" y1="${y}" y2="${y}" stroke="#E8EAEB" stroke-width="5" stroke-linecap="round" opacity=".55"/></g>`).join('');
+  const h1 = night ? '#3D4A46' : '#8FA08A', h2 = night ? '#2C3834' : '#73866F';
+  return `<svg class="wxscene" viewBox="0 0 160 138" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SK[0]}"/><stop offset="1" stop-color="${SK[1]}"/></linearGradient></defs>
+    <rect width="160" height="138" fill="url(#${id})"/>${mid}<path d="M0 108 Q34 94 66 103 T128 97 T160 100 V138 H0Z" fill="${h1}"/><path d="M0 121 Q44 109 88 117 T160 114 V138 H0Z" fill="${h2}"/></svg>`;
+}
 function wxArt(k, day) {   // colors come from the theme (--wx-*); motion is CSS, off when the system asks for less
   const cloud = (x, y, sc, c, d) => `<g class="drift${d ? ' b' : ''}"><g transform="translate(${x} ${y}) scale(${sc})" class="${c}"><circle cx="18" cy="26" r="11"/><circle cx="32" cy="18" r="15"/><circle cx="46" cy="27" r="10"/><rect x="18" y="26" width="28" height="11"/></g></g>`;
   const sun = (x, y, r) => `<g class="rays" style="transform-origin:${x}px ${y}px">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<line class="wray" x1="${x}" y1="${y - r - 5}" x2="${x}" y2="${y - r - 11}" stroke-width="3" stroke-linecap="round" transform="rotate(${a} ${x} ${y})"/>`).join('')}</g><circle class="wsun" cx="${x}" cy="${y}" r="${r}"/>`;
@@ -1845,7 +1881,7 @@ function loadWx() {
 }
 function weatherHtml(pen) {
   loadWx();
-  return `<div class="card vcard wxw"><div class="ct">weather${pen}</div>${WX ? `<div class="wxbox"><div class="wxtx"><div class="big">${WX.t}°</div><div class="wxd"><b>${esc(WXL[WX.k])}</b><span>${WX.hi}° / ${WX.lo}°</span></div></div><svg class="wxart" viewBox="0 0 100 80" preserveAspectRatio="xMaxYMid meet">${wxArt(WX.k, WX.day)}</svg></div>` : '<div class="muted">loading…</div>'}</div>`;
+  return `<div class="card vcard wxw"><div class="ct">weather${pen}</div>${WX ? `<div class="wxbox"><div class="wxtx"><div class="big">${WX.t}°</div><div class="wxd"><b>${esc(WXL[WX.k])}</b><span>${WX.hi}° / ${WX.lo}°</span></div></div>${wxScene(WX.k, WX.day)}</div>` : '<div class="muted">loading…</div>'}</div>`;
 }
 function budgetHtml(pen) {
   const W = data.weeks || [], T = today(), next = W.find(w => w.t >= T && w.budget != null);
