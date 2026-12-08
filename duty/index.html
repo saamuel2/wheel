@@ -144,6 +144,12 @@
   .lbtn { width: 100%; border: 0; background: none; color: var(--tint); font: 17px -apple-system, BlinkMacSystemFont, sans-serif; text-align: left; min-height: 50px; text-transform: lowercase; }
   .throw .tick { margin-left: auto; color: var(--tint); display: flex; }
   .scale { text-align: center; font-size: 13px; color: var(--sub); margin: 12px 12px 0; line-height: 18px; }
+  .sback { border: 0; background: none; color: var(--tint); font: inherit; font-size: 17px; padding: 0; margin: 0 0 2px; } .sback[hidden] { display: none; }
+  .sme { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 22px; text-transform: none; background: var(--card) !important; border-radius: 16px; }
+  .sme .av { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--tint); color: #fff; font-size: 24px; font-weight: 600; flex: none; }
+  .sme .smt { flex: 1; min-width: 0; display: grid; text-align: left; } .sme b { font-size: 20px; font-weight: 600; }
+  .sgroup { margin-bottom: 22px; } .srow2 { color: var(--text) !important; gap: 12px; padding-left: 14px; } .srow2 .sl { flex: 1; text-align: left; font-size: 17px; }
+  .stile { width: 29px; height: 29px; border-radius: 7px; display: grid; place-items: center; flex: none; }
   .sync { text-align: center; font-size: 12px; color: var(--ph); margin-top: 16px; }
   /* links card */
   a.row { text-decoration: none; color: inherit; }
@@ -251,7 +257,7 @@
 
   <!-- SETTINGS -->
   <section class="view" id="v-set">
-    <h1>settings</h1>
+    <button class="sback" id="set-back" hidden>‹ settings</button><h1 id="set-title">settings</h1>
     <div id="settings-card"></div>
   </section>
 </div>
@@ -275,7 +281,7 @@
 <div class="toast" id="toast"><span id="toast-t"></span><button id="toast-b">edit</button></div>
 
 <script>
-const BUILD = 'd1.4 (12/07)';
+const BUILD = 'd1.5 (12/07)';
 const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
@@ -463,43 +469,77 @@ function renderHist() {
     : '<div class="group"><div class="empty-row">no past shifts</div></div>';
 }
 const TICK = '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// settings, organised like ios (same as assignments): a list of sections with icons, each opening its own page
+const SI = {
+  appearance: '<path d="M12 3a9 9 0 1 0 0 18z" fill="currentColor"/><circle cx="12" cy="12" r="9"/>',
+  picks: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/>',
+  email: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  home: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  conn: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/>'
+};
+const SPAGES = [[['appearance', 'appearance', '#7C83E8'], ['picks', 'quick picks', '#2FB9A4']],
+  [['email', 'email', '#3AA7C8'], ['calendar', 'calendar', '#E0645A'], ['home', 'home screen', '#4FAE5B']],
+  [['conn', 'connection', '#9A78D8'], ['about', 'about', '#C98557']]];
+const stile = (k, c) => `<span class="stile" style="background:${c}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SI[k]}</svg></span>`;
+let SPAGE = '';
 function renderSet() {
   const ae = document.activeElement; if (ae && ae.closest && ae.closest('#settings-card') && /INPUT|TEXTAREA/.test(ae.tagName)) return;
   const r = (k, v) => `<div class="row static srow"><span>${k}</span><span class="sv">${v}</span></div>`;
-  const prow = (k, v, key) => `<button class="row srow lbtn" data-pop="${key}" style="color:var(--text)"><span>${k}</span><span class="sv">${esc(v)}</span>${CHEV}</button>`;
   const act = (k, id) => `<button class="row lbtn" id="${id}">${k}</button>`;
-  const grp = (t, inner, first) => `<div class="grp"${first ? ' style="margin-top:0"' : ''}>${t}</div><div class="group">${inner}</div>`;
-  const connected = !!(S.cfg.api && S.cfg.token);
-  $('settings-card').innerHTML =
-    grp('theme', THEMES.map(t => `<button class="row lbtn srow throw" data-t="${t}" style="color:var(--text)"><span>${t}</span><span class="tick">${t === curTheme() ? TICK : ''}</span></button>`).join(''), true) +
-    grp('you', prow('name', S.cfg.name, 'name') + prow('on the schedule as', S.cfg.short, 'name')) +
-    grp('quick picks', prow('call reasons', S.cfg.reasons.length + ' picks', 'reasons') + prow('what I did', S.cfg.actions.length + ' picks', 'actions')) +
-    grp('email', r('duty summary', '10 min after a shift') + act('send test email', 'b-testmail')) +
-    grp('home screen', prow('quick call icon', 'opens a new call', 'quick')) +
-    grp('app info', r('build', BUILD) +
-      r('source', DEMO ? 'demo snapshot' : S.sheetUrl ? `<a href="${esc(S.sheetUrl)}" target="_blank" rel="noopener" style="color:var(--tint);text-decoration:none">google sheets</a>` : '—') +
-      r('last synced', S.lastSync ? lc(fmtT(S.lastSync)) : '—') + (S.queue.length ? r('waiting to sync', S.queue.length) : '') +
-      (DEMO ? '' : prow('connection', connected ? 'connected' : 'not connected', 'conn')));
+  const grp = (t, inner, first) => (t ? `<div class="grp"${first ? ' style="margin-top:0"' : ''}>${t}</div>` : '') + `<div class="group"${!t && first ? '' : ''}>${inner}</div>`;
+  const all = SPAGES.flat(), cur = all.find(x => x[0] === SPAGE) || (SPAGE === 'you' ? ['you', 'you'] : null);
+  $('set-title').textContent = cur ? cur[1] : 'settings'; $('set-back').hidden = !cur;
+  const connected = !!(S.cfg.api && S.cfg.token), nx = currentShift() || nextShift();
+  let h;
+  if (!cur) {
+    const sum = { appearance: curTheme(), picks: (S.cfg.reasons.length + S.cfg.actions.length) + '', email: 'after each shift', calendar: S.cal ? 'synced ' + lc(fmtT(S.cal)) : 'not synced',
+      home: '', conn: DEMO ? 'demo' : connected ? 'connected' : 'not connected', about: BUILD.split(' ')[0] };
+    h = `<button class="group sme lbtn" data-spage="you" style="color:var(--text)"><span class="av">${esc((S.cfg.name || 's')[0].toLowerCase())}</span><span class="smt"><b>${esc(S.cfg.name)}</b><span class="rs">${nx ? 'next: ' + esc(lc(shiftLabel(nx))) : 'on the schedule as ' + esc(S.cfg.short)}</span></span>${CHEV}</button>` +
+      SPAGES.map(g => '<div class="group sgroup">' + g.map(([k, l, c]) => `<button class="row lbtn srow srow2" data-spage="${k}">${stile(k, c)}<span class="sl">${l}</span><span class="sv">${esc(sum[k] || '')}</span>${CHEV}</button>`).join('') + '</div>').join('');
+  } else if (SPAGE === 'you') {
+    h = grp('', `<div class="frow"><label>name</label><input id="s-name" autocomplete="off" value="${esc(S.cfg.name)}"></div><div class="frow"><label>on the schedule as</label><input id="s-short" autocomplete="off" value="${esc(S.cfg.short)}"></div>`, true) +
+      '<div class="scale">your name goes on the check-in form; the schedule name is how you show up on the Wolf Village Calendar</div>';
+  } else if (SPAGE === 'appearance') {
+    h = grp('theme', THEMES.map(t => `<button class="row lbtn srow throw" data-t="${t}" style="color:var(--text)"><span>${t}</span><span class="tick">${t === curTheme() ? TICK : ''}</span></button>`).join(''), true);
+  } else if (SPAGE === 'picks') {
+    h = grp('call reasons', `<textarea id="s-reasons" style="min-height:200px">${esc(S.cfg.reasons.join('\n'))}</textarea>`, true) +
+      grp('what I did', `<textarea id="s-actions" style="min-height:200px">${esc(S.cfg.actions.join('\n'))}</textarea>`) + '<div class="scale">one per line, shown as quick picks when you log a call</div>';
+  } else if (SPAGE === 'email') {
+    h = grp('duty summary', r('sent', 'about 10 min after a shift ends') + r('includes', 'the duty log form, filled in') + act('send test email', 'b-testmail'), true);
+  } else if (SPAGE === 'calendar') {
+    h = grp('ra shifts', r('last synced', S.cal ? new Date(S.cal).toLocaleString([], { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }).toLowerCase() : 'not yet') + r('updates', 'every 6 hours') + act('sync calendar now', 'b-calsync2'), true) +
+      '<div class="scale">shifts come from the Wolf Village Calendar; swaps there show up here on their own</div>';
+  } else if (SPAGE === 'home') {
+    const link = location.href.replace(/[#&]call\b/, '') + (location.hash ? '&call' : '#call');
+    h = grp('quick call icon', `<div class="pre">${esc(link)}</div>` + act('copy link', 's-copy'), true) + '<div class="scale">open this link in Safari, then Share and Add to Home Screen. That icon opens duty straight into a new call.</div>';
+  } else if (SPAGE === 'conn') {
+    h = DEMO ? grp('', r('mode', 'demo snapshot'), true) :
+      grp('', `<div class="frow"><label>script url</label><input id="s-api" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.cfg.api)}"></div>
+        <div class="frow"><label>connection key</label><input id="s-token" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc" value="${esc(S.cfg.token)}"></div>` + act('save', 's-connsave'), true) +
+      '<div class="scale">the link from appLink() fills these in for you</div>';
+  } else {
+    h = grp('', r('build', BUILD) + r('source', DEMO ? 'demo snapshot' : S.sheetUrl ? `<a href="${esc(S.sheetUrl)}" target="_blank" rel="noopener" style="color:var(--tint);text-decoration:none">google sheets</a>` : '–') +
+      r('last synced', S.lastSync ? lc(fmtT(S.lastSync)) : '–') + (S.queue.length ? r('waiting to sync', S.queue.length) : ''), true);
+  }
+  $('settings-card').innerHTML = h;
 }
+$('set-back').onclick = () => { SPAGE = ''; renderSet(); $('sc').scrollTop = 0; };
 $('settings-card').addEventListener('click', ev => {
+  const sp = ev.target.closest('[data-spage]'); if (sp) { SPAGE = sp.dataset.spage; renderSet(); $('sc').scrollTop = 0; return; }
   const th = ev.target.closest('.throw'); if (th) { setTheme(th.dataset.t); return; }
   if (ev.target.closest('#b-testmail')) { testMail(); return; }
-  const p = ev.target.closest('[data-pop]'); if (!p) return; const k = p.dataset.pop;
-  if (k === 'name') { openSheet('you', `<div class="group"><div class="frow"><label>name</label><input id="s-name" autocomplete="off" value="${esc(S.cfg.name)}"></div>
-      <div class="frow"><label>on the schedule as</label><input id="s-short" autocomplete="off" value="${esc(S.cfg.short)}"></div></div>
-      <div class="scale">your name goes on the check-in form; the schedule name is how you appear on the Wolf Village Calendar</div>`,
-      { right: 'save', done: () => { S.cfg.name = val('s-name') || S.cfg.name; S.cfg.short = val('s-short') || S.cfg.short; save(); sync(true); } }); }
-  if (k === 'reasons' || k === 'actions') { const t = k === 'reasons' ? 'call reasons' : 'what I did';
-    openSheet(t, `<div class="group"><textarea id="s-list" style="min-height:260px">${esc(S.cfg[k].join('\n'))}</textarea></div><div class="scale">one per line, shown as quick picks when you log a call</div>`,
-      { right: 'save', done: () => { S.cfg[k] = lines($('s-list').value); save(); } }); }
-  if (k === 'quick') { const link = location.href.replace(/[#&]call\b/, '') + (location.hash ? '&call' : '#call');
-    openSheet('quick call icon', `<div class="group"><div class="pre">${esc(link)}</div><button class="row lbtn" id="s-copy">copy link</button></div>
-      <div class="scale">open this link in Safari, then Share and Add to Home Screen. That icon opens duty straight into a new call.</div>`, { left: 'close', right: '' });
-    $('s-copy').onclick = () => { navigator.clipboard.writeText(link).then(() => toast('link copied'), () => toast("couldn't copy")); }; }
-  if (k === 'conn') { openSheet('connection', `<div class="group"><div class="frow"><label>script url</label><input id="s-api" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.cfg.api)}"></div>
-      <div class="frow"><label>connection key</label><input id="s-token" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc" value="${esc(S.cfg.token)}"></div></div>
-      <div class="scale">both come from appLink() in the script; the link it gives fills these in for you</div>`,
-      { right: 'save', done: () => { S.cfg.api = val('s-api'); S.cfg.token = val('s-token'); save(); sync(true); } }); }
+  if (ev.target.closest('#b-calsync2')) { $('b-calsync').click(); return; }
+  if (ev.target.closest('#s-copy')) { const link = location.href.replace(/[#&]call\b/, '') + (location.hash ? '&call' : '#call');
+    navigator.clipboard.writeText(link).then(() => toast('link copied'), () => toast("couldn't copy")); return; }
+  if (ev.target.closest('#s-connsave')) { S.cfg.api = val('s-api'); S.cfg.token = val('s-token'); save(); toast('saved'); sync(true); }
+});
+$('settings-card').addEventListener('change', ev => {
+  const id = ev.target.id;
+  if (id === 's-name' || id === 's-short') { S.cfg.name = val('s-name') || S.cfg.name; S.cfg.short = val('s-short') || S.cfg.short; save(); sync(true); }
+  if (id === 's-reasons') { S.cfg.reasons = lines(ev.target.value); save(); }
+  if (id === 's-actions') { S.cfg.actions = lines(ev.target.value); save(); }
 });
 function render() { renderNow(); renderSubmit(); renderSched(); renderPie(); renderHist(); renderSet(); renderLinks(); renderThemes(); }
 
