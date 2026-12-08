@@ -603,8 +603,10 @@ $('b-testmail').onclick = async () => {
 // the setup link from appLink() carries the connection after the #, so it never leaves the phone
 (function connect() {
   const h = new URLSearchParams(location.hash.slice(1)); if (!h.get('api') || !h.get('token')) return;
-  const c = JSON.parse(localStorage.getItem('duty-v1') || '{}'); c.cfg = Object.assign(c.cfg || {}, { api: h.get('api'), token: h.get('token') });
-  localStorage.setItem('duty-v1', JSON.stringify(c)); history.replaceState(null, '', location.pathname); window.__connected = true;
+  // the link stays in the address so "Add to Home Screen" keeps it: the home screen app has its own storage on iOS
+  const c = JSON.parse(localStorage.getItem('duty-v1') || '{}'), was = c.cfg && c.cfg.token === h.get('token') && c.cfg.api === h.get('api');
+  c.cfg = Object.assign(c.cfg || {}, { api: h.get('api'), token: h.get('token') });
+  localStorage.setItem('duty-v1', JSON.stringify(c)); if (!was) window.__connected = true;
 })();
 window.addEventListener('online', () => sync());
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { sync(); if (!SH) render(); } });
@@ -636,7 +638,7 @@ $('themes').onclick = ev => { const b = ev.target.closest('.throw'); if (!b) ret
 S = load();
 render();
 if (window.__connected) toast('connected to your sheet');
-if (location.hash === '#call') { history.replaceState(null, '', location.pathname + location.search); setTimeout(newCall, 150); }
+if (location.hash === '#call' || /[#&]call\b/.test(location.hash)) { setTimeout(newCall, 150); }
 sync(true);
 </script>
 </body>
