@@ -4,8 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="theme-color" content="#000000">
+<script>
+// the top bar under the dynamic island takes the theme's own background: dark themes let the page run underneath it,
+// light themes get a bar in the page color with dark text. iOS reads this when the app opens.
+(function () { var t = 'dark'; try { t = localStorage.getItem('duty-theme') || 'dark'; } catch (e) {}
+  var bg = { dark: '#000000', light: '#F2F2F7', elegant: '#E4D9C2', moody: '#111111' }[t] || '#000000', lightish = t === 'light' || t === 'elegant';
+  document.write('<meta name="apple-mobile-web-app-status-bar-style" content="' + (lightish ? 'default' : 'black-translucent') + '">' +
+    '<meta name="theme-color" content="' + bg + '">'); })();
+</script>
 <meta name="apple-mobile-web-app-title" content="duty">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -123,6 +129,11 @@
     box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 0 0 .5px rgba(255,255,255,.15), 0 8px 24px rgba(0,0,0,.4); }
   .toast.show { opacity: 1; transform: none; pointer-events: auto; }
   .toast button { border: 0; background: none; color: var(--tint); font-family: inherit; font-size: 15px; font-weight: 600; padding: 10px 14px; text-transform: lowercase; }
+  #ptr { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 6px); z-index: 700; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    color: var(--sub); background: var(--card); opacity: 0; pointer-events: none; box-shadow: 0 2px 10px rgba(0,0,0,.25); transform: translate(-50%, -8px); }
+  #ptr.spin svg { animation: ptrspin .8s linear infinite; } @keyframes ptrspin { to { transform: rotate(360deg); } }
+  .content { overscroll-behavior-y: contain; }
+  html, body { background: var(--bg); }
   .sync { text-align: center; font-size: 12px; color: var(--ph); margin-top: 16px; }
   /* links card */
   a.row { text-decoration: none; color: inherit; }
@@ -266,6 +277,7 @@
   <a class="nav-item" data-v="v-set"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7 7 0 0 0-1.7-1L15 3h-4l-.4 2.7a7 7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7 7 0 0 0 1.7 1L11 21h4l.4-2.7a7 7 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>settings</a>
 </nav>
 
+<div id="ptr"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet">
   <div class="grab"></div>
@@ -275,7 +287,7 @@
 <div class="toast" id="toast"><span id="toast-t"></span><button id="toast-b">edit</button></div>
 
 <script>
-const BUILD = 'd1.0 (12/07)';
+const BUILD = 'd1.1 (12/07)';
 const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
@@ -608,6 +620,34 @@ $('b-testmail').onclick = async () => {
   c.cfg = Object.assign(c.cfg || {}, { api: h.get('api'), token: h.get('token') });
   localStorage.setItem('duty-v1', JSON.stringify(c)); if (!was) window.__connected = true;
 })();
+
+/* ---------- pull down to refresh: syncs with the sheet and picks up a new version of the app ---------- */
+function checkUpdate() {
+  if (DEMO) return Promise.resolve(false);
+  return fetch(location.pathname + '?v=' + Date.now(), { cache: 'reload' }).then(r => r.text()).then(t => {
+    const m = /const BUILD = '([^']*)'/.exec(t);
+    if (m && m[1] !== BUILD && !SH) { location.reload(); return true; } return false;
+  }).catch(() => false);
+}
+(function () {
+  const sc = $('sc'), ind = $('ptr'); let y0 = null, pull = 0, busy = false;
+  const view = () => document.querySelector('.view.active');
+  const set = (px, anim) => { const v = view(); if (v) { v.style.transition = anim ? 'transform .3s var(--spring)' : 'none'; v.style.transform = px ? 'translateY(' + px + 'px)' : ''; }
+    ind.style.transition = anim ? 'opacity .25s, transform .3s var(--spring)' : 'none'; ind.style.opacity = Math.min(px / 50, 1); ind.style.transform = 'translate(-50%,' + (px * .5 - 8) + 'px) rotate(' + (px * 4) + 'deg)'; };
+  sc.addEventListener('touchstart', e => { y0 = (!busy && !SH && sc.scrollTop <= 0 && e.touches.length === 1) ? e.touches[0].clientY : null; pull = 0; }, { passive: true });
+  sc.addEventListener('touchmove', e => {
+    if (y0 === null) return; const dy = e.touches[0].clientY - y0;
+    if (dy <= 0 || sc.scrollTop > 0) { if (pull) set(pull = 0, true); return; }
+    if (e.cancelable) e.preventDefault(); pull = Math.min(dy * .5, 90); set(pull);
+  }, { passive: false });
+  sc.addEventListener('touchend', () => {
+    if (y0 === null) return; y0 = null;
+    if (pull < 60) { set(pull = 0, true); return; }
+    busy = true; set(56, true); ind.classList.add('spin');
+    Promise.all([checkUpdate(), sync(true), new Promise(r => setTimeout(r, 600))]).catch(() => {}).then(() => {
+      render(); setTimeout(() => { ind.classList.remove('spin'); set(pull = 0, true); busy = false; }, 200); });
+  }, { passive: true });
+})();
 window.addEventListener('online', () => sync());
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { sync(); if (!SH) render(); } });
 setInterval(() => { if (!SH) renderNow(); }, 60000);
@@ -630,7 +670,7 @@ $('themes').onclick = ev => { const b = ev.target.closest('.throw'); if (!b) ret
   if (t === 'dark') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
   try { localStorage.setItem('duty-theme', t); } catch (e) {}
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
-  renderThemes(); };
+  renderThemes(); if (navigator.standalone) toast('close and reopen duty to update the top bar'); };
 
 /* ---------- demo data (your real fall shifts + a few real log lines) ---------- */
 /*@SEED*/function seedDemo(s) { s.demo = 2; }/*@END*/
