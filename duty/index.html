@@ -294,7 +294,7 @@
 <div class="toast" id="toast"><span id="toast-t"></span><button id="toast-b">edit</button></div>
 
 <script>
-const BUILD = 'd1.2 (12/07)';
+const BUILD = 'd1.3 (12/07)';
 const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
@@ -668,7 +668,9 @@ function checkUpdate() {
   if (DEMO) return Promise.resolve(false);
   return fetch(location.pathname + '?v=' + Date.now(), { cache: 'reload' }).then(r => r.text()).then(t => {
     const m = /const BUILD = '([^']*)'/.exec(t);
-    if (m && m[1] !== BUILD && !SH) { location.reload(); return true; } return false;
+    // GitHub Pages lets phones keep a page for 10 minutes, so a plain reload can bring back the old version:
+    // open the page under a new address instead (the connection after the # comes along)
+    if (m && m[1] !== BUILD && !SH) { location.replace(location.pathname + '?v=' + encodeURIComponent(m[1]) + location.hash); return true; } return false;
   }).catch(() => false);
 }
 (function () {
@@ -691,7 +693,7 @@ function checkUpdate() {
   }, { passive: true });
 })();
 window.addEventListener('online', () => sync());
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { sync(); if (!SH) render(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { sync(); checkUpdate(); if (!SH) render(); } });   // new versions also load on their own when you come back to the app
 setInterval(() => { if (!SH) renderNow(); }, 60000);
 
 
@@ -719,6 +721,7 @@ $('themes').onclick = ev => { const b = ev.target.closest('.throw'); if (!b) ret
 
 S = load();
 render();
+setTimeout(checkUpdate, 1500);
 if (window.__connected) toast('connected to your sheet');
 if (location.hash === '#call' || /[#&]call\b/.test(location.hash)) { setTimeout(newCall, 150); }
 sync(true);
