@@ -196,10 +196,10 @@
   .pbars { flex: 1; min-height: 0; display: flex; gap: 5px; align-items: stretch; } .pb { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; min-width: 0; }
   .pb i { width: 100%; height: var(--h); min-height: 3px; border-radius: 4px; background: var(--c); } .pb span { font-size: 9.5px; line-height: 1.15; color: var(--sub); text-align: center; }
   .pwx { flex: 1; min-height: 0; display: flex; align-items: center; } .pwx .wxtx { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .wxd { display: grid; gap: 1px; font-size: var(--fs-caption, 12px); line-height: 1.2; } .wxd b { font-weight: 600; } .wxd span { color: var(--sub); }
-  .pt.w-weather .wxart { position: absolute; top: 10px; right: 10px; width: 42%; height: calc(100% - 20px); }   /* full height, down the right side */
-  .pt.w-weather.sz-M .wxart { width: 36%; } .pt.w-weather.sz-S .wxart { width: 62%; top: 46px; height: calc(100% - 52px); } .pwx.s { align-items: flex-start; } .pwx.s .pv { font-size: 20px; }
-  .pwx.b { align-items: flex-end; } .pt.w-weather.sz-B .wxart { width: 80%; height: 58%; }
+  .wxd { display: grid; gap: 1px; font-size: var(--fs-caption, 12px); line-height: 1.2; } .pt.w-weather.sz-M .wxd b { max-width: 56px; }   /* 'partly cloudy' wraps instead of running under the icon */ .wxd b { font-weight: 600; } .wxd span { color: var(--sub); }
+  .pt.w-weather .wxart { position: absolute; top: 15px; right: 13px; width: 38%; height: calc(100% - 30px); }   /* full height, down the right side */
+  .pt.w-weather.sz-M .wxart { width: 36%; } .pt.w-weather.sz-S .wxart { width: 56%; top: 48px; height: calc(100% - 56px); } .pwx.s { align-items: flex-start; } .pwx.s .pv { font-size: 20px; }
+  .pwx.b { align-items: flex-end; } .pt.w-weather.sz-B .wxart { width: 72%; height: 48%; }
   .pt.w-wheel { padding: 6px; } .pw-wheel { flex: 1; min-height: 0; display: flex; } .pw-wheel .lcol { width: 100% !important; max-width: none !important; height: 100%; }
   .pw-wheel .week-header { height: 16px; margin: 0 0 2px !important; justify-content: space-between; } .pw-wheel .week-label { order: -1; flex: 1; min-width: 0; text-align: left; font-size: var(--fs-caption, 12px) !important; font-weight: 600 !important; color: var(--sub) !important; font-family: inherit !important; }
   .pw-wheel .week-nav-btn { width: 22px !important; height: 16px; font-size: 13px; padding: 0; } .pw-wheel .week-nav-btn svg { width: 13px; height: 13px; } .pt.w-wheel { padding: 10px 12px 6px; } .pw-wheel .wheel-container { width: auto !important; flex: 1; min-height: 0; aspect-ratio: 1; margin: 0 auto !important; }
