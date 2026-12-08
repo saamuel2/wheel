@@ -432,7 +432,7 @@ function renderHist() {
 function renderSet() {
   $('s-name').value = S.cfg.name; $('s-short').value = S.cfg.short; $('s-api').value = S.cfg.api; $('s-token').value = S.cfg.token;
   $('s-reasons').value = S.cfg.reasons.join('\n'); $('s-actions').value = S.cfg.actions.join('\n');
-  $('s-quick').textContent = 'add this to your home screen to open straight into a new call:\n' + location.origin + location.pathname + '#call';
+  const base = location.href.replace(/[#&]call\b/, ''); $('s-quick').textContent = 'a second home screen icon that opens straight into a new call (open this link in Safari, then Add to Home Screen):\n' + base + (location.hash ? '&call' : '#call');
   $('sync').textContent = (DEMO ? 'demo mode, ' : '') + 'build ' + BUILD + (S.lastSync ? ', synced ' + lc(fmtT(S.lastSync)) : '') + (S.queue.length ? ', ' + S.queue.length + ' waiting to sync' : '');
 }
 function render() { renderNow(); renderSubmit(); renderSched(); renderHist(); renderSet(); renderLinks(); renderThemes(); }
