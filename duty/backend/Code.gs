@@ -201,7 +201,7 @@ function sendSummary_(date, test) {
     '<thead><tr style="background-color: #f2f2f2; text-align: left;"><th style="' + td + ' width: 28%;">Log Type</th><th style="' + td + ' width: 72%;">Details</th></tr></thead><tbody>' +
     row('Call Logs', br(b.calls)) + row('Work Orders', br(b.wos)) + row('Rounds Logs', br(b.rounds)) + row('Red Hall Logs', redLines) +
     '</tbody></table>' +
-    '<p style="margin-top: 20px;"><a href="' + b.url + '" style="background-color: #673ab7; color: white; padding: 10px 15px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold;">Open Duty Log Form (prefilled)</a></p>' +
+    '<p style="margin-top: 20px;"><a href="' + b.url + '" style="background-color: #673ab7; color: white; padding: 10px 15px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold;">Open Duty Log Form</a></p>' +
     '<p style="margin: 6px 0 0; font-size: 12px; color: #666666;">Everything is filled in already. Check it over and submit.</p>' +
     '<div style="margin-top: 24px; border-top: 1px dashed #cccccc; padding-top: 16px;">' +
     '<h3 style="margin: 0 0 8px 0; font-size: 14px; color: #222222; font-weight: bold;">Easy Copy-Paste:</h3>' +
