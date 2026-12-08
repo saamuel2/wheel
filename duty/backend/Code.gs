@@ -237,8 +237,10 @@ function setup() {
   Logger.log('setup done. Now Deploy → New deployment → Web app, then run appLink().');
 }
 // after deploying: logs the link that connects the app on your phone (open it once)
+// Run from the editor, getUrl() gives the /dev test address, which only works while signed in on a computer. So it
+// uses the deployment's /exec address: paste it into Script Properties as WEBAPP_URL (Deploy → Manage deployments).
 function appLink() {
-  var url = ScriptApp.getService().getUrl();
-  if (!url) { Logger.log('Deploy it as a web app first (Deploy → New deployment → Web app).'); return; }
+  var url = P.getProperty('WEBAPP_URL') || ScriptApp.getService().getUrl();
+  if (!url || /\/dev$/.test(url)) { Logger.log('Add a script property WEBAPP_URL = the Web app URL ending in /exec (Deploy → Manage deployments), then run this again.'); return; }
   Logger.log(APP_URL + '#api=' + encodeURIComponent(url) + '&token=' + encodeURIComponent(P.getProperty('TOKEN')));   // after the #, so it never leaves your phone
 }
