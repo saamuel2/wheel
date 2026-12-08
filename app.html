@@ -163,6 +163,67 @@
   .undo.bad { animation: ugshake .35s; } @keyframes ugshake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
   .content { scrollbar-width: none; } .content::-webkit-scrollbar { display: none; }
   .week-header { margin-bottom: 16px; }
+  /* weather: theme colors and gentle motion */
+  html { --wx-sun: #FFD60A; --wx-cl: #E5E5EA; --wx-cd: #8E8E93; --wx-rain: #64D2FF; --wx-fog: #AEAEB2; --wx-moon: #F2F2F7; --wx-snow: #fff; }
+  html[data-theme=light] { --wx-sun: #F7B928; --wx-cl: #DCDDE3; --wx-cd: #A4A6AE; --wx-rain: #4BA3E3; --wx-fog: #B8BAC1; --wx-moon: #C9CBD3; --wx-snow: #B9D3EA; }
+  html[data-theme=elegant] { --wx-sun: #D8A24A; --wx-cl: #D9D5CC; --wx-cd: #A29C90; --wx-rain: #6F9AA6; --wx-fog: #BEB8AC; --wx-moon: #C9C2B3; --wx-snow: #E9E5DC; }
+  html[data-theme=moody] { --wx-sun: #CDB36E; --wx-cl: #8E8B84; --wx-cd: #5E5C57; --wx-rain: #8FA6A0; --wx-fog: #6F6D68; --wx-moon: #D8D0BE; --wx-snow: #E6DCC8; }
+  .wxart .wsun { fill: var(--wx-sun); } .wxart .wray { stroke: var(--wx-sun); } .wxart .wcl { fill: var(--wx-cl); } .wxart .wcd { fill: var(--wx-cd); } .wxart .wrain { stroke: var(--wx-rain); }
+  .wxart .wfog { stroke: var(--wx-fog); } .wxart .wmoon { fill: var(--wx-moon); } .wxart .wsnow { fill: var(--wx-snow); } .wxart .bolt { fill: var(--wx-sun); }
+  @media (prefers-reduced-motion: no-preference) {
+    .wxart .rays { animation: wxspin 30s linear infinite; } .wxart .drift { animation: wxdrift 5s ease-in-out infinite alternate; } .wxart .drift.b { animation-duration: 6.5s; animation-direction: alternate-reverse; }
+    .wxart .drop { animation: wxdrop 1.1s linear infinite; } .wxart .flake { animation: wxsnow 2.6s ease-in infinite; } .wxart .bolt { animation: wxflash 3.4s infinite; } .wxart .bob { animation: wxbob 6s ease-in-out infinite alternate; }
+  }
+  @keyframes wxspin { to { transform: rotate(360deg); } } @keyframes wxdrift { from { transform: translateX(-2.5px); } to { transform: translateX(2.5px); } }
+  @keyframes wxdrop { 0% { transform: translate(0, -5px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(-3px, 8px); opacity: 0; } }
+  @keyframes wxsnow { 0% { transform: translate(0, -4px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(2px, 9px); opacity: 0; } }
+  @keyframes wxflash { 0%, 84%, 100% { opacity: 1; } 88% { opacity: .2; } 92% { opacity: 1; } 95% { opacity: .35; } } @keyframes wxbob { from { transform: translateY(-1px); } to { transform: translateY(1.5px); } }
+
+  /* phone widget grid: 4 × 3 */
+  .hero { display: none !important; }
+  .pgrid { --cell: 80px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: var(--cell); grid-template-rows: repeat(3, var(--cell)); gap: 10px; margin-bottom: 16px; position: relative; }
+  .pt { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--card); border-radius: 20px; padding: 10px 12px; display: flex; flex-direction: column; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+  .pt.stack { touch-action: pan-y; } .pgrid.edit .pt { touch-action: none; }
+  .pt-t { flex: none; height: 16px; line-height: 16px; margin-bottom: 4px; font-size: var(--fs-caption, 12px); font-weight: 600; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pt-t .pn { color: var(--tint); }
+  .pv { font-size: var(--fs-title2, 22px); font-weight: 700; line-height: 1.1; letter-spacing: -.3px; } .pv.big { font-size: 34px; } .pv small { font-size: var(--fs-footnote); font-weight: 600; color: var(--sub); }
+  .pm { font-size: var(--fs-caption, 12px); color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pm.wrap { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .pev { padding-left: 8px; box-shadow: inset 3px 0 0 var(--c); margin-top: 3px; min-width: 0; } .pev .n { font-size: var(--fs-footnote); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pev .m { font-size: var(--fs-caption, 12px); color: var(--sub); }
+  .pt.sz-S .pev .n { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .pdh { font-size: var(--fs-caption, 12px); color: var(--sub); font-weight: 600; margin-top: 4px; } .pdh:first-of-type { margin-top: 0; } .pdh b { color: var(--tint); }
+  .mc { flex: none; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 5px; }
+  .pmr { display: flex; gap: 6px; align-items: center; min-width: 0; font-size: var(--fs-footnote); margin-top: 4px; } .pmr .x { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pmr.u .x { font-weight: 700; } .pmr .k { color: var(--sub); font-size: var(--fs-caption, 12px); }
+  .pbars { flex: 1; min-height: 0; display: flex; gap: 5px; align-items: stretch; } .pb { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; min-width: 0; }
+  .pb i { width: 100%; height: var(--h); min-height: 3px; border-radius: 4px; background: var(--c); } .pb span { font-size: 9.5px; line-height: 1.15; color: var(--sub); text-align: center; }
+  .pwx { flex: 1; min-height: 0; display: flex; align-items: center; } .pwx .wxart { width: 52px; height: 42px; flex: none; } .pwx.s { gap: 2px; } .pwx.s .wxart { width: 34px; height: 28px; } .pwx.s .pv { font-size: 20px; }
+  .pwx.m { justify-content: space-between; } .pwx.m .wxart { width: 64px; height: 52px; } .pwx.b { flex-direction: column; align-items: flex-start; justify-content: center; } .pwx.b .wxart { width: 96px; height: 76px; }
+  .pt.w-wheel { padding: 6px; } .pw-wheel { flex: 1; min-height: 0; display: flex; } .pw-wheel .lcol { width: 100% !important; max-width: none !important; height: 100%; }
+  .pw-wheel .week-header { margin-bottom: 2px !important; } .pw-wheel .wheel-container { width: auto !important; flex: 1; min-height: 0; aspect-ratio: 1; margin: 0 auto !important; }
+  .pw-wheel .wheel-pct { font-size: 26px !important; letter-spacing: -.5px; } .pw-wheel .wheel-frac { font-size: 11px !important; }
+  .pt.sz-M .pev { display: flex; gap: 6px; align-items: baseline; margin-top: 5px; } .pt.sz-M .pev .n { flex: 1; min-width: 0; } .pt.sz-M .pev .m { flex: none; }
+  .task.xp .tname { font-weight: 700; font-style: italic; }
+  .gcols { display: inline-grid; grid-template-columns: 4.2em 2.2em; gap: 8px; align-items: baseline; } .gcols .gn { text-align: right; font-variant-numeric: tabular-nums; } .gcols .gl { text-align: left; font-weight: 700; }
+  .pdot { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--tint); box-shadow: 0 0 0 2px var(--card); }
+  .pt.in-r { animation: pin-r .32s var(--spring, ease); } .pt.in-l { animation: pin-l .32s var(--spring, ease); }
+  @keyframes pin-r { from { transform: translateX(30px); opacity: .3; } } @keyframes pin-l { from { transform: translateX(-30px); opacity: .3; } }
+  .pgrid.edit .pt { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tint) 45%, transparent); overflow: visible; }
+  @media (prefers-reduced-motion: no-preference) { .pgrid.edit .pt:not(.drag) { animation: pwig .3s ease-in-out infinite alternate; } .pgrid.edit .pt:nth-child(2n) { animation-delay: -.15s; } }
+  @keyframes pwig { from { transform: rotate(-.9deg); } to { transform: rotate(.9deg); } }
+  .pt.drag { z-index: 5; box-shadow: 0 10px 30px rgba(0,0,0,.25), inset 0 0 0 2px var(--tint); }
+  .pt.hit { box-shadow: inset 0 0 0 3px var(--tint) !important; } .pt.can { box-shadow: inset 0 0 0 2.5px var(--tint) !important; } .pt.cant { opacity: .4; }
+  .pminus { position: absolute; top: -7px; left: -7px; z-index: 4; width: 22px; height: 22px; border-radius: 50%; border: 0; padding: 0; background: #8E8E93; color: #fff; font: 700 16px/22px -apple-system, system-ui; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  .pcell { border: 1.5px dashed var(--sep); border-radius: 20px; background: none; color: var(--tint); font-size: 22px; font-weight: 300; }
+  .pgdrop { border-radius: 20px; background: color-mix(in srgb, var(--tint) 14%, transparent); box-shadow: inset 0 0 0 2px var(--tint); pointer-events: none; }
+  .pgbar { display: flex; justify-content: space-between; margin: -4px 0 10px; } .pgbar[hidden] { display: none; }
+  .pgbar button { border: 0; border-radius: 16px; padding: 6px 16px; font: inherit; font-weight: 600; background: var(--card); color: var(--text); } #pg-done { background: var(--tint); color: #fff; } #pg-plus.on { background: var(--tint); color: #fff; }
+  .pseg { display: inline-flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; } .pseg button { border: 0; border-radius: 8px; padding: 5px 10px; font: inherit; font-size: var(--fs-footnote); background: var(--card2, rgba(128,128,128,.14)); color: var(--text); } .pseg button.on { background: var(--tint); color: #fff; } .pseg button:disabled { opacity: .35; }
+  .pcard { background: var(--card); border-radius: 14px; padding: 11px 12px; margin-bottom: 8px; } .pcard .h { display: flex; gap: 6px; align-items: center; font-size: var(--fs-caption, 12px); color: var(--sub); }
+  .pcard .x { font-weight: 600; margin-top: 4px; } .pcard.u .x { font-weight: 800; } .pcard .b { font-size: var(--fs-footnote); margin-top: 6px; overflow-wrap: anywhere; } .pcard .b img { max-width: 100%; height: auto; }
+  .pcard .rep { margin-top: 8px; padding-top: 8px; border-top: .5px solid var(--sep); } .penv { margin-left: auto; border: 0; background: none; color: var(--sub); padding: 2px; }
+  .plink { display: inline-flex; gap: 6px; align-items: center; margin-top: 8px; color: var(--tint); font-weight: 600; font-size: var(--fs-footnote); text-decoration: none; }
+  .pm2 { font-size: var(--fs-footnote); color: var(--sub); margin-top: 4px; } .pm2 b { color: var(--text); }
+  .pbtns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; } .pbtns button, .pbtns .sel { border: 0; border-radius: 9px; padding: 6px 11px; font: inherit; font-size: var(--fs-footnote); background: var(--card2, rgba(128,128,128,.14)); color: var(--text); } .pbtns .pb1 { background: var(--tint); color: #fff; } .pbtns .sel { max-width: 150px; }
+  .mdrow { color: var(--tint); text-decoration: none; font-weight: 600; }
   .hero { display: flex; gap: 12px; align-items: stretch; margin-bottom: 12px; }
   .hero .wheel-container { flex: none; width: 46%; max-width: 180px; margin: 0; }
   .hero .wheel-pct { font-size: var(--fs-large); letter-spacing: -.5px; } .hero .wheel-frac { font-size: var(--fs-footnote); margin-top: 2px; }
@@ -486,7 +547,8 @@
     <!-- DASHBOARD VIEW -->
     <div id="view-dashboard" class="view active">
       <h1 id="dash-title">good morning</h1>
-      
+      <div id="pgbar" class="pgbar" hidden><button id="pg-plus" aria-label="add a widget">＋</button><button id="pg-done">done</button></div>
+      <div id="pgrid" class="pgrid"></div>
       <div class="hero">
       <div class="lcol">
       <div class="week-header">
@@ -534,6 +596,7 @@
         <div class="frow"><label for="f-grade">grade</label><input id="f-grade" inputmode="decimal" autocomplete="off"></div>
         <div class="frow"><label>completed</label><label class="sw"><input type="checkbox" id="f-done"><i></i></label></div>
       </div>
+      <div class="gap-top group" id="f-mdg" hidden><a class="frow mdrow" id="f-md" target="_blank" rel="noopener">open in moodle</a></div>
       <div class="gap-top group" id="f-delg"><button class="frow delrow" id="f-del">delete</button></div>
     </div>
   </div>
@@ -843,7 +906,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm3.9 (12/2 5:50am)';
+    const BUILD = 'm4.0 (12/7 11:30pm)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});   // opens offline from the saved copy
     let TERM = localStorage.getItem('wheel-term') || '';   // the semester you picked ('' = whichever is current)
@@ -944,12 +1007,13 @@
 
     const fmt2 = n => { const t = Number(n).toFixed(2); return t === '100.00' ? '100' : t; };
     const fmtG = g => { if (g == null || g === '') return ''; const n = Number(g); return isNaN(n) ? esc(g) : fmt2(n); };
+    const bigType = y => /^(EX|PR|ES|FI)/i.test(String(y || ''));   // exams, finals, projects and essays stand out, like on the sheet and the desktop
     function miniRowHtml(a) {
-      return `<div class="task mini${a.d ? ' done' : ''}" data-r="${a.r}" data-n="${esc(a.n)}" data-c="${esc(a.c)}"><button class="chk" style="--c:${colorFor(a.c)};--ci:${ink(colorFor(a.c))}"><i>${CHECK}</i></button><div class="tmain"><div class="tname">${esc(a.n)}</div></div></div>`;
+      return `<div class="task mini${a.d ? ' done' : ''}${bigType(a.y) ? ' xp' : ''}" data-r="${a.r}" data-n="${esc(a.n)}" data-c="${esc(a.c)}"><button class="chk" style="--c:${colorFor(a.c)};--ci:${ink(colorFor(a.c))}"><i>${CHECK}</i></button><div class="tmain"><div class="tname">${esc(a.n)}</div></div></div>`;
     }
     function rowHtml(a, sub) {
       const col = colorFor(a.c), parts = [a.y ? esc(a.y) : '', fmtG(a.g), sub || ''].filter(Boolean);
-      return `<div class="task${a.d ? ' done' : ''}" data-r="${a.r}" data-n="${esc(a.n)}" data-c="${esc(a.c)}">` +
+      return `<div class="task${a.d ? ' done' : ''}${bigType(a.y) ? ' xp' : ''}" data-r="${a.r}" data-n="${esc(a.n)}" data-c="${esc(a.c)}">` +
         `<button class="chk" style="--c:${col};--ci:${ink(col)}"><i>${CHECK}</i></button>` +
         `<div class="tmain"><div class="tname">${esc(a.n)}</div><div class="tsub"><b style="color:${ink(col)}">${esc(a.c)}</b>${parts.map(x => '<span class="gp">' + x + '</span>').join('')}</div></div></div>`;
     }
@@ -978,7 +1042,7 @@
     const TICK = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
     function gradeRowHtml(a) {
       const col = colorFor(a.c), has = a.g != null && a.g !== '', parts = [a.y ? esc(a.y) : '', dayLabel(a.t)].filter(Boolean);
-      return `<div class="task gr-row" data-r="${a.r}" data-n="${esc(a.n)}" data-c="${esc(a.c)}"><div class="tmain"><div class="tname">${esc(a.n)}</div><div class="tsub"><b style="color:${ink(col)}">${esc(a.c)}</b>${parts.map(x => '<span class="gp">' + x + '</span>').join('')}</div></div>` +
+      return `<div class="task gr-row${bigType(a.y) ? ' xp' : ''}" data-r="${a.r}" data-n="${esc(a.n)}" data-c="${esc(a.c)}"><div class="tmain"><div class="tname">${esc(a.n)}</div><div class="tsub"><b style="color:${ink(col)}">${esc(a.c)}</b>${parts.map(x => '<span class="gp">' + x + '</span>').join('')}</div></div>` +
         `<input class="gin" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="–" value="${has ? fmtG(a.g) : ''}"><button class="g100${has && Number(a.g) === fullOf(a) ? ' on' : ''}" aria-label="full marks">${TICK}</button></div>`;
     }
     const fullOf = a => (a.o != null && a.o !== '' && Number(a.o) > 0) ? Number(a.o) : 100;   // the check fills the out-of points, or 100
@@ -1158,22 +1222,15 @@
     const fmtT = ms => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).toLowerCase();
     const untilTxt = ms => { const m = Math.max(1, Math.round(ms / 60000)); return m < 60 ? 'in ' + m + 'm' : m < 1440 ? 'in ' + Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : 'later'; };
     // One icon family: same cloud shape, same sun/moon, same precipitation strokes, one palette, shared 100x80 grid
-    function wxArt(k, day) {
-      const SUN = '#FFD60A', CL = '#E5E5EA', CD = '#8E8E93', RAIN = '#64D2FF', FOG = '#AEAEB2';
-      const cloud = (x, y, sc, c) => `<g transform="translate(${x} ${y}) scale(${sc})" fill="${c}"><circle cx="18" cy="26" r="11"/><circle cx="32" cy="18" r="15"/><circle cx="46" cy="27" r="10"/><rect x="18" y="26" width="28" height="11"/></g>`;
-      const sun = (x, y, r) => [0,45,90,135,180,225,270,315].map(a => `<line x1="${x}" y1="${y - r - 5}" x2="${x}" y2="${y - r - 11}" stroke="${SUN}" stroke-width="3" stroke-linecap="round" transform="rotate(${a} ${x} ${y})"/>`).join('') + `<circle cx="${x}" cy="${y}" r="${r}" fill="${SUN}"/>`;
-      const moon = (x, y, r) => `<mask id="mn"><rect width="100" height="80" fill="#fff"/><circle cx="${x + r * .45}" cy="${y - r * .35}" r="${r * .82}" fill="#000"/></mask><circle cx="${x}" cy="${y}" r="${r}" fill="#F2F2F7" mask="url(#mn)"/>`;
-      const P = [[36,60],[50,67],[64,60]];
-      const drop = p => `<line x1="${p[0]}" y1="${p[1]}" x2="${p[0] - 4}" y2="${p[1] + 8}" stroke="${RAIN}" stroke-width="3" stroke-linecap="round"/>`;
-      const flake = p => `<circle cx="${p[0] - 2}" cy="${p[1] + 4}" r="2.8" fill="#fff"/>`;
-      const big = c => cloud(10.6, 6, 1.25, c);
-      return k === 'clear' ? (day ? sun(50, 40, 17) : moon(50, 40, 22) + '<circle cx="62" cy="27" r="1.8" fill="#fff"/><circle cx="70" cy="39" r="1.5" fill="#fff"/><circle cx="56" cy="38" r="1.3" fill="#fff"/>')
-        : k === 'partly' ? (day ? sun(66, 26, 11) : moon(70, 22, 13)) + cloud(10.6, 26, 1.25, CL)
-        : k === 'cloudy' ? cloud(26, 12, 1, CD) + cloud(10.6, 28, 1.25, CL)
-        : k === 'rain' ? big(CL) + P.map(drop).join('')
-        : k === 'snow' ? big(CL) + P.map(flake).join('')
-        : k === 'storm' ? big(CD) + '<path d="M53 42L42 60H50L46 76L62 54H54Z" fill="' + SUN + '"/>' + drop([30, 58]) + drop([72, 58])
-        : cloud(10.6, 4, 1.25, CL) + [22, 17, 12].map((hw, i) => `<line x1="${50 - hw}" x2="${50 + hw}" y1="${58 + i * 7}" y2="${58 + i * 7}" stroke="${FOG}" stroke-width="4" stroke-linecap="round"/>`).join('');
+    function wxArt(k, day) {   // colors come from the theme (--wx-*); motion is CSS, off when the system asks for less
+      const cloud = (x, y, sc, c, d) => `<g class="drift${d ? ' b' : ''}"><g transform="translate(${x} ${y}) scale(${sc})" class="${c}"><circle cx="18" cy="26" r="11"/><circle cx="32" cy="18" r="15"/><circle cx="46" cy="27" r="10"/><rect x="18" y="26" width="28" height="11"/></g></g>`;
+      const sun = (x, y, r) => `<g class="rays" style="transform-origin:${x}px ${y}px">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<line class="wray" x1="${x}" y1="${y - r - 5}" x2="${x}" y2="${y - r - 11}" stroke-width="3" stroke-linecap="round" transform="rotate(${a} ${x} ${y})"/>`).join('')}</g><circle class="wsun" cx="${x}" cy="${y}" r="${r}"/>`;
+      const moon = (x, y, r) => `<mask id="mn"><rect width="100" height="80" fill="#fff"/><circle cx="${x + r * .45}" cy="${y - r * .35}" r="${r * .82}" fill="#000"/></mask><g class="bob"><circle class="wmoon" cx="${x}" cy="${y}" r="${r}" mask="url(#mn)"/></g>`;
+      const P = [[36, 60], [50, 67], [64, 60]], drop = (p, i) => `<g class="drop" style="animation-delay:${-i * .37}s"><line class="wrain" x1="${p[0]}" y1="${p[1]}" x2="${p[0] - 4}" y2="${p[1] + 8}" stroke-width="3" stroke-linecap="round"/></g>`,
+        flake = (p, i) => `<g class="flake" style="animation-delay:${-i * .8}s"><circle class="wsnow" cx="${p[0] - 2}" cy="${p[1] + 4}" r="2.8"/></g>`, big = c => cloud(10.6, 6, 1.25, c);
+      return k === 'clear' ? (day ? sun(50, 40, 17) : moon(50, 40, 22)) : k === 'partly' ? (day ? sun(66, 26, 11) : moon(70, 22, 13)) + cloud(10.6, 26, 1.25, 'wcl') : k === 'cloudy' ? cloud(26, 12, 1, 'wcd', 1) + cloud(10.6, 28, 1.25, 'wcl')
+        : k === 'rain' ? P.map(drop).join('') + big('wcl') : k === 'snow' ? P.map(flake).join('') + big('wcl') : k === 'storm' ? drop([30, 58], 0) + drop([72, 58], 1) + big('wcd') + '<path class="bolt" d="M53 42L42 60H50L46 76L62 54H54Z"/>'
+        : cloud(10.6, 4, 1.25, 'wcl') + [22, 17, 12].map((hw, i) => `<g class="drift${i % 2 ? ' b' : ''}"><line class="wfog" x1="${50 - hw}" x2="${50 + hw}" y1="${58 + i * 7}" y2="${58 + i * 7}" stroke-width="4" stroke-linecap="round"/></g>`).join('');
     }
     function loadWx() { withLoc(loadWx2); setTimeout(() => { if (!WX && !WXFAIL) { WXFAIL = true; renderSide(); } }, 12000); }   // no weather after 12 s: show – (it still fills in if it arrives)
     function loadWx2() {
@@ -1261,6 +1318,7 @@
       }
       const d = Math.round((target - today) / 864e5);
       const cd = `<div class="tl wrap">${lab}</div><div class="tv">${isNaN(d) ? '–' : d > 1 ? d + ' days' : d === 1 ? '1 day' : d === 0 ? 'today' : 'done'}</div>`;
+      setTimeout(renderPG, 0);
       $('side').innerHTML = w + `<div class="tile big" data-up="1">${c}${EV && moreN > 0 ? `<div class="more">+${moreN} more ${IC.r}</div>` : ''}</div><div class="tile" data-cdhold="1">${cd}</div>`;
     }
     $('side').addEventListener('click', e => { if (e.target.closest('[data-up]')) { openUpcoming(); return; } if (e.target.closest('[data-comp]')) { openCompletion(); return; } if (DEMO && e.target.closest('.wx')) { wxi = (wxi + 1) % WXD.length; setDemoWx(wxi); renderSide(); } });  // demo: tap weather to preview conditions
@@ -1322,6 +1380,7 @@
       wsT = setTimeout(() => { $('wsheet').style.display = 'none'; $('scrim').style.display = 'none'; }, 460);
     }
     function renderWpop() {
+      if (WPOP && WPOP[0] === 'p' && pgWpop()) return;
       const row = (k, inner) => `<div class="task srow"><span>${k}</span>${inner}</div>`, opt = (v, l) => `<option value="${v}"${CD.mode === v ? ' selected' : ''}>${l}</option>`;
       $('w-title').textContent = ({ greet: 'greeting', cal: 'calendars', cd: 'countdown', slot: 'variable', new: 'what’s new' })[WPOP] || '';
       if (WPOP === 'rep' && REPID && (termsOf().find(x => x.id === REPID) || {}).sheet) { const t = termsOf().find(x => x.id === REPID), d = REPD[t.id]; $('w-title').textContent = t.name;
@@ -1375,6 +1434,339 @@
     })();
 
     // ---------- course settings: name + credits (Config) and the course's block on the grades tab; save writes it all at once ----------
+    // ———— phone widget grid: 4 wide × 3 tall. hold a widget to arrange; swipe a stack to flip it; tap to open ————
+    const PGW = 4, PGH = 3, PSZ = { B: [2, 2], M: [2, 1], S: [1, 1] }, PSZN = { B: 'big', M: 'medium', S: 'small' };
+    const PDEF = { wheel: ['week wheel', 'B'], next: ['next up', 'BMS'], ann: ['announcements', 'BM'], moodle: ['moodle', 'BM'], completion: ['completion', 'BM'],
+      budget: ['food budget', 'MS'], weather: ['weather', 'BMS'], countdown: ['countdown', 'BMS'] };
+    const PORDER = ['wheel', 'next', 'ann', 'moodle', 'completion', 'countdown', 'weather', 'budget'];
+    let PG = (() => { try { const g = JSON.parse(localStorage.getItem('wheel-grid') || 'null'); if (g && g.v === 1 && Array.isArray(g.tiles)) return g; } catch (e) {} return { v: 1, n: 2, tiles: [{ id: 't1', x: 0, y: 0, s: 'B', ws: [{ w: 'wheel' }], at: 0 }] }; })();
+    let PEDIT = false, PSEL = null, PADD = null, PPICK = null, PPOST = null;
+    const pgSave = () => { try { localStorage.setItem('wheel-grid', JSON.stringify(PG)); } catch (e) {} };
+    const pgTile = id => PG.tiles.find(t => t.id === id), pgCur = t => t.ws[Math.min(t.at || 0, t.ws.length - 1)];
+    const pgHas = w => PG.tiles.some(t => t.ws.some(x => x.w === w));
+    const pgSizes = t => 'BMS'.split('').filter(s => t.ws.every(x => PDEF[x.w][1].includes(s)));
+    function pgFits(x, y, s, skip) { const [w, h] = PSZ[s]; if (x < 0 || y < 0 || x + w > PGW || y + h > PGH) return false;
+      return !PG.tiles.some(t => { if (t.id === skip) return false; const [tw, th] = PSZ[t.s]; return x < t.x + tw && t.x < x + w && y < t.y + th && t.y < y + h; }); }
+    function pgFree(s) { for (let y = 0; y < PGH; y++) for (let x = 0; x < PGW; x++) if (pgFits(x, y, s)) return { x, y }; return null; }
+    const pgNewId = () => 't' + (PG.n = (PG.n || 2) + 1);
+    const pgCan = (k, t) => k !== 'wheel' && PDEF[k][1].includes(t.s) && !t.ws.some(z => z.w === 'wheel') && (k === 'countdown' || !t.ws.some(z => z.w === k));
+    const cdOf = w => !w || w.id === 'cd0' ? CD : (w.cfg = w.cfg || { mode: 'custom', title: '', date: '', ldoc: CD.ldoc });
+    const cdName = c => c.mode === 'exam' ? 'next exam' : c.mode === 'custom' ? (c.title || 'countdown') : 'classes end';
+    const pgW = w => w.w === 'countdown' ? cdName(cdOf(w)) : PDEF[w.w][0];
+    function pgFindW(id) { for (const t of PG.tiles) { const w = t.ws.find(x => x.id === id); if (w) return w; } return null; }
+    let ptT = null; function ptoast(m) { showUndo(m, false); clearTimeout(ptT); ptT = setTimeout(hideUndo, 2200); }
+
+    // ———— moodle on the phone (same snapshot and choices as the desktop) ————
+    let MD = null, MDLOAD = false, MDERR = '';
+    const PA = () => (appData && appData.assignments) || [];
+    const pCodes = () => ((appData && appData.grades && appData.grades.courses) || []).map(c => c.code);
+    const D0 = ms => new Date(ms).setHours(0, 0, 0, 0);
+    const MI = {
+      ext: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+      unread: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2" fill="currentColor" fill-opacity=".18"/><path d="M4 7l8 6 8-6"/></svg>',
+      read: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3.5 10.5L12 4.5l8.5 6V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18z"/><path d="M4 11l8 5.5 8-5.5"/></svg>' };
+    function loadMoodle() {
+      if (MDLOAD) return; MDLOAD = true; MDERR = '';
+      if (DEMO) { MD = demoMoodleP(); MDLOAD = false; renderPG(); return; }
+      fetch(API + '?token=' + encodeURIComponent(TOKEN) + '&part=moodle').then(r => r.json()).then(j => { if (j.error) throw new Error(j.error); MD = j; MD.state = MD.state || {}; })
+        .catch(e => { MDERR = 'couldn’t load moodle'; console.error(e); }).finally(() => { MDLOAD = false; renderPG(); if (WPOP && WPOP[0] === 'p') renderWpop(); try { renderTasks(); } catch (e) {} });
+    }
+    function mdRefresh() { if (DEMO || !TOKEN || MDLOAD || !MD || document.visibilityState !== 'visible') return;
+      fetch(API + '?token=' + encodeURIComponent(TOKEN) + '&part=moodle').then(r => r.json()).then(j => { if (j.error || !j.pulled || j.pulled === MD.pulled) return; MD = j; MD.state = MD.state || {}; renderPG(); }).catch(() => {}); }
+    setInterval(mdRefresh, 10 * 60000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') mdRefresh(); });
+    function mdData() {
+      if (!MD) return null; if (MD._b) return MD._b;
+      const C = {}, F = [], P = [], I = [], num = x => x === '' || x == null ? null : Number(x);
+      (MD.rows || []).forEach(r => {
+        if (r.kind === 'course') C[r.key] = { id: r.key, code: r.code, title: r.title };
+        else if (r.kind === 'forum') F.push({ id: r.key, course: r.course, code: r.code, title: r.title, type: r.who });
+        else if (r.kind === 'post') P.push({ id: r.key, forum: r.parent, code: r.code, title: r.title, who: r.who, time: num(r.time), url: r.url, msg: (r.data && r.data.msg) || '', replies: (r.data && r.data.replies) || [] });
+        else if (r.kind === 'item') I.push({ key: r.key, code: r.code, title: r.title, mod: r.who, gtime: num(r.time), due: num(r.due), grade: num(r.grade), max: num(r.max), pct: num(r.pct), url: r.url });
+      });
+      return (MD._b = { courses: C, forums: F, posts: P, items: I });
+    }
+    const mdSt = k => (MD && MD.state && MD.state[k]) || {};
+    function mdSet(k, v) {
+      if (!MD) return; MD.state = MD.state || {}; if (v == null) delete MD.state[k]; else MD.state[k] = v;
+      renderPG(); if (WPOP && WPOP[0] === 'p') renderWpop(); try { renderTasks(); } catch (e) {}
+      if (DEMO) return; post({ token: TOKEN, action: 'moodle_state', key: k, value: v == null ? null : v }).catch(() => ptoast('couldn’t save that moodle change'));
+    }
+    const mdCourseOk = code => pCodes().includes(code);
+    const forumOn = f => { const s = mdSt('f:' + f.id); return s.on != null ? !!s.on : f.type === 'news' && mdCourseOk(f.code); };
+    const mdWords = s => String(s || '').toLowerCase().replace(/&amp;/g, '&').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(w => w && !['the', 'a', 'an', 'of', 'and', 'for', 'to', 'in', 'on'].includes(w) && !/^\d+$/.test(w));
+    const mdNums = s => (String(s || '').match(/\d+/g) || []).map(Number);
+    const MDSEC = /\d+(?:\.\d+)+[a-z]?/gi, mdSec = s => (String(s || '').toLowerCase().match(MDSEC) || []), mdNoSec = s => String(s || '').replace(MDSEC, ' ');
+    const findRow = l => l && PA().find(a => a.c === l.c && a.n === l.n);
+    function mdLinked() { const s = new Set(); Object.entries((MD && MD.state) || {}).forEach(([k, v]) => { if (k.startsWith('i:') && v && v.link) s.add(v.link.c + '|' + v.link.n); }); return s; }
+    function mdGuess(it, taken) {
+      const rows = PA().filter(a => a.c === it.code && !taken.has(a.c + '|' + a.n)); if (!rows.length) return null;
+      const w1 = mdWords(mdNoSec(it.title)), n1 = mdNums(mdNoSec(it.title)), s1 = mdSec(it.title); let best = null, bs = 0;
+      rows.forEach(a => { const w2 = mdWords(mdNoSec(a.n)), n2 = mdNums(mdNoSec(a.n)), s2 = mdSec(a.n), inter = w1.filter(w => w2.includes(w)).length, uni = new Set(w1.concat(w2)).size || 1;
+        if (!inter) return; let s = inter / uni;
+        if (s1.length && s2.length) { if (s1.some(x => s2.includes(x))) s += .5; else if (s1.some(x => s2.some(y => (x.startsWith(y) && /\d$/.test(y)) || (y.startsWith(x) && /\d$/.test(x))))) s += .1; else return; }
+        if (n1.length && n2.length) s += n1.some(x => n2.includes(x)) ? .35 : -.6;
+        if (it.due && a.t) { const dd = Math.abs(D0(it.due) - D0(a.t)) / 864e5; s += dd < 1.5 ? .35 : dd < 4 ? .15 : 0; }
+        if (s > bs) { bs = s; best = a; } });
+      return bs >= .45 ? best : null;
+    }
+    function mdPoints(a) {
+      const g = appData && appData.grades && (appData.grades.courses || []).find(c => c.code === a.c), rule = g && g.rule; if (!rule) return a.o != null && a.o !== '';
+      if (rule.method === 'points') return true;
+      const ab = String(a.y || '').replace(/\d+$/, '').toUpperCase(), cat = (rule.categories || []).find(c => String(c.abbr || '').toUpperCase() === ab);
+      return !!(cat && cat.within === 'points');
+    }
+    const mdPct = it => it.pct != null ? it.pct : it.grade != null && it.max ? it.grade / it.max * 100 : null;
+    function mdSame(a, it) { if (a.g === '' || a.g == null || it.grade == null) return false; const g = Number(a.g); if (isNaN(g)) return false;
+      const p = mdPct(it); return Math.abs(g - it.grade) < .01 || (p != null && Math.abs(g - p) < .01) || (a.o && p != null && Math.abs(g / a.o * 100 - p) < .01); }
+    function mdQueue() {
+      const d = mdData(); if (!d) return [];
+      const grades = [], fresh = [], taken = mdLinked();
+      d.items.forEach(it => { if (!mdCourseOk(it.code)) return; const st = mdSt('i:' + it.key); if (st.arch) return;
+        const row = st.link ? findRow(st.link) : null;
+        if (!row) fresh.push({ it, st, kind: 'new', guess: mdGuess(it, taken) });
+        else if (it.grade != null && st.seen !== it.grade && !mdSame(row, it)) grades.push({ it, st, kind: 'grade', row }); });
+      grades.sort((x, y) => (y.it.gtime || 0) - (x.it.gtime || 0)); fresh.sort((x, y) => (y.it.gtime || y.it.due || 0) - (x.it.gtime || x.it.due || 0));
+      return grades.concat(fresh);
+    }
+    const annPosts = () => { const d = mdData(); if (!d) return []; const rd = p => !!mdSt('p:' + p.id).r, on = new Set(d.forums.filter(forumOn).map(f => f.id));
+      return d.posts.filter(p => on.has(p.forum)).sort((a, b) => (rd(a) - rd(b)) || (b.time || 0) - (a.time || 0)); };
+    const fmtNum = x => x == null ? '–' : String(Math.round(x * 100) / 100);
+    const mdGradeTxt = it => it.grade == null ? '' : it.max ? fmtNum(it.grade) + '/' + fmtNum(it.max) : it.pct != null ? fmtNum(it.pct) + '%' : fmtNum(it.grade);
+    const mdCode = code => `<span class="mc" style="background:${colorFor(code)};color:${inkOn(colorFor(code))}">${esc(code)}</span>`;
+    const inkOn = c => { const n = parseInt(String(c).slice(1), 16); if (isNaN(n)) return '#fff'; const l = (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; return l > .62 ? 'rgba(0,0,0,.72)' : '#fff'; };
+    function cleanHtml(h) {
+      const doc = new DOMParser().parseFromString('<div>' + String(h || '') + '</div>', 'text/html');
+      doc.querySelectorAll('script,style,iframe,object,embed,form,link,meta').forEach(n => n.remove());
+      doc.querySelectorAll('*').forEach(n => { [...n.attributes].forEach(at => { if (/^on/i.test(at.name) || (/^(href|src)$/i.test(at.name) && /^\s*javascript:/i.test(at.value))) n.removeAttribute(at.name); }); if (n.tagName === 'A') { n.setAttribute('target', '_blank'); n.setAttribute('rel', 'noopener'); } });
+      return doc.body.firstChild.innerHTML;
+    }
+    function mdUrlOf(a) {   // the moodle page for a tracker row, if it's linked
+      if (!MD) { if (!MDLOAD && !MDERR && !DEMO) setTimeout(loadMoodle, 0); return ''; }
+      const d = mdData(); if (!d) return ''; const it = d.items.find(x => { const l = mdSt('i:' + x.key).link; return l && l.c === a.c && l.n === a.n; }); return it ? it.url || '' : '';
+    }
+    function mdApprove(a, it) {   // the moodle grade, written the way that category counts
+      const pts = mdPoints(a) && it.max != null, p = mdPct(it);
+      if (!pts && p == null) { ptoast('moodle has no percent for this'); return; }
+      const g = pts ? it.grade : Math.round(p * 100) / 100, o = pts ? it.max : (a.o == null || a.o === '' ? null : a.o), prev = { g: a.g, o: a.o }, k = kOf(a);
+      a.g = g; a.o = o; gradeHold.add(k); setOv(k, snapOf(a), { g, o }); localGrades(appData); saveCache(); renderGrades(); try { renderTasks(); renderDash(); } catch (e) {}
+      mdSet('i:' + it.key, Object.assign({}, mdSt('i:' + it.key), { seen: it.grade, r: 1 })); ptoast('grade added to ' + a.n);
+      if (DEMO) return;
+      post({ token: TOKEN, term: termQ(), action: 'edit', row: a.r, match: { n: a.n, c: a.c }, fields: { grade: g, outOf: o == null ? '' : o } })
+        .catch(() => { a.g = prev.g; a.o = prev.o; setOv(k, snapOf(a), prev); localGrades(appData); saveCache(); renderGrades(); showFail('couldn’t save the grade', () => mdApprove(a, it)); });
+    }
+    function demoMoodleP() {
+      const T = Date.now(), d = n => T - n * 864e5, rows = [], R = o => rows.push(Object.assign({ course: '', code: '', parent: '', title: '', who: '', time: '', due: '', grade: '', max: '', pct: '', url: '', data: {} }, o));
+      const cs = pCodes().slice(0, 4), A = PA(), st = {};
+      cs.forEach((c, i) => { R({ kind: 'course', key: 'c' + i, code: c, title: c }); R({ kind: 'forum', key: 'f' + i, course: 'c' + i, code: c, title: 'announcements', who: 'news' });
+        R({ kind: 'post', key: 'p' + i, code: c, parent: 'f' + i, title: ['exam review session thursday', 'lab moved to room 2104', 'office hours this week', 'project groups posted'][i], who: ['dr. lee', 'dr. patel', 'prof. kim', 'dr. ortiz'][i], time: d(i * 2 + .3), url: 'https://example.com/moodle-demo/post/' + i, data: { msg: '<p>hi all,</p><p>quick note about this week — details are on the course page.</p>', replies: [] } });
+        const m = A.filter(a => a.c === c && !a.d).concat(A.filter(a => a.c === c && a.d))[0];
+        if (m) { R({ kind: 'item', key: 'g' + i + 'a', code: c, title: m.n, who: 'assign', time: d(1), due: m.t, grade: 18, max: 20, pct: 90, url: 'https://example.com/moodle-demo/assign/' + i }); st['i:g' + i + 'a'] = { link: { n: m.n, c: m.c } }; }
+        R({ kind: 'item', key: 'g' + i + 'b', code: c, title: 'reading check ' + (i + 3), who: 'quiz', due: d(-3 - i), url: 'https://example.com/moodle-demo/quiz/' + i }); });
+      return { pulled: T, rows, state: st };
+    }
+    function pgRotate() {   // a moodle check with new unread things flips stacks to them; moodle beats announcements
+      if (!MD) return;
+      const mu = mdQueue().filter(q => !q.st.r).map(q => String(q.it.key)), au = annPosts().filter(p => !mdSt('p:' + p.id).r).map(p => String(p.id));
+      let prev = null; try { prev = JSON.parse(localStorage.getItem('wheel-rot') || 'null'); } catch (e) {}
+      if (prev && prev.pulled !== MD.pulled) { const nm = mu.some(k => !prev.mu.includes(k)), na = au.some(k => !prev.au.includes(k));
+        PG.tiles.forEach(t => { if (t.ws.length < 2) return; const im = t.ws.findIndex(x => x.w === 'moodle'), ia = t.ws.findIndex(x => x.w === 'ann'); if (nm && im >= 0) t.at = im; else if (na && ia >= 0) t.at = ia; });
+        if (nm || na) pgSave(); }
+      if (!prev || prev.pulled !== MD.pulled) try { localStorage.setItem('wheel-rot', JSON.stringify({ pulled: MD.pulled, mu, au })); } catch (e) {}
+    }
+
+    // ———— each widget at each size ————
+    function cdInfo(c) {
+      const today = new Date().setHours(0, 0, 0, 0), A = appData && appData.assignments; let target = NaN, lab = '';
+      if (c.mode === 'exam') { const ex = A ? A.filter(a => !a.d && /^ex/i.test(a.y) && a.t >= today).sort((x, y) => x.t - y.t)[0] : null; if (ex) { target = ex.t; lab = spaceCode(ex.c) + ' ' + ex.n; } else lab = A ? 'no exams ahead' : '–'; }
+      else if (c.mode === 'custom') { target = pd(c.date); lab = c.title || 'countdown'; }
+      else { target = pd(c.ldoc || CD.ldoc); if (isNaN(target)) target = pd('2026-12-08'); const togo = A ? A.filter(a => !a.d && a.t < target + 864e5).length : null; lab = togo ? togo + ' assignment' + (togo === 1 ? '' : 's') + ' to go' : 'last day of classes'; }
+      return { d: Math.round((target - today) / 864e5), lab };
+    }
+    const evRow = (e, now) => `<div class="pev" style="--c:${esc(e.col || '#8E8E93')}"><div class="n">${esc(e.n)}</div><div class="m">${e.a ? 'all day' : e.t <= now ? 'now until ' + fmtT(e.e) : (D0(e.t) === D0(now) ? '' : dayLabel(e.t).split(' ')[0] + ', ') + fmtT(e.t)}</div></div>`;
+    function pwHtml(w, s) {
+      const k = w.w, now = Date.now(), T = new Date().setHours(0, 0, 0, 0), title = t => `<div class="pt-t">${esc(t)}</div>`;
+      if (k === 'wheel') return '<div class="pw-wheel"></div>';
+      if (k === 'next') {
+        if (!EV) return title('next up') + '<div class="pm">–</div>';
+        const all = shownEv().filter(e => (e.e || e.t) > now).sort((a, b) => a.t - b.t);
+        if (s !== 'B') { const up = all.filter(e => !e.a).slice(0, s === 'S' ? 1 : 2); return title('next up') + (up.length ? up.map(e => evRow(e, now)).join('') : '<div class="pm">nothing coming up</div>'); }
+        let h = '', room = 9; const head = d0 => { const d = new Date(d0), l = d0 === T ? 'today' : d0 === T + 864e5 ? 'tomorrow' : ''; return `<div class="pdh">${l ? `<b>${l}</b> ` : ''}${DAYS[d.getDay()]} ${d.getDate()}</div>`; };
+        h += head(T); room--; const td = all.filter(e => D0(Math.max(e.t, T)) === T); if (!td.length) { h += '<div class="pm">nothing left today</div>'; room--; }
+        td.forEach(e => { if (room >= 2) { h += evRow(e, now); room -= 2; } });
+        for (let d0 = T + 864e5; room >= 3 && d0 < T + 14 * 864e5; d0 += 864e5) { const l = all.filter(e => D0(e.t) === d0); if (!l.length) continue; h += head(d0); room--; l.forEach(e => { if (room >= 2) { h += evRow(e, now); room -= 2; } }); }
+        return title('next up') + h;
+      }
+      if (k === 'ann' || k === 'moodle') {
+        if (!MD && !MDLOAD && !MDERR) setTimeout(loadMoodle, 0);
+        const n = !MD ? 0 : k === 'ann' ? annPosts().filter(p => !mdSt('p:' + p.id).r).length : mdQueue().filter(q => !q.st.r).length, cap = s === 'B' ? 4 : 2;
+        const rows = MDERR ? `<div class="pm">${esc(MDERR)}</div>` : !MD ? '<div class="pm">–</div>' : k === 'ann'
+          ? (annPosts().slice(0, cap).map(p => `<div class="pmr${mdSt('p:' + p.id).r ? '' : ' u'}">${mdCode(p.code)}<span class="x">${esc(p.title)}</span></div>`).join('') || '<div class="pm">no announcements</div>')
+          : (mdQueue().slice(0, cap).map(q => `<div class="pmr${q.st.r ? '' : ' u'}">${mdCode(q.it.code)}<span class="x">${esc(q.it.title)}</span>${s === 'B' ? `<span class="k">${q.kind === 'grade' ? mdGradeTxt(q.it) : 'link'}</span>` : ''}</div>`).join('') || '<div class="pm">all caught up</div>');
+        return `<div class="pt-t">${k === 'ann' ? 'announcements' : 'moodle'}${n ? `<span class="pn"> · ${n} new</span>` : ''}</div>${rows}`;
+      }
+      if (k === 'completion') { const rows = completionRows();
+        return title('completion') + `<div class="pbars">${rows.map(r => `<div class="pb"><i style="--h:${r.p}%;--c:${colorFor(r.c)}"></i>${s === 'B' ? `<span>${esc(spaceCode(r.c).replace(/\d+$/, ''))}<br>${Math.round(r.p)}%</span>` : ''}</div>`).join('')}</div>`; }
+      if (k === 'budget') { const W = (appData && appData.weeks) || [], nb = W.find(x => x.t >= T && x.budget != null);
+        if (!nb) return title(s === 'S' ? 'budget' : 'food budget') + '<div class="pm">–</div>';
+        const v = nb.budget % 1 ? Number(nb.budget).toFixed(2) : nb.budget;
+        return title(s === 'S' ? 'budget' : 'food budget') + `<div class="pv">$${v}</div><div class="pm">${s === 'S' ? 'by ' + DAYS[new Date(nb.t).getDay()] : 'left by ' + dayLabel(nb.t)}</div>`; }
+      if (k === 'weather') {
+        if (!WX) return title('weather') + `<div class="pm">${WXFAIL ? '–' : 'loading…'}</div>`;
+        const art = `<svg class="wxart" viewBox="0 0 100 80">${wxArt(WX.k, WX.day)}</svg>`;
+        if (s === 'S') return title('weather') + `<div class="pwx s">${art}<div class="pv">${WX.t}°</div></div>`;
+        if (s === 'M') return title('weather') + `<div class="pwx m"><div><div class="pv">${WX.t}°</div><div class="pm">${esc(WXL[WX.k])}</div><div class="pm">${WX.hi}° / ${WX.lo}°</div></div>${art}</div>`;
+        return title('weather') + `<div class="pwx b">${art}<div class="pv big">${WX.t}°</div><div class="pm">${esc(WXL[WX.k])} · ${WX.hi}° / ${WX.lo}°</div></div>`;
+      }
+      if (k === 'countdown') { const c = cdOf(w), { d, lab } = cdInfo(c), name = cdName(c);
+        const num = isNaN(d) ? '–' : d > 0 ? d : d === 0 ? 'today' : 'done', unit = d > 0 ? (d === 1 ? 'day' : 'days') : '';
+        if (s === 'S') return title(name) + `<div class="pv">${num}</div><div class="pm">${unit}</div>`;
+        return title(name) + `<div class="pv${s === 'B' ? ' big' : ''}">${num}${unit ? ` <small>${unit}</small>` : ''}</div><div class="pm wrap">${esc(lab)}</div>`; }
+      return '';
+    }
+
+    // ———— the grid ————
+    const lcolNode = () => document.querySelector('.lcol');
+    function renderPG() {
+      const box = $('pgrid'); if (!box) return;
+      pgRotate();
+      const un = MD ? { ann: annPosts().some(p => !mdSt('p:' + p.id).r), moodle: mdQueue().some(q => !q.st.r) } : {};
+      const pos = (x, y, s) => { const [w, h] = PSZ[s]; return `grid-column:${x + 1} / span ${w};grid-row:${y + 1} / span ${h}`; };
+      let cells = '';
+      if (PEDIT) for (let y = 0; y < PGH; y++) for (let x = 0; x < PGW; x++) if (pgFits(x, y, 'S')) cells += `<button class="pcell" style="${pos(x, y, 'S')}" data-pcx="${x}" data-pcy="${y}" aria-label="add a widget">＋</button>`;
+      const tiles = PG.tiles.map(t => { const w = pgCur(t); let inner = ''; try { inner = pwHtml(w, t.s); } catch (e) { console.error(e); inner = '<div class="pm">–</div>'; }
+        return `<div class="pt sz-${t.s} w-${w.w}${t.ws.length > 1 ? ' stack' : ''}${PPICK ? (pgCan(PPICK, t) ? ' can' : ' cant') : ''}" data-t="${t.id}" style="${pos(t.x, t.y, t.s)}">${inner}${t.ws.some(x => un[x.w]) ? '<i class="pdot"></i>' : ''}${PEDIT && !PPICK ? '<button class="pminus" aria-label="remove">–</button>' : ''}</div>`; }).join('');
+      box.classList.toggle('edit', PEDIT); box.classList.toggle('picking', !!PPICK);
+      $('pgbar').hidden = !PEDIT; $('pg-plus').classList.toggle('on', !!PPICK);
+      const lc = lcolNode(); if (lc && box.contains(lc)) document.querySelector('.hero').prepend(lc);   // park the wheel while the grid redraws
+      box.innerHTML = cells + tiles;
+      const slot = box.querySelector('.pw-wheel'); if (slot && lc) slot.appendChild(lc);
+      const cw = (box.clientWidth - 10 * (PGW - 1)) / PGW; if (cw > 0) box.style.setProperty('--cell', cw + 'px');
+    }
+    addEventListener('resize', () => { const box = $('pgrid'); if (box) { const cw = (box.clientWidth - 10 * (PGW - 1)) / PGW; if (cw > 0) box.style.setProperty('--cell', cw + 'px'); } });
+    function pgEdit(on) { PEDIT = on; PPICK = null; if (!on && WPOP && WPOP[0] === 'p') closeWpop(); renderPG(); if (on && navigator.vibrate) try { navigator.vibrate(12); } catch (e) {} }
+    function pgPut(k, s, x, y) { if (!pgFits(x, y, s)) return false; const w = { w: k }; if (k === 'countdown') w.id = PG.tiles.some(t => t.ws.some(z => z.id === 'cd0')) ? 'cd' + Date.now().toString(36) : 'cd0';
+      PG.tiles.push({ id: pgNewId(), x, y, s, ws: [w], at: 0 }); PPICK = null; pgSave(); renderPG(); return true; }
+    function pgTap(t) {   // a tap outside edit mode
+      const w = pgCur(t);
+      if (w.w === 'next') return openUpcoming(); if (w.w === 'completion') return openCompletion();
+      if (w.w === 'ann') return openWpop('pann'); if (w.w === 'moodle') return openWpop('pmd');
+      if (w.w === 'countdown' || w.w === 'weather' || w.w === 'budget') { PSEL = t.id; return openWpop('pwid'); }
+    }
+    function pgRemove(t) { if (t.ws.length > 1) { t.ws.splice(t.at || 0, 1); t.at = Math.min(t.at || 0, t.ws.length - 1); } else PG.tiles = PG.tiles.filter(x => x !== t); pgSave(); renderPG(); }
+
+    // touch: hold to arrange, swipe a stack to flip, drag in edit mode, tap to open
+    (() => {
+      const box = $('pgrid'); if (!box) return;
+      let st = null;
+      const cellAt = (px, py) => { const r = box.getBoundingClientRect(), cw = (r.width - 10 * (PGW - 1)) / PGW; return { x: Math.floor((px - r.left + 5) / (cw + 10)), y: Math.floor((py - r.top + 5) / (cw + 10)) }; };
+      const clear = () => { box.querySelectorAll('.pt.hit').forEach(n => n.classList.remove('hit')); const o = $('pgdrop'); if (o) o.remove(); };
+      box.addEventListener('pointerdown', e => {
+        const el = e.target.closest('.pt'); if (!el || e.target.closest('.pminus')) return;
+        const r = el.getBoundingClientRect(); st = { el, id: el.dataset.t, x0: e.clientX, y0: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, mode: null, lp: null, drop: null };
+        if (!PEDIT) st.lp = setTimeout(() => { if (st && !st.mode) { st.mode = 'held'; pgEdit(true); } }, 480);
+      });
+      box.addEventListener('pointermove', e => {
+        if (!st) return; const dx = e.clientX - st.x0, dy = e.clientY - st.y0;
+        if (!st.mode && Math.hypot(dx, dy) > 9) { clearTimeout(st.lp);
+          if (PEDIT && !PPICK) { st.mode = 'drag'; const n = box.querySelector(`.pt[data-t="${st.id}"]`); if (n) { st.el = n; n.classList.add('drag'); } }
+          else if (!PEDIT && Math.abs(dx) > Math.abs(dy) * 1.3 && pgTile(st.id) && pgTile(st.id).ws.length > 1) st.mode = 'swipe';
+          else { st.mode = 'scroll'; } }
+        if (st.mode === 'swipe') { st.el.style.transition = 'none'; st.el.style.transform = `translateX(${dx * .5}px)`; st.el.style.opacity = String(1 - Math.min(Math.abs(dx) / 260, .45)); st.dx = dx; }
+        if (st.mode === 'drag') { e.preventDefault(); st.el.style.transform = `translate(${dx}px, ${dy}px)`; clear();
+          const t = pgTile(st.id), under = document.elementFromPoint(e.clientX, e.clientY), ot = under && under.closest('.pt'), o = ot && ot.dataset.t !== st.id ? pgTile(ot.dataset.t) : null;
+          const wheel = x => x.ws.some(z => z.w === 'wheel');
+          if (o && o.s === t.s && !wheel(o) && !wheel(t)) { ot.classList.add('hit'); st.drop = { stack: o.id }; return; }
+          const c = cellAt(e.clientX - st.ox + 20, e.clientY - st.oy + 20);
+          if (pgFits(c.x, c.y, t.s, t.id)) { st.drop = c; const [w, h] = PSZ[t.s], m = document.createElement('div'); m.id = 'pgdrop'; m.className = 'pgdrop'; m.style.cssText = `grid-column:${c.x + 1} / span ${w};grid-row:${c.y + 1} / span ${h}`; box.appendChild(m); } else st.drop = null; }
+      }, { passive: false });
+      const end = e => {
+        if (!st) return; const s = st; st = null; clearTimeout(s.lp); clear();
+        const t = pgTile(s.id); if (!t) return;
+        if (s.mode === 'swipe') { s.el.style.transition = 'transform .3s, opacity .3s'; s.el.style.transform = ''; s.el.style.opacity = '';
+          if (Math.abs(s.dx || 0) > 45) { t.at = ((t.at || 0) + (s.dx < 0 ? 1 : -1) + t.ws.length) % t.ws.length; pgSave(); renderPG(); const n = box.querySelector(`.pt[data-t="${t.id}"]`); if (n) { n.classList.add(s.dx < 0 ? 'in-r' : 'in-l'); setTimeout(() => n.classList.remove('in-r', 'in-l'), 400); } } return; }
+        if (s.mode === 'drag') { s.el.classList.remove('drag'); s.el.style.transform = '';
+          if (s.drop && s.drop.stack) { const o = pgTile(s.drop.stack); o.ws = o.ws.concat(t.ws); o.at = o.ws.length - t.ws.length + (t.at || 0); PG.tiles = PG.tiles.filter(z => z !== t); }
+          else if (s.drop) { t.x = s.drop.x; t.y = s.drop.y; }
+          pgSave(); renderPG(); return; }
+        if (s.mode || e.type === 'pointercancel') return;
+        tapT = t.id;   // acted on in the click that follows, so the sheet's backdrop doesn't catch that click
+      };
+      let tapT = null;
+      const tapNow = t => {
+        if (PPICK) { if (pgCan(PPICK, t)) { const w = { w: PPICK }; if (PPICK === 'countdown') w.id = 'cd' + Date.now().toString(36); t.ws.push(w); t.at = t.ws.length - 1; PPICK = null; pgSave(); renderPG(); ptoast('added to the stack'); } else ptoast('it can’t go in that stack'); return; }
+        if (PEDIT) { PSEL = t.id; openWpop('pwid'); return; }
+        pgTap(t);
+      };
+      box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+      box.addEventListener('contextmenu', e => { if (e.target.closest('.pt')) e.preventDefault(); });
+      box.addEventListener('click', e => {
+        if (tapT) { const t = pgTile(tapT); tapT = null; if (t && !e.target.closest('.week-nav-btn')) { tapNow(t); return; } }
+        const m = e.target.closest('.pminus'); if (m) { const t = pgTile(m.closest('.pt').dataset.t); if (t) pgRemove(t); return; }
+        const c = e.target.closest('.pcell'); if (!c) return; const x = +c.dataset.pcx, y = +c.dataset.pcy;
+        if (PPICK) { const ok = PDEF[PPICK][1].split('').filter(s => pgFits(x, y, s)); if (ok.length) pgPut(PPICK, ok[0], x, y); else ptoast('it doesn’t fit there'); return; }
+        PADD = { x, y }; openWpop('pcell');
+      });
+      $('pg-done').addEventListener('click', () => pgEdit(false));
+      $('pg-plus').addEventListener('click', () => { if (PPICK) { PPICK = null; renderPG(); return; } openWpop('pplus'); });
+    })();
+
+    // ———— the bottom sheets for the grid: a widget's settings, add pickers, announcements, moodle ————
+    function pgWpop() {   // true when it drew the sheet
+      const body = $('w-body'), row = (k, inner) => `<div class="task srow"><span>${k}</span>${inner}</div>`;
+      if (WPOP === 'pwid') { const t = pgTile(PSEL); if (!t) { body.innerHTML = ''; return true; } const w = pgCur(t), sizes = pgSizes(t);
+        $('w-title').textContent = pgW(w);
+        let h = `<div class="group">${row('size', `<span class="pseg">${sizes.map(s => `<button data-psize="${s}" class="${t.s === s ? 'on' : ''}"${t.s !== s && !pgFits(t.x, t.y, s, t.id) ? ' disabled' : ''}>${PSZN[s]}</button>`).join('')}</span>`)}</div>`;
+        if (t.ws.length > 1) h += '<div class="grp">stack</div><div class="group">' + t.ws.map((x, i) => row(`<span${x === w ? ' style="font-weight:700"' : ''}>${esc(pgW(x))}</span>`, `<span class="pseg"><button data-pup="${i}"${i ? '' : ' disabled'}>↑</button><button data-pdn="${i}"${i < t.ws.length - 1 ? '' : ' disabled'}>↓</button><button data-pout="${i}">pull out</button></span>`)).join('') + '</div>';
+        if (w.w === 'countdown') { const c = cdOf(w), a = `data-pcd="${esc(w.id || 'cd0')}"`, opt = (v, l) => `<option value="${v}"${c.mode === v ? ' selected' : ''}>${l}</option>`;
+          h += '<div class="grp">countdown</div><div class="group">' + row('show', `<select class="sel" data-pcdk="mode" ${a}>${opt('ldoc', 'last day of classes')}${opt('exam', 'next exam')}${opt('custom', 'custom day')}</select>`) +
+            (c.mode === 'ldoc' ? row('date', `<input class="sin" type="date" data-pcdk="ldoc" ${a} value="${esc(c.ldoc || '')}">`) : '') +
+            (c.mode === 'custom' ? row('title', `<input class="sin" type="text" data-pcdk="title" ${a} maxlength="40" value="${esc(c.title || '')}">`) + row('date', `<input class="sin" type="date" data-pcdk="date" ${a} value="${esc(c.date || '')}">`) : '') + '</div>'; }
+        if (w.w === 'next' && calList().length > 1) h += '<div class="group"><button class="lrow" data-pgo="cal">calendars</button></div>';
+        h += `<div class="group"><button class="lrow delrow" data-prm="1">remove ${t.ws.length > 1 ? esc(pgW(w)) : 'widget'}</button></div>`;
+        body.innerHTML = h; return true; }
+      if (WPOP === 'pcell' || WPOP === 'pplus') { $('w-title').textContent = 'add a widget';
+        const ks = PORDER.filter(k => k === 'countdown' || !pgHas(k));
+        body.innerHTML = '<div class="group">' + (ks.map(k => { if (WPOP === 'pplus') return `<button class="lrow" data-ppick="${k}">${esc(PDEF[k][0])}<span class="tg">${PDEF[k][1].split('').map(s => PSZN[s]).join(', ')}</span></button>`;
+          const ok = PDEF[k][1].split('').filter(s => pgFits(PADD.x, PADD.y, s)); return ok.length ? row(esc(PDEF[k][0]), `<span class="pseg">${ok.map(s => `<button data-pput="${k}" data-ps="${s}">${PSZN[s]}</button>`).join('')}</span>`) : ''; }).join('') || row('<span class="tg">nothing fits here</span>', '')) + '</div>';
+        return true; }
+      if (WPOP === 'pann') { $('w-title').textContent = 'announcements';
+        const ps = annPosts(); body.innerHTML = !MD ? `<div class="group">${row(`<span class="tg">${MDERR ? esc(MDERR) : 'loading…'}</span>`, '')}</div>` : ps.length ? ps.map(p => { const r = !!mdSt('p:' + p.id).r, open = PPOST === 'p:' + p.id;
+          return `<div class="pcard${r ? '' : ' u'}" data-pp="${esc(p.id)}"><div class="h">${mdCode(p.code)}<span>${esc(p.who)}${p.time ? ' · ' + dayLabel(p.time) : ''}</span><button class="penv" data-pread="${esc(p.id)}" aria-label="${r ? 'mark unread' : 'mark read'}">${r ? MI.read : MI.unread}</button></div>
+            <div class="x">${esc(p.title)}</div>${open ? `<div class="b">${cleanHtml(p.msg)}</div>${p.replies.map(x => `<div class="rep"><div class="h"><span>${esc(x.who)}${x.time ? ' · ' + dayLabel(x.time) : ''}</span></div><div class="b">${cleanHtml(x.msg)}</div></div>`).join('')}${p.url ? `<a class="plink" href="${esc(p.url)}" target="_blank" rel="noopener">${MI.ext}<span>open in moodle</span></a>` : ''}` : ''}</div>`; }).join('') : `<div class="group">${row('<span class="tg">no announcements</span>', '')}</div>`;
+        return true; }
+      if (WPOP === 'pmd') { $('w-title').textContent = 'moodle';
+        const q = mdQueue(); body.innerHTML = !MD ? `<div class="group">${row(`<span class="tg">${MDERR ? esc(MDERR) : 'loading…'}</span>`, '')}</div>` : q.length ? q.map(({ it, st, kind, guess, row: rw }) => { const r = !!st.r, g = mdGradeTxt(it), rows = PA().filter(a => a.c === it.code);
+          return `<div class="pcard${r ? '' : ' u'}" data-pk="${esc(it.key)}"><div class="h">${mdCode(it.code)}<span>${kind === 'grade' ? 'new grade' : it.mod === 'manual' ? 'gradebook' : esc(it.mod)}${it.due ? ' · due ' + dayLabel(it.due) : ''}</span><button class="penv" data-pkr="${esc(it.key)}" aria-label="${r ? 'mark unread' : 'mark read'}">${r ? MI.read : MI.unread}</button></div>
+            <div class="x">${esc(it.title)}</div>` + (kind === 'grade'
+              ? `<div class="pm2">moodle <b>${esc(g)}</b> · yours <b>${rw.g === '' || rw.g == null ? '–' : esc(fmtG(rw.g)) + (rw.o ? '/' + esc(String(rw.o)) : '')}</b></div><div class="pbtns"><button class="pb1" data-papp="${esc(it.key)}">use ${esc(g)}</button><button data-pmine="${esc(it.key)}">enter my own</button></div>`
+              : `<div class="pm2">${g ? `moodle <b>${esc(g)}</b> · ` : ''}${guess ? 'looks like <b>' + esc(guess.n) + '</b>' : 'no match yet'}</div><div class="pbtns">${guess ? `<button class="pb1" data-pacc="${esc(it.key)}" data-pn="${esc(guess.n)}">✓ link</button>` : ''}<select class="sel ppick" data-ppk="${esc(it.key)}"><option value="">pick a row…</option>${rows.map(a => `<option value="${esc(a.n)}">${esc(a.n)}</option>`).join('')}</select><button data-parch="${esc(it.key)}">archive</button></div>`) +
+            (it.url ? `<a class="plink" href="${esc(it.url)}" target="_blank" rel="noopener">${MI.ext}<span>open in moodle</span></a>` : '') + '</div>'; }).join('') : `<div class="group">${row('<span class="tg">all caught up</span>', '')}</div>`;
+        return true; }
+      return false;
+    }
+    $('w-body').addEventListener('click', e => {
+      if (!WPOP || WPOP[0] !== 'p') return; const b = e.target.closest('button, .pcard'); if (!b) return; const d = b.dataset, t = pgTile(PSEL);
+      if (d.psize && t) { if (pgFits(t.x, t.y, d.psize, t.id)) { t.s = d.psize; pgSave(); renderPG(); renderWpop(); } return; }
+      if ((d.pup || d.pdn) && t) { const i = +(d.pup || d.pdn), j = d.pup ? i - 1 : i + 1, cur = pgCur(t); [t.ws[i], t.ws[j]] = [t.ws[j], t.ws[i]]; t.at = t.ws.indexOf(cur); pgSave(); renderPG(); renderWpop(); return; }
+      if (d.pout && t) { const spot = pgFree(t.s); if (!spot) { ptoast('no room for it on the grid'); return; } const [w] = t.ws.splice(+d.pout, 1); t.at = Math.min(t.at || 0, t.ws.length - 1); PG.tiles.push({ id: pgNewId(), x: spot.x, y: spot.y, s: t.s, ws: [w], at: 0 }); pgSave(); renderPG(); renderWpop(); return; }
+      if (d.prm && t) { pgRemove(t); closeWpop(); return; }
+      if (d.pgo === 'cal') { WPOP = 'cal'; renderWpop(); return; }
+      if (d.ppick) { PPICK = d.ppick; closeWpop(); renderPG(); ptoast('tap a stack or an empty spot for it'); return; }
+      if (d.pput) { pgPut(d.pput, d.ps, PADD.x, PADD.y); closeWpop(); return; }
+      if (d.pread) { const k = 'p:' + d.pread; mdSet(k, mdSt(k).r ? null : { r: 1 }); return; }
+      if (d.pkr) { const k = 'i:' + d.pkr, s = mdSt(k); mdSet(k, Object.assign({}, s, { r: s.r ? 0 : 1 })); return; }
+      if (d.papp) { const q = mdQueue().find(x => x.it.key === d.papp); if (q && q.row) mdApprove(q.row, q.it); return; }
+      if (d.pmine) { const q = mdQueue().find(x => x.it.key === d.pmine); if (q && q.row) { mdSet('i:' + q.it.key, Object.assign({}, q.st, { seen: q.it.grade, r: 1 })); closeWpop(); setTimeout(() => openSheet(q.row), 480); } return; }
+      if (d.pacc) { const k = 'i:' + d.pacc, it = mdData().items.find(x => x.key === d.pacc); mdSet(k, Object.assign({}, mdSt(k), { link: { n: d.pn, c: it.code }, r: 1 })); ptoast('linked to ' + d.pn); return; }
+      if (d.parch) { const k = 'i:' + d.parch; mdSet(k, Object.assign({}, mdSt(k), { arch: 1 })); ptoast('archived'); return; }
+      if (d.pp && !e.target.closest('a, button')) { const k = 'p:' + d.pp; PPOST = PPOST === k ? null : k; if (PPOST && !mdSt(k).r) mdSet(k, { r: 1 }); else renderWpop(); return; }
+    });
+    $('w-body').addEventListener('change', e => {
+      if (!WPOP || WPOP[0] !== 'p') return; const t = e.target, d = t.dataset || {};
+      if (d.pcdk) { const w = d.pcd && d.pcd !== 'cd0' ? pgFindW(d.pcd) : null, c = w ? cdOf(w) : CD; c[d.pcdk] = t.value; if (w) pgSave(); else saveCD(); renderPG(); if (d.pcdk === 'mode') renderWpop(); return; }
+      if (d.ppk && t.value) { const k = 'i:' + d.ppk, it = mdData().items.find(x => x.key === d.ppk); mdSet(k, Object.assign({}, mdSt(k), { link: { n: t.value, c: it.code }, r: 1 })); ptoast('linked to ' + t.value); }
+    });
+
     let RE = null, rsT = null;
     const RLET = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'D-'];
     const COMBINE = ['average', 'points', 'each own share', 'attendance', 'extra → final grade', 'extra → category', 'extra → items', 'extra → extra items'];
@@ -1538,7 +1930,7 @@
           const col = colorFor(c.code);
           return `<div class="task pad" data-code="${esc(c.code)}"><div class="tmain"><div class="tname"><b style="color:${ink(col)}">${esc(c.code)}</b> ${esc(cname(c))}</div>` +
             `<div class="tsub">${c.credits} cr</div></div>` +
-            `<span class="gr">${c.raw != null ? f2(c.raw) + (c.letter ? ' <i>(' + esc(c.letter) + ')</i>' : '') : '–'}</span>${CHEV}</div>`;
+            `<span class="gr gcols"><span class="gn">${c.raw != null ? f2(c.raw) : '–'}</span><span class="gl">${c.raw != null && c.letter ? esc(c.letter) : ''}</span></span>${CHEV}</div>`;
         }).join('') + '</div>';
       fixGv();
     }
@@ -1701,6 +2093,7 @@
       $('sh-title').textContent = a ? 'edit assignment' : 'new assignment'; $('sh-save').textContent = a ? 'save' : 'add';
       $('f-name').value = a ? a.n : ''; $('f-class').value = a ? a.c : ''; $('f-type').value = a ? (a.y || '') : '';
       $('f-delg').hidden = !a; $('f-due').value = a ? toStr(a.t) : ''; updDue(); $('f-grade').value = a && a.g != null && a.g !== '' ? fmtG(a.g) : ''; $('f-done').checked = a ? !!a.d : false;
+      { const u = a ? mdUrlOf(a) : ''; $('f-mdg').hidden = !u; if (u) $('f-md').href = u; }
       formOk(); clearTimeout(shT);
       $('scrim').style.display = 'block'; $('sheet').style.display = 'flex'; void $('sheet').offsetHeight;
       $('scrim').classList.add('show'); $('sheet').classList.add('show');
