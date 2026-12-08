@@ -234,6 +234,16 @@
   .gkeys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; } .gkeys div { display: grid; gap: 1px; text-align: center; } .gkeys span { font-size: 11px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gkeys b { font-size: var(--fs-headline); font-variant-numeric: tabular-nums; }
   .smt { display: grid; text-align: left; } .smt .tg { font-size: var(--fs-footnote); }
   .hcn { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-right: 8px; } .cdot2 { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+
+  /* countdown dots, budget coins and water, completion's turned numbers */
+  .cdots { display: grid; grid-template-columns: repeat(var(--cols), 7px); gap: 4px 3px; margin-top: auto; position: relative; z-index: 1; } .cdots i { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.2px color-mix(in srgb, var(--sub) 55%, transparent); } .cdots i.on { background: var(--tint); box-shadow: none; }
+  html { --coin: #E2C27A; --coin2: #C9A458; } html[data-theme=elegant] { --coin: #D9BC7C; --coin2: #BB9A55; } html[data-theme=moody] { --coin: #C9B27A; --coin2: #A68E58; }
+  .coins { position: absolute; right: 14px; bottom: 10px; height: 78%; width: auto; aspect-ratio: 1; opacity: .9; pointer-events: none; }
+  .wline { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; } .wline path { fill: var(--tint); opacity: .16; }
+  .pb i { position: relative; } .pb i b { position: absolute; left: 50%; top: 4px; translate: -50% 0; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10px; font-weight: 700; color: var(--cd); font-style: normal; }
+  .pb i b.out { top: auto; bottom: 100%; margin-bottom: 2px; }
+  .pt.w-budget > :not(svg) { position: relative; z-index: 1; } .pt.w-countdown .cdots { grid-template-columns: repeat(var(--cols), 6px); gap: 3px; } .pt.w-countdown .cdots i { width: 6px; height: 6px; }
+  .pt .coins { right: 10px; bottom: 6px; height: 80%; }
   .pdot { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--tint); box-shadow: 0 0 0 2px var(--card); }
   .pt.in-r { animation: pin-r .32s var(--spring, ease); } .pt.in-l { animation: pin-l .32s var(--spring, ease); }
   @keyframes pin-r { from { transform: translateX(30px); opacity: .3; } } @keyframes pin-l { from { transform: translateX(-30px); opacity: .3; } }
@@ -937,7 +947,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm4.4 (12/7 11:55pm)';
+    const BUILD = 'm4.5 (12/7 11:59pm)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});   // opens offline from the saved copy
     let TERM = localStorage.getItem('wheel-term') || '';   // the semester you picked ('' = whichever is current)
@@ -1636,12 +1646,25 @@
     }
 
     // ———— each widget at each size ————
+    function cdDots(start, target, cols, rows) {   // every day from the start to the target as a dot: filled = gone, hollow = left (a dot is several days when it's a long stretch)
+      const T = new Date().setHours(0, 0, 0, 0), D = Math.round((target - start) / 864e5); if (!(D > 0)) return '';
+      const per = Math.max(1, Math.ceil(D / (cols * rows))), n = Math.ceil(D / per), gone = Math.max(0, Math.min(n, Math.floor((T - start) / 864e5 / per)));
+      return `<div class="cdots" style="--cols:${Math.min(cols, n)}" title="${per > 1 ? 'each dot is ' + per + ' days' : 'each dot is a day'}">${Array.from({ length: n }, (_, i) => `<i${i < gone ? ' class="on"' : ''}></i>`).join('')}</div>`;
+    }
+    function coinPile(f) {   // the money left as a pile of coins: up to 15, in three stacks
+      const n = Math.max(f > 0 ? 1 : 0, Math.round(Math.min(1, Math.max(0, f)) * 15)), st = [0, 0, 0], order = [1, 0, 2];
+      for (let i = 0; i < n; i++) st[order[i % 3]]++;
+      const coin = (x, y) => `<g transform="translate(${x} ${y})"><rect x="-13" y="0" width="26" height="4.5" fill="var(--coin2)"/><ellipse cx="0" cy="4.5" rx="13" ry="4.2" fill="var(--coin2)"/><ellipse cx="0" cy="0" rx="13" ry="4.2" fill="var(--coin)"/><ellipse cx="0" cy="0" rx="8.5" ry="2.6" fill="none" stroke="var(--coin2)" stroke-width=".9" opacity=".7"/></g>`;
+      let g = ''; [[22, 0], [50, 1], [78, 2]].forEach(([x, k]) => { for (let j = 0; j < st[k]; j++) g += coin(x + (j % 2 ? 1 : -1) * .8, 86 - j * 5.2); });
+      return `<svg class="coins" viewBox="6 34 88 62" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${g}</svg>`;
+    }
     function cdInfo(c) {
       const today = new Date().setHours(0, 0, 0, 0), A = appData && appData.assignments; let target = NaN, lab = '';
       if (c.mode === 'exam') { const ex = A ? A.filter(a => !a.d && /^ex/i.test(a.y) && a.t >= today).sort((x, y) => x.t - y.t)[0] : null; if (ex) { target = ex.t; lab = spaceCode(ex.c) + ' ' + ex.n; } else lab = A ? 'no exams ahead' : '–'; }
       else if (c.mode === 'custom') { target = pd(c.date); lab = c.title || 'countdown'; }
       else { target = pd(c.ldoc || CD.ldoc); if (isNaN(target)) target = pd('2026-12-08'); const togo = A ? A.filter(a => !a.d && a.t < target + 864e5).length : null; lab = togo ? togo + ' assignment' + (togo === 1 ? '' : 's') + ' to go' : 'last day of classes'; }
-      return { d: Math.round((target - today) / 864e5), lab };
+      const t0 = termNow(), st0 = c.mode === 'custom' && c.from ? pd(c.from) : t0 && t0.start ? pd(t0.start) : target - 120 * 864e5;
+      return { d: Math.round((target - today) / 864e5), lab, target, start: Math.min(st0, today) };
     }
     const evRow = (e, now) => `<div class="pev" style="--c:${esc(e.col || '#8E8E93')}"><div class="n">${esc(e.n)}</div><div class="m">${e.a ? 'all day' : e.t <= now ? 'now until ' + fmtT(e.e) : (D0(e.t) === D0(now) ? '' : dayLabel(e.t).split(' ')[0] + ', ') + fmtT(e.t)}</div></div>`;
     function pwHtml(w, s) {
@@ -1666,21 +1689,22 @@
         return `<div class="pt-t">${k === 'ann' ? 'announcements' : 'moodle'}${n ? `<span class="pn"> · ${n} new</span>` : ''}</div>${rows}`;
       }
       if (k === 'completion') { const rows = completionRows();
-        return title('completion') + `<div class="pbars">${rows.map(r => `<div class="pb"><i style="--h:${r.p}%;--c:${colorFor(r.c)}"></i>${s === 'B' ? `<span>${esc(spaceCode(r.c).replace(/\d+$/, ''))}<br>${Math.round(r.p)}%</span>` : ''}</div>`).join('')}</div>`; }
+        return title('completion') + `<div class="pbars">${rows.map(r => `<div class="pb"><i style="--h:${r.p}%;--c:${colorFor(r.c)};--cd:color-mix(in srgb, ${colorFor(r.c)} 45%, #000)"><b class="${r.p < 34 ? 'out' : ''}">${Math.round(r.p)}</b></i>${s === 'B' ? `<span>${esc(spaceCode(r.c).replace(/\d+$/, ''))}</span>` : ''}</div>`).join('')}</div>`; }
       if (k === 'budget') { const W = (appData && appData.weeks) || [], nb = W.find(x => x.t >= T && x.budget != null);
         if (!nb) return title(s === 'S' ? 'budget' : 'food budget') + '<div class="pm">–</div>';
-        const v = nb.budget % 1 ? Number(nb.budget).toFixed(2) : nb.budget;
-        return title(s === 'S' ? 'budget' : 'food budget') + `<div class="pv">$${v}</div><div class="pm">${s === 'S' ? 'by ' + DAYS[new Date(nb.t).getDay()] : 'left by ' + dayLabel(nb.t)}</div>`; }
+        const v = nb.budget % 1 ? Number(nb.budget).toFixed(2) : nb.budget, top = Math.max(...W.filter(x => x.budget != null).map(x => +x.budget)) || 1, f = Math.max(.08, Math.min(1, nb.budget / top)), y = 84 - f * 44;
+        const art = s === 'S' ? `<svg class="wline" viewBox="0 0 84 84" preserveAspectRatio="none" style="height:100%"><path d="M0 ${y} Q21 ${y - 4} 42 ${y} T84 ${y - 2} V84 H0Z"/></svg>` : coinPile(nb.budget / top);
+        return art + title(s === 'S' ? 'budget' : 'food budget') + `<div class="pv">$${v}</div><div class="pm">${s === 'S' ? 'by ' + DAYS[new Date(nb.t).getDay()] : 'left by ' + dayLabel(nb.t)}</div>`; }
       if (k === 'weather') {
         if (!WX) return title('weather') + `<div class="pm">${WXFAIL ? '–' : 'loading…'}</div>`;
         const art = wxScene(WX.k, WX.day);   // the icon fills the space right of the numbers, under the title
         if (s === 'S') return title('weather') + `<div class="pwx s"><div class="wxtx"><div class="pv">${WX.t}°</div></div></div>${art}`;
         return title('weather') + `<div class="pwx ${s === 'B' ? 'b' : 'm'}"><div class="wxtx"><div class="pv${s === 'B' ? ' big' : ''}">${WX.t}°</div><div class="wxd"><b>${esc(WXL[WX.k])}</b><span>${WX.hi}° / ${WX.lo}°</span></div></div></div>${art}`;
       }
-      if (k === 'countdown') { const c = cdOf(w), { d, lab } = cdInfo(c), name = cdName(c);
+      if (k === 'countdown') { const c = cdOf(w), { d, lab, target, start } = cdInfo(c), name = cdName(c), dots = isNaN(target) || s === 'S' ? '' : cdDots(start, target, 15, s === 'B' ? 9 : 1);
         const num = isNaN(d) ? '–' : d > 0 ? d : d === 0 ? 'today' : 'done', unit = d > 0 ? (d === 1 ? 'day' : 'days') : '';
         if (s === 'S') return title(name) + `<div class="pv">${num}</div><div class="pm">${unit}</div>`;
-        return title(name) + `<div class="pv${s === 'B' ? ' big' : ''}">${num}${unit ? ` <small>${unit}</small>` : ''}</div><div class="pm wrap">${esc(lab)}</div>`; }
+        return title(name) + `<div class="pv${s === 'B' ? ' big' : ''}">${num}${unit ? ` <small>${unit}</small>` : ''}</div>${s === 'B' ? `<div class="pm wrap">${esc(lab)}</div>` : ''}${dots}`; }
       return '';
     }
 
@@ -1824,7 +1848,7 @@
     });
     $('w-body').addEventListener('change', e => {
       if (!WPOP || WPOP[0] !== 'p') return; const t = e.target, d = t.dataset || {};
-      if (d.pcdk) { const w = d.pcd && d.pcd !== 'cd0' ? pgFindW(d.pcd) : null, c = w ? cdOf(w) : CD; c[d.pcdk] = t.value; if (w) pgSave(); else saveCD(); renderPG(); if (d.pcdk === 'mode') renderWpop(); return; }
+      if (d.pcdk) { const w = d.pcd && d.pcd !== 'cd0' ? pgFindW(d.pcd) : null, c = w ? cdOf(w) : CD; c[d.pcdk] = t.value; if (d.pcdk === 'date') { const n = new Date(); c.from = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); } if (w) pgSave(); else saveCD(); renderPG(); if (d.pcdk === 'mode') renderWpop(); return; }
       if (d.ppk && t.value) { const k = 'i:' + d.ppk, it = mdData().items.find(x => x.key === d.ppk); mdSet(k, Object.assign({}, mdSt(k), { link: { n: t.value, c: it.code }, r: 1 })); ptoast('linked to ' + t.value); }
     });
 
