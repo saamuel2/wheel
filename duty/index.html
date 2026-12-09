@@ -301,7 +301,7 @@
 <div class="toast" id="toast"><span id="toast-t"></span><button id="toast-b">edit</button></div>
 
 <script>
-const BUILD = 'd1.6 (12/07)';
+const BUILD = 'd1.7 (12/09)';
 const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
@@ -330,7 +330,7 @@ function load() {
   s = s || {};
   s.entries = s.entries || {}; s.schedule = s.schedule || []; s.queue = s.queue || []; s.dels = s.dels || [];
   s.cfg = Object.assign({ name: 'Sam Strimple', short: 'Sam S.', api: '', token: '', reasons: DEF_REASONS, actions: DEF_ACTIONS }, s.cfg || {});
-  if (DEMO && s.demo !== 2) seedDemo(s);
+  if (DEMO && s.demo !== 3) seedDemo(s);
   if (!DEMO && s.demo) { s.entries = {}; s.schedule = []; s.queue = []; delete s.demo; }
   return s;
 }
@@ -411,6 +411,15 @@ function rowHTML(e) {
   else { n = 'work order' + (e.wo ? ' #' + e.wo : ''); s = [e.room, e.issue].filter(Boolean).join(', ') || 'tap to finish'; }
   return `<div class="row" data-id="${e.id}" style="--c:var(--k-${kOf(e)})"><span class="cring"></span><div class="rt">${lc(fmtT(e.t))}</div><div class="rm"><div class="rn">${esc(n)}</div><div class="rs">${esc(s)}</div></div>${isDraft(e) ? '<span class="tag draft">draft</span>' : ''}${CHEV}</div>`;
 }
+// on weekend and 24 hour shifts the phone goes to whoever has your role on your side the next day, at 5pm
+function handTile(cur, calls, show) {
+  if (cur && is24(cur)) {
+    const role = cur.role === 'Primary' ? 'primary' : 'secondary', who = cur.next ? cur.next[role] : '', w = win(cur);
+    return `<div class="dtile"><span class="tl">${lc(fmtT(w.en))}, phone goes to</span><span class="tv" style="color:${sideK(cur.side)};text-transform:none">${who ? esc(fullName(who)) : 'not posted yet'}</span>` +
+      `<span class="ts">${calls} call${calls === 1 ? '' : 's'} this shift</span></div>`;
+  }
+  return `<div class="dtile"><span class="tl">${cur ? 'calls this shift' : 'calls last shift'}</span><span class="tv" style="color:var(--k-lock)">${cur ? calls : (show ? entriesFor(show.date).filter(e => e.type === 'call').length : 0)}</span></div>`;
+}
 function renderNow() {
   const cur = currentShift(), nx = nextShift(), show = cur || lastShift(), hs = cur || nx;
   const mateOf = s => s.role === 'Primary' ? ['secondary', s.secondary] : ['primary', s.primary];
@@ -427,7 +436,7 @@ function renderNow() {
       <span class="ts">${cur ? '' : esc(lc(fmtD(hs.date))) + ', ' + lc(fmtT(w.st)) + ' to ' + endTxt(hs)}${hs.notes && !cur ? ' (' + esc(lc(hs.notes)) + ')' : ''}</span>
       <span class="ts" style="white-space:normal">${mr}: <span style="color:var(--text)">${esc(fullName(mn) || 'none listed')}</span></span></div>`; }
   else shiftTile = `<div class="dtile"><span class="tl">no shifts</span><span class="tv">nothing scheduled</span></div>`;
-  $('dash').innerHTML = `<div class="ringbox">${ring}</div><div class="dcol">${shiftTile}<div class="dtile"><span class="tl">${cur ? 'calls this shift' : 'calls last shift'}</span><span class="tv" style="color:var(--k-lock)">${cur ? calls : (show ? entriesFor(show.date).filter(e => e.type === 'call').length : 0)}</span></div></div>`;
+  $('dash').innerHTML = `<div class="ringbox">${ring}</div><div class="dcol">${shiftTile}${handTile(cur, calls, show)}</div>`;
   $('now-grp').textContent = show ? (cur ? 'this shift' : 'last shift') + ', ' + lc(fmtD(show.date)) : 'this shift';
   const es = show ? entriesFor(show.date) : [];
   $('now-list').innerHTML = es.length ? es.map(rowHTML).join('') : '<div class="empty-row">nothing logged yet</div>';

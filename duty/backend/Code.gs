@@ -95,15 +95,18 @@ function remove_(idList) {
 function mySchedule(short) {
   short = short || cfg_().me || 'Sam S.';
   var cal = calByName_(cfg_().wvCalendar || 'Wolf Village Calendar');
-  var me = short.trim().toLowerCase(), now = new Date(), out = [];
+  var me = short.trim().toLowerCase(), now = new Date(), out = [], all = {};
   cal.getEvents(new Date(+now - 200 * 864e5), new Date(+now + 240 * 864e5)).forEach(function (ev) {
     if (!ev.isAllDayEvent()) return;
     var m = /^WV\s+(East|West)\s*:\s*([^/(]+?)(?:\s*\/\s*([^(]+?))?\s*(?:\((.*)\))?\s*$/i.exec(ev.getTitle()); if (!m) return;
-    var pri = m[2].trim(), sec = (m[3] || '').trim();
-    var role = pri.toLowerCase() === me ? 'Primary' : sec.toLowerCase() === me ? 'Secondary' : null; if (!role) return;
+    var pri = m[2].trim(), sec = (m[3] || '').trim(), date = key_(ev.getAllDayStartDate());
     var side = m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase();
-    out.push({ date: key_(ev.getAllDayStartDate()), role: role, side: side, primary: pri, secondary: sec, notes: (m[4] || '').trim() });
+    all[date + '|' + side] = { primary: pri, secondary: sec };
+    var role = pri.toLowerCase() === me ? 'Primary' : sec.toLowerCase() === me ? 'Secondary' : null; if (!role) return;
+    out.push({ date: date, role: role, side: side, primary: pri, secondary: sec, notes: (m[4] || '').trim() });
   });
+  // who has the same side the next day: on 5pm–5pm shifts that's who you hand the phone to
+  out.forEach(function (s) { var d = dOf_(s.date); d.setDate(d.getDate() + 1); var n = all[key_(d) + '|' + s.side]; if (n) s.next = n; });
   return out.sort(function (x, y) { return x.date < y.date ? -1 : 1; });
 }
 function key_(d) { return Utilities.formatDate(d, TZ, 'yyyy-MM-dd'); }
