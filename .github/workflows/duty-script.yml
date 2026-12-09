@@ -28,14 +28,14 @@ jobs:
             echo "redirect: ${loc%%\?*}"
           fi
           if [ -z "$DUTY_SCRIPT_ID" ]; then echo "::error::couldn't find the duty script id"; exit 1; fi
-          echo "DUTY_SCRIPT_ID=$DUTY_SCRIPT_ID" >> "$GITHUB_ENV"; echo "ok=1" >> "$GITHUB_OUTPUT"
+          echo "script id: $DUTY_SCRIPT_ID"; echo "DUTY_SCRIPT_ID=$DUTY_SCRIPT_ID" >> "$GITHUB_ENV"; echo "ok=1" >> "$GITHUB_OUTPUT"
       - if: steps.ready.outputs.ok
         run: |
           set -o pipefail
           echo "$CLASPRC_JSON" > ~/.clasprc.json
           npm i -g @google/clasp@2.4.2
           cd "$(mktemp -d)" && echo "{\"scriptId\":\"$DUTY_SCRIPT_ID\"}" > .clasp.json
-          clasp pull
+          clasp list 2>&1 | head -30; clasp pull
           rm -f *.js *.gs; cp "$GITHUB_WORKSPACE/duty/backend/Code.gs" Code.js   # the repo copy is the whole project
           clasp push --force 2>&1 | tee push.log
           if grep -q "Push failed" push.log; then echo "::error::push failed"; exit 1; fi
