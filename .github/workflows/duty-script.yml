@@ -1,13 +1,12 @@
 # Pushes duty/backend/Code.gs into the duty Apps Script project whenever it changes on main,
 # then points the existing web app deployment at the new version (same /exec URL).
-# Skips quietly until these repository secrets are set (CLASPRC_JSON is shared with the assignments workflow):
-#   DUTY_SCRIPT_ID   duty backend project → Project Settings → Script ID
-#   DUTY_DEPLOY_ID   duty backend project → Deploy → Manage deployments → Deployment ID
+# Uses CLASPRC_JSON (shared with the assignments workflow). The web app's deployment id is public anyway (it's in
+# the /exec link), and the script id is read from where Google redirects that link, so no other secrets are needed.
 name: duty apps script
 on:
   push:
     branches: [main]
-    paths: ['duty/backend/**']
+    paths: ['duty/backend/**', '.github/workflows/duty-script.yml']
   workflow_dispatch:
 jobs:
   push:
@@ -15,12 +14,21 @@ jobs:
     env:
       CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
       DUTY_SCRIPT_ID: ${{ secrets.DUTY_SCRIPT_ID }}
-      DUTY_DEPLOY_ID: ${{ secrets.DUTY_DEPLOY_ID }}
+      DUTY_DEPLOY_ID: AKfycbyA2g-veqcpCkU8OlQB82xwc8w56GFXx3R7UZfy7eSzbGJjp7OY1mWXUBn9J28JTjmk
     steps:
       - uses: actions/checkout@v5
-      - name: skip until the secrets are set
+      - name: find the script
         id: ready
-        run: if [ -n "$CLASPRC_JSON" ] && [ -n "$DUTY_SCRIPT_ID" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "secrets not set yet — nothing to do"; fi
+        run: |
+          if [ -z "$CLASPRC_JSON" ]; then echo "no clasp login secret — nothing to do"; exit 0; fi
+          if [ -z "$DUTY_SCRIPT_ID" ]; then
+            # Google answers the /exec link with a redirect whose "lib" parameter is the script id
+            loc=$(curl -s -o /dev/null -w '%{redirect_url}' "https://script.google.com/macros/s/$DUTY_DEPLOY_ID/exec")
+            DUTY_SCRIPT_ID=$(printf '%s' "$loc" | sed -n 's/.*[?&]lib=\([^&]*\).*/\1/p')
+            echo "redirect: ${loc%%\?*}"
+          fi
+          if [ -z "$DUTY_SCRIPT_ID" ]; then echo "::error::couldn't find the duty script id"; exit 1; fi
+          echo "DUTY_SCRIPT_ID=$DUTY_SCRIPT_ID" >> "$GITHUB_ENV"; echo "ok=1" >> "$GITHUB_OUTPUT"
       - if: steps.ready.outputs.ok
         run: |
           set -o pipefail
@@ -28,7 +36,7 @@ jobs:
           npm i -g @google/clasp@2.4.2
           cd "$(mktemp -d)" && echo "{\"scriptId\":\"$DUTY_SCRIPT_ID\"}" > .clasp.json
           clasp pull
-          cp "$GITHUB_WORKSPACE/duty/backend/Code.gs" Code.js
+          rm -f *.js *.gs; cp "$GITHUB_WORKSPACE/duty/backend/Code.gs" Code.js   # the repo copy is the whole project
           clasp push --force 2>&1 | tee push.log
           if grep -q "Push failed" push.log; then echo "::error::push failed"; exit 1; fi
           if [ -n "$DUTY_DEPLOY_ID" ]; then
