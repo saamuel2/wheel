@@ -964,7 +964,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm4.9 (12/9 12:55pm)';
+    const BUILD = 'm5.0 (12/9 12:45pm)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});   // opens offline from the saved copy
     let TERM = localStorage.getItem('wheel-term') || '';   // the semester you picked ('' = whichever is current)
@@ -1698,7 +1698,7 @@
     }
     const evRow = (e, now) => `<div class="pev" style="--c:${esc(e.col || '#8E8E93')}"><div class="n">${esc(e.n)}</div><div class="m">${e.a ? 'all day' : e.t <= now ? 'now until ' + fmtT(e.e) : (D0(e.t) === D0(now) ? '' : dayLabel(e.t).split(' ')[0] + ', ') + fmtT(e.t)}</div></div>`;
     function pwHtml(w, s) {
-      const k = w.w, now = Date.now(), T = new Date().setHours(0, 0, 0, 0), title = () => '';   // widgets on the phone go without titles
+      const k = w.w, now = Date.now(), T = new Date().setHours(0, 0, 0, 0), title = t => s === 'B' ? `<div class="pt-t">${esc(t)}</div>` : '';   // only big widgets get a title on the phone
       if (k === 'wheel') return '<div class="pw-wheel"></div>';
       if (k === 'next') {
         if (!EV) return title('next up') + '<div class="pm">–</div>';
@@ -1718,10 +1718,10 @@
           : (mdQueue().slice(0, cap).map(q => { const g = q.it.grade == null ? '' : mdGradeTxt(q.it), nm = q.kind === 'grade' ? q.row.n : q.it.title;   // option 1: the grade on the right; under it at big, yours or the suggestion
               const sub = q.kind === 'grade' ? 'yours ' + (q.row.g === '' || q.row.g == null ? '–' : esc(fmtG(q.row.g))) : q.guess ? `<span class="sg">→ ${esc(q.guess.n)}</span>` : 'no match';
               return `<div class="pr2 md${q.kind === 'grade' ? ' u' : ''}" style="--c:${colorFor(q.it.code)}"><div class="top"><div class="n">${esc(nm)}</div><span class="g">${g ? esc(g) : '–'}</span></div>${s === 'B' ? `<div class="m">${sub}</div>` : ''}</div>`; }).join('') || '<div class="pm">all caught up</div>');
-        return `<div class="pmrs${s === 'B' ? ' fill' : ''}">${rows}</div>`;   // last synced and the check button live in the opened sheet
+        return title(k === 'ann' ? 'announcements' : 'moodle') + `<div class="pmrs${s === 'B' ? ' fill' : ''}">${rows}</div>`;   // last synced and the check button live in the opened sheet
       }
       if (k === 'completion') { const rows = completionRows();
-        return `<div class="pbars p4">${rows.map(r => { const col = colorFor(r.c), code = s === 'B' ? String(r.c) : String(r.c).replace(/\d+$/, '');   // option 4: a full-height track; bold percent at the top, the code at the bottom
+        return title('completion') + `<div class="pbars p4">${rows.map(r => { const col = colorFor(r.c), code = s === 'B' ? String(r.c) : String(r.c).replace(/\d+$/, '');   // option 4: a full-height track; bold percent at the top, the code at the bottom
           return `<div class="pb4" style="--c:${col};--cd:color-mix(in srgb, ${col} 45%, #000)"><i style="height:${r.p}%"></i><b>${Math.round(r.p)}</b><em>${esc(code)}</em></div>`; }).join('')}</div>`; }
       if (k === 'budget') { const W = (appData && appData.weeks) || [], nb = W.find(x => x.t >= T && x.budget != null);
         if (!nb) return title(s === 'S' ? 'budget' : 'food budget') + '<div class="pm">–</div>';
@@ -1737,7 +1737,7 @@
       if (k === 'countdown') { const c = cdOf(w), { d, lab, target, start } = cdInfo(c), name = cdName(c), dots = isNaN(target) || s === 'S' ? '' : cdDots(start, target, 15, s === 'B' ? 9 : 1);
         const num = isNaN(d) ? '–' : d > 0 ? d : d === 0 ? 'today' : 'done', unit = d > 0 ? (d === 1 ? 'day' : 'days') : '';
         if (s === 'S') return `<div class="pv">${num}</div><div class="pm">${unit ? unit + ' · ' : ''}${esc(name)}</div>`;
-        return `<div class="pv${s === 'B' ? ' big' : ''}">${num}${unit ? ` <small>${unit}</small>` : ''}</div><div class="pm">${esc(name)}</div>${s === 'B' ? `<div class="pm wrap">${esc(lab)}</div>` : ''}${dots}`; }
+        return title(name) + `<div class="pv${s === 'B' ? ' big' : ''}">${num}${unit ? ` <small>${unit}</small>` : ''}</div>${s === 'B' ? '' : `<div class="pm">${esc(name)}</div>`}${s === 'B' ? `<div class="pm wrap">${esc(lab)}</div>` : ''}${dots}`; }
       return '';
     }
 
