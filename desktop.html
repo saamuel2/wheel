@@ -260,6 +260,10 @@
   .bgc { position: relative; } .bgc > :not(svg) { position: relative; z-index: 1; }
   .cdm { display: flex; flex-direction: column; } .cdrow { display: flex; align-items: baseline; gap: 10px; min-width: 0; } .cdrow .cdsub { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .cdb { display: flex; flex-direction: column; } .cdb .cdbody { height: auto; flex: none; } .cdb .cdots { margin-top: auto; }
+  .mdh { display: flex; align-items: center; gap: 6px; } .mdh > span:first-child { flex: 1; min-width: 0; } .mdt { font-weight: 400; }
+  .mdsync { border: 0; background: none; padding: 0; width: 22px; height: 22px; display: grid; place-items: center; color: var(--sub); cursor: pointer; border-radius: 6px; } .mdsync:hover { color: var(--tint); background: color-mix(in srgb, var(--tint) 10%, transparent); }
+  .spin .hands { transform-origin: 12px 12px; animation: hands 1.1s linear infinite; } @keyframes hands { to { transform: rotate(360deg); } }
+  .gt.stack .mdsync { margin-right: 6px; }
   .mdi { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 6px; padding: 8px 8px 8px 10px; border-radius: var(--r-ctl); background: var(--card2); }
   .mdi .mh { grid-column: 1; display: flex; gap: 8px; align-items: center; font-size: var(--fs-caption); color: var(--sub); min-width: 0; white-space: nowrap; overflow: hidden; }
   .mc { color: var(--ci, var(--text)); font-weight: 700; } .mdi .mt { grid-column: 1; font-size: var(--fs-footnote); font-weight: 500; line-height: 1.3; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -691,7 +695,7 @@
 <script>
 'use strict';
 const IC = { plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd6.1 (12/7 11:59pm)';
+const BUILD = 'd6.2 (12/9 12:20pm)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -1317,8 +1321,22 @@ function loadMoodle() {
   if (MDLOAD) return; MDLOAD = true; MDERR = '';
   if (DEMO) { MD = demoMoodle(); MDLOAD = false; return renderAll(); }
   fetch(API + '?token=' + encodeURIComponent(KEY) + '&part=moodle').then(r => r.json()).then(j => { if (j.error) throw new Error(j.error); MD = j; MD.state = MD.state || {}; mdReadOld(); })
-    .catch(e => { MDERR = 'couldn’t load moodle'; console.error(e); }).finally(() => { MDLOAD = false; renderAll(); });
+    .catch(e => { MDERR = 'couldn’t load moodle'; console.error(e); }).finally(() => { MDLOAD = false; renderAll(); setTimeout(mdStale, 800); });
 }
+// check moodle right now (the clock in the widget header, or opening the app with old data); the hourly timer keeps going on its own
+let MDSYNC = false, MDSYNCAT = 0;
+const CLOCK = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><g class="hands"><path d="M12 7.5V12l3 2"/></g></svg>';
+const mdWhen = () => !MD || !MD.pulled ? '–' : (D0(MD.pulled) === today() ? '' : DAYS[new Date(MD.pulled).getDay()] + ' ') + fmtT(MD.pulled);
+function mdSync(auto) {
+  if (MDSYNC) return; MDSYNC = true; MDSYNCAT = Date.now(); renderAll();
+  const done = () => { MDSYNC = false; renderAll(); };
+  if (DEMO) { setTimeout(() => { if (MD) MD.pulled = Date.now(); done(); }, 1200); return; }
+  post({ action: 'moodle_pull' }).then(r => { if (r && r.error) throw new Error(r.error); return fetch(API + '?token=' + encodeURIComponent(KEY) + '&part=moodle').then(x => x.json()); })
+    .then(j => { if (j.error) throw new Error(j.error); MD = j; MD.state = MD.state || {}; })
+    .catch(e => { if (MD) MD.err = String(e && e.message || e); if (!auto) toast('couldn’t check moodle'); }).finally(done);
+}
+function mdStale() { if (MD && !MDSYNC && KEY && Date.now() - (MD.pulled || 0) > 15 * 60000 && Date.now() - MDSYNCAT > 10 * 60000) mdSync(true); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(mdStale, 1500); });
 function mdRefresh() {   // quietly swap in a newer snapshot if the hourly check has made one
   if (DEMO || !KEY || MDLOAD || !MD || document.visibilityState !== 'visible') return;
   fetch(API + '?token=' + encodeURIComponent(KEY) + '&part=moodle').then(r => r.json()).then(j => { if (j.error || !j.pulled || j.pulled === MD.pulled) return; MD = j; MD.state = MD.state || {}; renderAll(); }).catch(() => {});
@@ -1632,7 +1650,7 @@ function nextDayHtml() {   // big: day by day like the ios calendar widget — t
 function mdBigHtml(k, s) {
   const body = MDERR ? `<div class="muted">${esc(MDERR)}</div>` : !MD ? '<div class="muted">–</div>' : k === 'ann' ? annList() : mdList();
   const n = !MD ? 0 : k === 'ann' ? annPosts().filter(p => !mdSt('p:' + p.id).r).length : mdQueue().filter(q => !q.st.r).length;
-  return `<div class="card mdw${s === 'M' ? ' wmed' : ''}"><div class="ct">${k === 'ann' ? 'announcements' : 'moodle'}${n ? `<span class="mdn">${n} new</span>` : ''}</div><div class="mdl">${body}</div></div>`;
+  return `<div class="card mdw${s === 'M' ? ' wmed' : ''}"><div class="ct mdh"><span>${k === 'ann' ? 'announcements' : 'moodle'}</span><span class="mdt">${MDSYNC ? 'checking…' : mdWhen()}</span><button class="mdsync${MDSYNC ? ' spin' : ''}" data-act="md-sync" aria-label="check moodle now" title="${MD && MD.err ? 'last check failed — click to try again' : 'check moodle now'}">${CLOCK}</button></div><div class="mdl">${body}</div></div>`;
 }
 function mdMedHtml(k) {   // medium: the newest two, one line each; tap for the full thing
   const n = !MD ? 0 : k === 'ann' ? annPosts().filter(p => !mdSt('p:' + p.id).r).length : mdQueue().filter(q => !q.st.r).length;
@@ -2888,6 +2906,7 @@ document.addEventListener('click', e => {
     case 'md-unlink': { const id = 'i:' + t.dataset.key, old = mdSt(id); mdSet(id, Object.assign({}, old, { link: null })); toast('unlinked', () => mdSet(id, old)); return; }
     case 'md-arch2': { const id = 'i:' + t.dataset.key, old = mdSt(id); mdSet(id, Object.assign({}, old, { arch: 1 })); toast('archived', () => mdSet(id, old)); return; }
     case 'md-all': return mdDrawer('all');
+    case 'md-sync': return mdSync(false);
     case 'gpa': showGpa = !showGpa; return renderAll();
     case 'course': if (VIEW === 'dash' && !showGrades) { showGrades = true; return renderAll(); } return openCourse(t.dataset.code);
     case 'eye-card': showGrades = !showGrades; return renderAll();

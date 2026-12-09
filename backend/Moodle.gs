@@ -132,3 +132,11 @@ function moodlePullNow_() {
   P.deleteProperty('MOODLE_ERR');
   return res;
 }
+
+// a pull right now, from the clock button or when an app opens with old data; the hourly timer carries on as usual
+function moodlePullOnce_() {
+  var lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return { ok: true, busy: true };   // one already running: its result arrives the same way
+  try { var r = moodlePullNow_(); return { ok: true, pulled: Number(PropertiesService.getScriptProperties().getProperty('MOODLE_PULLED')) || Date.now(), rows: r && r.rows }; }
+  catch (e) { var m = String(e && e.message || e).slice(0, 300); PropertiesService.getScriptProperties().setProperty('MOODLE_ERR', m); return { error: m }; }
+  finally { lock.releaseLock(); }
+}
