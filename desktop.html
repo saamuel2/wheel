@@ -265,6 +265,12 @@
   .mdsync { border: 0; background: none; padding: 0; width: 22px; height: 22px; display: grid; place-items: center; color: var(--sub); cursor: pointer; border-radius: 6px; } .mdsync:hover { color: var(--tint); background: color-mix(in srgb, var(--tint) 10%, transparent); }
   .spin .hands { transform-origin: 12px 12px; animation: hands 1.1s linear infinite; } @keyframes hands { to { transform: rotate(360deg); } }
   .gt.stack .mdsync { margin-right: 6px; }
+  /* moodle rows (A1) */
+  .mdr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0 8px 10px; border-top: .5px solid var(--sep); box-shadow: inset 3px 0 0 var(--c); } .mdr:first-child { border-top: 0; }
+  .mdrn { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mdrs { font-size: var(--fs-caption); color: var(--sub); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mdrs .mgv { color: var(--text); } .mdrs .msg { color: var(--tint); font-weight: 600; }
+  .mdra { display: flex; gap: 3px; align-items: center; } .mib2 { flex: none; width: 28px; height: 28px; border: 0; border-radius: 8px; display: grid; place-items: center; background: none; color: var(--sub); cursor: pointer; padding: 0; } .mib2:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
+  .mib2 svg { width: 16px; height: 16px; } .mib2.ok { background: var(--tint); color: #fff; } .mib2.ok:hover { filter: brightness(1.08); } .mib2.wide { width: 34px; } .mib2.wide svg { width: 20px; } .mib2.soft { color: var(--tint); } .mib2.off { opacity: .3; cursor: default; }
+  .mdpq { width: 100%; margin-bottom: 6px; } .mdpl { max-height: 260px; overflow: auto; } .mdpadd { color: var(--tint); border-top: .5px solid var(--sep); margin-top: 4px; justify-content: flex-start; gap: 6px; }
   .mdi { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 6px; padding: 8px 8px 8px 10px; border-radius: var(--r-ctl); background: var(--card2); }
   .mdi .mh { grid-column: 1; display: flex; gap: 8px; align-items: center; font-size: var(--fs-caption); color: var(--sub); min-width: 0; white-space: nowrap; overflow: hidden; }
   .mc { color: var(--ci, var(--text)); font-weight: 700; } .mdi .mt { grid-column: 1; font-size: var(--fs-footnote); font-weight: 500; line-height: 1.3; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -696,7 +702,7 @@
 <script>
 'use strict';
 const IC = { plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd6.4 (12/9 12:35pm)';
+const BUILD = 'd6.5 (12/9 12:55pm)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -1440,14 +1446,19 @@ function annList() {
       <div class="mt">${esc(p.title)}</div></div><div class="ma">${mdBtn('md-read', r ? MI.read : MI.unread, r ? 'mark unread' : 'mark read')}</div>
       ${open ? `<div class="mdbody"><div class="mdmsg">${cleanHtml(p.msg)}</div>${p.replies.length ? `<div class="mdreps">${p.replies.map(x => `<div class="mdrep"><div class="mh"><span>${esc(x.who)}</span><span>${x.time ? dayLabel(D0(x.time)) : ''}</span></div><div class="mdmsg">${cleanHtml(x.msg)}</div></div>`).join('')}</div>` : ''}${p.url ? `<a class="mdlink" href="${esc(p.url)}" target="_blank" rel="noopener">${MI.ext}<span>open in moodle</span></a>` : ''}</div>` : ''}</div>`; }).join('');
 }
-function mdList() {
+const CK2 = '<svg viewBox="0 0 28 24" width="20" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12.5l4.5 4.5L14 8.5M11 15.5l1.5 1.5L22 7.5"/></svg>';
+function mdList() {   // option A1: one line of facts; pencil, then the green check (or double check) on the far right. ctrl+click or right-click a row to open it in moodle
   const q = mdQueue(); if (!q.length) return '<div class="muted">all caught up</div>';
-  return q.map(({ it, st, kind, guess, row }) => { const r = !!st.r, g = mdGradeTxt(it);
-    const line = kind === 'grade'
-      ? `<div class="mx"><span class="mg">moodle <b>${esc(g)}</b></span><span class="mg">yours <b>${row.g === '' || row.g == null ? '–' : esc(fmtG(row.g)) + (row.o ? '/' + esc(String(row.o)) : '')}</b></span><span class="mbtns">${mdBtn('md-approve', TICK, 'use the moodle grade')}${mdBtn('md-mine', PENCIL, 'enter my own')}</span></div>`
-      : `<div class="mx">${g ? `<span class="mg">moodle <b>${esc(g)}</b></span>` : ''}${guess ? `<span class="mguess" title="best guess">${MI.link}<span>${esc(guess.n)}</span></span>` : '<span class="mguess none">no match</span>'}<span class="mbtns">${guess ? mdBtn('md-accept', TICK, 'that’s it', `data-i="${data.assignments.indexOf(guess)}"`) : ''}${mdBtn('md-pick', MI.pick, 'choose the row')}${mdBtn('md-add', MI.add, 'add to tracker')}${mdBtn('md-arch', MI.arch, 'archive')}</span></div>`;
-    return `<div class="mdi${r ? '' : ' unread'}${kind === 'grade' ? ' gr' : ''}" data-k="${esc(it.key)}"><div class="mh">${mdCode(it.code)}<span>${esc(kind === 'grade' ? 'new grade' : it.mod === 'manual' ? 'gradebook' : it.mod)}</span>${it.due ? `<span>due ${dayLabel(D0(it.due))}</span>` : ''}</div>
-      <div class="mt">${esc(it.title)}</div><div class="ma">${mdBtn('md-read', r ? MI.read : MI.unread, r ? 'mark unread' : 'mark read')}${mdExt(it.url, 'open on moodle')}</div>${line}</div>`; }).join('');
+  const b = (act, icon, label, cls, extra) => `<button class="mib2${cls ? ' ' + cls : ''}" data-act="${act}" title="${esc(label)}" aria-label="${esc(label)}"${extra || ''}>${icon}</button>`;
+  return q.map(({ it, kind, guess, row }) => { const g = mdGradeTxt(it), col = colorFor(it.code), code = `<b style="color:${ink(col)}">${esc(it.code)}</b>`;
+    let name, facts, acts;
+    if (kind === 'grade') { name = row.n; facts = gapj(code, `moodle <b class="mgv">${esc(g)}</b>`, 'yours ' + (row.g === '' || row.g == null ? '–' : esc(fmtG(row.g)) + (row.o ? '/' + esc(String(row.o)) : '')));
+      acts = b('md-mine', PENCIL, 'edit it — the cursor starts in the grade') + b('md-approve', TICK, 'take moodle’s grade', 'ok'); }
+    else { name = it.title; const gi = guess ? ` data-i="${data.assignments.indexOf(guess)}"` : '';
+      facts = gapj(code, g ? `moodle <b class="mgv">${esc(g)}</b>` : 'no grade', guess ? `<span class="msg">→ ${esc(guess.n)}</span>` : 'no match');
+      acts = b('md-pick', PENCIL, 'choose the row') + (g && guess ? b('md-accept', TICK, 'link it (then take the grade here)', 'soft', gi) + b('md-both', CK2, 'link it and take the grade', 'ok wide', gi)
+        : b('md-accept', TICK, guess ? 'link it' : 'no suggestion — use the pencil', 'ok' + (guess ? '' : ' off'), gi + (guess ? '' : ' disabled'))); }
+    return `<div class="mdr" data-k="${esc(it.key)}" data-url="${esc(it.url || '')}" style="--c:${col}"><div class="mdrm"><div class="mdrn">${esc(name)}</div><div class="mdrs">${facts}</div></div><div class="mdra">${acts}</div></div>`; }).join('');
 }
 
 // ———— the drawer: an announcement in full, or the row picker ————
@@ -2059,6 +2070,10 @@ document.addEventListener('contextmenu', e => {
   if (day) { ctxClose(); e.preventDefault(); const m = document.createElement('div'); m.id = 'ctxm'; m.className = 'ctxm';
     m.innerHTML = `<button data-addday="${day.dataset.day}">${IC.plus}<span>add assignment</span></button>`; document.body.appendChild(m); const r = m.getBoundingClientRect();
     m.style.left = Math.min(e.clientX, innerWidth - r.width - 8) + 'px'; m.style.top = Math.min(e.clientY, innerHeight - r.height - 8) + 'px'; return; }
+  const mr = e.target.closest && e.target.closest('.mdr[data-k]');
+  if (mr) { ctxClose(); e.preventDefault(); const m = document.createElement('div'); m.id = 'ctxm'; m.className = 'ctxm';
+    m.innerHTML = (mr.dataset.url ? `<button data-u="${esc(mr.dataset.url)}">${MI.ext}<span>open in moodle</span></button>` : '') + `<button data-march="${esc(mr.dataset.k)}">${MI.arch}<span>archive</span></button>`;
+    document.body.appendChild(m); const r = m.getBoundingClientRect(); m.style.left = Math.min(e.clientX, innerWidth - r.width - 8) + 'px'; m.style.top = Math.min(e.clientY, innerHeight - r.height - 8) + 'px'; return; }
   const u = VIEW === 'sheet' ? rowUrl(e.target) : ''; ctxClose(); if (!u) return;
   e.preventDefault(); const m = document.createElement('div'); m.id = 'ctxm'; m.className = 'ctxm';
   m.innerHTML = `<button data-u="${esc(u)}">${MI.ext}<span>open link</span></button>`;
@@ -2066,8 +2081,9 @@ document.addEventListener('contextmenu', e => {
   m.style.left = Math.min(e.clientX, innerWidth - r.width - 8) + 'px'; m.style.top = Math.min(e.clientY, innerHeight - r.height - 8) + 'px';
 });
 document.addEventListener('mousedown', e => {
-  const b = e.target.closest && e.target.closest('#ctxm button'); if (b) { e.preventDefault(); if (b.dataset.addday) { const day = +b.dataset.addday, el = document.querySelector(`.day[data-day="${day}"]`); ctxClose(); openAdd(day, el); return; } window.open(b.dataset.u, '_blank', 'noopener'); ctxClose(); return; }
+  const b = e.target.closest && e.target.closest('#ctxm button'); if (b) { e.preventDefault(); if (b.dataset.march) { const id = 'i:' + b.dataset.march; ctxClose(); mdSet(id, Object.assign({}, mdSt(id), { arch: 1 })); toast('archived', () => mdSet(id, Object.assign({}, mdSt(id), { arch: 0 }))); return; } if (b.dataset.addday) { const day = +b.dataset.addday, el = document.querySelector(`.day[data-day="${day}"]`); ctxClose(); openAdd(day, el); return; } window.open(b.dataset.u, '_blank', 'noopener'); ctxClose(); return; }
   if (!(e.target.closest && e.target.closest('#ctxm'))) ctxClose();
+  if ((e.ctrlKey || e.metaKey) && e.button === 0) { const mr = e.target.closest && e.target.closest('.mdr[data-url]'); if (mr && mr.dataset.url) { e.preventDefault(); e.stopPropagation(); window.open(mr.dataset.url, '_blank', 'noopener'); return; } }
   if ((e.ctrlKey || e.metaKey) && e.button === 0 && VIEW === 'sheet') { const u = rowUrl(e.target); if (u) { e.preventDefault(); window.open(u, '_blank', 'noopener'); } }
 }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') ctxClose(); }); addEventListener('scroll', ctxClose, true);
@@ -2799,6 +2815,13 @@ function openPop(k, from) { POP = k; let w = $('popw'); if (!w) { w = document.c
     pop.style.left = x + 'px'; pop.style.top = y + 'px'; pop.style.setProperty('--ox', (r.right - x - 24) + 'px'); pop.style.setProperty('--oy', below ? '0' : '100%'); }
   else { pop.style.left = (innerWidth - pop.offsetWidth) / 2 + 'px'; pop.style.top = '18vh'; }
   pop.style.animation = 'none'; void pop.offsetWidth; pop.style.animation = ''; }
+let MDPK = null;
+function mdPickBody() {
+  const d = mdData(), it = d && d.items.find(x => x.key === MDPK); if (!it) return '';
+  const q = MDQ.trim().toLowerCase(), taken = mdLinked(), rows = (data.assignments || []).filter(a => (q ? a.n.toLowerCase().includes(q) || a.c.includes(q) : a.c === it.code) && !taken.has(a.c + '|' + a.n)).sort((a, b) => (a.t || 0) - (b.t || 0));
+  return `<input class="txt mdpq" id="mdp-q" value="${esc(MDQ)}" autocomplete="off" aria-label="search your assignments"><div class="mdpl">${rows.map(a => `<button class="row prow" data-act="mdp-link" data-i="${data.assignments.indexOf(a)}"><span>${esc(a.n)}</span><span class="muted">${a.t ? dayLabel(D0(a.t)) : ''}</span></button>`).join('') || '<div class="row"><span class="muted">–</span></div>'}</div><button class="row prow mdpadd" data-act="mdp-add">${IC.plus}<span>add to tracker</span></button>`;
+}
+document.addEventListener('input', e => { if (e.target.id === 'mdp-q') { MDQ = e.target.value; const l = document.querySelector('#pop .mdpl'), tmp = document.createElement('div'); tmp.innerHTML = mdPickBody(); const nl = tmp.querySelector('.mdpl'); if (l && nl) l.replaceWith(nl); } });
 let ADDD = null;
 function openAdd(day, el) { ADDD = newDraft(); ADDD.f.t = ymd(day); ADDD.f.n = ''; openPop('addasg', el); setTimeout(() => { const n = document.querySelector('#pop [data-ad="n"]'); if (n) n.focus(); }, 40); }
 function addBody() {
@@ -2817,6 +2840,7 @@ function closePop() { if (POP === 'addasg' && ADDD) { const i = DRAFTS.indexOf(A
 function popBody(k) {
   if (k === 'asg') return asgBody();
   if (k === 'addasg') return addBody();
+  if (k === 'mdpick') return mdPickBody();
   if (k === 'paste') return pasteBody();
   if (k === 'new') return newsHtml();
   if (k === 'gtile') return gTileBody();
@@ -2894,7 +2918,7 @@ function asgBody() {
 }
 function renderPop() {
   const box = $('pop'); if (!box || !POP) return; box.classList.toggle('asg', POP === 'asg'); box.classList.toggle('paste', POP === 'paste'); const body = popBody(POP);
-  box.innerHTML = `<div class="pophd"><span>${(POP === 'asg' ? (a => a ? `<b style="color:${ink(colorFor(a.c))}">${esc(spaceCode(a.c))}</b>` : '')(asgCur()) : ({ greet: 'greeting', cal: 'calendars', cd: 'countdown', var: 'variable', new: 'what’s new', paste: 'paste', gadd: 'add a widget', gplus: 'add a widget', addasg: 'add assignment', gtile: (t => t ? esc(wName(gCur(t))) : '')(gTile(GSEL)) })[POP])}</span>${POP === 'asg' ? '' : '<button class="link" data-act="popdone">done</button>'}</div><div class="set popset">${body}</div>`;
+  box.innerHTML = `<div class="pophd"><span>${(POP === 'asg' ? (a => a ? `<b style="color:${ink(colorFor(a.c))}">${esc(spaceCode(a.c))}</b>` : '')(asgCur()) : ({ greet: 'greeting', cal: 'calendars', cd: 'countdown', var: 'variable', new: 'what’s new', paste: 'paste', gadd: 'add a widget', gplus: 'add a widget', addasg: 'add assignment', mdpick: 'link to', gtile: (t => t ? esc(wName(gCur(t))) : '')(gTile(GSEL)) })[POP])}</span>${POP === 'asg' ? '' : '<button class="link" data-act="popdone">done</button>'}</div><div class="set popset">${body}</div>`;
 }
 // ===================== events =====================
 function mdAdd(it) {   // the add-assignment row, filled in from moodle; the type is left for Sam
@@ -2984,18 +3008,23 @@ document.addEventListener('click', e => {
       if (p) { const id = 'p:' + p.dataset.p; mdSet(id, mdSt(id).r ? null : { r: 1 }); } else if (c) { const id = 'i:' + c.dataset.k, st = mdSt(id); mdSet(id, Object.assign({}, st, { r: st.r ? 0 : 1 })); } return; }
     case 'md-open': { const p = t.closest('[data-p]'); if (p) mdDrawer(p.dataset.p); return; }
     case 'md-exp': { const p = t.closest('[data-p]'); if (p) mdDrawer(p.dataset.p); return; }   // opens big, like a course from the grades widget
-    case 'md-accept': { const c = t.closest('.mdi[data-k]'), a = byIdx(t.dataset.i); if (!c || !a) return; const id = 'i:' + c.dataset.k;
+    case 'md-accept': { const c = t.closest('.mdi[data-k], .mdr[data-k]'), a = byIdx(t.dataset.i); if (!c || !a) return; const id = 'i:' + c.dataset.k;
       mdSet(id, Object.assign({}, mdSt(id), { link: { n: a.n, c: a.c }, r: 1 })); toast('linked to ' + a.n, () => mdSet(id, Object.assign({}, mdSt(id), { link: null }))); return; }
-    case 'md-pick': { const c = t.closest('.mdi[data-k]'); if (c) { MDQ = ''; mdPicker(c.dataset.k); } return; }
+    case 'md-pick': { const c = t.closest('.mdi[data-k], .mdr[data-k]'); if (c) { MDQ = ''; MDPK = c.dataset.k; openPop('mdpick', c); setTimeout(() => { const i = $('mdp-q'); if (i) i.focus(); }, 30); } return; }
+    case 'md-both': { const c = t.closest('.mdr[data-k]'), a = byIdx(t.dataset.i), d = mdData(), it = c && d && d.items.find(x => x.key === c.dataset.k); if (!a || !it) return; const id = 'i:' + it.key;
+      mdSet(id, Object.assign({}, mdSt(id), { link: { n: a.n, c: a.c }, r: 1 }), true); mdApprove(a, it); return; }
+    case 'mdp-link': { const a = byIdx(t.dataset.i), id = 'i:' + MDPK; if (!a) return; closePop(); mdSet(id, Object.assign({}, mdSt(id), { link: { n: a.n, c: a.c }, r: 1 })); toast('linked to ' + a.n, () => mdSet(id, Object.assign({}, mdSt(id), { link: null }))); return; }
+    case 'mdp-add': { const d = mdData(), it = d && d.items.find(x => x.key === MDPK); closePop(); if (it) mdAdd(it); return; }
     case 'md-link': { const id = 'i:' + t.dataset.key, a = byIdx(t.dataset.i); if (!a) return; closeDrawer();
       mdSet(id, Object.assign({}, mdSt(id), { link: { n: a.n, c: a.c }, r: 1 })); toast('linked to ' + a.n, () => mdSet(id, Object.assign({}, mdSt(id), { link: null }))); return; }
-    case 'md-add': { const c = t.closest('.mdi[data-k]'), d = mdData(), it = c && d && d.items.find(x => x.key === c.dataset.k); if (it) mdAdd(it); return; }
-    case 'md-arch': { const c = t.closest('.mdi[data-k]'); if (!c) return; const id = 'i:' + c.dataset.k;
+    case 'md-add': { const c = t.closest('.mdi[data-k], .mdr[data-k]'), d = mdData(), it = c && d && d.items.find(x => x.key === c.dataset.k); if (it) mdAdd(it); return; }
+    case 'md-arch': { const c = t.closest('.mdi[data-k], .mdr[data-k]'); if (!c) return; const id = 'i:' + c.dataset.k;
       mdSet(id, Object.assign({}, mdSt(id), { arch: 1 })); toast('archived', () => mdSet(id, Object.assign({}, mdSt(id), { arch: 0 }))); return; }
     case 'md-unarch': { const id = 'i:' + t.dataset.key; mdSet(id, Object.assign({}, mdSt(id), { arch: 0 })); return; }
-    case 'md-approve': { const c = t.closest('.mdi[data-k]'), q = c && mdQueue().find(x => x.it.key === c.dataset.k); if (q && q.row) mdApprove(q.row, q.it); return; }
-    case 'md-mine': { const c = t.closest('.mdi[data-k]'), q = c && mdQueue().find(x => x.it.key === c.dataset.k); if (!q || !q.row) return;
-      AEA = q.row; openPop('asg', c); mdSet('i:' + q.it.key, Object.assign({}, q.st, { seen: q.it.grade, r: 1 }), true); return; }   // open from the card first, then save without redrawing it away
+    case 'md-approve': { const c = t.closest('.mdi[data-k], .mdr[data-k]'), q = c && mdQueue().find(x => x.it.key === c.dataset.k); if (q && q.row) mdApprove(q.row, q.it); return; }
+    case 'md-mine': { const c = t.closest('.mdi[data-k], .mdr[data-k]'), q = c && mdQueue().find(x => x.it.key === c.dataset.k); if (!q || !q.row) return;
+      AEA = q.row; openPop('asg', c); mdSet('i:' + q.it.key, Object.assign({}, q.st, { seen: q.it.grade, r: 1 }), true);
+      setTimeout(() => { const g = document.querySelector('#pop [data-ae="g"]'); if (g) { g.focus(); g.select(); } }, 40); return; }   // open from the card first, then save without redrawing it away
     case 'md-pull': { const i = $('md-key'), key = i && i.value.trim(); if (!/^[a-f0-9]{32}$/i.test(key || '')) { toast('that doesn’t look like a moodle key'); return; }
       i.value = ''; MDPULL = 'starting'; renderAll();
       moodlePull(key).then(n => toast('pulled ' + n + ' things from moodle')).catch(e => { MDPULL = null; toast('couldn’t pull: ' + ((e && e.message) || 'moodle didn’t answer')); renderAll(); }); return; }

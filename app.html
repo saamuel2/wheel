@@ -255,6 +255,12 @@
   .pbars.p4 { gap: 6px; } .pb4 { flex: 1; position: relative; overflow: hidden; border-radius: 6px; background: color-mix(in srgb, var(--c) 18%, var(--card)); min-width: 0; }
   .pb4 i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--c); } .pb4 b, .pb4 em { position: absolute; left: 50%; translate: -50% 0; writing-mode: vertical-rl; transform: rotate(180deg); color: var(--cd); white-space: nowrap; }
   .pb4 b { top: 5px; font-size: 10.5px; font-weight: 700; } .pb4 em { bottom: 5px; font-size: 9.5px; font-weight: 500; font-style: normal; }
+  .pr2 { padding-left: 8px; box-shadow: inset 3px 0 0 var(--c); min-width: 0; } .pr2 .n { font-size: var(--fs-footnote); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pr2.u .n { font-weight: 700; }
+  .pr2 .m { font-size: 10.5px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pr2 .m span + span { margin-left: .6em; } .pr2 .sg { color: var(--tint); font-weight: 600; }
+  .pr2.md .top { display: flex; align-items: baseline; gap: 6px; } .pr2.md .n { flex: 1; min-width: 0; } .pr2.md .g { flex: none; font-family: var(--serif, Georgia, serif); font-size: 14px; font-weight: 600; }
+  .pmrs { padding-right: 4px; } .pmrs .pr2 + .pr2 { margin-top: 0; }
+  html { --badge: #FF3B30; } html[data-theme=elegant] { --badge: #B0614B; } html[data-theme=moody] { --badge: #A2566A; }
+  .pbadge { justify-self: end; align-self: start; translate: 7px -7px; z-index: 6; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--badge); color: #fff; font: 700 11.5px/20px -apple-system, system-ui, sans-serif; font-style: normal; text-align: center; box-shadow: 0 0 0 2px var(--bg); pointer-events: none; }
   .pdot { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--tint); box-shadow: 0 0 0 2px var(--card); }
   .pt.in-r { animation: pin-r .32s var(--spring, ease); } .pt.in-l { animation: pin-l .32s var(--spring, ease); }
   @keyframes pin-r { from { transform: translateX(30px); opacity: .3; } } @keyframes pin-l { from { transform: translateX(-30px); opacity: .3; } }
@@ -958,7 +964,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm4.8 (12/9 12:35pm)';
+    const BUILD = 'm4.9 (12/9 12:55pm)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});   // opens offline from the saved copy
     let TERM = localStorage.getItem('wheel-term') || '';   // the semester you picked ('' = whichever is current)
@@ -1706,10 +1712,12 @@
       }
       if (k === 'ann' || k === 'moodle') {
         if (!MD && !MDLOAD && !MDERR) setTimeout(loadMoodle, 0);
-        const n = !MD ? 0 : k === 'ann' ? annPosts().filter(p => !mdSt('p:' + p.id).r).length : mdQueue().filter(q => !q.st.r).length, cap = s === 'B' ? 5 : 2;
-        const rows = MDERR ? `<div class="pm">${esc(MDERR)}</div>` : !MD ? '<div class="pm">–</div>' : k === 'ann'
-          ? (annPosts().slice(0, cap).map(p => `<div class="pmr${mdSt('p:' + p.id).r ? '' : ' u'}" data-pp="${esc(p.id)}" style="--c:${colorFor(p.code)}"><span class="x">${esc(p.title)}</span></div>`).join('') || '<div class="pm">no announcements</div>')
-          : (mdQueue().slice(0, cap).map(q => `<div class="pmr${q.st.r ? '' : ' u'}" style="--c:${colorFor(q.it.code)}"><span class="x">${esc(q.it.title)}</span>${s === 'B' ? `<span class="k">${q.kind === 'grade' ? mdGradeTxt(q.it) : 'link'}</span>` : ''}</div>`).join('') || '<div class="pm">all caught up</div>');
+        const cap = s === 'B' ? 4 : 2, day = t => t ? (D0(t) === D0(Date.now()) ? 'today' : DAYS[new Date(t).getDay()]) : '';
+        const rows = MDERR ? `<div class="pm">${esc(MDERR)}</div>` : !MD ? '<div class="pm">–</div>' : k === 'ann'   // option 1: two-line rows, title bold while unread
+          ? (annPosts().slice(0, cap).map(p => `<div class="pr2${mdSt('p:' + p.id).r ? '' : ' u'}" data-pp="${esc(p.id)}" style="--c:${colorFor(p.code)}"><div class="n">${esc(p.title)}</div><div class="m"><span>${esc(p.code)}</span>${s === 'B' ? '' : `<span>${esc(p.who || '')}</span>`}<span>${day(p.time)}</span></div></div>`).join('') || '<div class="pm">no announcements</div>')
+          : (mdQueue().slice(0, cap).map(q => { const g = q.it.grade == null ? '' : mdGradeTxt(q.it), nm = q.kind === 'grade' ? q.row.n : q.it.title;   // option 1: the grade on the right; under it at big, yours or the suggestion
+              const sub = q.kind === 'grade' ? 'yours ' + (q.row.g === '' || q.row.g == null ? '–' : esc(fmtG(q.row.g))) : q.guess ? `<span class="sg">→ ${esc(q.guess.n)}</span>` : 'no match';
+              return `<div class="pr2 md${q.kind === 'grade' ? ' u' : ''}" style="--c:${colorFor(q.it.code)}"><div class="top"><div class="n">${esc(nm)}</div><span class="g">${g ? esc(g) : '–'}</span></div>${s === 'B' ? `<div class="m">${sub}</div>` : ''}</div>`; }).join('') || '<div class="pm">all caught up</div>');
         return `<div class="pmrs${s === 'B' ? ' fill' : ''}">${rows}</div>`;   // last synced and the check button live in the opened sheet
       }
       if (k === 'completion') { const rows = completionRows();
@@ -1738,16 +1746,17 @@
     function renderPG() {
       const box = $('pgrid'); if (!box) return;
       pgRotate();
-      const un = MD ? { ann: annPosts().some(p => !mdSt('p:' + p.id).r), moodle: mdQueue().some(q => !q.st.r) } : {};
+      const un = MD ? { ann: annPosts().filter(p => !mdSt('p:' + p.id).r).length, moodle: mdQueue().length } : {};
       const pos = (x, y, s) => { const [w, h] = PSZ[s]; return `grid-column:${x + 1} / span ${w};grid-row:${y + 1} / span ${h}`; };
       let cells = '';
       if (PEDIT) for (let y = 0; y < PGH; y++) for (let x = 0; x < PGW; x++) if (pgFits(x, y, 'S')) cells += `<button class="pcell" style="${pos(x, y, 'S')}" data-pcx="${x}" data-pcy="${y}" aria-label="add a widget">＋</button>`;
       const tiles = PG.tiles.map(t => { const w = pgCur(t); let inner = ''; try { inner = pwHtml(w, t.s); } catch (e) { console.error(e); inner = '<div class="pm">–</div>'; }
-        return `<div class="pt sz-${t.s} w-${w.w}${t.ws.length > 1 ? ' stack' : ''}${PPICK ? (pgCan(PPICK, t) ? ' can' : ' cant') : ''}" data-t="${t.id}" style="${pos(t.x, t.y, t.s)}">${inner}${t.ws.some(x => un[x.w]) ? '<i class="pdot"></i>' : ''}${PEDIT && !PPICK ? '<button class="pminus" aria-label="remove">–</button>' : ''}</div>`; }).join('');
+        return `<div class="pt sz-${t.s} w-${w.w}${t.ws.length > 1 ? ' stack' : ''}${PPICK ? (pgCan(PPICK, t) ? ' can' : ' cant') : ''}" data-t="${t.id}" style="${pos(t.x, t.y, t.s)}">${inner}${PEDIT && !PPICK ? '<button class="pminus" aria-label="remove">–</button>' : ''}</div>`; }).join('');
       box.classList.toggle('edit', PEDIT); box.classList.toggle('picking', !!PPICK);
       $('pgbar').hidden = !PEDIT; $('pg-plus').classList.toggle('on', !!PPICK);
       const lc = lcolNode(); if (lc && box.contains(lc)) document.querySelector('.hero').prepend(lc);   // park the wheel while the grid redraws
-      box.innerHTML = cells + tiles;
+      const badges = PEDIT ? '' : PG.tiles.map(t => { const n = t.ws.reduce((a, x) => a + (un[x.w] || 0), 0); return n ? `<i class="pbadge" style="${pos(t.x, t.y, t.s)}">${n > 9 ? '9+' : n}</i>` : ''; }).join('');
+      box.innerHTML = cells + tiles + badges;
       const slot = box.querySelector('.pw-wheel'); if (slot && lc) slot.appendChild(lc);
       const cw = (box.clientWidth - 10 * (PGW - 1)) / PGW; if (cw > 0) box.style.setProperty('--cell', cw + 'px');
       requestAnimationFrame(fitWx);
