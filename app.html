@@ -250,6 +250,8 @@
   .psyncb { border: 0; background: var(--card); color: var(--tint); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; padding: 0; } .psyncb svg { width: 17px; height: 17px; }
   .spin .hands { transform-origin: 12px 12px; animation: hands 1.1s linear infinite; } @keyframes hands { to { transform: rotate(360deg); } }
   .tsub .mmk { color: var(--tint); font-weight: 600; }
+  .pmrs { display: grid; gap: 4px; align-content: start; min-height: 0; } .pmrs.fill { flex: 1; align-content: space-evenly; } .pmrs .pmr { margin-top: 0; }
+  .pb i em { position: absolute; left: 50%; bottom: 4px; translate: -50% 0; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 9.5px; font-weight: 500; font-style: normal; color: var(--cd); white-space: nowrap; }
   .pdot { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--tint); box-shadow: 0 0 0 2px var(--card); }
   .pt.in-r { animation: pin-r .32s var(--spring, ease); } .pt.in-l { animation: pin-l .32s var(--spring, ease); }
   @keyframes pin-r { from { transform: translateX(30px); opacity: .3; } } @keyframes pin-l { from { transform: translateX(-30px); opacity: .3; } }
@@ -953,7 +955,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm4.6 (12/9 12:20pm)';
+    const BUILD = 'm4.7 (12/9 12:40pm)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});   // opens offline from the saved copy
     let TERM = localStorage.getItem('wheel-term') || '';   // the semester you picked ('' = whichever is current)
@@ -1701,14 +1703,16 @@
       }
       if (k === 'ann' || k === 'moodle') {
         if (!MD && !MDLOAD && !MDERR) setTimeout(loadMoodle, 0);
-        const n = !MD ? 0 : k === 'ann' ? annPosts().filter(p => !mdSt('p:' + p.id).r).length : mdQueue().filter(q => !q.st.r).length, cap = s === 'B' ? 6 : 2;
+        const n = !MD ? 0 : k === 'ann' ? annPosts().filter(p => !mdSt('p:' + p.id).r).length : mdQueue().filter(q => !q.st.r).length, cap = s === 'B' ? 5 : 2;
         const rows = MDERR ? `<div class="pm">${esc(MDERR)}</div>` : !MD ? '<div class="pm">–</div>' : k === 'ann'
-          ? (annPosts().slice(0, cap).map(p => `<div class="pmr${mdSt('p:' + p.id).r ? '' : ' u'}" style="--c:${colorFor(p.code)}"><span class="x">${esc(p.title)}</span></div>`).join('') || '<div class="pm">no announcements</div>')
+          ? (annPosts().slice(0, cap).map(p => `<div class="pmr${mdSt('p:' + p.id).r ? '' : ' u'}" data-pp="${esc(p.id)}" style="--c:${colorFor(p.code)}"><span class="x">${esc(p.title)}</span></div>`).join('') || '<div class="pm">no announcements</div>')
           : (mdQueue().slice(0, cap).map(q => `<div class="pmr${q.st.r ? '' : ' u'}" style="--c:${colorFor(q.it.code)}"><span class="x">${esc(q.it.title)}</span>${s === 'B' ? `<span class="k">${q.kind === 'grade' ? mdGradeTxt(q.it) : 'link'}</span>` : ''}</div>`).join('') || '<div class="pm">all caught up</div>');
-        return `<div class="pt-sync${MDSYNC ? ' spin' : ''}"><span>${mdWhen()}</span>${CLOCK}</div>${rows}`;
+        return `<div class="pmrs${s === 'B' ? ' fill' : ''}">${rows}</div>`;   // last synced and the check button live in the opened sheet
       }
       if (k === 'completion') { const rows = completionRows();
-        return title('completion') + `<div class="pbars">${rows.map(r => `<div class="pb"><i style="--h:${r.p}%;--c:${colorFor(r.c)};--cd:color-mix(in srgb, ${colorFor(r.c)} 45%, #000)"><b class="${r.p < 34 ? 'out' : ''}">${Math.round(r.p)}</b></i>${s === 'B' ? `<span>${esc(spaceCode(r.c).replace(/\d+$/, ''))}</span>` : ''}</div>`).join('')}</div>`; }
+        const cell = parseFloat(getComputedStyle($('pgrid')).getPropertyValue('--cell')) || 84, barH = s === 'B' ? cell * 2 + 10 - 24 : cell - 22;
+        return `<div class="pbars">${rows.map(r => { const px = r.p / 100 * barH, pct = String(Math.round(r.p)), code = String(r.c), fits = px >= 10 + pct.length * 7 + code.length * 6.2;
+          return `<div class="pb"><i style="--h:${r.p}%;--c:${colorFor(r.c)};--cd:color-mix(in srgb, ${colorFor(r.c)} 45%, #000)"><b class="${px < 8 + pct.length * 7 ? 'out' : ''}">${pct}</b>${fits ? `<em>${esc(code)}</em>` : ''}</i></div>`; }).join('')}</div>`; }
       if (k === 'budget') { const W = (appData && appData.weeks) || [], nb = W.find(x => x.t >= T && x.budget != null);
         if (!nb) return title(s === 'S' ? 'budget' : 'food budget') + '<div class="pm">–</div>';
         const v = nb.budget % 1 ? Number(nb.budget).toFixed(2) : nb.budget, top = Math.max(...W.filter(x => x.budget != null).map(x => +x.budget)) || 1, f = Math.max(.08, Math.min(1, nb.budget / top)), y = 84 - f * 44;
@@ -1750,10 +1754,11 @@
     function pgEdit(on) { PEDIT = on; PPICK = null; if (!on && WPOP && WPOP[0] === 'p') closeWpop(); renderPG(); if (on && navigator.vibrate) try { navigator.vibrate(12); } catch (e) {} }
     function pgPut(k, s, x, y) { if (!pgFits(x, y, s)) return false; const w = { w: k }; if (k === 'countdown') w.id = PG.tiles.some(t => t.ws.some(z => z.id === 'cd0')) ? 'cd' + Date.now().toString(36) : 'cd0';
       PG.tiles.push({ id: pgNewId(), x, y, s, ws: [w], at: 0 }); PPICK = null; pgSave(); renderPG(); return true; }
-    function pgTap(t) {   // a tap outside edit mode
+    function pgTap(t, target) {   // a tap outside edit mode
       const w = pgCur(t);
       if (w.w === 'next') return openUpcoming(); if (w.w === 'completion') return openCompletion();
-      if (w.w === 'ann') return openWpop('pann'); if (w.w === 'moodle') return openWpop('pmd');
+      if (w.w === 'ann') { const r = target && target.closest && target.closest('[data-pp]'); if (r) { const k = 'p:' + r.dataset.pp; PPOST = k; if (!mdSt(k).r) mdSet(k, { r: 1 }); } else PPOST = null; openWpop('pann');
+        if (r) setTimeout(() => { const c = document.querySelector(`#w-body .pcard[data-pp="${CSS.escape(r.dataset.pp)}"]`); if (c) c.scrollIntoView({ block: 'start' }); }, 60); return; } if (w.w === 'moodle') return openWpop('pmd');
       if (w.w === 'countdown' || w.w === 'weather' || w.w === 'budget') { PSEL = t.id; return openWpop('pwid'); }
     }
     function pgRemove(t) { if (t.ws.length > 1) { t.ws.splice(t.at || 0, 1); t.at = Math.min(t.at || 0, t.ws.length - 1); } else PG.tiles = PG.tiles.filter(x => x !== t); pgSave(); renderPG(); }
@@ -1796,15 +1801,15 @@
         tapT = t.id;   // acted on in the click that follows, so the sheet's backdrop doesn't catch that click
       };
       let tapT = null;
-      const tapNow = t => {
+      const tapNow = (t, target) => {
         if (PPICK) { if (pgCan(PPICK, t)) { const w = { w: PPICK }; if (PPICK === 'countdown') w.id = 'cd' + Date.now().toString(36); t.ws.push(w); t.at = t.ws.length - 1; PPICK = null; pgSave(); renderPG(); ptoast('added to the stack'); } else ptoast('it can’t go in that stack'); return; }
         if (PEDIT) { PSEL = t.id; openWpop('pwid'); return; }
-        pgTap(t);
+        pgTap(t, target);
       };
       box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
       box.addEventListener('contextmenu', e => { if (e.target.closest('.pt')) e.preventDefault(); });
       box.addEventListener('click', e => {
-        if (tapT) { const t = pgTile(tapT); tapT = null; if (t && !e.target.closest('.week-nav-btn')) { tapNow(t); return; } }
+        if (tapT) { const t = pgTile(tapT); tapT = null; if (t && !e.target.closest('.week-nav-btn')) { tapNow(t, e.target); return; } }
         const m = e.target.closest('.pminus'); if (m) { const t = pgTile(m.closest('.pt').dataset.t); if (t) pgRemove(t); return; }
         const c = e.target.closest('.pcell'); if (!c) return; const x = +c.dataset.pcx, y = +c.dataset.pcy;
         if (PPICK) { const ok = PDEF[PPICK][1].split('').filter(s => pgFits(x, y, s)); if (ok.length) pgPut(PPICK, ok[0], x, y); else ptoast('it doesn’t fit there'); return; }
@@ -1835,7 +1840,8 @@
         return true; }
       if (WPOP === 'pann') { $('w-title').textContent = 'announcements';
         const syncRow = `<div class="psync"><span>${MDSYNC ? 'checking moodle…' : 'updated ' + mdWhen()}</span><button class="psyncb${MDSYNC ? ' spin' : ''}" data-psync="1" aria-label="check moodle now">${CLOCK}</button></div>`;
-        const ps = annPosts(); body.innerHTML = syncRow + (!MD ? `<div class="group">${row(`<span class="tg">${MDERR ? esc(MDERR) : 'loading…'}</span>`, '')}</div>` : ps.length ? ps.map(p => { const r = !!mdSt('p:' + p.id).r, open = PPOST === 'p:' + p.id;
+        const ps = annPosts(), op = ps.findIndex(p => 'p:' + p.id === PPOST); if (op > 0) ps.unshift(ps.splice(op, 1)[0]);   // the one you tapped comes first
+        body.innerHTML = syncRow + (!MD ? `<div class="group">${row(`<span class="tg">${MDERR ? esc(MDERR) : 'loading…'}</span>`, '')}</div>` : ps.length ? ps.map(p => { const r = !!mdSt('p:' + p.id).r, open = PPOST === 'p:' + p.id;
           return `<div class="pcard${r ? '' : ' u'}" data-pp="${esc(p.id)}"><div class="h">${mdCode(p.code)}<span>${esc(p.who)}${p.time ? ' · ' + dayLabel(p.time) : ''}</span><button class="penv" data-pread="${esc(p.id)}" aria-label="${r ? 'mark unread' : 'mark read'}">${r ? MI.read : MI.unread}</button></div>
             <div class="x">${esc(p.title)}</div>${open ? `<div class="b">${cleanHtml(p.msg)}</div>${p.replies.map(x => `<div class="rep"><div class="h"><span>${esc(x.who)}${x.time ? ' · ' + dayLabel(x.time) : ''}</span></div><div class="b">${cleanHtml(x.msg)}</div></div>`).join('')}${p.url ? `<a class="plink" href="${esc(p.url)}" target="_blank" rel="noopener">${MI.ext}<span>open in moodle</span></a>` : ''}` : ''}</div>`; }).join('') : `<div class="group">${row('<span class="tg">no announcements</span>', '')}</div>`);
         return true; }

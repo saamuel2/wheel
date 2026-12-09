@@ -248,7 +248,7 @@
   @keyframes wxdrop { 0% { transform: translate(0, -5px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(-3px, 8px); opacity: 0; } }
   @keyframes wxsnow { 0% { transform: translate(0, -4px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(2px, 9px); opacity: 0; } }
   @keyframes wxflash { 0%, 84%, 100% { opacity: 1; } 88% { opacity: .2; } 92% { opacity: 1; } 95% { opacity: .35; } } @keyframes wxbob { from { transform: translateY(-1px); } to { transform: translateY(1.5px); } }
-  .gdot { position: absolute; top: 6px; right: 6px; z-index: 4; width: 8px; height: 8px; border-radius: 50%; background: var(--tint); box-shadow: 0 0 0 2px var(--card); pointer-events: none; }
+  .gbadge { position: absolute; top: -7px; right: -7px; z-index: 6; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #E5484D; color: #fff; font: 700 11.5px/20px -apple-system, system-ui, sans-serif; text-align: center; font-style: normal; box-shadow: 0 0 0 2px var(--bg); pointer-events: none; }
 
   /* countdown dots, budget coins and water, completion's turned numbers */
   .cdots { display: grid; grid-template-columns: repeat(var(--cols), 7px); gap: 4px 3px; margin-top: auto; position: relative; z-index: 1; } .cdots i { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.2px color-mix(in srgb, var(--sub) 55%, transparent); } .cdots i.on { background: var(--tint); box-shadow: none; }
@@ -695,7 +695,7 @@
 <script>
 'use strict';
 const IC = { plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd6.2 (12/9 12:20pm)';
+const BUILD = 'd6.3 (12/9 12:40pm)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -1267,7 +1267,7 @@ function renderDash(v) {
       list.map(a => chipHtml(a)).join('') + '</div>';
   }
   const wn = weekNo(ws);
-  v.innerHTML = `<div class="head"><h1>${esc(greet())}</h1><div class="tools">${GEDIT ? `<button class="iconbtn gpen${GPLACE ? ' on' : ''}" data-act="gplus" aria-label="add a widget" title="add a widget">${IC.plus}</button>` : ''}<button class="iconbtn gpen${GEDIT ? ' on' : ''}" data-act="gedit" aria-label="${GEDIT ? 'done editing widgets' : 'edit widgets'}" title="${GEDIT ? 'done' : 'edit widgets'}">${GEDIT ? TICK : PENCIL}</button>${data.historyOnly ? '' : '<button class="btn tint" data-act="add">add assignment</button>'}</div></div>
+  v.innerHTML = `<div class="head"><h1>${esc(greet())}</h1><div class="tools">${GEDIT ? `<button class="iconbtn gpen${GPLACE ? ' on' : ''}" data-act="gplus" aria-label="add a widget" title="add a widget">${IC.plus}</button><button class="btn tint" data-act="gedit">done</button>` : ''}</div></div>
     ${gridHtml({ wk, done, rel })}
     ${late.length ? `<div class="overdue"><div class="weekbar"><span class="t late">${late.length} overdue</span></div><div class="row">${late.map(a => chipHtml(a, true)).join('')}</div></div>` : ''}
     <div class="weekbar"><span class="t">${wn < 1 ? 'before the semester' : 'week ' + wn}</span>${weekOff ? '<button class="btn sm" data-act="wk0">this week</button>' : ''}
@@ -1592,14 +1592,14 @@ function gridHtml(ctx) {
   const pos = (x, y, s) => { const [w, h] = WSZ[s]; return `grid-column:${x + 1} / span ${w};grid-row:${y + 1} / span ${h}`; };
   let cells = '';
   if (GEDIT) for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (gFits(x, y, 'S')) cells += `<button class="gcell" style="${pos(x, y, 'S')}" data-act="gadd" data-x="${x}" data-y="${y}" aria-label="add a widget">${IC.plus}</button>`;
-  const un = MD ? { ann: annPosts().some(p => !mdSt('p:' + p.id).r), moodle: mdQueue().some(q => !q.st.r) } : {};
+  const un = MD ? { ann: annPosts().filter(p => !mdSt('p:' + p.id).r).length, moodle: mdQueue().length } : {};
   const tall = {};   // id → 'gd' grows down, 'gu' grows up, 'sd' gives up its top, 'su' gives up its bottom
   GRID.tiles.forEach(t => { if (t.s !== 'M' || t.ws.length > 1 || t.ws[0].w !== 'completion') return;
     const o = GRID.tiles.find(x => x !== t && x.s === 'M' && x.x === t.x && Math.abs(x.y - t.y) === 1); if (!o) return;
     if (o.y > t.y) { tall[t.id] = 'gd'; tall[o.id] = 'sd'; } else { tall[t.id] = 'gu'; tall[o.id] = 'su'; } });
   const tiles = GRID.tiles.map(t => { const w = gCur(t), many = t.ws.length > 1;
     const rz = GEDIT && !GPLACE && gSizes(t).length > 1 ? ['tl', 'tr', 'bl', 'br'].map(c => `<i class="grz ${c}" data-c="${c}"></i>`).join('') : '';
-    return `<div class="gt sz-${t.s}${many ? ' stack' : ''}${tall[t.id] ? ' ' + tall[t.id] : ''}${GSEL === t.id && POP === 'gtile' ? ' sel' : ''}${GPLACE ? (gCan(GPLACE, t) ? ' can' : ' cant') : ''}" data-t="${t.id}" style="${pos(t.x, t.y, t.s)}">${safe(wHtml, w, t.s, ctx)}${t.ws.some(x => un[x.w]) ? '<i class="gdot" title="unread"></i>' : ''}` +
+    return `<div class="gt sz-${t.s}${many ? ' stack' : ''}${tall[t.id] ? ' ' + tall[t.id] : ''}${GSEL === t.id && POP === 'gtile' ? ' sel' : ''}${GPLACE ? (gCan(GPLACE, t) ? ' can' : ' cant') : ''}" data-t="${t.id}" style="${pos(t.x, t.y, t.s)}">${safe(wHtml, w, t.s, ctx)}${(n => n ? `<i class="gbadge" title="${n} waiting">${n > 9 ? '9+' : n}</i>` : '')(t.ws.reduce((a, x) => a + (un[x.w] || 0), 0))}` +
       (many ? `<button class="gar l" data-act="gprev" data-t="${t.id}" aria-label="previous widget"></button><button class="gar r" data-act="gnext" data-t="${t.id}" aria-label="next widget"></button>` : '') + rz + '</div>'; }).join('');
   return `<div class="wgrid${GEDIT ? ' edit' : ''}" id="wgrid">${cells}${tiles}</div>`;
 }
@@ -1768,6 +1768,16 @@ function gAct(act, t) {   // edit-mode buttons; true when handled
   return false;
 }
 
+// ———— hold any widget to start arranging ————
+(() => {
+  let h = null;
+  document.addEventListener('pointerdown', e => { if (GEDIT || e.button || VIEW !== 'dash') return; const el = e.target.closest && e.target.closest('.wgrid .gt'); if (!el) return;
+    h = { x: e.clientX, y: e.clientY, t: setTimeout(() => { h = null; GEDIT = true; HOLDT = Date.now(); window.getSelection && getSelection().removeAllRanges(); renderAll(); }, 550) }; });
+  document.addEventListener('pointermove', e => { if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > 6) { clearTimeout(h.t); h = null; } });
+  ['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, () => { if (h) { clearTimeout(h.t); h = null; } }));
+  document.addEventListener('click', e => { if (Date.now() - HOLDT < 400 && e.target.closest && e.target.closest('.wgrid')) { e.stopPropagation(); e.preventDefault(); } }, true);   // the click that ends the hold doesn't open anything
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && GEDIT && !POP) { GEDIT = false; renderAll(); } });
+})();
 // ———— dragging in edit mode: move a tile, or drop it on a same-size tile to stack them ————
 (() => {
   let d = null;
@@ -2044,6 +2054,10 @@ function mdUrlOf(a) {
 function rowUrl(el) { const tr = el.closest && el.closest('tr.row[data-i]'); if (!tr) return ''; const a = data.assignments[+tr.dataset.i]; return a ? mdUrlOf(a) : ''; }
 function ctxClose() { const m = $('ctxm'); if (m) m.remove(); }
 document.addEventListener('contextmenu', e => {
+  const day = VIEW === 'dash' && !data.historyOnly && e.target.closest && e.target.closest('.day[data-day]');
+  if (day) { ctxClose(); e.preventDefault(); const m = document.createElement('div'); m.id = 'ctxm'; m.className = 'ctxm';
+    m.innerHTML = `<button data-addday="${day.dataset.day}">${IC.plus}<span>add assignment</span></button>`; document.body.appendChild(m); const r = m.getBoundingClientRect();
+    m.style.left = Math.min(e.clientX, innerWidth - r.width - 8) + 'px'; m.style.top = Math.min(e.clientY, innerHeight - r.height - 8) + 'px'; return; }
   const u = VIEW === 'sheet' ? rowUrl(e.target) : ''; ctxClose(); if (!u) return;
   e.preventDefault(); const m = document.createElement('div'); m.id = 'ctxm'; m.className = 'ctxm';
   m.innerHTML = `<button data-u="${esc(u)}">${MI.ext}<span>open link</span></button>`;
@@ -2051,7 +2065,7 @@ document.addEventListener('contextmenu', e => {
   m.style.left = Math.min(e.clientX, innerWidth - r.width - 8) + 'px'; m.style.top = Math.min(e.clientY, innerHeight - r.height - 8) + 'px';
 });
 document.addEventListener('mousedown', e => {
-  const b = e.target.closest && e.target.closest('#ctxm button'); if (b) { e.preventDefault(); window.open(b.dataset.u, '_blank', 'noopener'); ctxClose(); return; }
+  const b = e.target.closest && e.target.closest('#ctxm button'); if (b) { e.preventDefault(); if (b.dataset.addday) { const day = +b.dataset.addday, el = document.querySelector(`.day[data-day="${day}"]`); ctxClose(); openAdd(day, el); return; } window.open(b.dataset.u, '_blank', 'noopener'); ctxClose(); return; }
   if (!(e.target.closest && e.target.closest('#ctxm'))) ctxClose();
   if ((e.ctrlKey || e.metaKey) && e.button === 0 && VIEW === 'sheet') { const u = rowUrl(e.target); if (u) { e.preventDefault(); window.open(u, '_blank', 'noopener'); } }
 }, true);
@@ -2097,7 +2111,7 @@ function renderSheet(v) {
       <td><input class="cell ty" data-f="y" data-k="${k}y" value="${esc(a.y)}" autocomplete="off" spellcheck="false"></td>
       <td class="gtd">${(() => { const tg = tst ? TEST[kOf(a)] : null, none = a.g == null || a.g === '', full = !none && Number(a.g) === fullOf(a);
         return `<input class="cell num" data-f="g" data-k="${k}g" value="${esc(fmtG(tg != null ? tg : a.g))}" placeholder="–" autocomplete="off">` +
-          (!isExtra(a.c) && (none || full) ? `<button class="g100${full ? ' on' : ''}" data-act="g100" tabindex="-1" aria-label="full marks" title="full marks">${TICK}</button>` : ''); })()}</td>
+          (!isExtra(a.c) && none ? `<button class="g100" data-act="g100" tabindex="-1" aria-label="full marks" title="full marks">${TICK}</button>` : ''); })()}</td>
       ${SF.out ? `<td><input class="cell num" data-f="o" data-k="${k}o" value="${a.o == null ? '' : esc(a.o)}" autocomplete="off"></td>` : ''}<td class="delc"><button class="delbtn" data-act="del" aria-label="delete assignment" title="delete">${IC.x}</button></td></tr>`;
     DRAFTS.filter(d => d.after === i).forEach(d => { rows += draftRow(d); });
   });
@@ -2784,9 +2798,24 @@ function openPop(k, from) { POP = k; let w = $('popw'); if (!w) { w = document.c
     pop.style.left = x + 'px'; pop.style.top = y + 'px'; pop.style.setProperty('--ox', (r.right - x - 24) + 'px'); pop.style.setProperty('--oy', below ? '0' : '100%'); }
   else { pop.style.left = (innerWidth - pop.offsetWidth) / 2 + 'px'; pop.style.top = '18vh'; }
   pop.style.animation = 'none'; void pop.offsetWidth; pop.style.animation = ''; }
-function closePop() { POP = null; const w = $('popw'); if (w) w.classList.remove('on'); renderAll(); }
+let ADDD = null;
+function openAdd(day, el) { ADDD = newDraft(); ADDD.f.t = ymd(day); ADDD.f.n = ''; openPop('addasg', el); setTimeout(() => { const n = document.querySelector('#pop [data-ad="n"]'); if (n) n.focus(); }, 40); }
+function addBody() {
+  const f = ADDD.f, cs = courseList(), types = [...new Set(data.assignments.filter(a => a.c === f.c && a.y).map(a => String(a.y).toUpperCase()))].sort();
+  return `<div class="row"><span>name</span><input class="txt" data-ad="n" value="${esc(f.n)}" autocomplete="off" placeholder=""></div>
+    <div class="row"><span>course</span><select class="txt" data-ad="c">${cs.map(c => `<option value="${esc(c.code)}"${c.code === f.c ? ' selected' : ''}>${esc(c.code)}</option>`).join('')}</select></div>
+    <div class="row"><span>type</span><input class="txt" data-ad="y" list="ad-types" value="${esc(f.y || '')}" autocomplete="off" spellcheck="false"><datalist id="ad-types">${types.map(y => `<option value="${esc(y)}">`).join('')}</datalist></div>
+    <div class="row"><span>due</span><input class="txt" type="date" data-ad="t" value="${esc(f.t)}"></div>
+    <div class="row grm"><button class="btn sm" data-act="ad-cancel">cancel</button><button class="btn sm tint" data-act="ad-save">add</button></div>`;
+}
+function addSave() { if (!ADDD) return; if (!String(ADDD.f.n).trim()) { const n = document.querySelector('#pop [data-ad="n"]'); if (n) n.focus(); return; } const id = ADDD.id; ADDD = null; POP = null; const w = $('popw'); if (w) w.classList.remove('on'); saveDraft(id); }
+document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.ad; if (k && ADDD) ADDD.f[k] = e.target.value; });
+document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.ad; if (k && ADDD) { ADDD.f[k] = e.target.value; if (k === 'c') renderPop(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && POP === 'addasg' && e.target.dataset && e.target.dataset.ad) { e.preventDefault(); addSave(); } });
+function closePop() { if (POP === 'addasg' && ADDD) { const i = DRAFTS.indexOf(ADDD); if (i >= 0) DRAFTS.splice(i, 1); ADDD = null; } POP = null; const w = $('popw'); if (w) w.classList.remove('on'); renderAll(); }
 function popBody(k) {
   if (k === 'asg') return asgBody();
+  if (k === 'addasg') return addBody();
   if (k === 'paste') return pasteBody();
   if (k === 'new') return newsHtml();
   if (k === 'gtile') return gTileBody();
@@ -2864,7 +2893,7 @@ function asgBody() {
 }
 function renderPop() {
   const box = $('pop'); if (!box || !POP) return; box.classList.toggle('asg', POP === 'asg'); box.classList.toggle('paste', POP === 'paste'); const body = popBody(POP);
-  box.innerHTML = `<div class="pophd"><span>${(POP === 'asg' ? (a => a ? `<b style="color:${ink(colorFor(a.c))}">${esc(spaceCode(a.c))}</b>` : '')(asgCur()) : ({ greet: 'greeting', cal: 'calendars', cd: 'countdown', var: 'variable', new: 'what’s new', paste: 'paste', gadd: 'add a widget', gplus: 'add a widget', gtile: (t => t ? esc(wName(gCur(t))) : '')(gTile(GSEL)) })[POP])}</span>${POP === 'asg' ? '' : '<button class="link" data-act="popdone">done</button>'}</div><div class="set popset">${body}</div>`;
+  box.innerHTML = `<div class="pophd"><span>${(POP === 'asg' ? (a => a ? `<b style="color:${ink(colorFor(a.c))}">${esc(spaceCode(a.c))}</b>` : '')(asgCur()) : ({ greet: 'greeting', cal: 'calendars', cd: 'countdown', var: 'variable', new: 'what’s new', paste: 'paste', gadd: 'add a widget', gplus: 'add a widget', addasg: 'add assignment', gtile: (t => t ? esc(wName(gCur(t))) : '')(gTile(GSEL)) })[POP])}</span>${POP === 'asg' ? '' : '<button class="link" data-act="popdone">done</button>'}</div><div class="set popset">${body}</div>`;
 }
 // ===================== events =====================
 function mdAdd(it) {   // the add-assignment row, filled in from moodle; the type is left for Sam
@@ -2907,6 +2936,8 @@ document.addEventListener('click', e => {
     case 'md-arch2': { const id = 'i:' + t.dataset.key, old = mdSt(id); mdSet(id, Object.assign({}, old, { arch: 1 })); toast('archived', () => mdSet(id, old)); return; }
     case 'md-all': return mdDrawer('all');
     case 'md-sync': return mdSync(false);
+    case 'ad-save': return addSave();
+    case 'ad-cancel': return closePop();
     case 'gpa': showGpa = !showGpa; return renderAll();
     case 'course': if (VIEW === 'dash' && !showGrades) { showGrades = true; return renderAll(); } return openCourse(t.dataset.code);
     case 'eye-card': showGrades = !showGrades; return renderAll();
