@@ -702,7 +702,7 @@
 <script>
 'use strict';
 const IC = { plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd6.5 (12/9 12:55pm)';
+const BUILD = 'd6.6 (12/9 9:35pm)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -1650,14 +1650,13 @@ function nextDayHtml() {   // big: day by day like the ios calendar widget — t
   const head = d0 => { const d = new Date(d0), lbl = d0 === T ? 'today ' : d0 === T + 864e5 ? 'tomorrow ' : ''; return `<div class="nhd">${lbl ? `<b>${lbl.trim()}</b> ` : ''}<span>${DAYS[d.getDay()]} ${d.getDate()}</span></div>`; };
   let html = '', room = 11, shown = 0;   // a day header takes 1, an event 2
   const todayList = all.filter(e => D0(Math.max(e.t, T)) === T);
-  html += head(T); room--;
-  if (!todayList.length) { html += '<div class="muted nnone">nothing left today</div>'; room--; }
+  if (todayList.length) { html += head(T); room--; }   // nothing left today: start straight at tomorrow
   todayList.forEach(e => { if (room >= 2) { html += row(e); room -= 2; shown++; } });
   for (let d0 = T + 864e5; room >= 3 && d0 < T + 14 * 864e5; d0 += 864e5) {
     const list = all.filter(e => D0(e.t) === d0); if (!list.length) continue;
     html += head(d0); room--; list.forEach(e => { if (room >= 2) { html += row(e); room -= 2; shown++; } });
   }
-  return `<div class="card up wday" data-act="upcoming"><div class="ct">next up</div><div class="nlist">${html}</div></div>`;   // ends at the last day that fits; no count
+  return `<div class="card up wday" data-act="upcoming"><div class="ct">next up</div><div class="nlist">${html || '<div class="muted nnone">nothing coming up</div>'}</div></div>`;   // ends at the last day that fits; no count
 }
 function mdBigHtml(k, s) {
   const body = MDERR ? `<div class="muted">${esc(MDERR)}</div>` : !MD ? '<div class="muted">–</div>' : k === 'ann' ? annList() : mdList();

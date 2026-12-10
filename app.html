@@ -967,7 +967,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm5.1 (12/9 12:50pm)';
+    const BUILD = 'm5.2 (12/9 9:35pm)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});   // opens offline from the saved copy
     let TERM = localStorage.getItem('wheel-term') || '';   // the semester you picked ('' = whichever is current)
@@ -1708,10 +1708,10 @@
         const all = shownEv().filter(e => (e.e || e.t) > now).sort((a, b) => a.t - b.t);
         if (s !== 'B') { const up = all.filter(e => !e.a).slice(0, s === 'S' ? 1 : 2); return title('next up') + (up.length ? up.map(e => evRow(e, now)).join('') : '<div class="pm">nothing coming up</div>'); }
         let h = '', room = 9; const head = d0 => { const d = new Date(d0), l = d0 === T ? 'today' : d0 === T + 864e5 ? 'tomorrow' : ''; return `<div class="pdh">${l ? `<b>${l}</b> ` : ''}${DAYS[d.getDay()]} ${d.getDate()}</div>`; };
-        h += head(T); room--; const td = all.filter(e => D0(Math.max(e.t, T)) === T); if (!td.length) { h += '<div class="pm">nothing left today</div>'; room--; }
+        const td = all.filter(e => D0(Math.max(e.t, T)) === T); if (td.length) { h += head(T); room--; }   // nothing left today: start at tomorrow
         td.forEach(e => { if (room >= 2) { h += evRow(e, now); room -= 2; } });
         for (let d0 = T + 864e5; room >= 3 && d0 < T + 14 * 864e5; d0 += 864e5) { const l = all.filter(e => D0(e.t) === d0); if (!l.length) continue; h += head(d0); room--; l.forEach(e => { if (room >= 2) { h += evRow(e, now); room -= 2; } }); }
-        return title('next up') + h;
+        return title('next up') + (h || '<div class="pm">nothing coming up</div>');
       }
       if (k === 'ann' || k === 'moodle') {
         if (!MD && !MDLOAD && !MDERR) setTimeout(loadMoodle, 0);
