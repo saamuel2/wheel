@@ -967,7 +967,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm5.2 (12/9 9:35pm)';
+    const BUILD = 'm5.3 (12/11 5:45am)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});   // opens offline from the saved copy
     let TERM = localStorage.getItem('wheel-term') || '';   // the semester you picked ('' = whichever is current)
@@ -2096,6 +2096,7 @@
     // --- GRADES TAB + CLASS OVERVIEW ---
     const OPS = [1, .8, .62, .48, .38, .3, .24, .2];
     const f2 = n => (n == null || isNaN(n)) ? '' : fmt2(n);
+    const fp = n => (n == null || isNaN(n)) ? '' : String(Math.round(n * 1000) / 1000);   // grade points: 4.333 × 3 = 12.999, not 13
     const CHEV = '<svg class="chev" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg>';
     const cname = c => String(c.name || '').toLowerCase();
     let gpaShown = false;
@@ -2116,8 +2117,8 @@
       if (!gpaShown) return '';
       const lg = g.courses.filter(c => c.gp != null && c.credits > 0), pf = g.courses.filter(c => c.passFail); if (!lg.length) return '';
       const pts = lg.reduce((s, c) => s + c.gp * c.credits, 0), cr = lg.reduce((s, c) => s + c.credits, 0);
-      return '<div class="grp">how it was calculated</div><div class="group"><ol class="trace">' + lg.map(c => `<li>${esc(spaceCode(c.code))}: ${esc(c.letter)} = ${c.gp} × ${c.credits} cr = ${f2(c.gp * c.credits)}</li>`).join('') +
-        (pf.length ? `<li>${esc(pf.map(c => spaceCode(c.code)).join(', '))}: pass/fail, not in gpa</li>` : '') + `<li>${f2(pts)} grade points ÷ ${cr} credits = ${cr ? (pts / cr).toFixed(3) : '–'}</li></ol></div>`;
+      return '<div class="grp">how it was calculated</div><div class="group"><ol class="trace">' + lg.map(c => `<li>${esc(spaceCode(c.code))}: ${esc(c.letter)} = ${c.gp} × ${c.credits} cr = ${fp(c.gp * c.credits)}</li>`).join('') +
+        (pf.length ? `<li>${esc(pf.map(c => spaceCode(c.code)).join(', '))}: pass/fail, not in gpa</li>` : '') + `<li>${fp(pts)} grade points ÷ ${cr} credits = ${cr ? (pts / cr).toFixed(3) : '–'}</li></ol></div>`;
     }
     // class grades + GPA are recalculated here with the sheet's own engine so a grade typed in the app shows up at once
     function localGrades(d) {
