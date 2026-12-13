@@ -253,3 +253,117 @@ function mdKeyFrom(text) {
   const m = /token=([A-Za-z0-9+/=%_-]+)/.exec(t); if (!m) return '';
   try { const raw = atob(decodeURIComponent(m[1]).replace(/-/g, '+').replace(/_/g, '/')), parts = raw.split(':::'); const k = (parts[1] || '').trim(); return /^[a-f0-9]{32}$/i.test(k) ? k.toLowerCase() : ''; } catch (e) { return ''; }
 }
+
+// "in plain words": one or two sentences that say how a course is graded, from its rules
+// R = { head: { 'grade by', 'drop lowest across', 'pass at' }, cats: [{ name, weight, drop, combine, opt|other }] }
+function rulesPlain(R) {
+  if (!R || !(R.cats || []).length) return '';
+  const pts = String((R.head || {})['grade by'] || 'weights').toLowerCase() === 'points', parts = [], extras = [];
+  R.cats.forEach(c => {
+    const nm = String(c.name || c.type || 'a category').toLowerCase(), comb = String(c.combine || 'average').toLowerCase(), o = c.opt || kvParse(c.other || '');
+    if (/^extra/.test(comb)) { extras.push(nm); return; }
+    const w = c.weight === '' || c.weight == null ? '' : pts ? c.weight + ' points' : c.weight + '%';
+    let s = nm + (w ? ' ' + w : '');
+    const bits = [];
+    if (Number(c.drop) > 0) bits.push('lowest ' + (Number(c.drop) === 1 ? 'one' : c.drop) + ' dropped');
+    if (comb === 'attendance') bits.push('from the attendance tab: ' + (o['free absences'] || 0) + ' free absences, then −' + (o['per absence'] || 0) + ' each');
+    if (comb === 'points') bits.push('points added up');
+    if (comb === 'each own share') bits.push('each item counts on its own');
+    if (bits.length) s += ' (' + bits.join(', ') + ')';
+    parts.push(s);
+  });
+  const list = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0] || '';
+  let out = pts ? 'your grade is the points you’ve earned out of the points possible: ' + list + '.' : 'your grade is a weighted average: ' + list + '.';
+  if (extras.length) out += ' extra credit: ' + extras.join(', ') + '.';
+  const dl = (R.head || {})['drop lowest across']; if (dl) out += ' the lowest ' + dl + ' across categories ' + (Number(dl) === 1 ? 'is' : 'are') + ' dropped.';
+  out += ' only graded work counts until more is graded; the cutoffs turn the number into a letter.';
+  return out;
+}
+
+// "?" help: a small explanation beside a heading or field name, for friends (and the demo).
+// Matches the visible text of headings, table headers and field labels against HELP; a "?" button follows each match.
+const HELP = {
+  // pages and cards
+  'this week': 'each ring is one course. it fills in as you finish this week’s assignments. the arrows look at other weeks.',
+  'next up': 'what’s coming from your calendars. choose which calendars in settings › widgets.',
+  'completion': 'how much of each course’s work you’ve finished this semester, as a bar per course.',
+  'grades': 'your grade in each course right now, worked out from the grading rules in settings › courses. only graded work counts so far.',
+  'last day of classes': 'counts down to the last day of classes. after that it moves on to exams, then next semester.',
+  'to-do': 'quick personal to-dos that aren’t assignments.',
+  'sheet': 'every assignment in one list. click a cell to change it. type a grade like 18/20 and your course grade updates.',
+  'attendance': 'log an absence with +. for a course that grades attendance, each absence past the free ones takes points off that part of your grade.',
+  'term gpa': 'this semester’s gpa from your current letters: each letter’s points × credit hours, divided by the credit hours.',
+  'overall gpa': 'all your semesters together, including this one as it stands now.',
+  'semesters': 'your semesters. finish one at the end of term to lock its letters into your gpa.',
+  'moodle': 'brings in new assignments, grades and announcements from moodle. it only reads moodle; nothing here changes it.',
+  'connection': 'your moodle address and key. the steps below show how to get the key.',
+  'feedback': 'tell sam about anything confusing, broken or missing in the app.',
+  'what’s new': 'recent changes to the app.',
+  'cutoffs': 'the lowest score for each letter. a 90 here means 90 and up is that letter. leave a box empty if the course doesn’t use that letter.',
+  'categories': 'the parts of the course grade, like exams or homework. each row says how much it counts and how its assignments combine.',
+  'how it’s calculated': 'the math behind your current grade, step by step.',
+  // course rules: grading
+  'grade by': 'weights: each category is a percent of the grade (exams 40%). points: your grade is points earned ÷ points possible across the whole course.',
+  'entered as': 'how you type grades: percent (92) or points (18/20).',
+  'final from': 'percent: the letter comes from your final percent. grade points: rare; the course averages letter points instead.',
+  'round to': 'decimal places the final grade is rounded to before picking a letter. blank = no rounding.',
+  'pass at': 'for pass/fail (s/u) courses: the score you need to pass.',
+  'drop lowest across': 'drops your lowest scores across all categories (rare; most syllabi drop inside one category, which is the drop column below).',
+  'credit hours': 'how many credits the course is worth; used for gpa.',
+  'full name': 'the course’s official title. the app uses the short name everywhere else.',
+  // course rules: category columns
+  'category': 'the name of this part of the grade, as the syllabus calls it.',
+  'score': 'your current score in this category.',
+  'graded': 'how many of its assignments have a grade so far.',
+  'type': 'a short code (like HW or EX) that ties assignments to this category. an assignment’s type on the sheet must match.',
+  'weight': 'with weights: the percent of the final grade. with points: the total points the category is worth.',
+  'items': 'how many assignments the category will have in all. leave it blank to count only the ones on your sheet.',
+  'combine by': 'average: assignments are averaged. points: their points are added up. attendance: scored from the attendance tab. extra →: extra credit added to a grade, a category or items.',
+  'drop': 'how many of your lowest scores in this category don’t count.',
+  'score map': 'turns special entries into numbers, like ✓=100, ✓-=80. most courses don’t need it.',
+  'until graded': 'a score to assume for assignments that aren’t graded yet. blank = they don’t count until graded.',
+  'options': 'extra settings for some kinds of category, like free absences for attendance.',
+  // phone group titles
+  'theme': 'the app’s colours. elegant is the default.',
+  'accent': 'the colour used for buttons and highlights.',
+  'motion': 'turn animations off if you’d rather things just appear.',
+  'courses': 'your courses and how each one is graded. tap one to change its rules.'
+};
+(function () {
+  if (typeof document === 'undefined') return;
+  const on = () => document.documentElement.classList.contains('helpon');
+  const SEL = '.ct, .sgl, .grp, .sxh, h1:not(.crumbs), th, label.ref > span:first-child, .tl, .k';
+  const norm = s => String(s || '').toLowerCase().replace(/[\s ]+/g, ' ').replace(/[?:]/g, '').trim();
+  function run() {
+    if (!on()) return;
+    document.querySelectorAll(SEL).forEach(el => {
+      if (el.dataset.hq || el.closest('#su, .pop, .hqpop, #demobar, nav')) return;
+      const t = norm([...el.childNodes].filter(n => n.nodeType === 3 || (n.nodeType === 1 && !n.matches('button, .hq, input, select, .r, .badge'))).map(n => n.textContent).join(' '));
+      const k = HELP[t] ? t : null; el.dataset.hq = k ? '1' : '0'; if (!k) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'hq'; b.dataset.hk = k; b.textContent = '?'; b.setAttribute('aria-label', 'what is ' + k + '?');
+      el.appendChild(b);
+    });
+  }
+  let pop = null;
+  const close = () => { if (pop) { pop.remove(); pop = null; } };
+  function show(b) {
+    close(); const k = b.dataset.hk; pop = document.createElement('div'); pop.className = 'hqpop'; pop.setAttribute('role', 'tooltip');
+    pop.innerHTML = '<b></b><span></span>'; pop.firstChild.textContent = k; pop.lastChild.textContent = HELP[k]; document.body.appendChild(pop);
+    const r = b.getBoundingClientRect(), w = Math.min(300, innerWidth - 24); pop.style.width = w + 'px';
+    let x = Math.min(Math.max(12, r.left + r.width / 2 - w / 2), innerWidth - w - 12), y = r.bottom + 8;
+    if (y + pop.offsetHeight > innerHeight - 12) y = Math.max(12, r.top - pop.offsetHeight - 8);
+    pop.style.left = x + 'px'; pop.style.top = y + 'px';
+  }
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.hq'); if (b) { e.preventDefault(); e.stopPropagation(); if (pop && pop.dataset.k === b.dataset.hk) return close(); show(b); pop.dataset.k = b.dataset.hk; return; } if (pop && !e.target.closest('.hqpop')) close(); }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  document.addEventListener('scroll', close, true);
+  const css = '.hq{display:inline-grid;place-items:center;width:17px;height:17px;margin-left:6px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--sub);font:700 11px/1 -apple-system,system-ui,sans-serif;vertical-align:1px;cursor:pointer;position:relative;text-transform:none;letter-spacing:0;flex:none}' +
+    '.hq::after{content:"";position:absolute;inset:-8px}.hq:hover,.hq:focus-visible{background:var(--tint);color:#fff}' +
+    'h1 .hq{vertical-align:middle;width:20px;height:20px;font-size:12px}' +
+    '.hqpop{position:fixed;z-index:3000;background:var(--card);color:var(--text);border-radius:12px;padding:10px 12px;box-shadow:0 10px 32px rgba(0,0,0,.22),0 0 0 .5px var(--sep);font:14px/1.45 -apple-system,system-ui,sans-serif}' +
+    '.hqpop b{display:block;font-weight:600;margin-bottom:2px;color:var(--tint)}';
+  const start = () => { if (!document.getElementById('hq-css')) { const s = document.createElement('style'); s.id = 'hq-css'; s.textContent = css; document.head.appendChild(s); } run();
+    let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; run(); }); }).observe(document.body, { childList: true, subtree: true }); };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  window.helpOn = v => { document.documentElement.classList.toggle('helpon', !!v); if (!v) document.querySelectorAll('.hq').forEach(b => b.remove()); document.querySelectorAll('[data-hq]').forEach(e => delete e.dataset.hq); run(); };
+})();
