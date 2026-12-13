@@ -304,7 +304,7 @@
   .accd.on { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--a); } .accd[data-pacc=""] { background: conic-gradient(var(--tint0) 0 50%, var(--fill) 0); box-shadow: inset 0 0 0 1px var(--sep); } .accd[data-pacc=""].on { box-shadow: inset 0 0 0 1px var(--sep), 0 0 0 2px var(--card), 0 0 0 4px var(--tint0); }
   html.no-mo *, html.no-mo *::before, html.no-mo *::after { transition-duration: 0s !important; animation-duration: 0s !important; animation-iteration-count: 1 !important; }
   .pgrid.edit { grid-template-rows: repeat(3, var(--cell)); }
-  .demo-on .content { padding-top: calc(env(safe-area-inset-top) + 54px); } .demo-on .topbar { top: 28px; }   /* the demo strip sits above the page, never over it */
+  .demo-on .content { padding-top: calc(env(safe-area-inset-top) + 54px); } .demo-on .topbar { top: 28px; } .demo-on .fab { top: calc(env(safe-area-inset-top) + 48px); }   /* the demo strip sits above the page, never over it */
   .pgrid.edit .pt { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tint) 45%, transparent); overflow: visible; }
   @media (prefers-reduced-motion: no-preference) { .pgrid.edit .pt:not(.drag) { animation: pwig .3s ease-in-out infinite alternate; } .pgrid.edit .pt:nth-child(2n) { animation-delay: -.15s; } }
   @keyframes pwig { from { transform: rotate(-.9deg); } to { transform: rotate(.9deg); } }
@@ -1040,7 +1040,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm7.5 (12/13 10pm)';
+    const BUILD = 'm7.6 (12/13 10pm)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if (DEMO) setTimeout(() => demoBar(true), 0);
     const helpPref = () => { try { const v = localStorage.getItem('wheel-help'); return v == null ? null : v === '1'; } catch (e) { return null; } };
