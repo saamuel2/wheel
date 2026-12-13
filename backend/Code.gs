@@ -23,7 +23,7 @@ var EVENT_DAYS = 30;                       // how far ahead the calendar list lo
 // ---------- semesters (home sheet → Semesters: id · name · sheet id · first day · last day of classes · last exam day · status · gpa term) ----------
 function ymdOut_(v) { if (v instanceof Date) return Utilities.formatDate(v, TZ, 'yyyy-MM-dd'); var s = str_(v); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : ''; }
 function readTerms_() {
-  var cache = CacheService.getScriptCache(), hit = cache.get(ck_('terms_v1')); if (hit) return JSON.parse(hit);
+  var cache = CacheService.getScriptCache(), hit = cache.get('terms_v1'); if (hit) return JSON.parse(hit);
   var sh = homeSS_().getSheetByName('Semesters'), last = sh ? sh.getLastRow() : 0, out = [];
   if (last >= 2) sh.getRange(2, 1, last - 1, 8).getValues().forEach(function (r) {
     var id = str_(r[0]); if (!id) return;
@@ -35,7 +35,7 @@ function readTerms_() {
   if (!cur) out.forEach(function (t) { if (t.status === 'current') cur = t; });
   if (!cur) out.forEach(function (t) { if (t.sheet && t.start && (!cur || t.start < cur.start)) cur = t; });   // only semesters that haven't started yet (a new account): the soonest one
   out.forEach(function (t) { if (t === cur) t.status = 'current'; else if (t.status === 'current') t.status = ''; });
-  try { cache.put(ck_('terms_v1'), JSON.stringify(out), 120); } catch (x) {}
+  try { cache.put('terms_v1', JSON.stringify(out), 120); } catch (x) {}
   return out;
 }
 // finish a semester: its official letters go to the home sheet's GPA tab (one row per course, updated if it's
@@ -59,7 +59,7 @@ function termFinish_(b) {
   });
   var sem = hs.getSheetByName('Semesters'), sv = sem.getRange(2, 1, Math.max(sem.getLastRow() - 1, 1), 1).getValues();
   sv.forEach(function (x, i) { if (str_(x[0]) === t.id) sem.getRange(i + 2, 7).setValue('finished'); });
-  CacheService.getScriptCache().remove(ck_('terms_v1'));
+  CacheService.getScriptCache().remove('terms_v1');
   return { ok: true, history: readGpaHistory_(), terms: readTerms_() };
 }
 // new semester: copy the template, add its week dividers, list it on the home sheet
@@ -77,7 +77,7 @@ function termNew_(b) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || !/^\d{4}-\d{2}-\d{2}$/.test(ldoc)) return { ok: false, error: 'dates needed' };
   var list = readTerms_(); if (list.some(function (t) { return t.name.toLowerCase() === name; })) return { ok: false, error: 'that semester already exists' };
   var id = termIdFor_(name, list.map(function (t) { return t.id; }));
-  var copy = SpreadsheetApp.openById(TEMPLATE_ID).copy(U_.owner ? name : name + ' · ' + U_.email), sid = copy.getId(), moved = false;
+  var copy = SpreadsheetApp.openById(TEMPLATE_ID).copy(name), sid = copy.getId(), moved = false;
   // (filing it into the assignments app folder needs Drive access the backend doesn't have; it lands in My Drive for now)
   // week dividers: one row dated the Sunday after each week, then the end of the term
   var ymdD = function (s) { var p = s.split('-'); return new Date(+p[0], p[1] - 1, +p[2]); };
@@ -93,7 +93,7 @@ function termNew_(b) {
   var home = homeSS_().getSheetByName('Semesters');
   var gpaTerm = (/^(fall|spring|summer|winter)/i.exec(name) ? name.charAt(0).toUpperCase() : name.slice(0, 3).toUpperCase()) + ((/(\d{4})$/.exec(name) || ['', ''])[1].slice(2));
   home.appendRow([id, name, sid, start, ldoc, exams, '', gpaTerm]);
-  CacheService.getScriptCache().remove(ck_('terms_v1'));
+  CacheService.getScriptCache().remove('terms_v1');
   return { ok: true, term: id, sheet: sid, moved: moved, terms: readTerms_() };
 }
 // the term a request asks for (?term=f26), else the one marked current; terms without a sheet are history only
@@ -102,13 +102,13 @@ function pickTerm_(id) {
   var t = null;
   for (var i = 0; i < list.length; i++) if (id && list[i].id === id) t = list[i];
   if (!t) for (var j = 0; j < list.length; j++) if (list[j].status === 'current') t = list[j];
-  if (!t) t = { id: '', name: '', sheet: U_.owner ? SHEET_ID : '', status: 'current' };   // a friend with no semester yet: nothing to open
+  if (!t) t = { id: '', name: '', sheet: SHEET_ID, status: 'current' };
   return { list: list, term: t };
 }
-function homeSS_() { return SpreadsheetApp.openById(U_.home || HOME_ID); }   // Sam's home sheet, or a friend's (Accounts.gs)
+function homeSS_() { return SpreadsheetApp.openById(HOME_ID); }
 // your Google name + photo, copied to the home sheet's Profile tab by the "assignments profile" script
-function readProfile_() { if (!U_.owner) return { name: U_.name || '', photo: '' }; var sh = homeSS_().getSheetByName('Profile'); if (!sh) return null; var v = sh.getRange(2, 1, 1, 2).getValues()[0]; return str_(v[0]) || str_(v[1]) ? { name: str_(v[0]), photo: str_(v[1]) } : null; }
-function termSheet_(t) { if (!t.sheet && !U_.owner) throw new Error('make a semester first'); return SpreadsheetApp.openById(t.sheet || SHEET_ID); }   // a friend never falls back to Sam's sheet
+function readProfile_() { var sh = homeSS_().getSheetByName('Profile'); if (!sh) return null; var v = sh.getRange(2, 1, 1, 2).getValues()[0]; return str_(v[0]) || str_(v[1]) ? { name: str_(v[0]), photo: str_(v[1]) } : null; }
+function termSheet_(t) { return SpreadsheetApp.openById(t.sheet || SHEET_ID); }
 
 function token_() { return PropertiesService.getScriptProperties().getProperty('TOKEN') || ''; }
 
@@ -133,8 +133,7 @@ function closeWeeks_(ss) {
 // doGet still answers reads for app builds from before 12/13/26 (they update themselves within a minute); writes are POST only.
 function doGet(e) { return read_((e && e.parameter) || {}); }
 function read_(p) {
-  var u = who_(p); if (!u) return out_({ error: p.session ? 'signed out' : 'bad token' }); U_ = u;
-  if (!U_.owner && (p.part === 'moodle' || p.part === 'events')) return out_(p.part === 'moodle' ? { pulled: 0, rows: [], state: {}, connected: false, off: true } : { v: 3, events: [], calendars: [] });   // Sam's calendar and Moodle stay his
+  if (!who_(p)) return out_({ error: 'bad token' });
   if (p.part === 'moodle') { try { return out_(readMoodle_()); } catch (err) { return out_({ error: 'moodle: ' + err }); } }   // the Moodle snapshot and Sam's choices about it, loaded on their own
   if (p.part === 'events') {   // calendar loads separately so a slow calendar never holds up the sheet
     var cache = CacheService.getScriptCache(), hit = p.fresh ? null : cache.get('events_v1');
@@ -146,17 +145,10 @@ function read_(p) {
     return ContentService.createTextOutput(txt).setMimeType(ContentService.MimeType.JSON);
   }
   var pk = pickTerm_(p.term), res = { v: 3, terms: pk.list, term: pk.term.id }, errors = {};
-  if (!U_.owner) res.account = { email: U_.email, name: U_.name };
-  if (!pk.term.id && !pk.term.sheet) {   // a new account: no semester yet, so the apps start their setup
-    res.assignments = []; res.courses = []; res.setup = []; res.attendance = []; res.weeks = []; res.history = []; res.notes = []; res.needsTerm = true;
-    try { res.history = readGpaHistory_(); } catch (err) {}
-    try { res.notes = readNotes_(homeSS_()); } catch (err) {}
-    res.profile = readProfile_(); res.errors = errors; return out_(res);
-  }
   if (pk.term.id && !pk.term.sheet) {   // a finished term kept only as GPA history: the report card comes from that
     res.assignments = []; res.courses = []; res.historyOnly = true;
     try { res.history = readGpaHistory_(); } catch (err) { errors.history = String(err); }
-    if (U_.owner) try { res.todo = readTodo_(); } catch (err) { errors.todo = String(err); }
+    try { res.todo = readTodo_(); } catch (err) { errors.todo = String(err); }
     try { res.notes = readNotes_(homeSS_()); } catch (err) { errors.notes = String(err); }
     res.errors = errors; return out_(res);
   }
@@ -168,12 +160,12 @@ function read_(p) {
   try { res.setup = readCourseSetup_(ss); } catch (err) { errors.setup = String(err); }
   try { res.colors = readColors_(ss); } catch (err) { errors.colors = String(err); }
   try { res.history = readGpaHistory_(); } catch (err) { errors.history = String(err); }
-  try { var hs = homeSS_(); res.notes = readNotes_(hs); if (U_.owner) res.claude = readClaudeAsk_(hs); } catch (err) { errors.notes = String(err); }
+  try { var hs = homeSS_(); res.notes = readNotes_(hs); res.claude = readClaudeAsk_(hs); } catch (err) { errors.notes = String(err); }
   try { res.profile = readProfile_(); } catch (err) { errors.profile = String(err); }
   try { res.attendance = readAttendance_(ss); } catch (err) { errors.attendance = String(err); }
   try { res.weeks = readWeeks_(ss); } catch (err) { errors.weeks = String(err); }
-  if (U_.owner) { try { res.ra = readRA_(ss); } catch (err) { errors.ra = String(err); }
-    try { res.todo = readTodo_(); } catch (err) { errors.todo = String(err); } }
+  try { res.ra = readRA_(ss); } catch (err) { errors.ra = String(err); }
+  try { res.todo = readTodo_(); } catch (err) { errors.todo = String(err); }
   res.errors = errors;
   return out_(res);
 }
@@ -189,19 +181,12 @@ function write_(parse) {
   try {
     lock.waitLock(20000);
     var b = parse();
-    if (b.action === 'auth_finish') return out_(authFinish_(b));   // signing in: no account yet
-    var u = who_(b); if (!u) return out_({ ok: false, error: b.session ? 'signed out' : 'bad token' }); U_ = u;
-    if (U_.owner && b.action === 'invite') return out_(invite_(b));
-    if (U_.owner && b.action === 'users') return out_(usersList_());
-    if (U_.owner && b.action === 'user_signout') return out_(userSignout_(b));
-    if (U_.owner && b.action === 'user_delete') return out_(userDelete_(b));
-    if (!U_.owner) {
-      if (b.action === 'device_code') return out_(deviceCode_());
-      if (b.action === 'name_set') return out_(nameSet_(b));
-      if (b.action === 'signout') return out_(signout_(b));
-      if (/^(moodle_|claude_ask|task_|ra_done)/.test(String(b.action))) return out_({ ok: false, error: 'not on this account' });
-      if (b.action === 'note_add') { try { U_ = { owner: true, home: '' }; noteAdd_(homeSS_(), { text: b.text, ts: b.ts, from: u.email }); } catch (e) {} U_ = u; }   // feedback also reaches Sam
-    }
+    if (b.action === 'invited') return out_(invited_(b));     // friends (Accounts.gs): their data stays in their own Drive
+    if (b.action === 'feedback') return out_(feedback_(b));
+    if (!who_(b)) return out_({ ok: false, error: 'bad token' });
+    if (b.action === 'invite') return out_(invite_(b));
+    if (b.action === 'users') return out_(usersList_());
+    if (b.action === 'user_remove') return out_(userRemove_(b));
     if (b.action === 'term_new') return out_(termNew_(b));
     if (b.action === 'term_finish') return out_(termFinish_(b));
     // feedback lives on the home sheet (one list for every semester)
@@ -535,7 +520,7 @@ function claudeAsk_(ss, b) {
 var GPA_TRACKER_ID = '17P2OQ84GTFRNtUm-UXUHRPWTA69SyYUkgVlFPdyA6Kc';
 function readGpaHistory_() {   // the home sheet's GPA tab (copied from the GPA Tracker 11/22/2026); the tracker is the fallback
   var sh = null; try { sh = homeSS_().getSheetByName('GPA'); } catch (err) { sh = null; }
-  if (!sh && U_.owner) sh = SpreadsheetApp.openById(GPA_TRACKER_ID).getSheetByName('GPA');
+  if (!sh) sh = SpreadsheetApp.openById(GPA_TRACKER_ID).getSheetByName('GPA');
   if (!sh) return [];
   var last = sh.getLastRow(), out = [];
   if (last < 2) return out;

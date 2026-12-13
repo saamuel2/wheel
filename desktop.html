@@ -720,12 +720,13 @@
 <script src="demo.js"></script>
 <script src="import.js"></script>
 <script src="shared.js"></script>
+<script src="cloud.js"></script>
 <script src="lamp.js"></script>
 <script src="nature.js"></script>
 <script>
 'use strict';
 const IC = { plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd6.9 (12/13 10:30am)';
+const BUILD = 'd7.0 (12/13 noon)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -745,8 +746,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 let KEY = store.get('wheel-token', '') || (() => { try { return localStorage.getItem('wheel-key') || ''; } catch (e) { return ''; } })();   // one key for both apps on this browser
-let SESSION = store.get('wheel-session', '');   // a friend's account on this browser (backend Accounts.gs); KEY is Sam's own key
-const authed = () => !!(KEY || SESSION), isOwner = () => !!KEY, authOf = () => KEY ? { token: KEY } : { session: SESSION };
+// a friend signs in with google; their data lives in their own google drive and never reaches the backend (cloud.js). KEY is Sam's own key.
+const CLOUD = () => !KEY && !DEMO && !!(window.Cloud && Cloud.user()), authed = () => !!(KEY || CLOUD()), isOwner = () => !!KEY, authOf = () => ({ token: KEY });
 let TERM = store.get('desk-term', '');   // the semester you picked ('' = whichever is current)
 let SEM_START = new Date(2026, 7, 16).getTime();   // Sunday of week 1, same as the phone (classes began Wed Aug 19, 2026)
 
@@ -875,12 +876,12 @@ let LOADERR = '';   // why the last load failed ('' = fine); shown in place when
 function load(silent) {
   if (DEMO) { if (!data) { data = demoData(); lastSync = Date.now(); setSync('ok'); renderAll(); } return Promise.resolve(); }
   if (!authed()) { setSync('off', 'not signed in'); renderAll(); return Promise.resolve(); }
+  if (CLOUD() && !INVITED) return checkInvite().then(ok => ok ? load(silent) : null);
   if (fetching && Date.now() - fetchT0 < 25000) return Promise.resolve();   // a request cut off by sleep never answers: give up on it after 25 s
   const me = fetchT0 = Date.now(); fetching = true; gear();
   const ctl = typeof AbortController === 'function' ? new AbortController() : null; setTimeout(() => { if (ctl) ctl.abort(); }, 20000);
   return apiGet({ term: TERM }, ctl).then(d => {
     if (me !== fetchT0) return; fetching = false;
-    if (d.error === 'signed out') { signedOut(); return; }
     if (d.error) { LOADERR = d.error === 'bad token' ? 'wrong connection key' : 'couldn’t load the sheet: ' + d.error; setSync('off', LOADERR); if (d.error === 'bad token') data = null; if (!data) renderAll(); return; }
     LOADERR = '';
     if (EVT) { d.events = EVT.events; d.calendars = EVT.calendars; }
@@ -931,6 +932,7 @@ let inflight = 0;   // saves on their way to the sheet — an app update never r
 // every request is a POST with the key in its body, so the key never sits in a URL, browser history or Google's request logs.
 // a POST that a browser drops ("load failed") is tried once more after a moment.
 function apiSend(body, ctl, retry) {
+  if (CLOUD()) return Cloud.call(Object.assign({}, body));
   const go = () => fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', cache: 'no-store', signal: ctl ? ctl.signal : undefined, body: JSON.stringify(Object.assign({}, body, authOf())) }).then(r => r.json());
   return go().catch(e => { if (!retry || (e && (e.name === 'SyntaxError' || e.name === 'AbortError'))) throw e; return new Promise(r => setTimeout(r, 900)).then(go); });
 }
@@ -1236,26 +1238,26 @@ function skeletonHtml() {
     <div class="weekbar"><span class="t">&nbsp;</span></div>
     <div class="days">${[0, 1, 2, 3, 4, 5, 6].map(i => { const d0 = addDays(ws, i); return `<div class="day${d0 === T ? ' today' : d0 < T ? ' past' : ''}"><div class="dh"><span class="dn">${DAYS[new Date(d0).getDay()]}</span><span class="dd">${md(d0)}</span></div></div>`; }).join('')}</div>`;
 }
-// ---------- accounts: friends sign in with their ncsu email + a one-time code (an invite, or a code from their other device) ----------
-let SIGNING = false, SIGNERR = '', SICODE = '';
+// ---------- accounts: friends sign in with google (cloud.js keeps their data in their own drive); Sam keeps an invite list ----------
+let SIGNERR = '', INVITED = false;
 function signinHtml() {
-  return `<div class="signin"><div class="card"><h1>sign in</h1><p class="muted">use your ncsu email and the 6-character code you were given: an invite, or a code from another device you’re signed in on.</p>
-    ${SIGNERR ? `<div class="loaderr">${esc(SIGNERR)}</div>` : ''}
-    <label class="row"><span>email</span><input class="txt" id="si-email" type="email" autocomplete="email" spellcheck="false" placeholder="you@ncsu.edu" value="${esc(store.get('wheel-email', ''))}"></label>
-    <label class="row"><span>code</span><input class="txt" id="si-code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="ABC-123" maxlength="9" value="${esc(SICODE)}"></label>
-    <div class="aeft"><a class="link" href="?demo=1">try the demo instead</a><button class="btn tint" data-act="signin"${SIGNING ? ' disabled' : ''}>${SIGNING ? 'signing in…' : 'sign in'}</button></div>
+  const e = window.Cloud && Cloud.lastError(), err = SIGNERR || (e && !e.silent ? (e.e === 'access_denied' ? 'google sign-in was cancelled' : 'google sign-in didn’t finish: ' + e.e) : '');
+  return `<div class="signin"><div class="card"><h1>sign in</h1><p class="muted">sign in with your google account. your assignments and grades are kept in your own google drive, where only this app can see them.</p>
+    ${err ? `<div class="loaderr">${esc(err)}</div>` : ''}
+    <div class="aeft"><a class="link" href="?demo=1">try the demo instead</a>${window.Cloud && Cloud.configured() ? '<button class="btn tint" data-act="gsignin">sign in with google</button>' : '<span class="muted">google sign-in is almost ready</span>'}</div>
     <details class="sikey"><summary>have a connection key?</summary><div class="row"><input class="grow txt" id="key-in" autocomplete="off" spellcheck="false" aria-label="connection key"><button class="btn" data-act="savekey">connect</button></div></details></div></div>`;
 }
-function signIn() {
-  const e = ($('si-email').value || '').trim().toLowerCase(); SICODE = ($('si-code').value || '').trim();
-  if (!/^[^@\s]+@[^@\s]+$/.test(e) || SICODE.replace(/[^a-z0-9]/gi, '').length !== 6) { SIGNERR = 'add your email and the 6-character code'; return renderAll(); }
-  SIGNING = true; SIGNERR = ''; store.set('wheel-email', e); renderAll();
-  fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ action: 'auth_finish', email: e, code: SICODE, device: 'computer' }) }).then(r => r.json())
-    .then(j => { SIGNING = false; if (!j || !j.ok) { SIGNERR = (j && j.error) || 'couldn’t sign in'; return renderAll(); }
-      SESSION = j.session; SICODE = ''; store.set('wheel-session', SESSION); data = null; LIVE = null; if (j.isNew) { VIEW = 'dash'; } load(); renderAll(); })
-    .catch(() => { SIGNING = false; SIGNERR = 'couldn’t reach the app’s server; check your connection'; renderAll(); });
+// invite-only: once per day, Sam's backend says whether this google account is on his list
+function checkInvite() {
+  if (!CLOUD() || INVITED) return Promise.resolve(true);
+  return Cloud.invited().then(ok => { if (ok) { INVITED = true; return true; } const em = (Cloud.user() || {}).email; Cloud.signOut(); data = null; SIGNERR = (em || 'that account') + ' isn’t invited yet. ask sam to add it, then sign in again.'; renderAll(); return false; });
 }
-function signedOut() { SESSION = ''; store.set('wheel-session', ''); store.set('desk-cache', null); data = null; LIVE = null; LOADERR = ''; SIGNERR = 'you were signed out on this computer; sign in again'; setSync('off', 'signed out'); renderAll(); }
+function cloudStatus(st) {
+  if (!CLOUD()) return;
+  if (st === 'reconnect') setSync('off', 'reconnect google to save'); else if (st === 'offline') setSync('off', 'offline: saved on this computer'); else if (st === 'syncing') setSync('busy'); else if (st === 'synced') { lastSync = Date.now(); setSync('ok'); }
+}
+if (window.Cloud) { Cloud.on((k, x) => { if (k === 'status') cloudStatus(x); if (k === 'remote' && CLOUD() && data) load(true); });
+  if (CLOUD() && !Cloud.tokenOk() && !Cloud.lastError() && navigator.onLine) Cloud.connect(true); }   // signed in before, sign-in expired: renew it quietly
 // a new account: the semester first (courses and assignments follow from the empty states)
 const nextTermName = () => { const d = new Date(), m = d.getMonth(), y = d.getFullYear(); return m === 11 ? 'spring ' + (y + 1) : m < 4 ? 'spring ' + y : m < 7 ? 'summer ' + y : 'fall ' + y; };
 let SU = null;
@@ -1279,23 +1281,23 @@ function setupGo() {
 // settings › account: who you are, other devices, friends (for Sam), and exporting everything
 let ACCT = { users: null, loading: false, invite: null, device: null, busy: false, err: '' };
 function accountHtml(grp, rw) {
-  const A = ACCT, you = isOwner() ? grp('you', `<div class="row"><span>signed in with</span><span class="muted">your connection key (owner)</span></div>`)
-    : grp('you', `<div class="row"><span>email</span><span class="muted">${esc((data && data.account && data.account.email) || store.get('wheel-email', ''))}</span></div>
+  const A = ACCT, gu = (window.Cloud && Cloud.user()) || {}, you = isOwner() ? grp('you', `<div class="row"><span>signed in with</span><span class="muted">your connection key (owner)</span></div>`)
+    : grp('you', `<div class="row"><span>google account</span><span class="muted">${esc(gu.email || '')}</span></div>
       <div class="row"><span>first name</span><input class="txt" data-acct="name" maxlength="40" autocomplete="off" value="${esc((data && data.account && data.account.name) || '')}"></div>
-      <div class="row"><span>another device</span>${A.device ? `<span class="muted">sign in there with your email and <b class="code">${esc(A.device.code)}</b> (for 15 minutes)</span>` : '<button class="btn sm" data-act="acct-device">get a code</button>'}</div>
+      <div class="row"><span>where it’s kept</span><span class="muted">${Cloud.state() === 'reconnect' ? '<button class="btn sm tint" data-act="gsignin">reconnect google</button>' : 'your google drive' + (Cloud.pending() ? ' · saving' : '')}</span></div>
       <div class="row"><span>this computer</span><button class="btn sm" data-act="acct-signout">sign out</button></div>`);
   const ex = grp('your data', `<div class="row"><span class="grow muted">a spreadsheet of your assignments, grades, courses, attendance and gpa history; it opens in google sheets or excel</span><button class="btn sm" data-act="export"${DEMO || !data ? ' disabled' : ''}>export</button></div>`);
   let fr = '';
   if (isOwner()) {
     if (!A.users && !A.loading && !DEMO) { A.loading = true; post({ action: 'users' }).then(j => { A.users = j.users || []; }).catch(e => { A.err = String(e.message || e); A.users = []; }).finally(() => { A.loading = false; if (VIEW === 'settings' && SSEC === 'account') renderAll(); }); }
     const inv = A.invite ? `<div class="row ainv"><span class="grow">send ${esc(A.invite.email)}: <span class="muted" id="inv-msg">${esc(inviteMsg(A.invite))}</span></span><button class="btn sm" data-act="inv-copy">copy</button></div>` : '';
-    const list = (A.users || []).map(u => `<div class="row"><span class="grow">${esc(u.name || u.email)} <span class="muted">${esc(u.name ? u.email : '')}</span></span><span class="muted">${u.seen ? 'seen ' + dayLabel(D0(u.seen)) : 'not yet'} · ${u.devices} device${u.devices === 1 ? '' : 's'}</span><button class="btn sm" data-act="acct-kick" data-e="${esc(u.email)}">sign out</button><button class="btn sm${A.del === u.email ? ' danger' : ''}" data-act="acct-del" data-e="${esc(u.email)}">${A.del === u.email ? 'erase everything?' : 'delete'}</button></div>`).join('');
+    const list = (A.users || []).map(u => `<div class="row"><span class="grow">${esc(u.email)}</span><span class="muted">${u.seen ? 'seen ' + dayLabel(D0(u.seen)) : 'not signed in yet'}</span><button class="btn sm${A.del === u.email ? ' danger' : ''}" data-act="acct-del" data-e="${esc(u.email)}">${A.del === u.email ? 'remove?' : 'remove'}</button></div>`).join('');
     fr = grp('friends', `<div class="row"><span>invite</span><input class="grow txt" id="inv-email" type="email" placeholder="friend@ncsu.edu" autocomplete="off" spellcheck="false"><button class="btn tint" data-act="invite"${A.busy ? ' disabled' : ''}>invite</button></div>${A.err ? `<div class="loaderr">${esc(A.err)}</div>` : ''}${inv}` +
-      (A.loading ? '<div class="row"><span class="muted">–</span></div>' : list || '<div class="row"><span class="muted">no one yet. an invite is a code that works once, for 14 days.</span></div>'));
+      (A.loading ? '<div class="row"><span class="muted">–</span></div>' : list || '<div class="row"><span class="muted">no one yet. invite someone by the email of their google account.</span></div>'));
   }
   return rw('1fr 1fr', you, ex) + fr;
 }
-const inviteMsg = i => `you’re invited to my assignments app. open ${location.origin + location.pathname.replace(/[^/]*$/, '')} on your computer or phone and sign in with ${i.email} and the code ${i.code} (it works once, for 14 days).`;
+const inviteMsg = i => `you’re invited to my assignments app. open ${location.origin + location.pathname.replace(/[^/]*$/, '')} on your computer or phone and sign in with google as ${i.email}. your data stays in your own google drive.`;
 function exportAll() {
   if (!data) return;
   const go = () => {
@@ -1433,10 +1435,10 @@ function mdSync(auto) {
     .then(j => { if (j.error) throw new Error(j.error); mdTake(j); })
     .catch(e => { if (MD) MD.err = String(e && e.message || e); if (!auto) toast('couldn’t check moodle'); }).finally(done);
 }
-function mdStale() { if (MD && !MDSYNC && KEY && Date.now() - (MD.pulled || 0) > 15 * 60000 && Date.now() - MDSYNCAT > 10 * 60000) mdSync(true); }
+function mdStale() { if (MD && !MDSYNC && authed() && Date.now() - (MD.pulled || 0) > 15 * 60000 && Date.now() - MDSYNCAT > 10 * 60000) mdSync(true); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(mdStale, 1500); });
 function mdRefresh() {   // quietly swap in a newer snapshot if the hourly check has made one
-  if (DEMO || !KEY || MDLOAD || !MD || document.visibilityState !== 'visible') return;
+  if (DEMO || !authed() || MDLOAD || !MD || document.visibilityState !== 'visible') return;
   apiGet({ part: 'moodle' }).then(j => { if (j.error || !j.pulled || j.pulled === MD.pulled) return; mdTake(j); renderAll(); }).catch(() => {});
 }
 setInterval(mdRefresh, 10 * 60000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') mdRefresh(); });
@@ -1573,38 +1575,9 @@ function mdPicker(key, keep) {
 }
 
 // ———— the pull: run from the browser with Sam's own Moodle key, saved to the home sheet ————
-async function moodlePull(key) {
-  const W = (fn, p) => fetch(MD_SITE + '/webservice/rest/server.php', { method: 'POST', body: new URLSearchParams(Object.assign({ moodlewsrestformat: 'json', wsfunction: fn, wstoken: key }, p || {})) })
-    .then(r => r.json()).then(j => { if (j && j.exception) throw new Error(j.message || j.errorcode); return j; });
-  const pool = async (list, fn, n) => { const out = new Array(list.length); let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < list.length) { const k = i++; out[k] = await fn(list[k], k); } })); return out; };
+async function moodlePull(key) {   // moodleFetch: shared.js
   const say = t => { MDPULL = t; if (VIEW === 'course') renderAll(); };
-  say('signing in');
-  const me = await W('core_webservice_get_site_info'), uid = me.userid;
-  const cs = (await W('core_enrol_get_users_courses', { userid: uid })).filter(c => c.visible !== 0);
-  const codes = courseList().map(c => c.code), cid = {}; cs.forEach((c, i) => cid['courseids[' + i + ']'] = c.id);
-  const codeOf = c => { const m = String(c.shortname || c.fullname).match(/^([A-Za-z]{1,4})\s*(\d{3}(?:\s*[_\/]\s*\d{3})*)/); if (!m) return { code: String(c.shortname).toLowerCase().replace(/\s+/g, ''), mapped: false };
-    const cand = m[2].split(/[_\/]/).map(n => m[1].toLowerCase() + n.trim()), hit = cand.find(x => codes.includes(x)); return { code: hit || cand[0], mapped: !!hit }; };
-  const rows = [], R = o => rows.push(['kind', 'key', 'course', 'code', 'parent', 'title', 'who', 'time', 'due', 'grade', 'max', 'pct', 'url', 'data'].map(k => o[k] == null ? '' : o[k]));
-  const CODE = {}; cs.forEach(c => { const m = codeOf(c); CODE[c.id] = m.code; R({ kind: 'course', key: c.id, course: c.id, code: m.code, title: c.fullname, url: MD_SITE + '/course/view.php?id=' + c.id, data: { mapped: m.mapped, short: c.shortname } }); });
-  say('reading forums');
-  const forums = await W('mod_forum_get_forums_by_courses', cid);
-  forums.forEach(f => R({ kind: 'forum', key: f.id, course: f.course, code: CODE[f.course], title: f.name, who: f.type, url: MD_SITE + '/mod/forum/view.php?f=' + f.id }));
-  const strip = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  await pool(forums, async (f, k) => { say('reading forums ' + (k + 1) + ' of ' + forums.length);
-    const ds = (await W('mod_forum_get_forum_discussions', { forumid: f.id, page: 0, perpage: 100 })).discussions || [];
-    await pool(ds, async ds1 => { let reps = [];
-      if (ds1.numreplies > 0) { try { const ps = (await W('mod_forum_get_discussion_posts', { discussionid: ds1.discussion })).posts || []; reps = ps.filter(p => p.hasparent).sort((a, b) => a.timecreated - b.timecreated).map(p => ({ who: p.author && p.author.fullname, time: p.timecreated * 1000, msg: p.message })); } catch (e) {} }
-      R({ kind: 'post', key: ds1.discussion, course: f.course, code: CODE[f.course], parent: f.id, title: ds1.subject || ds1.name, who: ds1.userfullname, time: ds1.created * 1000, url: MD_SITE + '/mod/forum/discuss.php?d=' + ds1.discussion, data: { msg: ds1.message, replies: reps, n: ds1.numreplies } }); }, 4); }, 3);
-  say('reading assignments');
-  const asg = await W('mod_assign_get_assignments', cid), qz = await W('mod_quiz_get_quizzes_by_courses', cid), INFO = {};
-  (asg.courses || []).forEach(c => (c.assignments || []).forEach(a => INFO['assign' + a.id] = { due: a.duedate ? a.duedate * 1000 : null, max: a.grade > 0 ? a.grade : null }));
-  (qz.quizzes || []).forEach(q => INFO['quiz' + q.id] = { due: q.timeclose ? q.timeclose * 1000 : null, max: q.grade > 0 ? q.grade : null });
-  await pool(cs, async (c, k) => { say('reading gradebooks ' + (k + 1) + ' of ' + cs.length);
-    const g = await W('gradereport_user_get_grade_items', { courseid: c.id, userid: uid }), items = ((g.usergrades || [])[0] || {}).gradeitems || [];
-    items.filter(x => x.itemtype !== 'course' && x.itemtype !== 'category').forEach(x => { const inf = INFO[(x.itemmodule || '') + x.iteminstance] || {}, pct = parseFloat(String(x.percentageformatted || '').replace(/[^\d.\-]/g, ''));
-      const raw = x.graderaw == null ? null : Number(x.graderaw), max = inf.max || (raw != null && pct > 0 ? Math.round(raw / pct * 10000) / 100 : null);
-      R({ kind: 'item', key: 'g' + x.id, course: c.id, code: CODE[c.id], title: x.itemname || '–', who: x.itemmodule || 'manual', time: x.gradedategraded ? x.gradedategraded * 1000 : '', due: inf.due, grade: raw, max, pct: isNaN(pct) || raw == null ? null : pct,
-        url: x.cmid ? MD_SITE + '/mod/' + x.itemmodule + '/view.php?id=' + x.cmid : MD_SITE + '/grade/report/user/index.php?id=' + c.id, data: { fb: strip(x.feedback).slice(0, 2000) } }); }); }, 3);
+  const rows = await moodleFetch(MD_SITE, key, courseList().map(c => c.code), say);
   say('saving');
   const r = await post({ action: 'moodle_save', rows, pulled: Date.now() }); if (r && r.ok === false) throw new Error(r.error || 'couldn’t save');
   await post({ action: 'moodle_key', key, site: MD_SITE }).catch(() => {});
@@ -1808,7 +1781,7 @@ function gTileBody() {
     `<div class="row grm">${t.ws.length > 1 ? `<button class="btn sm danger" data-act="grm" data-all="0">remove ${esc(wName(w))}</button><button class="btn sm danger" data-act="grm" data-all="1">remove stack</button>` : `<button class="btn sm danger" data-act="grm" data-all="1">remove</button>`}</div>`;
 }
 const gCan = (k, t) => WDEF[k][1].includes(t.s) && !t.ws.some(z => z.w === 'wheel') && k !== 'wheel' && (k === 'countdown' || !t.ws.some(z => z.w === k));   // can widget k join stack t?
-const wAllowed = k => (k !== 'ann' && k !== 'moodle') || isOwner() || DEMO;   // moodle is Sam's
+const wAllowed = () => true;
 function gPlusBody() {
   const ks = WORDER.filter(k => (k === 'countdown' || !gHas(k)) && wAllowed(k));
   return ks.length ? ks.map(k => `<button class="row prow" data-act="gpick" data-w="${k}"><span>${esc(WDEF[k][0])}</span><span class="muted">${WDEF[k][1].split('').map(s => WSZN[s]).join(', ')}</span></button>`).join('') : '<div class="row"><span class="muted">every widget is out</span></div>';
@@ -2555,7 +2528,7 @@ function setPaneHtml() {
     if (!MD && !MDLOAD && !MDERR) setTimeout(loadMoodle, 0);
     const d = mdData(), byC = {};
     if (d) d.forums.forEach(f => (byC[f.code] = byC[f.code] || []).push(f));
-    const conn = grp('connection', `<div class="row"><span>last pulled</span><span class="muted">${MD && MD.pulled ? dayLabel(D0(MD.pulled)) + ' ' + fmtT(MD.pulled) : MDERR ? esc(MDERR) : '–'}</span></div><div class="row"><span>checks</span><span class="muted">${MD && MD.err ? 'last check failed: ' + esc(MD.err) : 'every hour, 6am to midnight'}</span></div>` +
+    const conn = grp('connection', `<div class="row"><span>last pulled</span><span class="muted">${MD && MD.pulled ? dayLabel(D0(MD.pulled)) + ' ' + fmtT(MD.pulled) : MDERR ? esc(MDERR) : '–'}</span></div><div class="row"><span>checks</span><span class="muted">${MD && MD.err ? 'last check failed: ' + esc(MD.err) : (CLOUD() ? 'whenever the app is open' : 'every hour, 6am to midnight')}</span></div>` +
       (MDPULL ? `<div class="row"><span>pulling</span><span class="muted">${esc(MDPULL)}</span></div>` : `<div class="row"><span>moodle address</span><span class="mdkey"><input class="txt" type="url" id="md-site" data-k="md-site" value="${esc(MD_SITE)}" placeholder="https://moodle.yourschool.edu" autocomplete="off" spellcheck="false" aria-label="moodle address"></span></div><div class="row"><span>moodle key</span><span class="mdkey"><input class="txt" type="password" id="md-key" data-k="md-key" autocomplete="off" spellcheck="false" aria-label="moodle key"><button class="btn sm tint" data-act="md-pull">pull</button></span></div><div class="row mdhelp"><span class="muted">the key is in moodle under your profile › preferences › security keys (the “moodle mobile web service” one). moodle stays read-only: nothing here ever changes it.</span></div>`));
     const counts = {}; if (d) d.posts.forEach(p => counts[p.forum] = (counts[p.forum] || 0) + 1);
     const forums = !d ? '<div class="row"><span class="muted">–</span></div>' : Object.keys(byC).sort((a, b) => (mdCourseOk(b) - mdCourseOk(a)) || a.localeCompare(b)).map(code => byC[code].map(f =>
@@ -2603,7 +2576,7 @@ function setSideHtml() {
   const cur = k => !SQ.trim() && (inCourse ? k === 'courses' && false : SSEC === k);
   const P = data && data.profile, full = String((P && P.name) || nm).toLowerCase();
   return `<div class="card sxme"><span class="av">${P && P.photo ? `<img src="${esc(P.photo)}" alt="" referrerpolicy="no-referrer">` : full ? esc(full[0]) : sicon('about', 20)}</span><span class="who"><b>${esc(full || '–')}</b><span>${gapj(esc(semLabel()), cr ? cr + ' hours' : '')}</span></span></div>
-      <div class="card sxnav">${SECS.filter(x => x[0] !== 'moodle' || isOwner() || DEMO).map(([k, l]) => `<button class="${cur(k) ? 'on' : ''}" data-act="setsec" data-s="${k}">${stile(k)}<span>${l}</span>${k === 'feedback' && notesList().length ? `<span class="badge">${notesList().length}</span>` : ''}</button>` +
+      <div class="card sxnav">${SECS.map(([k, l]) => `<button class="${cur(k) ? 'on' : ''}" data-act="setsec" data-s="${k}">${stile(k)}<span>${l}</span>${k === 'feedback' && notesList().length ? `<span class="badge">${notesList().length}</span>` : ''}</button>` +
         (k === 'courses' ? cs.map(x => `<button class="sxsub${inCourse && COURSE === x.code ? ' on' : ''}" data-act="rules" data-code="${esc(x.code)}"><i class="sxdot" style="background:${colorFor(x.code)}"></i><span>${esc(spaceCode(x.code))}</span></button>`).join('') : '')).join('')}</div>`;
 }
 // ---------- looking back ----------
@@ -3013,17 +2986,15 @@ document.addEventListener('click', e => {
     case 'fin-open': finOpen(); renderAll(); $('main').scrollTop = 0; return;
     case 'fin-x': FIN = null; return renderAll();
     case 'fin-go': return finGo();
-    case 'signin': return signIn();
+    case 'gsignin': return Cloud.connect(false);
     case 'su-go': return setupGo();
     case 'export': return exportAll();
-    case 'acct-device': post({ action: 'device_code' }).then(j => { ACCT.device = j; renderAll(); setTimeout(() => { ACCT.device = null; if (SSEC === 'account') renderAll(); }, 15 * 6e4); }).catch(e => toast('couldn’t make a code: ' + (e.message || e))); return;
-    case 'acct-signout': { const s = SESSION; post({ action: 'signout' }).catch(() => {}).finally(() => { if (SESSION === s) { SESSION = ''; store.set('wheel-session', ''); store.set('desk-cache', null); data = null; SIGNERR = ''; renderAll(); } }); return; }
+    case 'acct-signout': Cloud.signOut(); INVITED = false; store.set('desk-cache', null); data = null; LIVE = null; SIGNERR = ''; renderAll(); return;
     case 'invite': { const i = $('inv-email'), e = i && i.value.trim().toLowerCase(); if (!e) return; ACCT.busy = true; ACCT.err = ''; renderAll();
       post({ action: 'invite', email: e }).then(j => { ACCT.invite = j; ACCT.users = null; }).catch(x => { ACCT.err = String(x.message || x); }).finally(() => { ACCT.busy = false; renderAll(); }); return; }
     case 'inv-copy': { try { navigator.clipboard.writeText(inviteMsg(ACCT.invite)); } catch (x) {} t.textContent = 'copied'; setTimeout(() => { if (t.isConnected) t.textContent = 'copy'; }, 1400); return; }
     case 'acct-del': { const e = t.dataset.e; if (ACCT.del !== e) { ACCT.del = e; renderAll(); setTimeout(() => { if (ACCT.del === e) { ACCT.del = null; renderAll(); } }, 5000); return; }
-      ACCT.del = null; post({ action: 'user_delete', email: e }).then(() => { toast('deleted ' + e); ACCT.users = null; renderAll(); }).catch(x => toast('couldn’t: ' + (x.message || x))); return; }
-    case 'acct-kick': { const e = t.dataset.e; post({ action: 'user_signout', email: e }).then(() => { toast('signed ' + e + ' out everywhere'); ACCT.users = null; renderAll(); }).catch(x => toast('couldn’t: ' + (x.message || x))); return; }
+      ACCT.del = null; post({ action: 'user_remove', email: e }).then(() => { toast('removed ' + e); ACCT.users = null; renderAll(); }).catch(x => toast('couldn’t: ' + (x.message || x))); return; }
     case 'add-course': SSEC = 'courses'; store.set('desk-setsec', SSEC); SQ = ''; REPORT = null; NEWT = null; FIN = null;
       NEWC = { step: 1, code: '', name: '', full: '', credits: '3', color: nextColor(), tpl: '', head: {}, cats: [] }; if (VIEW !== 'settings') go('settings', false); else renderAll();
       setTimeout(() => { const i = document.querySelector('[data-nc=code]'); if (i) i.focus(); }, 60); return;
@@ -3400,7 +3371,7 @@ document.addEventListener('mouseover', e => {
   if (!g) { sv.classList.remove('rf'); return; }
   sv.querySelectorAll(`[data-ri="${g.dataset.ri}"]`).forEach(x => x.classList.add('hot')); sv.classList.add('rf');
 });
-document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target || !e.target.id) return; if (/^si-/.test(e.target.id)) { e.preventDefault(); signIn(); } else if (e.target.dataset && e.target.dataset.su) { e.preventDefault(); setupGo(); } else if (e.target.id === 'inv-email') { e.preventDefault(); const b = document.querySelector('[data-act=invite]'); if (b) b.click(); } });
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target || !e.target.id) return; if (e.target.dataset && e.target.dataset.su) { e.preventDefault(); setupGo(); } else if (e.target.id === 'inv-email') { e.preventDefault(); const b = document.querySelector('[data-act=invite]'); if (b) b.click(); } });
 load();
 setTimeout(() => { if (!DEMO && KEY) gsHost(); }, 2000);   // warm up the google sheet so the toggle is instant
 </script>

@@ -93,3 +93,40 @@ function mdQueue() {
   fresh.sort((x, y) => (y.it.gtime || y.it.due || 0) - (x.it.gtime || x.it.due || 0));
   return grades.concat(fresh);
 }
+
+// ---------- moodle, read from the browser with someone's own key (read-only web service calls) ----------
+// → rows for the Moodle tab: [kind, key, course, code, parent, title, who, time, due, grade, max, pct, url, data]
+async function moodleFetch(site, key, codes, say) {
+  site = String(site || '').replace(/\/+$/, ''); say = say || (() => {});
+  const W = (fn, p) => fetch(site + '/webservice/rest/server.php', { method: 'POST', body: new URLSearchParams(Object.assign({ moodlewsrestformat: 'json', wsfunction: fn, wstoken: key }, p || {})) })
+    .then(r => r.json()).then(j => { if (j && j.exception) throw new Error(j.message || j.errorcode); return j; });
+  const pool = async (list, fn, n) => { const out = new Array(list.length); let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < list.length) { const k = i++; out[k] = await fn(list[k], k); } })); return out; };
+  say('signing in');
+  const me = await W('core_webservice_get_site_info'), uid = me.userid;
+  const cs = (await W('core_enrol_get_users_courses', { userid: uid })).filter(c => c.visible !== 0);
+  const cid = {}; codes = codes || []; cs.forEach((c, i) => cid['courseids[' + i + ']'] = c.id);
+  const codeOf = c => { const m = String(c.shortname || c.fullname).match(/^([A-Za-z]{1,4})\s*(\d{3}(?:\s*[_\/]\s*\d{3})*)/); if (!m) return { code: String(c.shortname).toLowerCase().replace(/\s+/g, ''), mapped: false };
+    const cand = m[2].split(/[_\/]/).map(n => m[1].toLowerCase() + n.trim()), hit = cand.find(x => codes.includes(x)); return { code: hit || cand[0], mapped: !!hit }; };
+  const rows = [], R = o => rows.push(['kind', 'key', 'course', 'code', 'parent', 'title', 'who', 'time', 'due', 'grade', 'max', 'pct', 'url', 'data'].map(k => o[k] == null ? '' : o[k]));
+  const CODE = {}; cs.forEach(c => { const m = codeOf(c); CODE[c.id] = m.code; R({ kind: 'course', key: c.id, course: c.id, code: m.code, title: c.fullname, url: site + '/course/view.php?id=' + c.id, data: { mapped: m.mapped, short: c.shortname } }); });
+  say('reading forums');
+  const forums = await W('mod_forum_get_forums_by_courses', cid);
+  forums.forEach(f => R({ kind: 'forum', key: f.id, course: f.course, code: CODE[f.course], title: f.name, who: f.type, url: site + '/mod/forum/view.php?f=' + f.id }));
+  const strip = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  await pool(forums, async (f, k) => { say('reading forums ' + (k + 1) + ' of ' + forums.length);
+    const ds = (await W('mod_forum_get_forum_discussions', { forumid: f.id, page: 0, perpage: 100 })).discussions || [];
+    await pool(ds, async ds1 => { let reps = [];
+      if (ds1.numreplies > 0) { try { const ps = (await W('mod_forum_get_discussion_posts', { discussionid: ds1.discussion })).posts || []; reps = ps.filter(p => p.hasparent).sort((a, b) => a.timecreated - b.timecreated).map(p => ({ who: p.author && p.author.fullname, time: p.timecreated * 1000, msg: p.message })); } catch (e) {} }
+      R({ kind: 'post', key: ds1.discussion, course: f.course, code: CODE[f.course], parent: f.id, title: ds1.subject || ds1.name, who: ds1.userfullname, time: ds1.created * 1000, url: site + '/mod/forum/discuss.php?d=' + ds1.discussion, data: { msg: ds1.message, replies: reps, n: ds1.numreplies } }); }, 4); }, 3);
+  say('reading assignments');
+  const asg = await W('mod_assign_get_assignments', cid), qz = await W('mod_quiz_get_quizzes_by_courses', cid), INFO = {};
+  (asg.courses || []).forEach(c => (c.assignments || []).forEach(a => INFO['assign' + a.id] = { due: a.duedate ? a.duedate * 1000 : null, max: a.grade > 0 ? a.grade : null }));
+  (qz.quizzes || []).forEach(q => INFO['quiz' + q.id] = { due: q.timeclose ? q.timeclose * 1000 : null, max: q.grade > 0 ? q.grade : null });
+  await pool(cs, async (c, k) => { say('reading gradebooks ' + (k + 1) + ' of ' + cs.length);
+    const g = await W('gradereport_user_get_grade_items', { courseid: c.id, userid: uid }), items = ((g.usergrades || [])[0] || {}).gradeitems || [];
+    items.filter(x => x.itemtype !== 'course' && x.itemtype !== 'category').forEach(x => { const inf = INFO[(x.itemmodule || '') + x.iteminstance] || {}, pct = parseFloat(String(x.percentageformatted || '').replace(/[^\d.\-]/g, ''));
+      const raw = x.graderaw == null ? null : Number(x.graderaw), max = inf.max || (raw != null && pct > 0 ? Math.round(raw / pct * 10000) / 100 : null);
+      R({ kind: 'item', key: 'g' + x.id, course: c.id, code: CODE[c.id], title: x.itemname || '–', who: x.itemmodule || 'manual', time: x.gradedategraded ? x.gradedategraded * 1000 : '', due: inf.due, grade: raw, max, pct: isNaN(pct) || raw == null ? null : pct,
+        url: x.cmid ? site + '/mod/' + x.itemmodule + '/view.php?id=' + x.cmid : site + '/grade/report/user/index.php?id=' + c.id, data: { fb: strip(x.feedback).slice(0, 2000) } }); }); }, 3);
+  return rows;
+}

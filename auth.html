@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>signing in…</title>
+<style>html, body { margin: 0; height: 100%; display: grid; place-items: center; background: #E5E3DF; color: #4F5F55; font: 16px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }</style>
+</head>
+<body>
+<p id="msg">signing in…</p>
+<script>
+// Google sends people back here after "sign in with google" (cloud.js). The access token arrives in the address
+// fragment; it's kept in this browser only, and the page goes straight back to where the person started.
+(function () {
+  var q = {}; location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var p = kv.split('='); if (p[0]) q[decodeURIComponent(p[0])] = decodeURIComponent((p[1] || '').replace(/\+/g, ' ')); });
+  var st = {}; try { st = JSON.parse(q.state || '{}'); } catch (e) {}
+  var back = /^(desktop|app|index)\.html/.test(st.to || '') ? st.to : 'desktop.html', go = function () { location.replace(back); };
+  var want = ''; try { want = sessionStorage.getItem('wheel-gstate') || ''; } catch (e) {}
+  if (!st.n || st.n !== want) { try { localStorage.setItem('wheel-gerr', JSON.stringify({ e: 'that sign-in didn’t come from this app; try again', t: Date.now() })); } catch (e) {} return go(); }
+  if (q.error || !q.access_token) { try { localStorage.setItem('wheel-gerr', JSON.stringify({ e: q.error || 'no_token', t: Date.now(), silent: !!st.silent })); } catch (e) {} return go(); }
+  var tok = { token: q.access_token, exp: Date.now() + (Number(q.expires_in) || 3600) * 1000 };
+  try { localStorage.setItem('wheel-gtoken', JSON.stringify(tok)); localStorage.removeItem('wheel-gerr'); } catch (e) {}
+  fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + tok.token } }).then(function (r) { return r.json(); }).then(function (u) {
+    if (u && u.email) { var prev = null; try { prev = JSON.parse(localStorage.getItem('wheel-guser') || 'null'); } catch (e) {}
+      if (prev && prev.email !== u.email) ['wheel-local-doc', 'wheel-local-ops', 'wheel-local-meta', 'wheel-ginv', 'desk-cache', 'wheel-cache'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });   // another person on this browser: start clean
+      localStorage.setItem('wheel-guser', JSON.stringify({ email: String(u.email).toLowerCase(), name: u.name || '', given: u.given_name || '' })); }
+  }).catch(function () {}).then(go);
+})();
+</script>
+</body>
+</html>
