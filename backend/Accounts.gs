@@ -55,12 +55,14 @@ function invited_(b) {
   if (u) { try { if (!(u.seen instanceof Date) || Date.now() - u.seen.getTime() > 15 * 6e4) invitedSheet_().getRange(u.row, 3).setValue(new Date()); } catch (e) {} }
   return { ok: true, invited: !!u };
 }
-// an invited person's feedback → the "Friend feedback" tab of Sam's home sheet (when · from · note · device · summarized).
+// an invited person's feedback → the "Friend feedback" tab of Sam's home sheet
+// (when · from · note · device · summarized · status · fixed in). status: new → planned → fixed (or "won't fix"); fixed in: the build, like d7.9.
 // It never goes to Notes: that tab is Sam's own list, which the daily "assignments feedback" task acts on by itself.
 // The daily task summarizes new friend feedback for Sam instead (and fills column E); settings › feedback lists it too.
 function friendFeedbackSheet_() {
   var ss = homeSS_(), sh = ss.getSheetByName('Friend feedback');
   if (!sh) { sh = ss.insertSheet('Friend feedback'); sh.getRange(1, 1, 1, 5).setValues([['when', 'from', 'note', 'device', 'summarized']]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  if (str_(sh.getRange(1, 6).getValue()) !== 'status') sh.getRange(1, 6, 1, 2).setValues([['status', 'fixed in']]).setFontWeight('bold');   // issue tracking, added 12/13
   return sh;
 }
 function feedback_(b) {
@@ -68,14 +70,14 @@ function feedback_(b) {
   if (!text || !findInvite_(email)) return { ok: false, error: 'not invited' };
   var cache = CacheService.getScriptCache(), k = 'fb_' + email, n = Number(cache.get(k) || 0); if (n >= 30) return { ok: false, error: 'that’s a lot of feedback for one day' };
   cache.put(k, String(n + 1), 21600);
-  friendFeedbackSheet_().appendRow([new Date(), email, text, String(b.device || ''), '']);
+  friendFeedbackSheet_().appendRow([new Date(), email, text, String(b.device || ''), '', 'new', '']);
   return { ok: true };
 }
 // Sam: friends' feedback, newest first
 function friendFeedback_() {
   var sh = friendFeedbackSheet_(), last = sh.getLastRow(); if (last < 2) return { ok: true, items: [] };
-  return { ok: true, items: sh.getRange(2, 1, last - 1, 5).getValues().filter(function (r) { return str_(r[2]); }).map(function (r) {
-    return { t: r[0] instanceof Date ? r[0].getTime() : 0, from: str_(r[1]), x: str_(r[2]), device: str_(r[3]), summarized: !!r[4] }; }).reverse() };
+  return { ok: true, items: sh.getRange(2, 1, last - 1, 7).getValues().filter(function (r) { return str_(r[2]); }).map(function (r) {
+    return { t: r[0] instanceof Date ? r[0].getTime() : 0, from: str_(r[1]), x: str_(r[2]), device: str_(r[3]), summarized: !!r[4], status: str_(r[5]) || 'new', fixed: str_(r[6]) }; }).reverse() };
 }
 
 // Sam: his profile (Profile tab, row 2: name · photo), e.g. his google photo from the app's "sign in with google"

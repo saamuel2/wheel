@@ -1,22 +1,35 @@
 // what's new: newest first, one short line each (shown in settings on the phone and desktop)
 window.CHANGES = [
-  ['12/13', ['settings › moodle walks you through getting your key: one button opens moodle, then paste the link it gives you', 'settings › feedback says what it’s for: anything about the app'
+  // from 12/13 each line says who it's for and where it came from:
+  //   for: 'all' (everyone sees it) or 'sam' (only sam sees it)    from: 'sam' (sam asked), 'friends' (friends' feedback) or 'audit'
+  // plain-string lines (older) count as { for: 'sam', from: 'sam' }: friends weren't using the app yet.
+  ['12/13', [
+    { t: 'what’s new shows friends only what changed for them; you see everything, tagged with who it’s for and where it came from', for: 'sam', from: 'sam' },
+    { t: 'friends’ feedback has a status (new, planned, fixed) and the build it was fixed in', for: 'sam', from: 'sam' },
+    { t: 'settings › moodle walks you through getting your key: one button opens moodle, then paste the link it gives you', for: 'all', from: 'sam' },
+    { t: 'settings › feedback says what it’s for: anything about the app', for: 'all', from: 'sam' },
+    { t: 'friends’ “seen” shows the time too, and stays current', for: 'sam', from: 'sam' },
+    { t: 'adding a course: the steps read 1, 2, 3; a missing code says so; course codes like “PHI 325-001” or “phi/rel 325” work', for: 'all', from: 'sam' },
+    { t: 'chatgpt opens with the instructions typed in; gemini’s button copies them for you to paste', for: 'all', from: 'sam' },
+    { t: 'from a syllabus: assignments without a date land on the last day of the semester, attendance links to the attendance tab, and each course gets its official name plus a short nickname', for: 'all', from: 'sam' },
+    { t: 'date fields show “sun 12/20” and open the calendar; no more mm/dd/yyyy', for: 'all', from: 'audit' },
+    { t: 'computer: + and arrange buttons on the dashboard (or press e), sheet extras under •••, grades page with both gpas on top', for: 'all', from: 'audit' },
+    { t: 'computer: under 1200 wide the sidebar folds to icons', for: 'all', from: 'audit' },
+    { t: 'phone: accent colour and an animations switch in appearance; pinch to zoom works', for: 'all', from: 'audit' },
+    { t: 'the countdown rolls on after classes end: exams, then next semester', for: 'all', from: 'audit' },
+    { t: 'easier to read: darker greys, clearer reds, labels for screen readers', for: 'all', from: 'audit' },
+    { t: 'a check runs on every release and stops one that breaks a page', for: 'sam', from: 'audit' },
+    { t: 'the invite email is your own wording, and “copy the email” keeps the link clickable when pasted', for: 'sam', from: 'sam' },
+    { t: 'duplicates are caught: the same assignment or course can’t be added twice', for: 'all', from: 'sam' },
+    { t: 'settings › account › start over, and an “exit demo” button in the demo', for: 'all', from: 'sam' },
+    { t: 'phone: overdue assignments show first; moodle and announcements match the computer', for: 'all', from: 'audit' },
+    { t: 'add a course from its syllabus, on the computer or the phone', for: 'all', from: 'audit' },
+    { t: 'a step-by-step welcome for new accounts: semester dates, then each course straight from its syllabus with an ai', for: 'all', from: 'sam' },
+    { t: 'elegant is the default theme; your google photo is your profile picture', for: 'all', from: 'sam' },
+    { t: 'friends’ feedback goes to its own tab and the morning digest, never into your notes', for: 'sam', from: 'sam' },
+    { t: 'friends sign in with google; everything they keep lives in their own google drive', for: 'sam', from: 'sam' },
+    { t: 'your connection key no longer appears in web addresses; a front page, a privacy page and link previews', for: 'sam', from: 'audit' }
   ]],
-  ['12/13', ['adding a course: the steps read 1, 2, 3; a missing code says so; course codes like “PHI 325-001” or “phi/rel 325” work', 'chatgpt opens with the instructions typed in; gemini’s button copies them for you to paste', 'from a syllabus: assignments without a date land on the last day of the semester, attendance links to the attendance tab, and each course gets its official name plus a short nickname'
-  ]],
-  ['12/13', ['date fields show “sun 12/20” and open the calendar; no more mm/dd/yyyy', 'computer: + and arrange buttons on the dashboard (or press e), sheet extras under •••, grades page with both gpas on top', 'computer: under 1200 wide the sidebar folds to icons', 'phone: accent colour and an animations switch in appearance; pinch to zoom works', 'the countdown rolls on after classes end: exams, then next semester', 'easier to read: darker greys, clearer reds, labels for screen readers'
-  ]],
-  ['12/13', ['the invite email is your own wording, and “copy the email” keeps the link clickable when pasted'
-  ]],
-  ['12/13', ['“open gemini” and “open chatgpt” start with the syllabus prompt already filled in', 'duplicates are caught: the same assignment or course can’t be added twice', 'settings › account › start over, and an “exit demo” button in the demo'
-  ]],
-  ['12/13', ['phone: overdue assignments show first; moodle and announcements match the computer (class colours, ✓ and ✎)', 'add a course from its syllabus any time, in settings › courses', 'grades read number first, then letter, everywhere'
-  ]],
-  ['12/13', ['a step-by-step welcome for new accounts: semester dates, then each course straight from its syllabus with an ai', 'elegant is the default theme; your photo comes from your google account', 'friends’ feedback goes to sam’s list, not into the app automatically'
-  ]],
-  ['12/13', ['friends sign in with google; everything they keep lives in their own google drive, and their moodle works too', 'settings › account: invite a friend by their google email; export everything as a spreadsheet', 'import a whole semester: paste a list, or copy the prompt into gemini or chatgpt with a syllabus and paste its answer', 'a new account starts with a short setup: semester dates, then courses, then assignments'
-  ]],
-  ['12/13', ['your connection key no longer appears in web addresses: every request carries it privately', 'a front page, a privacy page, and link previews when you share the app', 'empty pages explain themselves and offer the next step (add an assignment, add a course)', 'moodle works with any school: add your moodle address next to the key', 'the countdown uses your semester’s own last day of classes; your greeting uses your google first name', 'demo: desktop and phone show exactly the same made-up semester']],
   ['12/11', ['gpa math shows grade points to three places, so an a+ for 3 credits is 12.999']],
   ['12/9', ['moodle widget: one line per item, pencil and check on the right; right-click or ctrl+click opens it in moodle', 'phone: two-line announcements, moodle grades on the right, count badges over the corner', 'hold a widget to arrange; right-click a day to add an assignment; red badge counts what’s waiting; full marks only on ungraded rows', 'phone: 5 announcements, tap one to read it; course codes on the completion bars when they fit', 'moodle and announcements show when they last synced; the clock checks moodle right now; opening the app checks if it’s been a while', 'phone: widgets without titles, Ⓜ on linked assignments, spaces back between times and calendars']],
   ['12/7', ['countdown shows the days as dots; food budget: a pile of coins (medium) or a water line (small); completion numbers run up the bars', 'weather: a soft scene of the sky fades in on the right, bigger temperature', 'weather icon fills the right side of the widget; phone: announcements show 6 with class colors, settings laid out like ios with a semesters page and gpa graph', 'phone: widget grid (hold to arrange, swipe stacks, tap to open), announcements and moodle on the phone, moodle link in the assignment popup, matching grades and exam rows', 'sheet: Ⓜ marks rows linked to moodle; ctrl+click or right-click › open link opens them', 'weather moves and matches your theme; moodle checks itself hourly; stacks flip to new moodle stuff; dot on stacks with unread', 'next up big lists day by day; widget titles all match; a widget can’t resize its neighbours', 'widget grid: pencil to arrange, drag to move, corners to resize, drop on another to stack, + to add; moodle links editable in settings', 'announcements open big on tap; no scrollbars in the moodle widgets; better moodle matching for numbered sections', 'announcements: tap a card to read it in place; envelope marks read or unread; unread on top', 'desktop: announcements and moodle widgets, chosen with the pencil on next up', 'settings → moodle: pull, forums to show, archived items']],
@@ -32,3 +45,13 @@ window.CHANGES = [
   ['11/18', ['grades take formulas', 'editing a grade shows every decimal']],
   ['11/16', ['desktop sheet moves like google sheets', 'undo, redo, copy and paste on the sheet', 'grade right from the check-off popup', 'connection key lives in settings']]
 ];
+
+// what's new for one viewer: friends see only lines meant for everyone; sam sees everything, tagged
+window.newsFor = function (owner) {
+  return (window.CHANGES || []).map(([d, xs]) => [d, xs.map(x => typeof x === 'string' ? { t: x, for: 'sam', from: 'sam' } : Object.assign({ for: 'all', from: 'sam' }, x)).filter(x => owner || x.for === 'all')]).filter(([, xs]) => xs.length);
+};
+window.newsTag = function (x, owner) {
+  if (owner) return [x.for === 'sam' ? 'just you' : 'everyone', x.from === 'friends' ? 'from friends' : x.from === 'audit' ? 'from the audit' : 'you asked'];
+  return x.from === 'friends' ? ['from feedback'] : [];
+};
+

@@ -94,6 +94,7 @@
   .head .iconbtn.dh { width: 32px; height: 32px; color: var(--sub); } .head .iconbtn.dh:hover { color: var(--text); } .head .tools .iconbtn.dh + .iconbtn.dh { margin-left: 2px; }
   #pop.smore { width: 300px; max-width: calc(100vw - 32px); } #pop.smore .popset { padding: 4px 8px 8px; }
   .mdsteps { font-size: var(--fs-sub); line-height: 1.5; } .mdsteps ol { margin: 6px 0 8px; padding-left: 20px; } .mdsteps li { margin: 3px 0; } .mdsteps .link { font: inherit; padding: 0; }
+  .ntag { display: inline-block; font-size: 11px; font-weight: 600; color: var(--sub); background: var(--fill); border-radius: 6px; padding: 0 6px; margin-left: 4px; white-space: nowrap; }
   .smrow { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; text-decoration: none; padding: 10px 4px; border-radius: 8px; } .smrow:hover { background: var(--fill); } .smrow .grow { display: flex; flex-direction: column; gap: 1px; } .smrow .muted { font-size: var(--fs-sub); } .smrow .sw { pointer-events: none; }
   .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* A5: read aloud, not shown */
   .iconbtn { border: 0; background: var(--fill); width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-headline); line-height: 1; padding: 0 0 2px; }
@@ -743,7 +744,7 @@
 <script>
 'use strict';
 const IC = { more: '<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>', plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd7.8 (12/13 1:10pm)';
+const BUILD = 'd7.9 (12/13 1:30pm)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -1289,10 +1290,11 @@ if (window.Cloud) { Cloud.on((k, x) => { if (k === 'status') cloudStatus(x); if 
 const setupOpts = () => ({ phone: false, post, data: () => data, user: () => (window.Cloud && Cloud.user()) || {}, reload: () => { LIVE = null; return load(true); }, onDone: () => { VIEW = 'dash'; renderAll(); } });
 // settings › feedback, for Sam: what friends have sent (the daily "assignments feedback" task also summarizes it)
 let FFB = { items: null, loading: false };
+const fbStatus = f => f.status === 'fixed' ? ' · fixed' + (f.fixed ? ' in ' + f.fixed : '') : f.status && f.status !== 'new' ? ' · ' + f.status : f.summarized ? '' : ' · new';   // issue tracking: new → planned → fixed (in a build) / won't fix
 function friendFbHtml(grp) {
   if (!FFB.items && !FFB.loading) { FFB.loading = true; post({ action: 'friend_feedback' }).then(j => { FFB.items = j.items || []; }).catch(() => { FFB.items = []; }).finally(() => { FFB.loading = false; if (VIEW === 'settings' && SSEC === 'feedback') renderAll(); }); }
   const it = FFB.items || [];
-  return grp('from friends', FFB.loading && !FFB.items ? '<div class="row"><span class="muted">–</span></div>' : it.length ? it.map(f => `<div class="row ffb"><span class="grow"><span class="ntx">${esc(f.x)}</span><span class="muted"> · ${esc(f.from.split('@')[0])} · ${esc(f.device || '')} · ${f.t ? esc(dayLabel(D0(f.t))) : ''}${f.summarized ? '' : ' · new'}</span></span></div>`).join('') : '<div class="row"><span class="muted">nothing from friends yet. the daily feedback task sums up anything new.</span></div>');
+  return grp('from friends', FFB.loading && !FFB.items ? '<div class="row"><span class="muted">–</span></div>' : it.length ? it.map(f => `<div class="row ffb"><span class="grow"><span class="ntx">${esc(f.x)}</span><span class="muted"> · ${esc(f.from.split('@')[0])} · ${esc(f.device || '')} · ${f.t ? esc(dayLabel(D0(f.t))) : ''}${esc(fbStatus(f))}</span></span></div>`).join('') : '<div class="row"><span class="muted">nothing from friends yet. the daily feedback task sums up anything new.</span></div>');
 }
 // settings › account: who you are, other devices, friends (for Sam), and exporting everything
 let ACCT = { users: null, loading: false, invite: null, device: null, busy: false, err: '' };
@@ -2589,7 +2591,7 @@ function setPaneHtml() {
     const ns = notesList();
     h = `<div class="srw fbrow" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="scell">${grp('notes', ns.map(n => `<div class="row"><span class="ntx">${esc(n.x)}</span><button class="btn sm" data-act="note-rm" data-k="${esc(noteKey(n))}">remove</button></div>`).join('') +
         `<div class="row nnew"><input class="grow txt" id="note-in" data-k="note-in" maxlength="300" autocomplete="off" aria-label="new note"><button class="btn tint" data-act="note-add">add</button>${ns.length ? '<button class="btn" data-act="note-copy">copy list</button>' : ''}</div>`)}</div>` +
-      ((window.CHANGES || []).length ? `<div class="scell scroll">${grp('what’s new', `<div class="news">${newsHtml()}</div>`)}</div>` : '') + '</div>';
+      (window.newsFor && window.newsFor(isOwner()).length ? `<div class="scell scroll">${grp('what’s new', `<div class="news">${newsHtml()}</div>`)}</div>` : '') + '</div>';
     if (CLOUD()) h = `<p class="muted fbnote">feedback about the app goes here: anything confusing, broken or missing, or an idea. (for notes about your classes, add a to-do or an assignment instead.)</p>` + h;
     if (isOwner() && !DEMO) h += friendFbHtml(grp);
   } else if (SSEC === 'account') {
@@ -2931,7 +2933,7 @@ function pasteAdd() {
   post({ action: 'add_many', rows }).then(() => { local(); PASTE = null; closePop(); toast('added ' + rows.length); changed(); setTimeout(() => load(true), 1500); })
     .catch(e => { if (PASTE) PASTE.busy = false; renderPop(); toast('couldn’t add: ' + (e.message || e)); });
 }
-function newsHtml() { return (window.CHANGES || []).map(([d, xs]) => `<div class="nwd">${esc(d)}</div>` + xs.map(x => `<div class="row nwx"><span>${esc(x)}</span></div>`).join('')).join(''); }
+function newsHtml() { const own = isOwner(); return window.newsFor(own).map(([d, xs]) => `<div class="nwd">${esc(d)}</div>` + xs.map(x => `<div class="row nwx"><span>${esc(x.t)}${window.newsTag(x, own).map(g => ` <span class="ntag">${esc(g)}</span>`).join('')}</span></div>`).join('')).join('') || '<div class="row"><span class="muted">nothing yet</span></div>'; }
 // assignment editor (dashboard): every field saves as you change it, same as the sheet
 let AEA = null;
 function asgCur() { const A = (data && data.assignments) || []; if (AEA && A.includes(AEA)) return AEA; const x = AEA && A.find(y => y.r === AEA.r); if (x) AEA = x; return x || null; }
