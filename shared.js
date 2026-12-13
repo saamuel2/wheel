@@ -135,7 +135,7 @@ async function moodleFetch(site, key, codes, say) {
 function demoBar(phone) {
   if (document.getElementById('demobar')) return;
   const a = document.createElement('a'); a.id = 'demobar'; a.href = /github\.io$/.test(location.hostname) ? './' : 'index.html';
-  a.innerHTML = '<span>demo · made-up classes</span><b>exit</b>'; a.setAttribute('aria-label', 'exit the demo');
+  a.innerHTML = '<span>demo · made-up classes</span><b>exit</b>'; a.title = 'leave the demo';
   a.style.cssText = 'position:fixed;z-index:1400;display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:20px;background:var(--text);color:var(--bg);font:600 13px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.18);' +
     (phone ? 'left:0;right:0;top:0;border-radius:0;justify-content:center;padding:calc(env(safe-area-inset-top) + 5px) 14px 6px;font-size:12.5px;white-space:nowrap;' : 'bottom:18px;left:20px;');
   a.firstChild.style.cssText = 'font-weight:500;opacity:.75'; const nv = document.createElement('nav'); nv.setAttribute('aria-label', 'demo'); nv.appendChild(a); document.body.appendChild(nv); document.body.classList.add('demo-on');
