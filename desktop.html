@@ -278,7 +278,7 @@
   .cbars .cbt i b { writing-mode: vertical-rl; transform: rotate(180deg); left: 50%; right: auto; translate: -50% 0; top: 5px; bottom: auto; color: var(--cd); text-shadow: none; font-size: var(--fs-caption); letter-spacing: .02em; margin: 0; }
   .cbars .cbt i b.out { top: auto; bottom: 100%; margin-bottom: 4px; color: color-mix(in srgb, var(--cd) 55%, var(--text)); }   /* one style for every bar: the bar's own colour, deep */
   .bgc { position: relative; } .bgc > :not(svg) { position: relative; z-index: 1; }
-  .cdm { display: flex; flex-direction: column; } .cdrow { display: flex; align-items: baseline; gap: 10px; min-width: 0; } .cdrow .cdsub { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .cdm { display: flex; flex-direction: column; } .cdrow { display: flex; align-items: baseline; gap: 4px 10px; min-width: 0; flex-wrap: wrap; } .cdrow .big { white-space: nowrap; } .cdrow .cdsub { min-width: 0; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .cdb { display: flex; flex-direction: column; } .cdb .cdbody { height: auto; flex: none; } .cdb .cdots { margin-top: auto; }
   .mdh { display: flex; align-items: center; gap: 6px; } .mdh > span:first-child { flex: 1; min-width: 0; } .mdt { font-weight: 400; }
   .mdsync { border: 0; background: none; padding: 0; width: 22px; height: 22px; display: grid; place-items: center; color: var(--sub); cursor: pointer; border-radius: 6px; } .mdsync:hover { color: var(--tint); background: color-mix(in srgb, var(--tint) 10%, transparent); }
@@ -586,7 +586,7 @@
   .emptyw { display: grid; place-items: center; min-height: 120px; color: var(--sub); font-size: var(--fs-body); } .card > .emptyw { flex: 1; }
   /* empty states: one short line and the one thing to do next */
   /* sign in and first run */
-  body.signedout .side .nav:not([data-view=dash]) { visibility: hidden; }
+  body.signedout .side { display: none; } body.signedout .app { grid-template-columns: 1fr !important; }   /* signed out: just the sign-in card, no empty sidebar */
   .signin { min-height: 70vh; display: grid; place-items: center; } .signin .card { width: min(440px, 100%); padding: 28px 28px 20px; }
   .fbnote { margin: 0 0 12px; } .ffb .ntx { color: var(--text); }
   .signin .row, .setup .row { display: flex; align-items: center; padding: 6px 0; }
@@ -746,7 +746,7 @@
 <script>
 'use strict';
 const IC = { more: '<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>', plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd8.1 (12/13 4:15pm)';
+const BUILD = 'd8.2 (12/13 5pm)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -1184,7 +1184,7 @@ function saveDraft(id) {
   changed(); toast('added ' + fields.name);
 }
 // ===================== render =====================
-let VIEW = (v => v === 'tasks' || v === 'extra' ? 'dash' : v)(store.get('desk-view', 'dash')), weekOff = 0, showGrades = false, showGpa = false, showGpa2 = false, showRaDone = false;
+let VIEW = (v => v === 'tasks' || v === 'extra' ? 'dash' : v)(store.get('desk-view', 'dash')), weekOff = 0, showGrades = !KEY, showGpa = !KEY, showGpa2 = !KEY, showRaDone = false;
 let SLOT = store.get('desk-slot', 'completion'), slotEdit = false, raAll = false, tdAll = false;
 // an empty state: what this place is for, and the one thing to do next
 const firstHtml = (title, line, act, label, cls) => `<div class="first${cls ? ' ' + cls : ''}"><b>${title}</b><span>${line}</span>${act ? `<button class="btn tint" data-act="${act}">${label}</button>` : ''}</div>`;
@@ -1308,7 +1308,7 @@ function accountHtml(grp, rw) {
       <div class="row"><span>first name</span><input class="txt" data-acct="name" maxlength="40" autocomplete="off" value="${esc((data && data.account && data.account.name) || '')}"></div>
       <div class="row"><span>where it’s kept</span><span class="muted">${Cloud.state() === 'reconnect' ? '<button class="btn sm tint" data-act="gsignin">reconnect google</button>' : 'your google drive' + (Cloud.pending() ? ' · saving' : '')}</span></div>
       <div class="row"><span>this computer</span><button class="btn sm" data-act="acct-signout">sign out</button></div>
-      <div class="row"><span>start over</span><span class="grow muted">erase everything you’ve added and run the welcome again</span><button class="btn sm${A.wipe ? ' danger' : ''}" data-act="acct-wipe">${A.wipe ? 'erase everything?' : 'start over'}</button></div>`);
+      <div class="row"><span class="grow" style="display:flex;flex-direction:column;gap:2px">start over<span class="muted" style="font-size:var(--fs-sub)">erase everything you’ve added and run the welcome again</span></span><button class="btn sm${A.wipe ? ' danger' : ''}" data-act="acct-wipe">${A.wipe ? 'erase everything?' : 'start over'}</button></div>`);
   const ex = grp('your data', `<div class="row"><span class="grow muted">a spreadsheet of your assignments, grades, courses, attendance and gpa history; it opens in google sheets or excel</span><button class="btn sm" data-act="export"${DEMO || !data ? ' disabled' : ''}>export</button></div>`);
   let fr = '';
   if (isOwner()) {
@@ -1706,24 +1706,27 @@ function wheelCard(ctx) {
     <div class="wheel"><svg viewBox="0 0 200 200">${wheelSvg(wk)}</svg><div class="c">${wk.length ? `<div class="wpct${done === wk.length ? ' full' : ''}">${cnt('wk' + weekOff, Math.round(done / wk.length * 100), 0)}%</div><div class="wfrac">${done}/${wk.length}</div>` : '<div class="wpct">–</div>'}</div></div>
     <div class="legend">${wheelCourses(wk).map(c => `<span><b style="background:${colorFor(c)}"></b>${esc(c)}</span>`).join('')}</div></div>`;
 }
-const evWhen = (e, now) => e.a ? 'all day' : e.t <= now ? 'now until ' + fmtT(e.e) : (D0(e.t) === today() ? '' : dayLabel(e.t) + ', ') + fmtT(e.t);
+// next up: calendar events, or (no calendar, as for friends) what's due, so the widget is never empty
+const nextSrc = () => { const evs = data.events ? shownEv() : []; return evs.length ? evs : (data.assignments || []).filter(a => !a.d && a.t >= today()).sort((x, y) => x.t - y.t).slice(0, 12).map(a => ({ n: a.n, t: a.t + 86399e3, e: a.t + 86399e3, col: colorFor(a.c), due: a.c })); };
+const evWhen = (e, now) => e.due ? 'due ' + (D0(e.t) === today() ? 'today' : dayLabel(e.t)) + ' · ' + e.due : e.a ? 'all day' : e.t <= now ? 'now until ' + fmtT(e.e) : (D0(e.t) === today() ? '' : dayLabel(e.t) + ', ') + fmtT(e.t);
 function nextSmallHtml(s) {
-  const ev = data.events, now = Date.now(), up = ev ? shownEv().filter(e => (e.e || e.t) > now && !e.a).slice(0, s === 'S' ? 1 : 2) : [];
+  const ev = true, now = Date.now(), up = nextSrc().filter(e => (e.e || e.t) > now && !e.a).slice(0, s === 'S' ? 1 : 2);
   const dot = e => `<i class="cdot" style="background:${esc(e.col || '#8E8E93')}"></i>`;
-  return `<div class="card up wsm" data-act="upcoming"><div class="ct">next up</div>` + (!ev ? '<div class="muted">–</div>' : !up.length ? '<div class="muted">nothing on the calendar</div>'
+  return `<div class="card up wsm" data-act="upcoming"><div class="ct">next up</div>` + (!ev ? '<div class="muted">–</div>' : !up.length ? '<div class="muted">nothing coming up</div>'
     : up.map(e => `<div class="ev"><div class="n">${dot(e)}${esc(e.n)}</div><div class="w">${evWhen(e, now) || fmtT(e.t)}</div></div>`).join('')) + '</div>';
 }
 function nextDayHtml() {   // big: day by day like the ios calendar widget — today mon 7, tomorrow tue 8, wed 9 …
-  const ev = data.events, now = Date.now(), T = today();
-  if (!ev) return `<div class="card up wday" data-act="upcoming"><div class="ct">next up</div><div class="muted">–</div></div>`;
-  const all = shownEv().filter(e => (e.e || e.t) > now).sort((a, b) => a.t - b.t);
-  const row = e => `<div class="nev" style="--c:${esc(e.col || '#8E8E93')}"><div class="n">${esc(e.n)}</div><div class="w">${e.a ? 'all day' : e.t <= now ? 'now until ' + fmtT(e.e) : fmtT(e.t) + ' – ' + fmtT(e.e)}</div></div>`;
+  const now = Date.now(), T = today(), evs = data.events ? shownEv() : [];
+  // no calendar (friends): next up lists what's due instead, so the widget is never empty
+  const src = evs.length ? evs : (data.assignments || []).filter(a => !a.d && a.t >= T).sort((x, y) => x.t - y.t).slice(0, 12).map(a => ({ n: a.n, t: a.t + 86399e3, e: a.t + 86399e3, col: colorFor(a.c), due: a.c }));
+  const all = src.filter(e => (e.e || e.t) > now).sort((a, b) => a.t - b.t);
+  const row = e => `<div class="nev" style="--c:${esc(e.col || '#8E8E93')}"><div class="n">${esc(e.n)}</div><div class="w">${e.due ? 'due · ' + esc(e.due) : e.a ? 'all day' : e.t <= now ? 'now until ' + fmtT(e.e) : fmtT(e.t) + ' – ' + fmtT(e.e)}</div></div>`;
   const head = d0 => { const d = new Date(d0), lbl = d0 === T ? 'today ' : d0 === T + 864e5 ? 'tomorrow ' : ''; return `<div class="nhd">${lbl ? `<b>${lbl.trim()}</b> ` : ''}<span>${DAYS[d.getDay()]} ${d.getDate()}</span></div>`; };
   let html = '', room = 11, shown = 0;   // a day header takes 1, an event 2
   const todayList = all.filter(e => D0(Math.max(e.t, T)) === T);
   if (todayList.length) { html += head(T); room--; }   // nothing left today: start straight at tomorrow
   todayList.forEach(e => { if (room >= 2) { html += row(e); room -= 2; shown++; } });
-  for (let d0 = T + 864e5; room >= 3 && d0 < T + 14 * 864e5; d0 += 864e5) {
+  for (let d0 = T + 864e5; room >= 3 && d0 < T + (evs.length ? 14 : 120) * 864e5; d0 += 864e5) {   // what's due can be weeks away (before the semester)
     const list = all.filter(e => D0(e.t) === d0); if (!list.length) continue;
     html += head(d0); room--; list.forEach(e => { if (room >= 2) { html += row(e); room -= 2; shown++; } });
   }
@@ -1785,7 +1788,7 @@ function wSettings(w) {   // '' when a widget has nothing to set
   if (k === 'next') return calList().length > 1 ? popBody('cal') : '';
   if (k === 'ann' || k === 'moodle') return `<div class="row"><span>${k === 'ann' ? 'forums' : 'links and archive'}</span><button class="btn sm" data-act="go-mdset">settings › moodle</button></div>`;
   if (k === 'grades') return `<div class="row"><span>show grades</span><label class="sw"><input type="checkbox" data-gs="1"${showGrades ? ' checked' : ''}><i></i></label></div>`;
-  if (k === 'weather') return `<div class="row"><span>location</span><span class="muted">${LOC.lat.toFixed(2)}, ${LOC.lon.toFixed(2)}</span></div><div class="row"><span>use where i am</span><button class="btn sm" data-act="wx-here">update</button></div>`;
+  if (k === 'weather') return `<div class="row"><span>location</span><span class="muted" title="${LOC.lat.toFixed(2)}, ${LOC.lon.toFixed(2)}">${LOC.lat === 35.78 && LOC.lon === -78.64 ? 'raleigh (nc state)' : 'where you were when you last pressed update'}</span></div><div class="row"><span>use where i am</span><button class="btn sm" data-act="wx-here">update</button></div>`;
   return '';
 }
 const wSetLabel = { countdown: '', next: 'calendars', ann: 'settings', moodle: 'settings', grades: '', weather: '' };
@@ -1909,11 +1912,11 @@ function gAct(act, t) {   // edit-mode buttons; true when handled
 })();
 
 function nextUpHtml(pen, max) {
-  const ev = data.events, now = Date.now(), all = ev ? shownEv().filter(e => (e.e || e.t) > now) : [];
+  const ev = true, now = Date.now(), all = nextSrc().filter(e => (e.e || e.t) > now);
   const up = all.filter(e => !e.a).slice(0, max || 4);
   const dot = e => e.col ? `<i class="cdot" style="background:${esc(e.col)}" title="${esc(calName(e.cal))}"></i>` : '';
   const multi = calList().length > 1;
-  return `<div class="card up" data-act="upcoming"><div class="ct">next up${pen || ''}</div>` + (!ev ? '<div class="muted">–</div>' : up.length ? up.map(e => `<div class="ev"><div class="n">${dot(e)}${esc(e.n)}</div><div class="w">${e.t <= now ? 'now until ' + fmtT(e.e) : (D0(e.t) === today() ? 'today' : dayLabel(e.t)) + ', ' + fmtT(e.t)}${e.cal && multi ? '<span class="gp"></span><span class="gp">' + esc(calName(e.cal)) + '</span>' : ''}</div></div>`).join('') : '<div class="muted">nothing on the calendar</div>') +
+  return `<div class="card up" data-act="upcoming"><div class="ct">next up${pen || ''}</div>` + (!ev ? '<div class="muted">–</div>' : up.length ? up.map(e => `<div class="ev"><div class="n">${dot(e)}${esc(e.n)}</div><div class="w">${e.due ? evWhen(e, now) : e.t <= now ? 'now until ' + fmtT(e.e) : (D0(e.t) === today() ? 'today' : dayLabel(e.t)) + ', ' + fmtT(e.t)}${e.cal && multi ? '<span class="gp"></span><span class="gp">' + esc(calName(e.cal)) + '</span>' : ''}</div></div>`).join('') : '<div class="muted">nothing on the calendar</div>') +
     (ev && all.length > up.length ? `<div class="more">+${all.length - up.length} more ${IC.r}</div>` : '') + '</div>';
 }
 function upcomingBody() {
@@ -2361,7 +2364,7 @@ function renderCourse(v) {
       <div class="card"><div class="ct">grading</div><div class="regrid">${f('grade by', sel('head.grade by', R.head['grade by'], ['weights', 'points']))}${f('entered as', sel('head.entered as', R.head['entered as'], ['percent', 'points']))}${f('final from', sel('head.final from', R.head['final from'] || 'percent', ['percent', 'grade points']))}
         ${f('round to', inp('head.round to', R.head['round to']))}${f('pass at', inp('head.pass at', R.head['pass at']))}${f('drop lowest across', inp('head.drop lowest across', R.head['drop lowest across']))}</div></div>
     </div>
-    <div class="card sec"><div class="ct">cutoffs</div><div class="recut r12">${RL.map(L => f(L, inp('cut.' + L, R.cut[L]))).join('')}</div></div>
+    <div class="card sec"><div class="ct">cutoffs</div><div class="recut r12">${RL.map(L => f(L, inp('cut.' + L, R.cut[L]).replace('<input ', `<input placeholder="${({ 'A+': 97, A: 93, 'A-': 90, 'B+': 87, B: 83, 'B-': 80, 'C+': 77, C: 73, 'C-': 70, 'D+': 67, D: 63, 'D-': 60 })[L] || ''}" `))).join('')}</div><p class="muted" style="margin:8px 0 0;font-size:var(--fs-sub)">empty boxes use the usual scale shown in grey. type a number only if the syllabus says otherwise.</p></div>
     <div class="card sec"><div class="ct">categories</div><div class="tscroll"><table class="cats ctab"><thead><tr><th>category</th><th class="n">score</th><th class="n">graded</th><th>type</th><th>weight</th><th>items</th><th>combine by</th><th>drop</th><th>score map</th><th>until graded</th><th>options</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
       <div class="readd"><button class="btn" data-act="re-add" data-k="cat">${IC.plus} category</button><button class="btn" data-act="re-add" data-k="extra">${IC.plus} extra credit</button></div></div>
     <div class="card sec"><div class="ct">how it’s calculated</div><ol class="trace" id="re-trace"></ol></div></div></div>`;
@@ -2559,7 +2562,7 @@ function setPaneHtml() {
     if (!MD && !MDLOAD && !MDERR) setTimeout(loadMoodle, 0);
     const d = mdData(), byC = {};
     if (d) d.forums.forEach(f => (byC[f.code] = byC[f.code] || []).push(f));
-    const conn = grp('connection', `<div class="row"><span>last pulled</span><span class="muted">${MD && MD.pulled ? dayLabel(D0(MD.pulled)) + ' ' + fmtT(MD.pulled) : MDERR ? esc(MDERR) : '–'}</span></div><div class="row"><span>checks</span><span class="muted">${MD && MD.err ? 'last check failed: ' + esc(MD.err) : (CLOUD() ? 'whenever the app is open' : 'every hour, 6am to midnight')}</span></div>` +
+    const conn = grp('connection', `<div class="row"><span>last pulled</span><span class="muted">${MD && MD.pulled ? dayLabel(D0(MD.pulled)) + ' ' + fmtT(MD.pulled) : MDERR ? esc(MDERR) : 'not connected yet'}</span></div><div class="row"><span>checks</span><span class="muted">${MD && MD.err && !/isn.t connected|not connected/i.test(MD.err) ? 'last check failed: ' + esc(MD.err) : !(MD && MD.pulled) ? 'once you’re connected' : (CLOUD() ? 'whenever the app is open' : 'every hour, 6am to midnight')}</span></div>` +
       (MDPULL ? `<div class="row"><span>pulling</span><span class="muted">${esc(MDPULL)}</span></div>` : `<div class="row"><span>moodle address</span><span class="mdkey"><input class="txt" type="url" id="md-site" data-k="md-site" value="${esc(MD_SITE)}" placeholder="https://moodle.yourschool.edu" autocomplete="off" spellcheck="false" aria-label="moodle address"></span></div><div class="row"><span>moodle key</span><span class="mdkey"><input class="txt" type="password" id="md-key" data-k="md-key" autocomplete="off" spellcheck="false" aria-label="moodle key"><button class="btn sm tint" data-act="md-pull">pull</button></span></div><div class="row mdhelp"><div class="mdsteps"><b>getting your key</b><ol>
         <li>press <button class="link" data-act="md-launch">get my key from moodle ↗</button>. a moodle page opens; sign in if it asks.</li>
         <li>on that page, right-click <b>“click here if the app does not open automatically”</b> and choose <i>copy link address</i>. (if your browser asks to open an app, press cancel.)</li>
@@ -2572,7 +2575,7 @@ function setPaneHtml() {
     const linked = !d ? [] : d.items.filter(it => mdSt('i:' + it.key).link && !mdSt('i:' + it.key).arch).sort((a, b) => a.code.localeCompare(b.code) || a.title.localeCompare(b.title));
     const lrows = linked.length ? linked.map(it => { const l = mdSt('i:' + it.key).link, row = findRow(l);
       return `<div class="row mdlk"><span class="mdlkt">${mdCode(it.code)} <span>${esc(it.title)}</span><span class="muted">→ ${row ? esc(row.n) : esc(l.n) + ' (row not found)'}</span></span><span class="mdlkb"><button class="btn sm" data-act="md-repick" data-key="${esc(it.key)}">change</button><button class="btn sm" data-act="md-unlink" data-key="${esc(it.key)}">unlink</button><button class="btn sm" data-act="md-arch2" data-key="${esc(it.key)}">archive</button></span></div>`; }).join('') : '<div class="row"><span class="muted">–</span></div>';
-    h = conn + grp('linked assignments <span class="muted">' + linked.length + '</span>', lrows) + rw('1fr 1fr', grp('forums in announcements', forums), grp('archived', arch.length ? arch.map(it => `<div class="row"><span>${mdCode(it.code)} ${esc(it.title)}</span><button class="btn sm" data-act="md-unarch" data-key="${esc(it.key)}">restore</button></div>`).join('') : '<div class="row"><span class="muted">–</span></div>'));
+    h = !(MD && MD.pulled) ? conn : conn + grp('linked assignments <span class="muted">' + linked.length + '</span>', lrows) + rw('1fr 1fr', grp('forums in announcements', forums), grp('archived', arch.length ? arch.map(it => `<div class="row"><span>${mdCode(it.code)} ${esc(it.title)}</span><button class="btn sm" data-act="md-unarch" data-key="${esc(it.key)}">restore</button></div>`).join('') : '<div class="row"><span class="muted">–</span></div>'));
   } else if (SSEC === 'courses') {
     if (NEWC) return newCourseHtml();
     h = data && data.setup ? `<div class="scards sc-${CSTYLE}">${data.setup.map(x => { const col = colorFor(x.code), cats = (x.cats || []).filter(c => !/^extra/i.test(String(c.combine || ''))), cr = x.cfg && x.cfg.credits !== '' ? x.cfg.credits : '';
@@ -2591,8 +2594,8 @@ function setPaneHtml() {
     h = `<div class="sxtwo"><div class="scol">${gpaWidget()}</div><div class="scol">${reportWidget()}</div></div>` + semCards() + semTable();
   } else if (SSEC === 'feedback') {
     const ns = notesList();
-    h = `<div class="srw fbrow" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="scell">${grp('notes', ns.map(n => `<div class="row"><span class="ntx">${esc(n.x)}</span><button class="btn sm" data-act="note-rm" data-k="${esc(noteKey(n))}">remove</button></div>`).join('') +
-        `<div class="row nnew"><input class="grow txt" id="note-in" data-k="note-in" maxlength="300" autocomplete="off" aria-label="new note"><button class="btn tint" data-act="note-add">add</button>${ns.length ? '<button class="btn" data-act="note-copy">copy list</button>' : ''}</div>`)}</div>` +
+    h = `<div class="srw fbrow" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="scell">${grp(isOwner() ? 'notes' : 'your feedback', (ns.length ? '' : `<div class="row"><span class="muted">${isOwner() ? 'no notes yet' : 'nothing sent yet. write a note below and press add; it goes straight to the person who builds the app.'}</span></div>`) + ns.map(n => `<div class="row"><span class="ntx">${esc(n.x)}</span><button class="btn sm" data-act="note-rm" data-k="${esc(noteKey(n))}">remove</button></div>`).join('') +
+        `<div class="row nnew"><input class="grow txt" id="note-in" data-k="note-in" maxlength="300" autocomplete="off" aria-label="new note" placeholder="${isOwner() ? 'a note for the morning task' : 'what’s confusing, broken or missing?'}"><button class="btn tint" data-act="note-add">add</button>${ns.length ? '<button class="btn" data-act="note-copy">copy list</button>' : ''}</div>`)}</div>` +
       (window.newsFor && window.newsFor(isOwner()).length ? `<div class="scell scroll">${grp('what’s new', `<div class="news">${newsHtml()}</div>`)}</div>` : '') + '</div>';
     if (CLOUD()) h = `<p class="muted fbnote">feedback about the app goes here: anything confusing, broken or missing, or an idea. (for notes about your classes, add a to-do or an assignment instead.)</p>` + h;
     if (isOwner() && !DEMO) h += friendFbHtml(grp);
@@ -2612,7 +2615,7 @@ function setSideHtml() {
   const cs = (data && data.setup) || [], cr = cs.reduce((t, x) => t + (x.cfg && +x.cfg.credits || 0), 0), nm = String(GR.name || '').trim(), inCourse = VIEW === 'course';
   const cur = k => !SQ.trim() && (inCourse ? k === 'courses' && false : SSEC === k);
   const P = data && data.profile, full = String((P && P.name) || nm).toLowerCase();
-  return `<div class="card sxme"><span class="av">${P && P.photo ? `<img src="${esc(P.photo)}" alt="" referrerpolicy="no-referrer">` : full ? esc(full[0]) : sicon('about', 20)}</span><span class="who"><b>${esc(full || '–')}</b><span>${gapj(esc(semLabel()), cr ? cr + ' hours' : '')}</span></span></div>
+  return `<div class="card sxme"><span class="av">${P && P.photo ? `<img src="${esc(P.photo)}" alt="" data-i="${esc(full ? full[0] : '')}" referrerpolicy="no-referrer">` : full ? esc(full[0]) : sicon('about', 20)}</span><span class="who"><b>${esc(full || '–')}</b><span>${gapj(esc(semLabel()), cr ? cr + ' hours' : '')}</span></span></div>
       <div class="card sxnav">${SECS.map(([k, l]) => `<button class="${cur(k) ? 'on' : ''}" data-act="setsec" data-s="${k}">${stile(k)}<span>${l}</span>${k === 'feedback' && notesList().length ? `<span class="badge">${notesList().length}</span>` : ''}</button>` +
         (k === 'courses' ? cs.map(x => `<button class="sxsub${inCourse && COURSE === x.code ? ' on' : ''}" data-act="rules" data-code="${esc(x.code)}"><i class="sxdot" style="background:${colorFor(x.code)}"></i><span>${esc(spaceCode(x.code))}</span></button>`).join('') : '')).join('')}</div>`;
 }

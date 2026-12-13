@@ -59,7 +59,7 @@
 
   function welcome() {
     const u = O.user() || {}, first = (S.name || u.given || '').toLowerCase();
-    return `${bar()}<div class="av">${u.picture ? `<img src="${esc(u.picture)}" alt="" referrerpolicy="no-referrer">` : esc((first || '?')[0])}</div>
+    return `${bar()}<div class="av">${u.picture ? `<img src="${esc(u.picture)}" alt="" data-i="${esc((first || '?')[0])}" referrerpolicy="no-referrer">` : esc((first || '?')[0])}</div>
       <div class="kick">welcome</div><h1>hi${first ? ' ' + esc(first) : ''}. let’s set up your semester.</h1>
       <p>it takes about ten minutes. have your <b>syllabi</b> handy (pdfs, or photos of them): an ai reads each one and fills in the course, how it’s graded and every due date, so you don’t type them in.</p>
       <div class="card"><div class="row"><span>what should we call you?</span><input data-su="name" value="${esc(first)}" placeholder="first name" autocomplete="given-name"></div></div>

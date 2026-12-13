@@ -207,10 +207,13 @@ var Engine = (function () {
       c.earned = e; c.possible = p; earned += e; possible += p;
       if (c.graded.length) trace.push(c.name + ': ' + fmt(e) + (c.kind === 'extra' ? ' extra points' : ' / ' + fmt(p) + ' pts') + (c.notes.length ? ' (' + c.notes.join('; ') + ')' : ''));
     });
-    if (!possible) return null;
+    if (!possible || !realGraded(cats)) return null;
     trace.push('total ' + fmt(earned) + ' / ' + fmt(possible) + ' = ' + fmt(100 * earned / possible) + '%');
     return 100 * earned / possible;
   }
+
+  // attendance scores itself from absences, so on its own it isn't a grade yet: wait for one real graded assignment
+  function realGraded(cats) { return cats.some(function (c) { return !c.att && !ADDON[c.kind] && c.kind !== 'extra' && c.graded.length; }); }
 
   function byWeight(rule, cats, trace) {
     var prog = rule.progressive !== false, units = [];
@@ -238,7 +241,7 @@ var Engine = (function () {
     units.forEach(function (u) { sum += u.w * u.v; wsum += u.w; u.cat.used = (u.cat.used || 0) + u.w;
       trace.push(u.name + ': ' + fmt(u.v) + (u.cat.rule.bin ? '' : '%') + ' × ' + fmt(u.w) + (u.cat.notes.length && u.name === u.cat.name ? ' (' + u.cat.notes.join('; ') + ')' : '')); });
     cats.forEach(function (c) { if (c.kind === 'bonus' && c.notes.length) trace.push(c.name + ': ' + c.notes.join('; ')); if (c.rule.split && c.notes.length) trace.push(c.name + ': ' + c.notes.join('; ')); });
-    if (!wsum) return null;
+    if (!wsum || !realGraded(cats)) return null;
     trace.push('weighted average = ' + fmt(sum / wsum));
     return sum / wsum;
   }

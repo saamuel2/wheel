@@ -4,6 +4,12 @@ window.CHANGES = [
   //   for: 'all' (everyone sees it) or 'sam' (only sam sees it)    from: 'sam' (sam asked), 'friends' (friends' feedback) or 'audit'
   // plain-string lines (older) count as { for: 'sam', from: 'sam' }: friends weren't using the app yet.
   ['12/13', [
+    { t: 'a course has no grade until something is graded (attendance alone used to show 100 a+)', for: 'all', from: 'sam' },
+    { t: 'next up shows what’s due when no calendar is connected', for: 'all', from: 'sam' },
+    { t: 'grades show from the start; hide them with the eye', for: 'all', from: 'sam' },
+    { t: 'the dashboard shows what’s coming up when nothing is left this week', for: 'all', from: 'sam' },
+    { t: 'clearer empty states: moodle before you connect, feedback before you’ve sent any, letter cutoffs show the usual scale', for: 'all', from: 'sam' },
+    { t: 'the sign-in page is just the sign-in card; profile photos that won’t load show your initial', for: 'all', from: 'sam' },
     { t: 'moodle: “get my key from moodle” now opens a page with the link to copy; nc state’s moodle address is filled in', for: 'all', from: 'sam' },
     { t: 'attendance cards say each course’s rule: how many absences are free and what each extra one costs', for: 'all', from: 'sam' },
     { t: 'sheet: six courses fit on one line; search sits beside import; “done” is part of “all”', for: 'all', from: 'sam' },

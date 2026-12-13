@@ -298,6 +298,7 @@ const HELP = {
   'moodle': 'brings in new assignments, grades and announcements from moodle. it only reads moodle; nothing here changes it.',
   'connection': 'your moodle address and key. the steps below show how to get the key.',
   'feedback': 'tell sam about anything confusing, broken or missing in the app.',
+  'your feedback': 'notes you’ve sent about the app. sam reads every one; what changed because of them shows in what’s new.',
   'what’s new': 'recent changes to the app.',
   'cutoffs': 'the lowest score for each letter. a 90 here means 90 and up is that letter. leave a box empty if the course doesn’t use that letter.',
   'categories': 'the parts of the course grade, like exams or homework. each row says how much it counts and how its assignments combine.',
@@ -367,3 +368,6 @@ const HELP = {
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
   window.helpOn = v => { document.documentElement.classList.toggle('helpon', !!v); if (!v) document.querySelectorAll('.hq').forEach(b => b.remove()); document.querySelectorAll('[data-hq]').forEach(e => delete e.dataset.hq); run(); };
 })();
+
+// a profile photo that won't load (offline, expired link) shows the first initial instead of an empty circle
+if (typeof document !== 'undefined') document.addEventListener('error', e => { const im = e.target; if (im && im.tagName === 'IMG' && im.hasAttribute('data-i')) im.replaceWith(document.createTextNode(im.dataset.i || '•')); }, true);

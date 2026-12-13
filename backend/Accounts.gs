@@ -62,7 +62,7 @@ function invited_(b) {
 function friendFeedbackSheet_() {
   var ss = homeSS_(), sh = ss.getSheetByName('Friend feedback');
   if (!sh) { sh = ss.insertSheet('Friend feedback'); sh.getRange(1, 1, 1, 5).setValues([['when', 'from', 'note', 'device', 'summarized']]).setFontWeight('bold'); sh.setFrozenRows(1); }
-  if (str_(sh.getRange(1, 6).getValue()) !== 'status') sh.getRange(1, 6, 1, 2).setValues([['status', 'fixed in']]).setFontWeight('bold');   // issue tracking, added 12/13
+  if (str_(sh.getRange(1, 6, 1, 1).getValues()[0][0]) !== 'status') sh.getRange(1, 6, 1, 2).setValues([['status', 'fixed in']]).setFontWeight('bold');   // issue tracking, added 12/13
   return sh;
 }
 function feedback_(b) {
