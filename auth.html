@@ -20,8 +20,8 @@
   var want = ''; try { want = sessionStorage.getItem('wheel-gstate') || ''; } catch (e) {}
   if (!st.n || st.n !== want) { try { localStorage.setItem('wheel-gerr', JSON.stringify({ e: 'that sign-in didn’t come from this app; try again', t: Date.now() })); } catch (e) {} return go(); }
   if (q.error || !q.access_token) { try { localStorage.setItem('wheel-gerr', JSON.stringify({ e: q.error || 'no_token', t: Date.now(), silent: !!st.silent })); } catch (e) {} return go(); }
-  var tok = { token: q.access_token, exp: Date.now() + (Number(q.expires_in) || 3600) * 1000 };
-  try { localStorage.setItem('wheel-gtoken', JSON.stringify(tok)); localStorage.removeItem('wheel-gerr'); } catch (e) {}
+  var tok = { token: q.access_token, exp: Date.now() + (Number(q.expires_in) || 3600) * 1000, scopes: String(q.scope || '').split(' ') };
+  try { localStorage.setItem('wheel-gtoken', JSON.stringify(tok)); localStorage.removeItem('wheel-gerr'); if (st.after) localStorage.setItem('wheel-after', JSON.stringify(st.after)); } catch (e) {}
   fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + tok.token } }).then(function (r) { return r.json(); }).then(function (u) {
     if (u && u.email) { var prev = null; try { prev = JSON.parse(localStorage.getItem('wheel-guser') || 'null'); } catch (e) {}
       if (prev && prev.email !== u.email) ['wheel-local-doc', 'wheel-local-ops', 'wheel-local-meta', 'wheel-ginv', 'desk-cache', 'wheel-cache', 'wheel-setup'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });   // another person on this browser: start clean

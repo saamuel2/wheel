@@ -11,6 +11,8 @@
   const CLIENT_ID = '574487352148-1ea865tc37so0davdahq9k3qldg8bkb9.apps.googleusercontent.com';   // Google Cloud → APIs & Services → Credentials → OAuth client ID (web). Public, not a secret.
   const BACKEND = 'https://script.google.com/macros/s/AKfycbyE5xal4egIeVobrupwSZYgtbmTQL781t3pHox0GeEMQCsSQe7T65qXm1P4pBzDonN5/exec';   // only asked whether an email is invited, and given feedback notes
   const SCOPE = 'openid email profile https://www.googleapis.com/auth/drive.appdata', FILE = 'assignments.json';
+  // extra permissions, asked for only when a feature needs them: a google sheets copy of your data, and reading your calendar
+  const EXTRA = { file: 'https://www.googleapis.com/auth/drive.file', cal: 'https://www.googleapis.com/auth/calendar.readonly' };
   const DAY = 864e5, ls = {
     get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
@@ -21,17 +23,47 @@
   const tokenOk = () => { const t = tok(); return !!(t && t.token && t.exp - Date.now() > 60e3); };
   const configured = () => !!CLIENT_ID;
   // off to Google and back (auth.html); silent = no screens if they've said yes before
-  function connect(silent) {
+  // has(k): did google grant that extra permission? grant(k, after): ask for it (a redirect), then run `after` on the way back
+  const has = k => { const t = tok(); return !!(t && t.scopes && t.scopes.indexOf(EXTRA[k]) > -1 && t.exp > Date.now() + 6e4); };
+  function grant(k, after) { const x = ls.get('wheel-gextra', []); if (x.indexOf(k) < 0) { x.push(k); ls.set('wheel-gextra', x); } return connect(false, after); }
+  function revoke(k) { ls.set('wheel-gextra', ls.get('wheel-gextra', []).filter(y => y !== k)); }
+  function wanted(k) { return ls.get('wheel-gextra', []).indexOf(k) > -1; }
+  function takeAfter() { const a = ls.get('wheel-after', ''); ls.del('wheel-after'); return a; }
+  // their own google calendar, read-only, straight from this browser (same shape as sam's: n, t, e, a, cal, col)
+  let CALC = null;
+  async function calendar() {
+    if (!has('cal')) return { v: 3, events: [], calendars: [], needsCal: wanted('cal') };
+    if (CALC && Date.now() - CALC.at < 10 * 6e4) return CALC.v;
+    const H = { Authorization: 'Bearer ' + tok().token }, G = u => fetch(u, { headers: H }).then(r => { if (!r.ok) throw new Error('calendar ' + r.status); return r.json(); });
+    const list = (await G('https://www.googleapis.com/calendar/v3/users/me/calendarList?minAccessRole=reader')).items || [];
+    const cals = list.filter(c => !c.hidden).map(c => ({ id: c.id, name: c.primary ? 'personal' : (c.summaryOverride || c.summary || ''), col: c.backgroundColor || '#8E8E93', sel: !!(c.selected || c.primary), main: !!c.primary }));
+    const now = Date.now(), from = new Date(now - 36e5).toISOString(), to = new Date(now + 21 * 864e5).toISOString(), events = [];
+    await Promise.all(cals.filter(c => c.sel).map(c => G('https://www.googleapis.com/calendar/v3/calendars/' + encodeURIComponent(c.id) + '/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin=' + from + '&timeMax=' + to).then(r => (r.items || []).forEach(ev => {
+      if (ev.status === 'cancelled' || (ev.attendees || []).some(a => a.self && a.responseStatus === 'declined')) return;
+      const all = !!(ev.start && ev.start.date), t = all ? new Date(ev.start.date + 'T00:00').getTime() : Date.parse(ev.start.dateTime), e = all ? new Date(ev.end.date + 'T00:00').getTime() : Date.parse(ev.end.dateTime);
+      events.push({ n: ev.summary || '(no title)', t, e, a: all || e - t >= 20 * 36e5, cal: c.name, col: ev.colorId ? c.col : c.col }); })).catch(() => {})));
+    events.sort((a, b) => a.t - b.t);
+    CALC = { at: Date.now(), v: { v: 3, events: events.slice(0, 300), calendars: cals.map(({ id, ...c }) => c) } }; return CALC.v;
+  }
+  // a google sheets copy of their data: an .xlsx uploaded and converted, in their own drive (needs drive.file: this file only)
+  async function sheetsCopy(name, bytes) {
+    const meta = { name, mimeType: 'application/vnd.google-apps.spreadsheet' }, bd = 'wheel' + Date.now();
+    const body = new Blob(['--' + bd + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) + '\r\n--' + bd + '\r\nContent-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\r\n\r\n', bytes, '\r\n--' + bd + '--']);
+    const r = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink', { method: 'POST', headers: { Authorization: 'Bearer ' + tok().token, 'Content-Type': 'multipart/related; boundary=' + bd }, body });
+    if (!r.ok) throw new Error('google drive said ' + r.status); return r.json();
+  }
+  function connect(silent, after) {
     if (!CLIENT_ID) return false;
     const n = Math.random().toString(36).slice(2) + Date.now().toString(36); try { sessionStorage.setItem('wheel-gstate', n); } catch (e) {}
     const here = location.pathname.split('/').pop() || 'desktop.html', u = user();
-    const p = { client_id: CLIENT_ID, redirect_uri: location.origin + location.pathname.replace(/[^/]*$/, '') + 'auth.html', response_type: 'token', scope: SCOPE, include_granted_scopes: 'true',
-      state: JSON.stringify({ n, to: here, silent: !!silent }), prompt: silent ? 'none' : 'select_account' };
+    const want = ls.get('wheel-gextra', []).filter(k => EXTRA[k]).map(k => EXTRA[k]).join(' ');
+    const p = { client_id: CLIENT_ID, redirect_uri: location.origin + location.pathname.replace(/[^/]*$/, '') + 'auth.html', response_type: 'token', scope: SCOPE + (want ? ' ' + want : ''), include_granted_scopes: 'true',
+      state: JSON.stringify({ n, to: here, silent: !!silent, after: after || '' }), prompt: silent ? 'none' : u && u.email && after ? 'consent' : 'select_account' };
     if (u && u.email) p.login_hint = u.email;
     location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams(p));
     return true;
   }
-  function signOut() { ['wheel-guser', 'wheel-gtoken', 'wheel-gerr', 'wheel-ginv', 'wheel-local-doc', 'wheel-local-ops', 'wheel-local-meta', 'wheel-setup'].forEach(ls.del); DOC = null; OPS = []; META = {}; }
+  function signOut() { ['wheel-gextra', 'wheel-after', 'wheel-guser', 'wheel-gtoken', 'wheel-gerr', 'wheel-ginv', 'wheel-local-doc', 'wheel-local-ops', 'wheel-local-meta', 'wheel-setup'].forEach(ls.del); DOC = null; OPS = []; META = {}; }
   const lastError = () => { const e = ls.get('wheel-gerr', null); return e && Date.now() - e.t < 10 * 6e4 ? e : null; };
   // invite-only: Sam's backend says whether this email is on his list (asked once a day; a dead connection keeps the last answer)
   function invited() {
@@ -101,7 +133,7 @@
   const safe = o => JSON.parse(JSON.stringify(o, (k, v) => v === -Infinity ? '-inf' : v === Infinity ? 'inf' : v));
   const MCOLS = ['kind', 'key', 'course', 'code', 'parent', 'title', 'who', 'time', 'due', 'grade', 'max', 'pct', 'url', 'data'];
   function terms(doc) {   // current = the latest semester that has started; before any has, the soonest one
-    const today = ymd(Date.now()), out = doc.terms.map(t => Object.assign({}, t, { sheet: 'drive' })); let cur = null;
+    const today = ymd(Date.now()), out = doc.terms.slice().sort((a, b) => (a.start || '').localeCompare(b.start || '')).map(t => Object.assign({}, t, { sheet: 'drive' }));  let cur = null;   // terms oldest first, so imported semesters line up
     out.forEach(t => { if (t.start && t.start <= today && t.status !== 'finished' && (!cur || t.start > cur.start)) cur = t; });
     if (!cur) out.forEach(t => { if (t.status !== 'finished' && t.start && (!cur || t.start < cur.start)) cur = t; });
     out.forEach(t => { if (t === cur) t.status = 'current'; else if (t.status === 'current') t.status = ''; });
@@ -149,6 +181,19 @@
         const id = idFor(name, d.terms.map(t => t.id)), gpaTerm = (/^(fall|spring|summer|winter)/i.test(name) ? name[0].toUpperCase() : name.slice(0, 3).toUpperCase()) + ((/(\d{4})$/.exec(name) || ['', ''])[1].slice(2));
         d.terms.push({ id, name, start: b.start, ldoc: b.ldoc, exams: b.exams || '', status: '', gpaTerm }); d.t[id] = { assignments: [], setup: [], colors: {}, attendance: [], nextR: 1 };
         return { ok: true, term: id, terms: terms(d) };
+      }
+      // earlier semesters (from a transcript, or one "before this app" line from totals): finished terms + their gpa rows
+      case 'history_import': {
+        const norm = c => String(c).replace(/\s+/g, '').toLowerCase(); let n = 0;
+        (b.terms || []).forEach(x => {
+          const key = String(x.key || '').toUpperCase().slice(0, 6); if (!key || !(x.rows || []).length) return;
+          let t = d.terms.find(y => (y.gpaTerm || '').toUpperCase() === key);
+          if (!t) { const id = idFor(x.name || key, d.terms.map(y => y.id)); t = { id, name: String(x.name || key).toLowerCase(), start: x.start || '', ldoc: x.start || '', exams: '', status: 'finished', gpaTerm: key, past: true }; d.terms.push(t); d.t[id] = { assignments: [], setup: [], colors: {}, attendance: [], nextR: 1 }; }
+          x.rows.forEach(r => { const hrs = Number(r.hours), gp = Number(r.gp); if (!(hrs > 0) || !isFinite(gp)) return;
+            const row = { code: String(r.code || 'earlier'), name: String(r.name || ''), term: key, hours: hrs, grade: null, letter: String(r.letter || ''), gp, imported: true };
+            const i = d.history.findIndex(h => norm(h.code) === norm(row.code) && h.term === key); if (i >= 0) d.history[i] = row; else d.history.push(row); n++; });
+        });
+        return { ok: true, added: n, history: d.history, terms: terms(d) };
       }
       case 'term_finish': {
         const t = d.terms.find(x => x.id === b.term); if (!t) return { ok: false, error: 'unknown semester' };
@@ -209,6 +254,7 @@
   const WRITE_ONLY_LOCAL = new Set(['moodle_err']);
   async function call(body) {
     await ready();
+    if (body.action === 'read' && body.part === 'events') return calendar().catch(e => ({ v: 3, events: [], calendars: [], err: String(e.message || e) }));
     if (body.action === 'read') { if (Date.now() - lastSync > 20e3 && !syncing) setTimeout(sync, 0); return read(body); }
     if (body.action === 'moodle_pull') return pullMoodle();
     if (body.action === 'note_add') { const u = user(); if (u) fetch(BACKEND, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ action: 'feedback', email: u.email, text: body.text, device: /app\.html/.test(location.pathname) ? 'phone' : 'computer' }) }).catch(() => {}); }   // to Sam's "Friend feedback" list
@@ -227,6 +273,6 @@
       .finally(() => { pulling = null; });
   }
 
-  root.Cloud = { configured, user, tokenOk, connect, signOut, lastError, invited, call, sync, ready, state: () => STATE, on: f => listeners.push(f), pending: () => OPS.length, _apply: apply, _read: read, _reset: () => { DOC = null; OPS = []; META = {}; } };
+  root.Cloud = { has, grant, revoke, wanted, takeAfter, calendar, sheetsCopy, clearCal: () => { CALC = null; }, configured, user, tokenOk, connect, signOut, lastError, invited, call, sync, ready, state: () => STATE, on: f => listeners.push(f), pending: () => OPS.length, _apply: apply, _read: read, _reset: () => { DOC = null; OPS = []; META = {}; } };
   if (user()) { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); }); addEventListener('online', () => sync()); }
 })(typeof window !== 'undefined' ? window : globalThis);

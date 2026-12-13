@@ -122,6 +122,7 @@
         : `<p>open <b>${esc(here.replace(/^https:\/\//, ''))}</b> on your phone and sign in with the same google account. then tap <b>share</b> › <b>add to home screen</b> so it opens like an app.</p>`}
       ${O.phone ? `<h2>on this phone</h2><p>tap <b>share</b> (the square with an arrow) › <b>add to home screen</b>, so the app opens full screen with one tap.</p>` : ''}
       <h2>moodle</h2><p>if your courses use moodle, the app can bring in announcements and new grades on its own. it only ever reads moodle. ${O.phone ? 'connect it on a computer, in settings › moodle.' : 'connect it any time in settings › moodle, which walks you through getting your key.'}</p>
+      <h2>earlier semesters</h2><p>partway through college? add your past semesters in settings › semesters › earlier semesters, straight from your mypack transcript, so your overall gpa is right.</p>
       <h2>how grades work</h2><p>type a grade on any assignment (like <b>18/20</b>) and your course grade and gpa update on their own, using the rules from each syllabus.</p>
       <h2>feedback about the app</h2><p>something confusing, broken or missing in the app? write it in settings › feedback. that’s also where you’ll see what changed.</p>
       <div class="btns"><button class="b2" data-go="courses">back</button><span class="grow"></span><button class="b" data-go="finish">finish</button></div>`;

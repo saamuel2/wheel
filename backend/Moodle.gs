@@ -104,7 +104,7 @@ function moodlePullNow_() {
   // course codes: keep whatever the last pull worked out (the app maps them to the tracker's codes); new courses get a best guess
   var old = readMoodle_().rows, OLD = {}; old.forEach(function (r) { if (r.kind === 'course') OLD[r.key] = { code: r.code, mapped: r.data && r.data.mapped }; });
   var codeOf = function (c) { if (OLD[c.id]) return OLD[c.id]; var m = String(c.shortname || c.fullname).match(/^([A-Za-z]{1,4})\s*(\d{3})/); return { code: m ? m[1].toLowerCase() + m[2] : String(c.shortname).toLowerCase().replace(/\s+/g, ''), mapped: false }; };
-  var rows = [], R = function (o) { rows.push(MOODLE_COLS_.map(function (k) { return o[k] == null ? '' : o[k]; })); }, CODE = {}, cid = {};
+  var rows = [], R = function (o) { var r = MOODLE_COLS_.map(function (k) { return o[k] == null ? '' : o[k]; }); rows.push(r); return r; }, CODE = {}, cid = {}, SUBQ = [];
   cs.forEach(function (c, i) { var m = codeOf(c); CODE[c.id] = m.code; cid['courseids[' + i + ']'] = c.id;
     R({ kind: 'course', key: c.id, course: c.id, code: m.code, title: c.fullname, url: site + '/course/view.php?id=' + c.id, data: { mapped: !!m.mapped, short: c.shortname } }); });
   var forums = one('mod_forum_get_forums_by_courses', cid);
@@ -126,8 +126,15 @@ function moodlePullNow_() {
     items.filter(function (x) { return x.itemtype !== 'course' && x.itemtype !== 'category'; }).forEach(function (x) {
       var inf = INFO[(x.itemmodule || '') + x.iteminstance] || {}, pct = parseFloat(String(x.percentageformatted || '').replace(/[^\d.\-]/g, ''));
       var raw = x.graderaw == null ? null : Number(x.graderaw), max = inf.max || (raw != null && pct > 0 ? Math.round(raw / pct * 10000) / 100 : null);
-      R({ kind: 'item', key: 'g' + x.id, course: c.id, code: CODE[c.id], title: x.itemname || '–', who: x.itemmodule || 'manual', time: x.gradedategraded ? x.gradedategraded * 1000 : '', due: inf.due, grade: raw, max: max, pct: isNaN(pct) || raw == null ? null : pct,
-        url: x.cmid ? site + '/mod/' + x.itemmodule + '/view.php?id=' + x.cmid : site + '/grade/report/user/index.php?id=' + c.id, data: { fb: strip(x.feedback).slice(0, 2000) } }); }); });
+      var near = inf.due && inf.due > Date.now() - 21 * 864e5 && inf.due < Date.now() + 14 * 864e5;   // only these get a "turned in?" check
+      var row = R({ kind: 'item', key: 'g' + x.id, course: c.id, code: CODE[c.id], title: x.itemname || '–', who: x.itemmodule || 'manual', time: x.gradedategraded ? x.gradedategraded * 1000 : '', due: inf.due, grade: raw, max: max, pct: isNaN(pct) || raw == null ? null : pct,
+        url: x.cmid ? site + '/mod/' + x.itemmodule + '/view.php?id=' + x.cmid : site + '/grade/report/user/index.php?id=' + c.id, data: { fb: strip(x.feedback).slice(0, 2000) } });
+      if (near && (x.itemmodule === 'assign' || x.itemmodule === 'quiz')) SUBQ.push({ row: row, mod: x.itemmodule, id: x.iteminstance }); }); });
+  // turned in? one call per assignment or quiz due around now
+  if (SUBQ.length) { var di = MOODLE_COLS_.indexOf('data'), sres = moodleCalls_(site, token, SUBQ.map(function (q) { return q.mod === 'assign' ? ['mod_assign_get_submission_status', { assignid: q.id }] : ['mod_quiz_get_user_attempts', { quizid: q.id, status: 'finished' }]; }));
+    sres.forEach(function (s, i) { if (!s || s.exception) return; var q = SUBQ[i], d = q.row[di] || (q.row[di] = {});
+      if (q.mod === 'assign') { var sub = s.lastattempt && (s.lastattempt.submission || s.lastattempt.teamsubmission); if (sub) { d.sub = sub.status || ''; d.subAt = sub.timemodified ? sub.timemodified * 1000 : ''; } }
+      else { var at = (s.attempts || []).sort(function (a, b) { return (b.timefinish || 0) - (a.timefinish || 0); }); d.sub = at.length ? 'submitted' : 'new'; if (at.length && at[0].timefinish) d.subAt = at[0].timefinish * 1000; } }); }
   var res = moodleSave_({ rows: rows, pulled: Date.now() });
   P.deleteProperty('MOODLE_ERR');
   return res;

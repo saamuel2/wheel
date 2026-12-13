@@ -299,6 +299,7 @@
   :root { --red: #FF7A70; } html[data-theme=light] { --red: #D70015; } html[data-theme=elegant] { --red: #A33A55; } html[data-theme=moody] { --red: #D8728A; }   /* A1: readable reds, same as the desktop */
   :root { --tint0: #0A84FF; } html[data-theme=light] { --tint0: #007AFF; } html[data-theme=elegant] { --tint0: #2F6B4A; } html[data-theme=moody] { --tint0: #9DB27F; }
   .ntag { display: inline-block; font-size: 11px; font-weight: 600; color: var(--sub); background: var(--fill); border-radius: 6px; padding: 0 6px; margin-left: 4px; white-space: nowrap; }
+  html[data-theme=elegant] .pb4 b.on, html[data-theme=elegant] .pb4 em.on { color: rgba(255,255,255,.94); }   /* elegant: every label on a fill is light */
   .pacc { gap: 14px; justify-content: flex-start; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; } .accd { width: 30px; height: 30px; border-radius: 50%; border: 0; padding: 0; background: var(--a); position: relative; } .accd::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }
   .accd.on { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--a); } .accd[data-pacc=""] { background: conic-gradient(var(--tint0) 0 50%, var(--fill) 0); box-shadow: inset 0 0 0 1px var(--sep); } .accd[data-pacc=""].on { box-shadow: inset 0 0 0 1px var(--sep), 0 0 0 2px var(--card), 0 0 0 4px var(--tint0); }
   html.no-mo *, html.no-mo *::before, html.no-mo *::after { transition-duration: 0s !important; animation-duration: 0s !important; animation-iteration-count: 1 !important; }
@@ -321,6 +322,7 @@
   .pcard .rep { margin-top: 8px; padding-top: 8px; border-top: .5px solid var(--sep); } .penv { margin-left: auto; border: 0; background: none; color: var(--sub); padding: 2px; }
   .plink { display: inline-flex; gap: 6px; align-items: center; margin-top: 8px; color: var(--tint); font-weight: 600; font-size: var(--fs-footnote); text-decoration: none; }
   .pm2 { font-size: var(--fs-footnote); color: var(--sub); margin-top: 4px; } .pm2 b { color: var(--text); }
+  .pbtns .pb2 { background: var(--fill); color: var(--text); }
   .pbtns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; } .pbtns button, .pbtns .sel { border: 0; border-radius: 9px; padding: 6px 11px; font: inherit; font-size: var(--fs-footnote); background: var(--card2, rgba(128,128,128,.14)); color: var(--text); } .pbtns .pb1 { background: var(--tint); color: #fff; } .pbtns .sel { max-width: 150px; }
   .mdrow { color: var(--tint); text-decoration: none; font-weight: 600; }
   .hero { display: flex; gap: 12px; align-items: stretch; margin-bottom: 12px; }
@@ -781,7 +783,7 @@
     const CLOUD = () => !TOKEN && !/[?&]demo/.test(location.search) && /github\.io$/.test(location.hostname) && !!(window.Cloud && Cloud.user()), authed = () => !!(TOKEN || CLOUD()), isOwner = () => !!TOKEN, authOf = () => ({ token: TOKEN });
    // one key for both apps on this browser
     let appData = null;
-    const VOPTS = [['weather', 'weather'], ['budget', 'food budget'], ['completion', 'completion']];
+    const VOPTS = [['weather', 'weather'], ['budget', 'food budget'], ['completion', 'completion']].filter(o => o[0] !== 'budget' || !!TOKEN);
     let SLOT2 = 'weather'; try { const v = localStorage.getItem('wheel-slot'); if (VOPTS.some(o => o[0] === v)) SLOT2 = v; } catch (e) {}   // the "variable" tile: weather, food budget or completion
     let WPOP = null, REPID = null;
     let weekOffset = 0;
@@ -1038,7 +1040,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm7.2 (12/13 5pm)';
+    const BUILD = 'm7.3 (12/13 7pm)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if (DEMO) setTimeout(() => demoBar(true), 0);
     const helpPref = () => { try { const v = localStorage.getItem('wheel-help'); return v == null ? null : v === '1'; } catch (e) { return null; } };
@@ -1089,7 +1091,12 @@
       const g = rows.filter(r => r.hours > 0 && r.gp != null && r.gp !== ''), hrs = g.reduce((a, r) => a + r.hours, 0), pts = g.reduce((a, r) => a + r.gp * r.hours, 0);
       return { rows, gpa: hrs ? pts / hrs : null, total: rows.reduce((a, r) => a + (r.hours > 0 ? r.hours : 0), 0) };
     }
-    function synced() {
+    // after google's consent screen: finish what was asked (connect the calendar, make the sheets copy)
+    let AFTER_DONE = false;
+    function afterGrant() { if (AFTER_DONE || !CLOUD()) return; AFTER_DONE = true; const a = Cloud.takeAfter();
+      if (a === 'cal-on') { if (Cloud.has('cal')) { ptoast('google calendar connected'); setTimeout(() => loadEvents(true), 0); } else ptoast('google didn’t allow calendar access'); }
+      if (a === 'sheets-copy') { if (Cloud.has('file')) setTimeout(() => exportAll('gsheet'), 300); else ptoast('google didn’t allow making the sheet'); } }
+    function synced() { setTimeout(afterGrant, 0); if (CLOUD() && Cloud.has('cal') && appData && !(appData.events && appData.events.length)) setTimeout(() => loadEvents(), 0);
       lastSync = new Date(); setGreeting(); try { const t = termNow(); if (t && t.start) { const p = t.start.split('-'), d = new Date(+p[0], p[1] - 1, +p[2]); d.setDate(d.getDate() - d.getDay()); SEM_START = d.getTime(); } termPill(); } catch (e) {}
       if (DEMO) { if (!WX) setDemoWx(wxi); EV = EV || demoEvents(); }
       else { if (appData.events) EV = appData.events; if (!wxLoaded) { wxLoaded = true; loadWx(); } }
@@ -1240,6 +1247,12 @@
       setTimeout(release, leaves ? 720 : 450);
       const p = { a: a, to: to, timer: setTimeout(() => commit(p), to && gradable(a) ? 6000 : 3000) };
       pending = p; showUndo(to ? 'marked done' : 'marked not done', true); if (to) offerGrade(a);
+    }
+    // mark a row done from elsewhere (the moodle "turned in" question): same undo and save as tapping its circle
+    function setDoneP(row) {
+      const a = appData.assignments.find(x => kOf(x) === kOf(row)) || row; if (a.d) return; if (pending) commit(pending);
+      setOv(kOf(a), snapOf(a), { d: true }); a.d = true; drawWheel(false); saveCache(); try { renderDash(); } catch (e) {}
+      const p = { a, to: true, timer: setTimeout(() => commit(p), 3000) }; pending = p; showUndo('marked done', true);
     }
     // hold a row in the sheet tab to delete it
     // in-app confirm (instead of the browser's dialog): resolves true for the action, false for cancel
@@ -1431,7 +1444,7 @@
         (ISS.length ? '<button class="lrow" id="iss-copy">copy list</button>' : '') + '</div>';
       const cs = appData && appData.setup ? '<div class="grp">courses</div><div class="group">' + appData.setup.map(x => `<button class="lrow" data-rules="${esc(x.code)}" style="color:var(--text)"><b style="color:${ink(colorFor(x.code))};margin-right:8px">${esc(x.code)}</b>${esc(x.cfg ? x.cfg.name : '')}<span class="push tg">${x.cfg && x.cfg.credits !== '' ? esc(x.cfg.credits) + ' cr' : ''} ${IC.r}</span></button>`).join('') + '</div>' : '';
       const T = termsOf(), sem = T.length ? '<div class="grp">semesters</div><div class="group">' + T.slice().reverse().map(t => `<button class="lrow" data-term="${esc(t.id)}" style="color:var(--text)">${esc(t.name)}<span class="push tg">${t.status === 'current' ? 'current' : t.status === 'finished' ? 'finished' : ''}${t.id === (appData && appData.term) ? ' ' + TICK : !t.sheet ? ' ' + IC.r : ''}</span></button>`).join('') + '</div>' : '';
-      const info = '<div class="grp">app info</div><div class="group">' + (window.newsFor && window.newsFor(isOwner()).length ? prow('what’s new', window.newsFor(isOwner())[0][0], 'new') : '') + r('build', BUILD) + r('source', DEMO ? 'demo snapshot' : !isOwner() ? 'your account' : '<a href="' + sheetUrlOf() + '" target="_blank" rel="noopener" style="color:var(--tint);text-decoration:none">google sheets ' + IC.ext + '</a>') + r('privacy', '<a href="privacy.html" target="_blank" rel="noopener" style="color:var(--tint);text-decoration:none">privacy and terms ' + IC.ext + '</a>') +
+      const info = '<div class="grp">app info</div><div class="group">' + (window.newsFor && window.newsFor(isOwner()).length ? prow('what’s new', window.newsFor(isOwner())[0][0], 'new') : '') + r('build', BUILD) + r('privacy', '<a href="privacy.html" target="_blank" rel="noopener" style="color:var(--tint);text-decoration:none">privacy and terms ' + IC.ext + '</a>') +
         r('last synced', lastSync ? lastSync.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '—') +
         (DEMO || !isOwner() ? '' : '<div class="task srow iss-row"><span style="flex:none;margin-right:12px">connection key</span><input class="sin iss-in" id="key-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" style="-webkit-text-security: disc; text-align: right" value="' + esc(TOKEN) + '"><button class="iss-add" id="key-save">save</button></div>') +
         '</div>';
@@ -1530,7 +1543,7 @@
     const PGW = 4, PGH = 3, PSZ = { B: [2, 2], M: [2, 1], S: [1, 1] }, PSZN = { B: 'big', M: 'medium', S: 'small' };
     const PDEF = { wheel: ['week wheel', 'B'], next: ['next up', 'BMS'], ann: ['announcements', 'BM'], moodle: ['moodle', 'BM'], completion: ['completion', 'BM'],
       budget: ['food budget', 'MS'], weather: ['weather', 'BMS'], countdown: ['countdown', 'BMS'] };
-    const PORDER = ['wheel', 'next', 'ann', 'moodle', 'completion', 'countdown', 'weather', 'budget'];
+    const PORDER = ['wheel', 'next', 'ann', 'moodle', 'completion', 'countdown', 'weather', 'budget'].filter(k => k !== 'budget' || !!TOKEN);   // the food budget is sam's own
     let PG = (() => { try { const g = JSON.parse(localStorage.getItem('wheel-grid') || 'null'); if (g && g.v === 1 && Array.isArray(g.tiles)) return g; } catch (e) {} return { v: 1, n: 4, tiles: [{ id: 't1', x: 0, y: 0, s: 'B', ws: [{ w: 'wheel' }], at: 0 }, { id: 't2', x: 2, y: 0, s: 'M', ws: [{ w: 'next' }], at: 0 }, { id: 't3', x: 2, y: 1, s: 'M', ws: [{ w: 'completion' }], at: 0 }] }; })();   // a new phone: the week, next up and how far along each class is
     let PEDIT = false, PSEL = null, PADD = null, PPICK = null, PPOST = null;
     const pgSave = () => { try { localStorage.setItem('wheel-grid', JSON.stringify(PG)); } catch (e) {} };
@@ -1586,7 +1599,7 @@
         if (r.kind === 'course') C[r.key] = { id: r.key, code: r.code, title: r.title };
         else if (r.kind === 'forum') F.push({ id: r.key, course: r.course, code: r.code, title: r.title, type: r.who });
         else if (r.kind === 'post') P.push({ id: r.key, forum: r.parent, code: r.code, title: r.title, who: r.who, time: num(r.time), url: r.url, msg: (r.data && r.data.msg) || '', replies: (r.data && r.data.replies) || [] });
-        else if (r.kind === 'item') I.push({ key: r.key, code: r.code, title: r.title, mod: r.who, gtime: num(r.time), due: num(r.due), grade: num(r.grade), max: num(r.max), pct: num(r.pct), url: r.url });
+        else if (r.kind === 'item') I.push({ key: r.key, code: r.code, title: r.title, mod: r.who, gtime: num(r.time), due: num(r.due), grade: num(r.grade), max: num(r.max), pct: num(r.pct), url: r.url, sub: (r.data && r.data.sub) || '', subAt: num(r.data && r.data.subAt) });
       });
       return (MD._b = { courses: C, forums: F, posts: P, items: I });
     }
@@ -1697,8 +1710,8 @@
         const cap = s === 'B' ? 4 : 2, day = t => t ? (D0(t) === D0(Date.now()) ? 'today' : DAYS[new Date(t).getDay()]) : '';
         const rows = MDERR ? `<div class="pm">${esc(MDERR)}</div>` : !MD ? '<div class="pm">–</div>' : k === 'ann'   // option 1: two-line rows, title bold while unread
           ? (annPosts().slice(0, cap).map(p => `<div class="pr2${mdSt('p:' + p.id).r ? '' : ' u'}" data-pp="${esc(p.id)}" style="--c:${colorFor(p.code)}"><div class="n">${esc(p.title)}</div><div class="m"><span>${esc(p.code)}</span>${s === 'B' ? '' : `<span>${esc(p.who || '')}</span>`}<span>${day(p.time)}</span></div></div>`).join('') || '<div class="pm">no announcements</div>')
-          : (mdQueue().slice(0, cap).map(q => { const g = q.it.grade == null ? '' : mdGradeTxt(q.it), nm = q.kind === 'grade' ? q.row.n : q.it.title;   // option 1: the grade on the right; under it at big, yours or the suggestion
-              const sub = q.kind === 'grade' ? 'yours ' + (q.row.g === '' || q.row.g == null ? '–' : esc(fmtG(q.row.g))) : q.guess ? `<span class="sg">→ ${esc(q.guess.n)}</span>` : 'no match';
+          : (mdQueue().slice(0, cap).map(q => { const g = q.it.grade == null ? '' : mdGradeTxt(q.it), nm = q.kind === 'grade' || q.kind === 'turned' ? q.row.n : q.it.title;   // option 1: the grade on the right; under it at big, yours or the suggestion
+              const sub = q.kind === 'turned' ? 'turned in · mark done?' : q.kind === 'grade' ? 'yours ' + (q.row.g === '' || q.row.g == null ? '–' : esc(fmtG(q.row.g))) : q.guess ? `<span class="sg">→ ${esc(q.guess.n)}</span>` : 'no match';
               return `<div class="pr2 md${q.kind === 'grade' ? ' u' : ''}" style="--c:${colorFor(q.it.code)}"><div class="top"><div class="n">${esc(nm)}</div><span class="g">${g ? esc(g) : '–'}</span></div>${s === 'B' ? `<div class="m">${sub}</div>` : ''}</div>`; }).join('') || '<div class="pm">all caught up</div>');
         return title(k === 'ann' ? 'announcements' : 'moodle') + `<div class="pmrs${s === 'B' ? ' fill' : ''}">${rows}</div>`;   // last synced and the check button live in the opened sheet
       }
@@ -1845,7 +1858,9 @@
         const syncRow = `<div class="psync"><span>${MDSYNC ? 'checking moodle…' : 'updated ' + mdWhen()}</span><button class="psyncb${MDSYNC ? ' spin' : ''}" data-psync="1" aria-label="check moodle now">${CLOCK}</button></div>`;
         const q = mdQueue(); body.innerHTML = syncRow + (!MD ? `<div class="group">${row(`<span class="tg">${MDERR ? esc(MDERR) : 'loading…'}</span>`, '')}</div>` : q.length ? q.map(({ it, st, kind, guess, row: rw }) => { const r = !!st.r, g = mdGradeTxt(it), rows = PA().filter(a => a.c === it.code);
           return `<div class="pcard" data-pk="${esc(it.key)}" style="--c:${colorFor(it.code)};--ci:${ink(colorFor(it.code))}"><div class="h"><span class="cl">${esc(it.code || '')}</span><span>${esc(({ manual: 'gradebook', assign: 'assignment', quiz: 'quiz', forum: 'forum', lesson: 'lesson', workshop: 'workshop', lti: 'online tool', h5pactivity: 'activity' })[it.mod] || it.mod || '')}</span></div>
-            <div class="x">${esc(it.title)}</div>` + (kind === 'grade'
+            <div class="x">${esc(kind === 'turned' ? rw.n : it.title)}</div>` + (kind === 'turned'
+              ? `<div class="pm2"><b>turned in on moodle</b>${it.subAt ? ' · ' + esc(dayLabel(it.subAt)) + ', ' + esc(fmtT(it.subAt)) : ''}. mark it done?</div><div class="pbtns"><button class="pb1" data-ptyes="${esc(it.key)}">✓ mark done</button><button class="pb2" data-ptno="${esc(it.key)}">not yet</button></div>`
+              : kind === 'grade'
               ? `<div class="pm2">moodle <b>${esc(g)}</b> · yours <b>${rw.g === '' || rw.g == null ? '–' : esc(fmtG(rw.g)) + (rw.o ? '/' + esc(String(rw.o)) : '')}</b></div><div class="pbtns"><button class="pb1 ico" data-papp="${esc(it.key)}" aria-label="use moodle’s ${esc(g)}">✓</button><button class="ico" data-pmine="${esc(it.key)}" aria-label="enter my own grade">✎</button></div>`
               : `<div class="pm2">${g ? `moodle <b>${esc(g)}</b> · ` : ''}${guess ? 'looks like <b>' + esc(guess.n) + '</b>' : 'no match yet'}</div><div class="pbtns">${guess ? `<button class="pb1" data-pacc="${esc(it.key)}" data-pn="${esc(guess.n)}">✓ link</button>` : ''}<select class="sel ppick" data-ppk="${esc(it.key)}"><option value="">pick a row…</option>${rows.map(a => `<option value="${esc(a.n)}">${esc(a.n)}</option>`).join('')}</select><button data-parch="${esc(it.key)}">archive</button></div>`) +
             (it.url ? `<a class="plink" href="${esc(it.url)}" target="_blank" rel="noopener">${MI.ext}<span>open in moodle</span></a>` : '') + '</div>'; }).join('') : `<div class="group">${row('<span class="tg">all caught up</span>', '')}</div>`);
@@ -1864,6 +1879,7 @@
       if (d.pput) { pgPut(d.pput, d.ps, PADD.x, PADD.y); closeWpop(); return; }
       if (d.pread) { const k = 'p:' + d.pread; mdSet(k, mdSt(k).r ? null : { r: 1 }); return; }
       if (d.pkr) { const k = 'i:' + d.pkr, s = mdSt(k); mdSet(k, Object.assign({}, s, { r: s.r ? 0 : 1 })); return; }
+      if (d.ptyes || d.ptno) { const key = d.ptyes || d.ptno, q = mdQueue().find(x => x.it.key === key); if (!q) return; mdSet('i:' + key, Object.assign({}, q.st, { subAsk: d.ptyes ? 'done' : 'no', r: 1 })); if (d.ptyes && q.row && !q.row.d) setDoneP(q.row); return; }   // asked once
       if (d.papp) { const q = mdQueue().find(x => x.it.key === d.papp); if (q && q.row) mdApprove(q.row, q.it); return; }
       if (d.pmine) { const q = mdQueue().find(x => x.it.key === d.pmine); if (q && q.row) { mdSet('i:' + q.it.key, Object.assign({}, q.st, { seen: q.it.grade, r: 1 })); closeWpop(); setTimeout(() => openSheet(q.row), 480); } return; }
       if (d.pacc) { const k = 'i:' + d.pacc, it = mdData().items.find(x => x.key === d.pacc); mdSet(k, Object.assign({}, mdSt(k), { link: { n: d.pn, c: it.code }, r: 1 })); ptoast('linked to ' + d.pn); return; }
@@ -1954,7 +1970,9 @@
       }
       if (SPAGE === 'account') return acctPage();
       if (SPAGE === 'appearance') return P.th;
-      if (SPAGE === 'widgets') return '<div class="group" style="margin-top:0"><button class="lrow" data-parr="1">arrange widgets</button></div>' + P.wg;
+      if (SPAGE === 'widgets') return '<div class="group" style="margin-top:0"><button class="lrow" data-parr="1">arrange widgets</button></div>' + P.wg +
+        (CLOUD() ? '<div class="grp">google calendar</div><div class="group"><button class="lrow" id="p-cal" style="color:' + (Cloud.has('cal') ? 'var(--red)' : 'var(--tint)') + '">' + (Cloud.has('cal') ? 'disconnect google calendar' : 'connect google calendar') + '</button></div><div class="foot" style="margin:6px 16px 0">' +
+          (Cloud.has('cal') ? 'next up shows your events. the app only reads them, on this phone.' : 'next up can show your google calendar. tap connect, pick your ncsu account and allow “see your calendars”. the app only reads them; nothing is changed or sent anywhere.') + '</div>' : '');
       if (SPAGE === 'semesters') return semPage();
       if (SPAGE === 'moodle') return mdPage();
       if (SPAGE === 'courses') return P.cs.replace('<div class="grp">', '<div class="grp" style="margin-top:0">') + (DEMO || !appData || appData.historyOnly ? '' : '<div class="group gap-top"><button class="lrow" id="c-add">add a course from its syllabus</button></div><div class="foot">an ai reads the syllabus and fills in the course, how it’s graded and its due dates.</div>');
@@ -2534,8 +2552,8 @@
       const A = ACCT, r = (k, v) => `<div class="task srow"><span>${k}</span><span class="tg">${v}</span></div>`, ac = (appData && appData.account) || {};
       let h = '<div class="grp" style="margin-top:0">you</div><div class="group">' + (isOwner() ? r('signed in with', 'your connection key') + (((window.Cloud && Cloud.user()) || {}).picture ? r('photo', 'from your google account') : '<button class="lrow" id="g-recon">use my google photo</button>') :
         r('google account', esc(((window.Cloud && Cloud.user()) || {}).email || '')) + `<div class="task srow"><span>first name</span><input class="sin" id="acct-name" maxlength="40" value="${esc(ac.name || '')}" style="text-align:right"></div>` +
-        (Cloud.state() === 'reconnect' ? '<button class="lrow" id="g-recon">reconnect google to save</button>' : r('kept in', 'your google drive' + (Cloud.pending() ? ' · saving' : ''))) + '<button class="lrow" id="acct-out" style="color:var(--red)">sign out of this phone</button><button class="lrow" id="acct-wipe" style="color:var(--red)">' + (A.wipe ? 'erase everything? tap again' : 'start over') + '</button>') + '</div>';
-      h += '<div class="grp">your data</div><div class="group"><button class="lrow" id="acct-export">export everything</button></div><div class="foot">a spreadsheet of your assignments, grades, courses, attendance and gpa history; it opens in google sheets or excel.</div>';
+        (Cloud.state() === 'reconnect' ? '<button class="lrow" id="g-recon">reconnect google to save</button>' : '') + '<button class="lrow" id="acct-out" style="color:var(--red)">sign out of this phone</button><button class="lrow" id="acct-wipe" style="color:var(--red)">' + (A.wipe ? 'erase everything? tap again' : 'start over') + '</button>') + '</div>';
+      h += '<div class="grp">your data</div><div class="group">' + (CLOUD() ? '<button class="lrow" data-exp="gsheet">make a google sheets copy</button>' : '') + '<button class="lrow" data-exp="xlsx">download .xlsx</button><button class="lrow" data-exp="csv">download .csv</button></div>';
       if (isOwner()) {
         if (!A.users && !A.loading && !DEMO) { A.loading = true; post({ action: 'users' }).then(j => { A.users = j.users || []; }).catch(e => { A.err = String(e.message || e); A.users = []; }).finally(() => { A.loading = false; if (SPAGE === 'account') renderSettings(); }); }
         h += '<div class="grp">friends</div><div class="group">' + `<div class="task srow"><input class="sin" id="inv-email" type="email" placeholder="friend@ncsu.edu" autocapitalize="off" spellcheck="false" style="flex:1"><button class="rm" id="inv-go" style="color:var(--tint)"${A.busy ? ' disabled' : ''}>invite</button></div>` +
@@ -2560,15 +2578,21 @@
       post({ action: 'profile_set', photo: u.picture }).then(j => { if (j.profile) { appData.profile = j.profile; try { renderSettings(); } catch (e) {} } }).catch(() => {});
     }
     function acctSignout() { if (window.Cloud) Cloud.signOut(); INVITED = false; try { localStorage.removeItem('wheel-cache'); } catch (x) {} appData = null; GERR = ''; gate('signin'); }
-    function exportAll() {
-      const d = appData; if (!d) return;
-      const go = () => { const wb = XLSX.utils.book_new(), add = (n, rows) => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), n), ymdS = ms => { const x = new Date(ms); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+    function exportAll(fmt) {
+      const d = appData; if (!d) return; fmt = fmt || 'xlsx';
+      if (fmt === 'gsheet' && !Cloud.has('file')) { Cloud.grant('file', 'sheets-copy'); return; }
+      const go = async () => { const wb = XLSX.utils.book_new(), add = (n, rows) => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), n), ymdS = ms => { const x = new Date(ms); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
         add('assignments', [['due', 'name', 'course', 'type', 'done', 'grade', 'out of']].concat((d.assignments || []).map(a => [a.t ? ymdS(a.t) : '', a.n, a.c, a.y, a.d ? 'yes' : '', a.g == null ? '' : a.g, a.o == null ? '' : a.o])));
         add('grades', [['course', 'name', 'credits', 'grade %', 'letter']].concat(((d.grades && d.grades.courses) || []).map(c => [c.code, c.name || '', c.credits == null ? '' : c.credits, c.raw == null ? '' : Math.round(c.raw * 100) / 100, c.letter || ''])));
         add('grading rules', [['course', 'category', 'type', 'weight', 'items', 'drop', 'combine']].concat((d.setup || []).flatMap(x => (x.cats || []).map(k => [x.code, k.name, k.type, k.weight, k.items, k.drop, k.combine]))));
         add('attendance', [['course', 'rule', 'absences']].concat((d.attendance || []).map(a => [a.code, a.rule || '', (a.dates || []).map(ymdS).join(', ')])));
         add('gpa history', [['course', 'name', 'term', 'hours', 'letter', 'grade points']].concat((d.history || []).map(h => [h.code, h.name || '', h.term, h.hours == null ? '' : h.hours, h.letter || '', h.gp == null ? '' : h.gp])));
-        XLSX.writeFile(wb, 'assignments ' + ((termNow() || {}).name || 'export') + ' ' + ymdS(Date.now()) + '.xlsx'); };
+        const nm = 'assignments ' + ((termNow() || {}).name || 'export') + ' ' + ymdS(Date.now());
+        if (fmt === 'csv') return XLSX.writeFile(wb, nm + '.csv', { bookType: 'csv' });
+        if (fmt === 'xlsx') return XLSX.writeFile(wb, nm + '.xlsx');
+        ptoast('making your google sheet…');
+        try { const f = await Cloud.sheetsCopy(nm, XLSX.write(wb, { type: 'array', bookType: 'xlsx' })); showFail('your google sheet is ready', () => { window.open(f.webViewLink || 'https://docs.google.com/spreadsheets/d/' + f.id, '_blank'); hideUndo(); }); $('undo-btn').textContent = 'open'; }
+        catch (e) { ptoast('couldn’t make the sheet'); } };
       if (window.XLSX) return go();
       const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; sc.onload = go; sc.onerror = () => ptoast('couldn’t load the exporter'); document.head.appendChild(sc);
     }
@@ -2578,7 +2602,8 @@
       else if (b.id === 'g-recon') Cloud.connect(false);
       else if (b.id === 'acct-out') acctSignout();
       else if (b.id === 'acct-wipe') { if (!ACCT.wipe) { ACCT.wipe = true; renderSettings(); setTimeout(() => { ACCT.wipe = false; if (SPAGE === 'account') renderSettings(); }, 5000); return; } ACCT.wipe = false; post({ action: 'start_over' }).then(() => { try { localStorage.removeItem('wheel-setup'); localStorage.setItem('wheel-term', ''); } catch (x) {} if (window.Setup) Setup.reset(); TERM = ''; fetchData(false, true); }).catch(() => ptoast('couldn’t start over')); }
-      else if (b.id === 'acct-export') exportAll();
+      else if (b.dataset.exp) exportAll(b.dataset.exp);
+      else if (b.id === 'p-cal') { if (Cloud.has('cal')) { Cloud.revoke('cal'); Cloud.clearCal(); EVT = null; try { localStorage.removeItem('wheel-ev'); } catch (x) {} if (appData) { appData.events = []; appData.calendars = []; } ptoast('calendar disconnected'); renderSettings(); renderDash(); } else Cloud.grant('cal', 'cal-on'); }
       else if (b.id === 'inv-go') { const em = ($('inv-email').value || '').trim().toLowerCase(); if (!em) return; ACCT.busy = true; ACCT.err = ''; renderSettings();
         post({ action: 'invite', email: em }).then(j => { ACCT.invite = j; ACCT.users = null; }).catch(x => { ACCT.err = String(x.message || x); }).finally(() => { ACCT.busy = false; renderSettings(); }); }
       else if (b.id === 'inv-copy') Invite.copy(b.dataset.e).then(ok => { b.textContent = ok ? 'copied · paste into any email' : 'couldn’t copy'; });

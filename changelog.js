@@ -4,6 +4,12 @@ window.CHANGES = [
   //   for: 'all' (everyone sees it) or 'sam' (only sam sees it)    from: 'sam' (sam asked), 'friends' (friends' feedback) or 'audit'
   // plain-string lines (older) count as { for: 'sam', from: 'sam' }: friends weren't using the app yet.
   ['12/13', [
+    { t: 'turned something in on moodle? the moodle widget asks once if you want it marked done', for: 'all', from: 'sam' },
+    { t: 'connect google calendar in settings › widgets to see your events in next up', for: 'all', from: 'sam' },
+    { t: 'add earlier semesters (paste your mypack transcript or just the totals) so overall gpa counts them', for: 'all', from: 'sam' },
+    { t: 'your data: make a google sheets copy, or download .xlsx or .csv', for: 'all', from: 'sam' },
+    { t: 'gpa cards now come after your courses on the grades tab', for: 'all', from: 'sam' },
+    { t: 'cleaner eye icons, dashboard buttons, settings icons and demo label; one scroll bar in what’s new', for: 'all', from: 'sam' },
     { t: 'a course has no grade until something is graded (attendance alone used to show 100 a+)', for: 'all', from: 'sam' },
     { t: 'next up shows what’s due when no calendar is connected', for: 'all', from: 'sam' },
     { t: 'grades show from the start; hide them with the eye', for: 'all', from: 'sam' },

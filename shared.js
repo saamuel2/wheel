@@ -84,14 +84,17 @@ const mdPct = it => it.pct != null ? it.pct : it.grade != null && it.max ? it.gr
 function mdLinked() { const s = new Set(); Object.entries((MD && MD.state) || {}).forEach(([k, v]) => { if (k.startsWith('i:') && v && v.link) s.add(v.link.c + '|' + v.link.n); }); return s; }
 function mdQueue() {
   const d = mdData(); if (!d) return [];
-  const grades = [], fresh = [], taken = mdLinked();
+  const grades = [], fresh = [], turned = [], taken = mdLinked();
   d.items.forEach(it => { if (!mdCourseOk(it.code)) return; const st = mdSt('i:' + it.key); if (st.arch) return;
     const row = st.link ? findRow(st.link) : null;
+    // just turned in on moodle, still open on the sheet: ask once whether to mark it done
+    if (row && !row.d && it.sub === 'submitted' && !st.subAsk) turned.push({ it, st, kind: 'turned', row });
     if (!row) fresh.push({ it, st, kind: 'new', guess: mdGuess(it, taken) });
     else if (it.grade != null && st.seen !== it.grade && !mdSame(row, it)) grades.push({ it, st, kind: 'grade', row }); });
   grades.sort((x, y) => (y.it.gtime || 0) - (x.it.gtime || 0));
   fresh.sort((x, y) => (y.it.gtime || y.it.due || 0) - (x.it.gtime || x.it.due || 0));
-  return grades.concat(fresh);
+  turned.sort((x, y) => (y.it.subAt || 0) - (x.it.subAt || 0));
+  return turned.concat(grades, fresh);
 }
 
 // ---------- moodle, read from the browser with someone's own key (read-only web service calls) ----------
@@ -107,8 +110,8 @@ async function moodleFetch(site, key, codes, say) {
   const cid = {}; codes = codes || []; cs.forEach((c, i) => cid['courseids[' + i + ']'] = c.id);
   const codeOf = c => { const m = String(c.shortname || c.fullname).match(/^([A-Za-z]{1,4})\s*(\d{3}(?:\s*[_\/]\s*\d{3})*)/); if (!m) return { code: String(c.shortname).toLowerCase().replace(/\s+/g, ''), mapped: false };
     const cand = m[2].split(/[_\/]/).map(n => m[1].toLowerCase() + n.trim()), hit = cand.find(x => codes.includes(x)); return { code: hit || cand[0], mapped: !!hit }; };
-  const rows = [], R = o => rows.push(['kind', 'key', 'course', 'code', 'parent', 'title', 'who', 'time', 'due', 'grade', 'max', 'pct', 'url', 'data'].map(k => o[k] == null ? '' : o[k]));
-  const CODE = {}; cs.forEach(c => { const m = codeOf(c); CODE[c.id] = m.code; R({ kind: 'course', key: c.id, course: c.id, code: m.code, title: c.fullname, url: site + '/course/view.php?id=' + c.id, data: { mapped: m.mapped, short: c.shortname } }); });
+  const rows = [], R = o => { const r = ['kind', 'key', 'course', 'code', 'parent', 'title', 'who', 'time', 'due', 'grade', 'max', 'pct', 'url', 'data'].map(k => o[k] == null ? '' : o[k]); rows.push(r); return r; };
+  const CODE = {}, SUBQ = []; cs.forEach(c => { const m = codeOf(c); CODE[c.id] = m.code; R({ kind: 'course', key: c.id, course: c.id, code: m.code, title: c.fullname, url: site + '/course/view.php?id=' + c.id, data: { mapped: m.mapped, short: c.shortname } }); });
   say('reading forums');
   const forums = await W('mod_forum_get_forums_by_courses', cid);
   forums.forEach(f => R({ kind: 'forum', key: f.id, course: f.course, code: CODE[f.course], title: f.name, who: f.type, url: site + '/mod/forum/view.php?f=' + f.id }));
@@ -126,8 +129,19 @@ async function moodleFetch(site, key, codes, say) {
     const g = await W('gradereport_user_get_grade_items', { courseid: c.id, userid: uid }), items = ((g.usergrades || [])[0] || {}).gradeitems || [];
     items.filter(x => x.itemtype !== 'course' && x.itemtype !== 'category').forEach(x => { const inf = INFO[(x.itemmodule || '') + x.iteminstance] || {}, pct = parseFloat(String(x.percentageformatted || '').replace(/[^\d.\-]/g, ''));
       const raw = x.graderaw == null ? null : Number(x.graderaw), max = inf.max || (raw != null && pct > 0 ? Math.round(raw / pct * 10000) / 100 : null);
-      R({ kind: 'item', key: 'g' + x.id, course: c.id, code: CODE[c.id], title: x.itemname || '–', who: x.itemmodule || 'manual', time: x.gradedategraded ? x.gradedategraded * 1000 : '', due: inf.due, grade: raw, max, pct: isNaN(pct) || raw == null ? null : pct,
-        url: x.cmid ? site + '/mod/' + x.itemmodule + '/view.php?id=' + x.cmid : site + '/grade/report/user/index.php?id=' + c.id, data: { fb: strip(x.feedback).slice(0, 2000) } }); }); }, 3);
+      const due = inf.due, nearby = due && due > Date.now() - 21 * 864e5 && due < Date.now() + 14 * 864e5;   // only these get a "turned in?" check
+      const row = R({ kind: 'item', key: 'g' + x.id, course: c.id, code: CODE[c.id], title: x.itemname || '–', who: x.itemmodule || 'manual', time: x.gradedategraded ? x.gradedategraded * 1000 : '', due: inf.due, grade: raw, max, pct: isNaN(pct) || raw == null ? null : pct,
+        url: x.cmid ? site + '/mod/' + x.itemmodule + '/view.php?id=' + x.cmid : site + '/grade/report/user/index.php?id=' + c.id, data: { fb: strip(x.feedback).slice(0, 2000) } });
+      if (nearby && (x.itemmodule === 'assign' || x.itemmodule === 'quiz')) SUBQ.push({ row, mod: x.itemmodule, id: x.iteminstance }); }); }, 3);
+  // turned in? moodle answers one assignment at a time, so only the ones due around now are asked
+  await pool(SUBQ, async (q, k) => { say('checking what’s turned in ' + (k + 1) + ' of ' + SUBQ.length);
+    try {
+      const d = q.row[13] || (q.row[13] = {});
+      if (q.mod === 'assign') { const s = await W('mod_assign_get_submission_status', { assignid: q.id }), sub = (s.lastattempt && (s.lastattempt.submission || s.lastattempt.teamsubmission)) || null;
+        if (sub) { d.sub = sub.status || ''; d.subAt = sub.timemodified ? sub.timemodified * 1000 : ''; } }
+      else { const a = ((await W('mod_quiz_get_user_attempts', { quizid: q.id, status: 'finished' })).attempts || []).sort((x, y) => (y.timefinish || 0) - (x.timefinish || 0));
+        if (a.length) { d.sub = 'submitted'; d.subAt = a[0].timefinish ? a[0].timefinish * 1000 : ''; } else d.sub = 'new'; }
+    } catch (e) {} }, 3);
   return rows;
 }
 
@@ -135,7 +149,7 @@ async function moodleFetch(site, key, codes, say) {
 function demoBar(phone) {
   if (document.getElementById('demobar')) return;
   const a = document.createElement('a'); a.id = 'demobar'; a.href = /github\.io$/.test(location.hostname) ? './' : 'index.html';
-  a.innerHTML = '<span>demo · made-up classes</span><b>exit</b>'; a.title = 'leave the demo';
+  a.innerHTML = '<span>you’re in the demo</span><b>exit</b>'; a.title = 'leave the demo';
   a.style.cssText = 'position:fixed;z-index:1400;display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:20px;background:var(--text);color:var(--bg);font:600 13px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.18);' +
     (phone ? 'left:0;right:0;top:0;border-radius:0;justify-content:center;padding:calc(env(safe-area-inset-top) + 5px) 14px 6px;font-size:12.5px;white-space:nowrap;' : 'bottom:18px;left:20px;');
   a.firstChild.style.cssText = 'font-weight:500;opacity:.75'; const nv = document.createElement('nav'); nv.setAttribute('aria-label', 'demo'); nv.appendChild(a); document.body.appendChild(nv); document.body.classList.add('demo-on');
@@ -294,7 +308,7 @@ const HELP = {
   'attendance': 'log an absence with +. for a course that grades attendance, each absence past the free ones takes points off that part of your grade.',
   'term gpa': 'this semester’s gpa from your current letters: each letter’s points × credit hours, divided by the credit hours.',
   'overall gpa': 'all your semesters together, including this one as it stands now.',
-  'semesters': 'your semesters. finish one at the end of term to lock its letters into your gpa.',
+  'semesters': 'your semesters. finish one at the end of term to lock its letters into your gpa. started using the app partway through? “earlier semesters” brings in your past ones from mypack.',
   'moodle': 'brings in new assignments, grades and announcements from moodle. it only reads moodle; nothing here changes it.',
   'connection': 'your moodle address and key. the steps below show how to get the key.',
   'feedback': 'tell sam about anything confusing, broken or missing in the app.',

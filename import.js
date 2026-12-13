@@ -169,5 +169,39 @@
       if (r.dup) { if (r.on !== false) n++; r.on = false; } seen.add(k); });
     return n;
   }
-  root.Import = { parse, parseDate, prompt, yearFix, syllabusPrompt, parseSyllabus, dedupe, codeFix, codeOk, nickOf, sameName: (a, b) => norm(a) === norm(b) };
+  // ---------- earlier semesters from an nc state unofficial transcript (mypack › academic records › view unofficial transcript) ----------
+  // Paste the whole pdf (select all, copy). Each term: "2025 Fall Term", course lines "CH 221 Org Chem I 3.000 3.000 A 12.000",
+  // then "Term GPA: 4.000 Term Totals: …"; the end: "Cum GPA: 4.000 Cum Totals: attempted earned gpa-hours points".
+  const GPV = { 'A+': 4.333, A: 4, 'A-': 3.667, 'B+': 3.333, B: 3, 'B-': 2.667, 'C+': 2.333, C: 2, 'C-': 1.667, 'D+': 1.333, D: 1, 'D-': 0.667, F: 0 };
+  function transcript(text) {
+    const out = { terms: [], cum: null, problems: [] }; let cur = null, section = '';
+    const termOf = (y, s) => { const k = /^sp/i.test(s) ? 'S' : /^su/i.test(s) ? 'SU' : /^f/i.test(s) ? 'F' : 'W';
+      const start = k === 'S' ? y + '-01-10' : k === 'SU' ? y + '-05-20' : k === 'F' ? y + '-08-15' : y + '-01-02';
+      return { name: s.toLowerCase().replace(/\s+term$/, '') + ' ' + y, key: k + String(y).slice(2), start, rows: [], stated: null }; };
+    String(text || '').replace(/\r/g, '').split('\n').forEach(raw => {
+      const line = raw.replace(/\s+/g, ' ').trim(); if (!line) return;
+      if (/transfer credit|test credits/i.test(line)) section = 'credit';
+      if (/beginning of undergraduate record|beginning of graduate record/i.test(line)) section = '';
+      const th = /\b(\d{4}) (Spring|Summer(?: I{1,2}| 1| 2)?|Fall|Winter) Term\b/i.exec(line);
+      if (th && !/^(course|transfer)/i.test(line)) {
+        if (section === 'credit' && /test credits/i.test(line)) { cur = null; return; }
+        const t = termOf(+th[1], th[2]); cur = out.terms.find(x => x.key === t.key) || (out.terms.push(t), t); return; }
+      const cg = /Cum GPA:?\s*(\d\.\d{3}).*?Cum Totals:?\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/i.exec(line);
+      if (cg) { out.cum = { gpa: +cg[1], hours: +cg[4], points: +cg[5] }; return; }
+      const tg = /Term GPA:?\s*(\d\.\d{3})/i.exec(line); if (tg && cur) { cur.stated = +tg[1]; return; }
+      const m = /^([A-Z]{1,4})\s?(\d{3}[A-Z]?)\s+(.*?)\s+(\d+\.\d{3})\s+(\d+\.\d{3})\s+([A-Z]{1,2}[+-]?)\s+(\d+\.\d{3})\b/.exec(line);
+      if (!m || !cur || section === 'credit') return;
+      const letter = m[6].toUpperCase(), hours = +m[4], points = +m[7];
+      if (!(letter in GPV) || !(hours > 0)) return;   // s/u, cr, in-progress and withdrawals don't count toward gpa
+      cur.rows.push({ code: m[1] + ' ' + m[2], name: m[3].toLowerCase(), hours, letter, points, gp: Math.round(points / hours * 1000) / 1000 });
+    });
+    out.terms = out.terms.filter(t => t.rows.length).sort((a, b) => a.start.localeCompare(b.start));
+    out.terms.forEach(t => { const h = t.rows.reduce((s, r) => s + r.hours, 0), p = t.rows.reduce((s, r) => s + r.points, 0); t.hours = h; t.points = p;
+      t.unw = h ? t.rows.reduce((s, r) => s + Math.min(r.gp, 4) * r.hours, 0) / h : null;
+      if (t.stated != null && t.unw != null && Math.abs(Math.min(4, p / h) - t.stated) > .006 && Math.abs(t.unw - t.stated) > .006) out.problems.push(t.name + ': the courses add up to ' + (p / h).toFixed(3) + ' but the transcript says ' + t.stated.toFixed(3)); });
+    if (!out.terms.length) out.problems.push('no semesters found. copy the whole transcript (select all, then copy) and paste it again, or use the totals instead');
+    if (out.cum && out.terms.length) { const h = out.terms.reduce((s, t) => s + t.hours, 0); if (Math.abs(h - out.cum.hours) > .01) out.problems.push('the semesters found have ' + h + ' gpa hours; the transcript’s total is ' + out.cum.hours + '. some lines may not have copied; check each semester, or use the totals'); }
+    return out;
+  }
+  root.Import = { transcript, parse, parseDate, prompt, yearFix, syllabusPrompt, parseSyllabus, dedupe, codeFix, codeOk, nickOf, sameName: (a, b) => norm(a) === norm(b) };
 })(typeof window !== 'undefined' ? window : globalThis);
