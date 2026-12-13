@@ -23,7 +23,7 @@
   try { localStorage.setItem('wheel-gtoken', JSON.stringify(tok)); localStorage.removeItem('wheel-gerr'); } catch (e) {}
   fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + tok.token } }).then(function (r) { return r.json(); }).then(function (u) {
     if (u && u.email) { var prev = null; try { prev = JSON.parse(localStorage.getItem('wheel-guser') || 'null'); } catch (e) {}
-      if (prev && prev.email !== u.email) ['wheel-local-doc', 'wheel-local-ops', 'wheel-local-meta', 'wheel-ginv', 'desk-cache', 'wheel-cache'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });   // another person on this browser: start clean
+      if (prev && prev.email !== u.email) ['wheel-local-doc', 'wheel-local-ops', 'wheel-local-meta', 'wheel-ginv', 'desk-cache', 'wheel-cache', 'wheel-setup'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });   // another person on this browser: start clean
       localStorage.setItem('wheel-guser', JSON.stringify({ email: String(u.email).toLowerCase(), name: u.name || '', given: u.given_name || '', picture: u.picture || '' })); }
   }).catch(function () {}).then(go);
 })();

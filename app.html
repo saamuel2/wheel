@@ -205,7 +205,7 @@
 
   /* phone widget grid: 4 × 3 */
   .hero { display: none !important; }
-  .pgrid { --cell: 80px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: var(--cell); grid-template-rows: repeat(3, var(--cell)); gap: 10px; margin-bottom: 16px; position: relative; }
+  .pgrid { --cell: 80px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: var(--cell); gap: 10px; margin-bottom: 16px; position: relative; }
   .pt { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--card); border-radius: 20px; padding: 10px 12px; display: flex; flex-direction: column; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
   .pt.stack { touch-action: pan-y; } .pgrid.edit .pt { touch-action: none; }
   .pt-t { flex: none; height: 16px; line-height: 16px; margin-bottom: 4px; font-size: var(--fs-caption, 12px); font-weight: 600; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -288,6 +288,8 @@
   .pdot { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--tint); box-shadow: 0 0 0 2px var(--card); }
   .pt.in-r { animation: pin-r .32s var(--spring, ease); } .pt.in-l { animation: pin-l .32s var(--spring, ease); }
   @keyframes pin-r { from { transform: translateX(30px); opacity: .3; } } @keyframes pin-l { from { transform: translateX(-30px); opacity: .3; } }
+  .pgrid.edit { grid-template-rows: repeat(3, var(--cell)); }
+  .demo-on .scroll-container { padding-bottom: calc(env(safe-area-inset-bottom) + 160px) !important; }
   .pgrid.edit .pt { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tint) 45%, transparent); overflow: visible; }
   @media (prefers-reduced-motion: no-preference) { .pgrid.edit .pt:not(.drag) { animation: pwig .3s ease-in-out infinite alternate; } .pgrid.edit .pt:nth-child(2n) { animation-delay: -.15s; } }
   @keyframes pwig { from { transform: rotate(-.9deg); } to { transform: rotate(.9deg); } }
@@ -738,6 +740,7 @@
   <script src="shared.js"></script>
   <script src="cloud.js"></script>
   <script src="setup.js"></script>
+  <script src="invite.js"></script>
 <script>
     // --- TAB SWITCHING ---
     const navBar = document.getElementById('nav-bar');
@@ -1013,8 +1016,9 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm6.3 (12/13 1:15pm)';
+    const BUILD = 'm6.4 (12/13 2:30pm)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
+    if (DEMO) setTimeout(() => demoBar(true), 0);
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});   // opens offline from the saved copy
     let TERM = localStorage.getItem('wheel-term') || '';   // the semester you picked ('' = whichever is current)
     const termQ = () => (appData && appData.term) || TERM;
@@ -2459,11 +2463,11 @@
         ${I.ai ? `<p class="lead" style="margin-top:8px">1. copy this · 2. paste it into gemini or chatgpt with your syllabus attached · 3. paste the answer below</p><textarea id="imp-prompt" readonly>${esc(Import.prompt(cs, t))}</textarea><button class="glink" id="imp-copy">copy the prompt</button>` : ''}
         <div class="grp">your list</div><textarea id="imp-text" spellcheck="false" placeholder="Problem Set 1   1/15">${esc(I.text)}</textarea>
         <div class="gap-top group"><div class="frow"><label>course for the rest</label>${sel(I.cls, 'id="imp-cls"')}</div></div>
-        ${I.rows.length ? `<div class="grp">${I.rows.length} found</div><div class="group">${I.rows.map((r, i) => `<div class="irow"><label class="sw"><input type="checkbox" data-ir="${i}"${r.on ? ' checked' : ''}><i></i></label><div class="in"><b>${esc(r.name)}</b><span>${esc(dayLabel(pdI(r.due)))}${r.type ? ' · ' + esc(r.type) : ''}</span></div>${sel(r.c, `data-irc="${i}"`)}</div>`).join('')}</div>` : ''}
+        ${I.rows.length ? `<div class="grp">${I.rows.length} found</div><div class="group">${I.rows.map((r, i) => `<div class="irow"><label class="sw"><input type="checkbox" data-ir="${i}"${r.on ? ' checked' : ''}><i></i></label><div class="in"><b>${esc(r.name)}</b><span>${esc(dayLabel(pdI(r.due)))}${r.type ? ' · ' + esc(r.type) : ''}${r.dup ? ' · ' + esc(r.dup) : ''}</span></div>${sel(r.c, `data-irc="${i}"`)}</div>`).join('')}</div>` : ''}
         ${GERR ? `<div class="gerr">${esc(GERR)}</div>` : ''}`;
     }
     const pdI = s => { const p = String(s).split('-'); return new Date(+p[0], p[1] - 1, +p[2]).getTime(); };
-    function importParse() { const cs = impCourses(); IMP.rows = Import.parse(IMP.text, { codes: cs.map(c => c.code), types: Object.fromEntries(cs.map(c => [c.code, c.types.map(x => x[0])])), term: termNow() }); }
+    function importParse() { const cs = impCourses(); IMP.rows = Import.parse(IMP.text, { codes: cs.map(c => c.code), types: Object.fromEntries(cs.map(c => [c.code, c.types.map(x => x[0])])), term: termNow() }); Import.dedupe(IMP.rows, appData.assignments, IMP.cls); }   // duplicates come in unticked
     function importGo() {
       const I = IMP, rows = I.rows.filter(r => r.on && (r.c || I.cls)).map(r => ({ name: r.name, className: r.c || I.cls, type: r.type, due: r.due, outOf: r.out == null ? '' : r.out }));
       if (!rows.length || I.busy) return; I.busy = true; GERR = ''; gate('import');
@@ -2484,21 +2488,22 @@
       if (t.dataset.su && SU) SU[t.dataset.su] = t.value;
       if (t.id === 'imp-text' && IMP) { IMP.text = t.value; importParse(); clearTimeout(IMP.tm); IMP.tm = setTimeout(() => { const a = document.activeElement, pos = a && a.id === 'imp-text' ? a.selectionStart : null; gate('import'); if (pos != null) { const x = $('imp-text'); x.focus(); x.setSelectionRange(pos, pos); } }, 500); } });
     $('gate').addEventListener('change', e => { const t = e.target; if (!IMP) return;
-      if (t.id === 'imp-cls') { IMP.cls = t.value; gate('import'); } else if (t.dataset.ir != null) { IMP.rows[+t.dataset.ir].on = t.checked; gate('import'); } else if (t.dataset.irc != null) { IMP.rows[+t.dataset.irc].c = t.value; gate('import'); } });
+      if (t.id === 'imp-cls') { IMP.cls = t.value; IMP.rows.forEach(r => { if (r.dup) r.on = true; }); Import.dedupe(IMP.rows, appData.assignments, IMP.cls); gate('import'); } else if (t.dataset.ir != null) { IMP.rows[+t.dataset.ir].on = t.checked; gate('import'); } else if (t.dataset.irc != null) { IMP.rows[+t.dataset.irc].c = t.value; gate('import'); } });
     $('gate').addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.tagName === 'TEXTAREA') return; if (GATE === 'setup') { e.preventDefault(); setupGo(); } });
     // settings › account
     let ACCT = { users: null, loading: false, invite: null, device: null, busy: false, err: '' };
     const inviteMsg = i => `you’re invited to my assignments app. open ${location.origin + location.pathname.replace(/[^/]*$/, '')} on your computer or phone and sign in with google as ${i.email}. your data stays in your own google drive.`;
     function acctPage() {
+      if (DEMO) return '<div class="grp" style="margin-top:0">demo</div><div class="group"><div class="task srow"><span class="tg">you’re looking at a made-up semester. nothing here is saved.</span></div><a class="lrow" href="' + (/github\.io$/.test(location.hostname) ? './' : 'index.html') + '" style="color:var(--tint);text-decoration:none">exit the demo</a></div>';
       const A = ACCT, r = (k, v) => `<div class="task srow"><span>${k}</span><span class="tg">${v}</span></div>`, ac = (appData && appData.account) || {};
       let h = '<div class="grp" style="margin-top:0">you</div><div class="group">' + (isOwner() ? r('signed in with', 'your connection key') + (((window.Cloud && Cloud.user()) || {}).picture ? r('photo', 'from your google account') : '<button class="lrow" id="g-recon">use my google photo</button>') :
         r('google account', esc(((window.Cloud && Cloud.user()) || {}).email || '')) + `<div class="task srow"><span>first name</span><input class="sin" id="acct-name" maxlength="40" value="${esc(ac.name || '')}" style="text-align:right"></div>` +
-        (Cloud.state() === 'reconnect' ? '<button class="lrow" id="g-recon">reconnect google to save</button>' : r('kept in', 'your google drive' + (Cloud.pending() ? ' · saving' : ''))) + '<button class="lrow" id="acct-out" style="color:var(--red)">sign out of this phone</button>') + '</div>';
+        (Cloud.state() === 'reconnect' ? '<button class="lrow" id="g-recon">reconnect google to save</button>' : r('kept in', 'your google drive' + (Cloud.pending() ? ' · saving' : ''))) + '<button class="lrow" id="acct-out" style="color:var(--red)">sign out of this phone</button><button class="lrow" id="acct-wipe" style="color:var(--red)">' + (A.wipe ? 'erase everything? tap again' : 'start over') + '</button>') + '</div>';
       h += '<div class="grp">your data</div><div class="group"><button class="lrow" id="acct-export">export everything</button></div><div class="foot">a spreadsheet of your assignments, grades, courses, attendance and gpa history; it opens in google sheets or excel.</div>';
       if (isOwner()) {
         if (!A.users && !A.loading && !DEMO) { A.loading = true; post({ action: 'users' }).then(j => { A.users = j.users || []; }).catch(e => { A.err = String(e.message || e); A.users = []; }).finally(() => { A.loading = false; if (SPAGE === 'account') renderSettings(); }); }
         h += '<div class="grp">friends</div><div class="group">' + `<div class="task srow"><input class="sin" id="inv-email" type="email" placeholder="friend@ncsu.edu" autocapitalize="off" spellcheck="false" style="flex:1"><button class="rm" id="inv-go" style="color:var(--tint)"${A.busy ? ' disabled' : ''}>invite</button></div>` +
-          (A.invite ? `<div class="task srow"><span class="tg" style="flex:1">${esc(inviteMsg(A.invite))}</span></div><button class="lrow" id="inv-copy">copy the invite</button>` : '') +
+          (A.invite ? `<div class="task srow"><span class="tg" style="flex:1">${esc(A.invite.email)} ${A.invite.already ? 'was already invited' : 'is invited'}</span></div><a class="lrow" href="${Invite.gmail(A.invite.email)}" target="_blank" rel="noopener" style="color:var(--tint);text-decoration:none">write the email in gmail</a><a class="lrow" href="${Invite.mailto(A.invite.email)}" style="color:var(--tint);text-decoration:none">other mail app</a>` : '') +
           (A.err ? r('<span style="color:var(--red)">' + esc(A.err) + '</span>', '') : '') +
           ((A.users || []).map(u => `<div class="task srow"><span class="hcn">${esc(u.email)}<span class="tg"> ${u.seen ? 'seen ' + esc(dayLabel(u.seen)) : 'not signed in yet'}</span></span><button class="rm" data-del="${esc(u.email)}" style="color:var(--red)">${ACCT.del === u.email ? 'remove?' : 'remove'}</button></div>`).join('') || r('<span class="tg">no one yet</span>', '')) + '</div>';
       }
@@ -2536,6 +2541,7 @@
       if (b.id === 'c-add') Setup.open({ phone: true, only: 'courses', post, data: () => appData, user: () => (window.Cloud && Cloud.user()) || {}, reload: () => fetchData(false, true), onDone: () => renderSettings() });
       else if (b.id === 'g-recon') Cloud.connect(false);
       else if (b.id === 'acct-out') acctSignout();
+      else if (b.id === 'acct-wipe') { if (!ACCT.wipe) { ACCT.wipe = true; renderSettings(); setTimeout(() => { ACCT.wipe = false; if (SPAGE === 'account') renderSettings(); }, 5000); return; } ACCT.wipe = false; post({ action: 'start_over' }).then(() => { try { localStorage.removeItem('wheel-setup'); localStorage.setItem('wheel-term', ''); } catch (x) {} if (window.Setup) Setup.reset(); TERM = ''; fetchData(false, true); }).catch(() => ptoast('couldn’t start over')); }
       else if (b.id === 'acct-export') exportAll();
       else if (b.id === 'inv-go') { const em = ($('inv-email').value || '').trim().toLowerCase(); if (!em) return; ACCT.busy = true; ACCT.err = ''; renderSettings();
         post({ action: 'invite', email: em }).then(j => { ACCT.invite = j; ACCT.users = null; }).catch(x => { ACCT.err = String(x.message || x); }).finally(() => { ACCT.busy = false; renderSettings(); }); }

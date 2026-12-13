@@ -130,3 +130,13 @@ async function moodleFetch(site, key, codes, say) {
         url: x.cmid ? site + '/mod/' + x.itemmodule + '/view.php?id=' + x.cmid : site + '/grade/report/user/index.php?id=' + c.id, data: { fb: strip(x.feedback).slice(0, 2000) } }); }); }, 3);
   return rows;
 }
+
+// ---------- demo mode: a small "exit demo" pill, both apps ----------
+function demoBar(phone) {
+  if (document.getElementById('demobar')) return;
+  const a = document.createElement('a'); a.id = 'demobar'; a.href = /github\.io$/.test(location.hostname) ? './' : 'index.html';
+  a.innerHTML = '<span>demo · made-up classes</span><b>exit</b>'; a.setAttribute('aria-label', 'exit the demo');
+  a.style.cssText = 'position:fixed;z-index:1400;display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:20px;background:var(--text);color:var(--bg);font:600 13px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.18);' +
+    (phone ? 'left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 100px);white-space:nowrap;' : 'bottom:18px;left:20px;');
+  a.firstChild.style.cssText = 'font-weight:500;opacity:.75'; document.body.appendChild(a); document.body.classList.add('demo-on');
+}

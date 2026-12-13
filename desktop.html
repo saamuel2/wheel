@@ -312,7 +312,7 @@
   body.dragon .chip { cursor: grabbing; }
   .pop.paste { width: 600px; } .pvbox { padding: 4px 16px 8px; } .popset textarea.txt { display: block; width: 100%; max-width: none; height: auto; min-height: 120px; padding: 8px 10px; resize: vertical; font: inherit; font-size: var(--fs-sub); line-height: 1.4; }
   .pvtab { width: calc(100% - 32px); margin: 0 16px; border-collapse: collapse; } .pvtab td { padding: 4px 4px; } .popset .pvtab .txt { width: 100%; max-width: none; } .pvtab td:nth-child(1) { width: 22px; } .pvtab td:nth-child(2) { width: 140px; } .pvtab td:nth-child(4) { width: 96px; } .pvtab td:nth-child(5) { width: 64px; }
-  .pvhelp { gap: 12px; } .pvhelp .muted { font-size: var(--fs-sub); } .pvai { margin: 0 16px 10px; padding: 10px 12px; border-radius: 12px; background: var(--card2); } .pvai ol { margin: 0 0 8px; padding-left: 18px; color: var(--sub); font-size: var(--fs-sub); } .popset .pvai textarea.txt { min-height: 140px; font-size: 12px; }
+  .pvdup { display: block; font-size: 11px; color: var(--sub); margin: 2px 0 0 2px; } .pvhelp { gap: 12px; } .pvhelp .muted { font-size: var(--fs-sub); } .pvai { margin: 0 16px 10px; padding: 10px 12px; border-radius: 12px; background: var(--card2); } .pvai ol { margin: 0 0 8px; padding-left: 18px; color: var(--sub); font-size: var(--fs-sub); } .popset .pvai textarea.txt { min-height: 140px; font-size: 12px; }
   .pvtab tr.off .txt { opacity: .4; } .pvty { text-transform: uppercase; }
   .pop.asg { width: 330px; } .aefm .row { height: 40px; } .popset .txt.aenm { display: block; width: calc(100% - 32px); max-width: none; margin: 2px 16px 6px; font-weight: 600; }
   .popset .aefm .txt { height: 30px; } .popset .aefm .row .txt { width: 150px; max-width: 150px; } .popset .aefm .row .aeg .txt { width: 69px; } .aefm .aesm { text-align: left; }
@@ -581,7 +581,7 @@
   .signin h1 { margin-bottom: 6px; } .signin p { margin: 0 0 14px; line-height: 1.45; } .signin .row, .setup .row { gap: 12px; } .signin .row > span, .setup .row > span { width: 150px; flex: none; color: var(--sub); }
   .signin .row .txt, .setup .row .txt { flex: 1; max-width: none; } .signin .aeft, .setup .aeft { margin-top: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .sikey { margin-top: 18px; color: var(--sub); font-size: var(--fs-sub); } .sikey summary { cursor: pointer; } .sikey .row { margin-top: 8px; }
-  .setup { max-width: 620px; padding: 8px 24px 20px; } .setup .first { padding: 20px 0 14px; } .code { font-family: ui-monospace, Menlo, monospace; letter-spacing: .08em; color: var(--text); }
+  .setup { max-width: 620px; padding: 8px 24px 20px; } .setup .first { padding: 20px 0 14px; }
   .first { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 34px 20px; }
   .first b { font-weight: 700; font-size: 19px; color: var(--text); } :is(html[data-theme=elegant], html[data-theme=moody]) .first b { font-family: var(--serif); font-weight: 500; font-size: 22px; } .first span { color: var(--sub); max-width: 420px; line-height: 1.45; } .first .btn { margin-top: 10px; }
   td.empty .first { padding: 40px 20px; } .card.first { grid-column: 1 / -1; } .wkfirst { margin-bottom: 16px; }
@@ -723,12 +723,13 @@
 <script src="shared.js"></script>
 <script src="cloud.js"></script>
 <script src="setup.js"></script>
+<script src="invite.js"></script>
 <script src="lamp.js"></script>
 <script src="nature.js"></script>
 <script>
 'use strict';
 const IC = { plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd7.3 (12/13 1:15pm)';
+const BUILD = 'd7.4 (12/13 2:30pm)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -744,6 +745,7 @@ const FALL26_ID = '1qtYm2XQwOKEK4u-cE_PcxbEWTcJYpa8EZ-6ceO_hwJ0';
 const termSheetId = () => { const t = typeof termNow === 'function' && data ? termNow() : null; return t && t.sheet && t.sheet !== 'demo' ? t.sheet : FALL26_ID; };
 const sheetUrl = () => 'https://docs.google.com/spreadsheets/d/' + termSheetId() + '/edit';
 const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
+if (DEMO) setTimeout(() => demoBar(false), 0);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});   // opens offline from the saved copy
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
@@ -1280,17 +1282,19 @@ function friendFbHtml(grp) {
 // settings › account: who you are, other devices, friends (for Sam), and exporting everything
 let ACCT = { users: null, loading: false, invite: null, device: null, busy: false, err: '' };
 function accountHtml(grp, rw) {
+  if (DEMO) return grp('demo', `<div class="row"><span class="grow">you’re looking at a made-up semester. nothing here is saved, and nothing is real.</span><a class="btn sm tint" href="${/github\.io$/.test(location.hostname) ? './' : 'index.html'}">exit the demo</a></div>`);
   const A = ACCT, gu = (window.Cloud && Cloud.user()) || {}, you = isOwner() ? grp('you', `<div class="row"><span>signed in with</span><span class="muted">your connection key (owner)</span></div><div class="row"><span>photo</span>${gu.picture ? '<span class="muted">from your google account</span>' : '<button class="btn sm" data-act="gsignin">use my google photo</button>'}</div>`)
     : grp('you', `<div class="row"><span>google account</span><span class="muted">${esc(gu.email || '')}</span></div>
       <div class="row"><span>first name</span><input class="txt" data-acct="name" maxlength="40" autocomplete="off" value="${esc((data && data.account && data.account.name) || '')}"></div>
       <div class="row"><span>where it’s kept</span><span class="muted">${Cloud.state() === 'reconnect' ? '<button class="btn sm tint" data-act="gsignin">reconnect google</button>' : 'your google drive' + (Cloud.pending() ? ' · saving' : '')}</span></div>
-      <div class="row"><span>this computer</span><button class="btn sm" data-act="acct-signout">sign out</button></div>`);
+      <div class="row"><span>this computer</span><button class="btn sm" data-act="acct-signout">sign out</button></div>
+      <div class="row"><span>start over</span><span class="grow muted">erase everything you’ve added and run the welcome again</span><button class="btn sm${A.wipe ? ' danger' : ''}" data-act="acct-wipe">${A.wipe ? 'erase everything?' : 'start over'}</button></div>`);
   const ex = grp('your data', `<div class="row"><span class="grow muted">a spreadsheet of your assignments, grades, courses, attendance and gpa history; it opens in google sheets or excel</span><button class="btn sm" data-act="export"${DEMO || !data ? ' disabled' : ''}>export</button></div>`);
   let fr = '';
   if (isOwner()) {
     if (!A.users && !A.loading && !DEMO) { A.loading = true; post({ action: 'users' }).then(j => { A.users = j.users || []; }).catch(e => { A.err = String(e.message || e); A.users = []; }).finally(() => { A.loading = false; if (VIEW === 'settings' && SSEC === 'account') renderAll(); }); }
-    const inv = A.invite ? `<div class="row ainv"><span class="grow">send ${esc(A.invite.email)}: <span class="muted" id="inv-msg">${esc(inviteMsg(A.invite))}</span></span><button class="btn sm" data-act="inv-copy">copy</button></div>` : '';
-    const list = (A.users || []).map(u => `<div class="row"><span class="grow">${esc(u.email)}</span><span class="muted">${u.seen ? 'seen ' + dayLabel(D0(u.seen)) : 'not signed in yet'}</span><button class="btn sm${A.del === u.email ? ' danger' : ''}" data-act="acct-del" data-e="${esc(u.email)}">${A.del === u.email ? 'remove?' : 'remove'}</button></div>`).join('');
+    const inv = A.invite ? `<div class="row ainv"><span class="grow">${esc(A.invite.email)} ${A.invite.already ? 'was already invited' : 'is invited'}. send them the how-to:</span><a class="btn sm tint" href="${Invite.gmail(A.invite.email)}" target="_blank" rel="noopener">write the email in gmail</a><a class="btn sm" href="${Invite.mailto(A.invite.email)}">other mail app</a></div>` : '';
+    const list = (A.users || []).map(u => `<div class="row"><span class="grow">${esc(u.email)}</span><span class="muted">${u.seen ? 'seen ' + dayLabel(D0(u.seen)) : 'not signed in yet'}</span><a class="btn sm" href="${Invite.gmail(u.email)}" target="_blank" rel="noopener">email</a><button class="btn sm${A.del === u.email ? ' danger' : ''}" data-act="acct-del" data-e="${esc(u.email)}">${A.del === u.email ? 'remove?' : 'remove'}</button></div>`).join('');
     fr = grp('friends', `<div class="row"><span>invite</span><input class="grow txt" id="inv-email" type="email" placeholder="friend@ncsu.edu" autocomplete="off" spellcheck="false"><button class="btn tint" data-act="invite"${A.busy ? ' disabled' : ''}>invite</button></div>${A.err ? `<div class="loaderr">${esc(A.err)}</div>` : ''}${inv}` +
       (A.loading ? '<div class="row"><span class="muted">–</span></div>' : list || '<div class="row"><span class="muted">no one yet. invite someone by the email of their google account.</span></div>'));
   }
@@ -2877,7 +2881,7 @@ function pasteRowsHtml() {
   const R = PASTE.rows; if (!R.length) return '';
   const cs = courseList(), sel = (r, i) => `<select class="txt pvc" data-pvr="${i}.c" aria-label="course"><option value="">${PASTE.cls ? esc(spaceCode(PASTE.cls)) : '–'}</option>${cs.map(c => `<option value="${esc(c.code)}"${r.c === c.code ? ' selected' : ''}>${esc(spaceCode(c.code))}</option>`).join('')}</select>`;
   return `<table class="pvtab">${R.map((r, i) => `<tr class="${r.on ? '' : 'off'}"><td><input type="checkbox" data-pvr="${i}.on"${r.on ? ' checked' : ''} aria-label="include"></td><td><input class="txt" type="date" data-pvr="${i}.due" value="${r.due}" aria-label="due"></td>
-    <td><input class="txt" data-pvr="${i}.name" value="${esc(r.name)}" aria-label="name"></td><td>${sel(r, i)}</td><td><input class="txt pvty" data-pvr="${i}.type" value="${esc(r.type)}" maxlength="6" aria-label="type"></td></tr>`).join('')}</table>`;
+    <td><input class="txt" data-pvr="${i}.name" value="${esc(r.name)}" aria-label="name">${r.dup ? `<span class="pvdup">${esc(r.dup)}</span>` : ''}</td><td>${sel(r, i)}</td><td><input class="txt pvty" data-pvr="${i}.type" value="${esc(r.type)}" maxlength="6" aria-label="type"></td></tr>`).join('')}</table>`;
 }
 function pasteGo() { const R = PASTE.rows.filter(r => r.on && r.name.trim() && r.due), n = R.length; return { n, ok: n > 0 && R.every(r => r.c || PASTE.cls) && !PASTE.busy }; }
 function pasteBody() {
@@ -2989,6 +2993,8 @@ document.addEventListener('click', e => {
     case 'fin-go': return finGo();
     case 'gsignin': return Cloud.connect(false);
     case 'export': return exportAll();
+    case 'acct-wipe': if (!ACCT.wipe) { ACCT.wipe = true; renderAll(); setTimeout(() => { if (ACCT.wipe) { ACCT.wipe = false; renderAll(); } }, 5000); return; }
+      ACCT.wipe = false; post({ action: 'start_over' }).then(() => { try { localStorage.removeItem('wheel-setup'); } catch (x) {} if (window.Setup) Setup.reset(); TERM = ''; store.set('desk-term', ''); VIEW = 'dash'; LIVE = null; return load(); }).catch(x => toast('couldn’t: ' + (x.message || x))); return;
     case 'acct-signout': Cloud.signOut(); INVITED = false; store.set('desk-cache', null); data = null; LIVE = null; SIGNERR = ''; renderAll(); return;
     case 'invite': { const i = $('inv-email'), e = i && i.value.trim().toLowerCase(); if (!e) return; ACCT.busy = true; ACCT.err = ''; renderAll();
       post({ action: 'invite', email: e }).then(j => { ACCT.invite = j; ACCT.users = null; }).catch(x => { ACCT.err = String(x.message || x); }).finally(() => { ACCT.busy = false; renderAll(); }); return; }
@@ -3114,7 +3120,7 @@ document.addEventListener('input', e => {
   if (t.id === 'sq') { SF.q = t.value; saveSF(); renderAll(); return; }
   if (t.id === 'md-q') { const dr = $('drawer'), k = dr && dr.dataset.md; MDQ = t.value; if (k && k.startsWith('pick:')) { mdPicker(k.slice(5), true); const i = $('md-q'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } return; }
   if (t.id === 'acc-any') { ACC = t.value; applyAccent(); return; }
-  if (t.dataset.pv === 'text' && PASTE) { PASTE.text = t.value; PASTE.rows = parseSchedule(t.value); return pasteRefresh(true); }
+  if (t.dataset.pv === 'text' && PASTE) { PASTE.text = t.value; PASTE.rows = parseSchedule(t.value); Import.dedupe(PASTE.rows, data.assignments, PASTE.cls); return pasteRefresh(true); }   // duplicates come in unticked
   if (t.dataset.pvr && PASTE) { const [i, k] = t.dataset.pvr.split('.'); if (k !== 'on') PASTE.rows[+i][k] = k === 'type' ? t.value.toUpperCase() : t.value; return pasteRefresh(false); }
   if (t.dataset.nc && NEWC) { let v = t.value; if (t.dataset.nc === 'code') { v = v.toLowerCase().replace(/\s+/g, ''); if (v !== t.value) t.value = v; } NEWC[t.dataset.nc] = v; NEWC.err = ''; return ncRefresh(); }
   if (t.dataset.ncc && NEWC) { const [i, k] = t.dataset.ncc.split('.'); NEWC.cats[+i][k] = k === 'type' ? t.value.toUpperCase() : t.value; return ncRefresh(); }
@@ -3151,7 +3157,7 @@ document.addEventListener('change', e => {
   if (t.dataset.rc != null) { const tm = termList().find(x => x.id === t.value); if (tm) { RCSEL = tm.id === (data && data.term) ? null : tm.id; loadReport(tm); renderAll(); } return; }
   if (t.dataset.fin && FIN) { const [i, k] = t.dataset.fin.split('.'); FIN.rows[+i][k] = t.value; return renderAll(); }
   if (t.dataset.acct === 'name' && data && data.account) { const n = t.value.trim().slice(0, 40); data.account.name = n; if (data.profile) data.profile.name = n; GP.key = ''; post({ action: 'name_set', name: n }).then(() => toast('saved')).catch(() => toast('couldn’t save your name')); return; }
-  if (t.dataset.pv === 'cls' && PASTE) { PASTE.cls = t.value; return pasteRefresh(true); }
+  if (t.dataset.pv === 'cls' && PASTE) { PASTE.cls = t.value; PASTE.rows.forEach(r => { if (r.dup) r.on = true; }); Import.dedupe(PASTE.rows, data.assignments, PASTE.cls); return pasteRefresh(true); }
   if (t.dataset.pvr && PASTE && /\.c$/.test(t.dataset.pvr)) { PASTE.rows[+t.dataset.pvr.split('.')[0]].c = t.value; return pasteRefresh(false); }
   if (t.dataset.pvr && PASTE && t.type === 'checkbox') { const i = +t.dataset.pvr.split('.')[0]; PASTE.rows[i].on = t.checked; t.closest('tr').classList.toggle('off', !t.checked); return pasteRefresh(false); }
   if (t.dataset.ae) { const a = asgCur(); if (!a) return; const f = t.dataset.ae;

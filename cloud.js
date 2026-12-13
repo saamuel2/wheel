@@ -31,7 +31,7 @@
     location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams(p));
     return true;
   }
-  function signOut() { ['wheel-guser', 'wheel-gtoken', 'wheel-gerr', 'wheel-ginv', 'wheel-local-doc', 'wheel-local-ops', 'wheel-local-meta'].forEach(ls.del); DOC = null; OPS = []; META = {}; }
+  function signOut() { ['wheel-guser', 'wheel-gtoken', 'wheel-gerr', 'wheel-ginv', 'wheel-local-doc', 'wheel-local-ops', 'wheel-local-meta', 'wheel-setup'].forEach(ls.del); DOC = null; OPS = []; META = {}; }
   const lastError = () => { const e = ls.get('wheel-gerr', null); return e && Date.now() - e.t < 10 * 6e4 ? e : null; };
   // invite-only: Sam's backend says whether this email is on his list (asked once a day; a dead connection keeps the last answer)
   function invited() {
@@ -157,6 +157,7 @@
       case 'moodle_state': { d.moodle.state = d.moodle.state || {}; if (b.value == null) delete d.moodle.state[b.key]; else d.moodle.state[b.key] = b.value; return { ok: true }; }
       case 'moodle_states': { d.moodle.state = d.moodle.state || {}; (b.items || []).forEach(it => { if (it && it.key && it.value != null) d.moodle.state[it.key] = it.value; }); return { ok: true, n: (b.items || []).length }; }
       case 'sheet_sort': return { ok: true };
+      case 'start_over': { const keep = d.moodle && d.moodle.key ? { key: d.moodle.key, site: d.moodle.site } : null; Object.keys(d).forEach(k => delete d[k]); Object.assign(d, fresh()); if (keep) Object.assign(d.moodle, keep); return { ok: true }; }
     }
     const B = bag(d, b.term);
     switch (b.action) {
@@ -167,8 +168,9 @@
       case 'add': { const f = frac(Object.assign({}, b.fields)); if (!f.name || !f.className || !f.due) return { ok: false, error: 'missing fields' };
         if (b.retry) { const dup = B.assignments.find(x => x.n === f.name && x.c === f.className && x.due === f.due); if (dup) return { ok: true, row: dup.r, dup: true }; }
         const a = { r: B.nextR++, n: f.name, c: f.className, y: f.type || '', due: f.due, d: !!f.done, g: val(f.grade), o: val(f.outOf) === '' ? null : val(f.outOf) }; B.assignments.push(a); return { ok: true, row: a.r }; }
-      case 'add_many': { const rows = (b.rows || []).filter(f => f && f.name && f.className && f.due).map(f => frac(Object.assign({}, f))); if (!rows.length) return { ok: false, error: 'nothing to add' };
-        const r0 = B.nextR; rows.forEach(f => B.assignments.push({ r: B.nextR++, n: f.name, c: f.className, y: f.type || '', due: f.due, d: false, g: val(f.grade), o: val(f.outOf) === '' ? null : val(f.outOf) })); return { ok: true, row: r0, added: rows.length }; }
+      case 'add_many': { const nm = x => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ''), have = new Set(B.assignments.map(x => x.c + '|' + nm(x.n)));   // never the same course + name twice
+        const rows = (b.rows || []).filter(f => f && f.name && f.className && f.due).map(f => frac(Object.assign({}, f))).filter(f => { const k = f.className + '|' + nm(f.name); if (have.has(k)) return false; have.add(k); return true; }); if (!rows.length) return { ok: true, added: 0, skipped: (b.rows || []).length };
+        const r0 = B.nextR; rows.forEach(f => B.assignments.push({ r: B.nextR++, n: f.name, c: f.className, y: f.type || '', due: f.due, d: false, g: val(f.grade), o: val(f.outOf) === '' ? null : val(f.outOf) })); return { ok: true, row: r0, added: rows.length, skipped: (b.rows || []).length - rows.length }; }
       case 'delete': { const a = find(B, b.row, b.match); if (!a) return { ok: false, error: 'assignment not found' }; B.assignments.splice(B.assignments.indexOf(a), 1); return { ok: true, row: a.r }; }
       case 'absence_add': case 'absence_remove': {
         if (!B.setup.some(x => x.code === b.className)) return { ok: false, error: 'course not found' };

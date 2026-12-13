@@ -33,7 +33,7 @@
     mus101: { code: 'mus101', method: 'weighted', progressive: true, cutoffs: { S: 70, U: -Infinity }, scale: {}, categories: [{ abbr: 'PA', name: 'listening logs', weight: 100 }] }
   };
   const safe = o => JSON.parse(JSON.stringify(o, (k, v) => v === -Infinity ? '-inf' : v));
-  return { v: 3, demo: true, sem0, colors, courses: C.map(c => c[0] + ' ' + c[1]), assignments: A,
+  return { v: 3, demo: true, sem0, colors, profile: { name: 'alex demo', photo: '' }, courses: C.map(c => c[0] + ' ' + c[1]), assignments: A,
     grades: { engine: true, courses: C.map(c => ({ code: c[0], name: c[1], credits: c[2], passFail: !!R[c[0]].cutoffs.S, rule: safe(R[c[0]]) })) },
     notes: [{ x: 'grade bars look off in elegant', t: T - 864e5 }],
     terms: [{ id: 'f25', name: 'fall 2025', sheet: '', status: 'finished', gpaTerm: 'F25' }, { id: 's26', name: 'spring 2026', sheet: '', status: 'finished', gpaTerm: 'S26' }, { id: 'f26', name: 'fall 2026', sheet: 'demo', status: 'current', gpaTerm: 'F26', start: ymd(addDays(sem0, 3)), ldoc: ymd(addDays(end, -3)) }, { id: 's27', name: 'spring 2027', sheet: 'demo', status: '', gpaTerm: 'S27', start: ymd(addDays(end, 50)), ldoc: ymd(addDays(end, 150)) }], term: 'f26',

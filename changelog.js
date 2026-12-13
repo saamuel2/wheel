@@ -1,5 +1,7 @@
 // what's new: newest first, one short line each (shown in settings on the phone and desktop)
 window.CHANGES = [
+  ['12/13', ['“open gemini” and “open chatgpt” start with the syllabus prompt already filled in', 'duplicates are caught: the same assignment or course can’t be added twice', 'settings › account › start over, and an “exit demo” button in the demo'
+  ]],
   ['12/13', ['phone: overdue assignments show first; moodle and announcements match the computer (class colours, ✓ and ✎)', 'add a course from its syllabus any time, in settings › courses', 'grades read number first, then letter, everywhere'
   ]],
   ['12/13', ['a step-by-step welcome for new accounts: semester dates, then each course straight from its syllabus with an ai', 'elegant is the default theme; your photo comes from your google account', 'friends’ feedback goes to sam’s list, not into the app automatically'

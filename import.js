@@ -123,5 +123,18 @@
     out.items.forEach(i => { if (i.type && !types.has(i.type)) i.type = ''; });
     return out;
   }
-  root.Import = { parse, parseDate, prompt, yearFix, syllabusPrompt, parseSyllabus };
+  // ---------- guard rails: the same assignment twice ----------
+  // names compare without case, spaces, punctuation or a leading "the"; "Problem Set 1" = "problem set #1" = "PS1"? no: only formatting differs
+  const norm = s => String(s || '').toLowerCase().replace(/^the\s+/, '').replace(/[#.:,;'"’()\[\]\-–—_/\\]+/g, ' ').replace(/\s+/g, '').replace(/^0+(\d)/, '$1');
+  const key = (code, name) => String(code || '').toLowerCase() + '|' + norm(name);
+  // rows: [{ name, c (course), due, on }] (c may be blank: then fallbackCode); existing: the app's assignments [{ n, c, t }]
+  // marks rows that are already on the sheet, or listed twice, with dup: '…' and on: false. Returns how many it marked.
+  function dedupe(rows, existing, fallbackCode) {
+    const have = new Set((existing || []).map(a => key(a.c, a.n))), seen = new Set(); let n = 0;
+    (rows || []).forEach(r => { const k = key(r.c || fallbackCode, r.name); delete r.dup;
+      if (have.has(k)) { r.dup = 'already on the sheet'; } else if (seen.has(k)) { r.dup = 'listed twice'; }
+      if (r.dup) { if (r.on !== false) n++; r.on = false; } seen.add(k); });
+    return n;
+  }
+  root.Import = { parse, parseDate, prompt, yearFix, syllabusPrompt, parseSyllabus, dedupe, sameName: (a, b) => norm(a) === norm(b) };
 })(typeof window !== 'undefined' ? window : globalThis);
