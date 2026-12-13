@@ -73,7 +73,7 @@ function ink(c) {
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
   const base = rgb(c), bg = rgb(card), to = lum(bg) < .2 ? [255, 255, 255] : [0, 0, 0];
   let out = base;
-  for (let t = 0; t <= 1.0001 && ratio(out, bg) < 5; t += .05) out = base.map((v, i) => Math.round(v + (to[i] - v) * t));
+  for (let t = 0; t <= 1.0001 && ratio(out, bg) < 5.6; t += .05) out = base.map((v, i) => Math.round(v + (to[i] - v) * t));
   return (INK[key] = `rgb(${out.join(',')})`);
 }
 
@@ -137,6 +137,106 @@ function demoBar(phone) {
   const a = document.createElement('a'); a.id = 'demobar'; a.href = /github\.io$/.test(location.hostname) ? './' : 'index.html';
   a.innerHTML = '<span>demo · made-up classes</span><b>exit</b>'; a.setAttribute('aria-label', 'exit the demo');
   a.style.cssText = 'position:fixed;z-index:1400;display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:20px;background:var(--text);color:var(--bg);font:600 13px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.18);' +
-    (phone ? 'left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 100px);white-space:nowrap;' : 'bottom:18px;left:20px;');
-  a.firstChild.style.cssText = 'font-weight:500;opacity:.75'; document.body.appendChild(a); document.body.classList.add('demo-on');
+    (phone ? 'left:0;right:0;top:0;border-radius:0;justify-content:center;padding:calc(env(safe-area-inset-top) + 5px) 14px 6px;font-size:12.5px;white-space:nowrap;' : 'bottom:18px;left:20px;');
+  a.firstChild.style.cssText = 'font-weight:500;opacity:.75'; const nv = document.createElement('nav'); nv.setAttribute('aria-label', 'demo'); nv.appendChild(a); document.body.appendChild(nv); document.body.classList.add('demo-on');
 }
+
+// D4/M6: the "last day of classes" countdown once that day has passed.
+// picked = a date the user chose (or ''), terms = the semester list, parse = ymd → ms.
+// Rolls forward: classes end → last exam day → the next semester's first day → "classes are over".
+function cdRoll(picked, terms, parse, today) {
+  terms = terms || []; const P = s => (s ? parse(s) : NaN), T = today;
+  const cur = terms.find(t => t.status === 'current') || terms.find(t => P(t.start) <= T && T <= P(t.exams || t.ldoc)) || null;
+  let target = P(picked); if (isNaN(target) || target < T) { const tl = cur ? P(cur.ldoc) : NaN; if (!isNaN(tl) && (tl >= T || isNaN(target))) target = tl; }
+  if (!isNaN(target) && target >= T) return { target, title: 'last day of classes', kind: 'ldoc' };
+  const ex = cur ? P(cur.exams) : NaN; if (!isNaN(ex) && ex >= T) return { target: ex, title: 'last exam day', kind: 'exams', from: target };
+  const next = terms.filter(t => P(t.start) > T).sort((a, b) => P(a.start) - P(b.start))[0];
+  if (next) return { target: P(next.start), title: (next.name || next.id || 'next semester') + ' starts', kind: 'next', from: target, term: next };
+  return { target: NaN, title: 'classes are over', kind: 'over', ended: isNaN(target) ? (cur ? P(cur.ldoc) : NaN) : target };
+}
+
+// D5: "by tonight" / "by tomorrow" instead of repeating today's date.
+function byDay(ms, dayLabel) {
+  const t = new Date().setHours(0, 0, 0, 0), d = Math.round((new Date(ms).setHours(0, 0, 0, 0) - t) / 864e5);
+  return d === 0 ? 'by tonight' : d === 1 ? 'by tomorrow' : 'by ' + dayLabel(ms);
+}
+
+// X3 / D16: every visible date field shows the app's own short date ("sun 12/20") instead of the
+// browser's "mm/dd/yyyy". The real input stays on top (invisible), so tapping still opens the
+// system picker and every existing handler keeps working.
+(function () {
+  if (typeof document === 'undefined') return;
+  const DN = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  const label = v => {
+    const p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); if (!p) return '';
+    const d = new Date(+p[1], p[2] - 1, +p[3]), now = new Date(), far = Math.abs(d - now) > 270 * 864e5;
+    return DN[d.getDay()] + ' ' + (d.getMonth() + 1) + '/' + d.getDate() + (far || d.getFullYear() !== now.getFullYear() && Math.abs(d - now) > 120 * 864e5 ? '/' + String(d.getFullYear()).slice(2) : '');
+  };
+  const sync = inp => { const w = inp.parentNode, l = w && w.querySelector(':scope > .dcl'); if (!l) return; const t = label(inp.value); l.textContent = t || 'pick a date'; w.classList.toggle('empty', !t); };
+  function wrap(inp) {
+    if (inp.dataset.dchip || inp.closest('.dchip') || inp.hasAttribute('data-native')) return;
+    const cs = getComputedStyle(inp); if (cs.display === 'none' || cs.visibility === 'hidden' || inp.offsetWidth < 24 || +cs.opacity < .1) return;
+    inp.dataset.dchip = '1';
+    const w = document.createElement('span'); w.className = 'dchip';
+    for (const k of ['backgroundColor', 'borderRadius', 'fontSize', 'fontWeight', 'color', 'height', 'paddingLeft', 'paddingRight', 'marginLeft', 'marginRight', 'flexGrow', 'flexShrink', 'alignSelf']) w.style[k] = cs[k];
+    if (cs.backgroundColor === 'rgba(0, 0, 0, 0)') w.style.backgroundColor = 'var(--fill)';
+    w.style.minWidth = Math.max(96, Math.min(inp.offsetWidth, 160)) + 'px'; if (inp.style.width === '100%' || cs.width === inp.parentNode.clientWidth + 'px') w.style.width = '100%';
+    const l = document.createElement('span'); l.className = 'dcl';
+    inp.parentNode.insertBefore(w, inp); w.appendChild(l); w.appendChild(inp);
+    w.insertAdjacentHTML('beforeend', '<svg class="dci" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>');
+    sync(inp);
+  }
+  const css = '.dchip{position:relative;display:inline-flex;align-items:center;gap:8px;box-sizing:border-box;cursor:pointer;line-height:1.2;white-space:nowrap;min-height:28px;justify-content:space-between}' +
+    '.dchip>input{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;margin:0!important;padding:0!important;border:0!important;cursor:pointer;z-index:1;min-width:0!important}' +
+    '.dchip.empty .dcl{opacity:.8}.dchip .dci{opacity:.5;flex:none}.dchip:focus-within{outline:2px solid var(--tint);outline-offset:1px}.dchip>input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}';
+  function run() {
+    if (!document.getElementById('dchip-css')) { const s = document.createElement('style'); s.id = 'dchip-css'; s.textContent = css; document.head.appendChild(s); }
+    document.querySelectorAll('input[type=date]:not([data-dchip])').forEach(wrap);
+  }
+  let q = 0; const later = () => { if (!q) q = requestAnimationFrame(() => { q = 0; run(); }); };
+  const start = () => { run(); new MutationObserver(later).observe(document.body, { childList: true, subtree: true }); };
+  document.addEventListener('input', e => { if (e.target.matches && e.target.matches('input[type=date][data-dchip]')) sync(e.target); }, true);
+  document.addEventListener('change', e => { if (e.target.matches && e.target.matches('input[type=date][data-dchip]')) sync(e.target); }, true);
+  document.addEventListener('click', e => { const w = e.target.closest && e.target.closest('.dchip'); if (!w) return; const inp = w.querySelector('input'); if (inp && inp.showPicker) try { inp.showPicker(); } catch (x) {} }, true);
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
+
+// M5 / A1: text drawn on top of a course colour: white, or near-black on a light colour.
+function onFill(hex) {
+  const h = /^#?([0-9a-f]{6})$/i.exec(String(hex || '')); if (!h) return '#fff';
+  const n = parseInt(h[1], 16), f = x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); };
+  const L = .2126 * f(n >> 16 & 255) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255), w = 1.05 / (L + .05), k = (L + .05) / (.0103 + .05);
+  return w >= k ? '#fff' : '#1a1a1a';   // whichever reads better (WCAG contrast)
+}
+
+// A2 / A3: give every field, switch and icon button a name a screen reader can say.
+// Only fills in what's missing; an existing aria-label, <label for> or wrapping label text wins.
+(function () {
+  if (typeof document === 'undefined') return;
+  const txt = el => (el && el.textContent || '').replace(/\s+/g, ' ').trim();
+  const named = el => el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || (el.id && document.querySelector('label[for="' + CSS.escape(el.id) + '"]')) || (el.closest('label') && txt(el.closest('label'))) || (el.tagName === 'BUTTON' && txt(el)) || (el.tagName === 'BUTTON' && el.querySelector('img[alt]:not([alt=""])'));
+  function guess(el) {
+    const tr = el.closest('tr');   // a sheet cell: "<column>, <assignment>"
+    if (tr && tr.closest('table')) {
+      const td = el.closest('td, th'), tbl = tr.closest('table'), i = td ? [...tr.children].indexOf(td) : -1, th = i >= 0 && tbl.querySelector('thead tr') ? tbl.querySelector('thead tr').children[i] : null;
+      const nm = tr.querySelector('input[data-k$="|n"]'), who = nm ? nm.value : txt(tr.querySelector('.nm, .name'));
+      if (el.matches('.chk, [data-act=done]')) return (tr.classList.contains('done') || el.classList.contains('on') ? 'mark not done' : 'mark done') + (who ? ', ' + who : '');
+      const col = th ? txt(th).replace(/[↑↓]/g, '').trim() : ''; if (col || who) return [col || 'cell', who].filter(Boolean).join(', ');
+    }
+    if (el.matches('.chk, [data-act=done], [data-act=todo]')) { const row = el.closest('.chip, .xi, .task, .row, li'); const n = row && txt(row.querySelector('.nm, .t, .tname, .n')); return (el.classList.contains('on') || (row && row.classList.contains('done')) ? 'mark not done' : 'mark done') + (n ? ', ' + n : ''); }
+    if (el.placeholder) return el.placeholder;
+    const row = el.closest('.row, .frow, .task, .srow, .lrow'); if (row) { const lab = row.querySelector(':scope > span, :scope > label, :scope > .tg, :scope > b'); const t = lab && lab !== el && !lab.contains(el) ? txt(lab) : ''; if (t) return t; }
+    if (el.type === 'date') return 'date'; if (el.title) return el.title;
+    return '';
+  }
+  function run() {
+    document.querySelectorAll('input:not([type=hidden]):not([aria-label]), select:not([aria-label]), textarea:not([aria-label]), button:not([aria-label])').forEach(el => {
+      if (named(el)) return; const g = guess(el); if (g) el.setAttribute('aria-label', g.slice(0, 80));
+    });
+    // A6: boxes that scroll on their own can be reached and scrolled with the keyboard
+    document.querySelectorAll('.news, .mdl, .mdpl, .mdpick, .fbrow .scell.scroll > .card, .tscroll').forEach(el => { if (!el.hasAttribute('tabindex') && el.scrollHeight > el.clientHeight + 4) { el.tabIndex = 0; if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', el.classList.contains('news') ? 'what’s new' : 'scrolling list'); } });
+  }
+  let q = 0; const later = () => { if (!q) q = requestAnimationFrame(() => { q = 0; run(); }); };
+  const start = () => { run(); new MutationObserver(later).observe(document.body, { childList: true, subtree: true }); };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();

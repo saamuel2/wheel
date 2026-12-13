@@ -1,5 +1,7 @@
 // what's new: newest first, one short line each (shown in settings on the phone and desktop)
 window.CHANGES = [
+  ['12/13', ['date fields show “sun 12/20” and open the calendar; no more mm/dd/yyyy', 'computer: + and arrange buttons on the dashboard (or press e), sheet extras under •••, grades page with both gpas on top', 'computer: under 1200 wide the sidebar folds to icons', 'phone: accent colour and an animations switch in appearance; pinch to zoom works', 'the countdown rolls on after classes end: exams, then next semester', 'easier to read: darker greys, clearer reds, labels for screen readers'
+  ]],
   ['12/13', ['the invite email is your own wording, and “copy the email” keeps the link clickable when pasted'
   ]],
   ['12/13', ['“open gemini” and “open chatgpt” start with the syllabus prompt already filled in', 'duplicates are caught: the same assignment or course can’t be added twice', 'settings › account › start over, and an “exit demo” button in the demo'

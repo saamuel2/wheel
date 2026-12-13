@@ -1,0 +1,25 @@
+# Runs on every push to main (T5, T8): static checks, then a headless smoke test of both apps in demo mode.
+# A red check here means the live site may be broken or phones may keep an old build.
+name: checks
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['backend/**', 'duty/**']
+  workflow_dispatch:
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 2 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: static checks
+        run: bash tests/static.sh
+      - name: smoke test
+        run: |
+          npm i --no-save playwright@1 axe-core@4
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          node tests/smoke.js
