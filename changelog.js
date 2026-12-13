@@ -4,6 +4,7 @@ window.CHANGES = [
   //   for: 'all' (everyone sees it) or 'sam' (only sam sees it)    from: 'sam' (sam asked), 'friends' (friends' feedback) or 'audit'
   // plain-string lines (older) count as { for: 'sam', from: 'sam' }: friends weren't using the app yet.
   ['12/13', [
+    { t: 'invite email back to your original plain-text wording', for: 'sam', from: 'sam' },
     { t: 'sheet: the course chips are as tall as the sort switch beside them', for: 'all', from: 'sam' },
     { t: 'phone demo: the sheet and attendance buttons no longer sit under the demo bar', for: 'all', from: 'audit' },
     { t: 'phone sheet: the upcoming / to grade / all switch lines up under its highlight', for: 'all', from: 'sam' },
@@ -12,7 +13,6 @@ window.CHANGES = [
     { t: 'setup: connect moodle, google calendar and earlier semesters right from the extras step', for: 'all', from: 'sam' },
     { t: 'a one-minute tour after setup, ending with a code to open the app on your phone (settings › about to see it again)', for: 'all', from: 'sam' },
     { t: 'the moodle widget offers to connect moodle until it’s connected', for: 'all', from: 'sam' },
-    { t: 'invite email restyled to look like the app, with what to have ready', for: 'sam', from: 'sam' },
     { t: 'turned something in on moodle? the moodle widget asks once if you want it marked done', for: 'all', from: 'sam' },
     { t: 'connect google calendar in settings › widgets to see your events in next up', for: 'all', from: 'sam' },
     { t: 'add earlier semesters (paste your mypack transcript or just the totals) so overall gpa counts them', for: 'all', from: 'sam' },
