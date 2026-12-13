@@ -8,7 +8,7 @@
 // sent yet are played again on top of the newer file. Moodle is read straight from the browser with the person's own key.
 // Needs engine.js, sheetrules.js and shared.js (moodleFetch) first.
 (function (root) {
-  const CLIENT_ID = '';   // Google Cloud → APIs & Services → Credentials → OAuth client ID (web). Public, not a secret.
+  const CLIENT_ID = '574487352148-1ea865tc37so0davdahq9k3qldg8bkb9.apps.googleusercontent.com';   // Google Cloud → APIs & Services → Credentials → OAuth client ID (web). Public, not a secret.
   const BACKEND = 'https://script.google.com/macros/s/AKfycbyE5xal4egIeVobrupwSZYgtbmTQL781t3pHox0GeEMQCsSQe7T65qXm1P4pBzDonN5/exec';   // only asked whether an email is invited, and given feedback notes
   const SCOPE = 'openid email profile https://www.googleapis.com/auth/drive.appdata', FILE = 'assignments.json';
   const DAY = 864e5, ls = {
