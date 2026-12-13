@@ -4,6 +4,7 @@ window.CHANGES = [
   //   for: 'all' (everyone sees it) or 'sam' (only sam sees it)    from: 'sam' (sam asked), 'friends' (friends' feedback) or 'audit'
   // plain-string lines (older) count as { for: 'sam', from: 'sam' }: friends weren't using the app yet.
   ['12/13', [
+    { t: 'phone sheet: the upcoming / to grade / all switch lines up under its highlight', for: 'all', from: 'sam' },
     { t: 'setup: nc state’s spring dates are filled in for you', for: 'all', from: 'sam' },
     { t: 'setup: put all your syllabi in one ai chat and add every course at once, each as a card you can untick', for: 'all', from: 'sam' },
     { t: 'setup: connect moodle, google calendar and earlier semesters right from the extras step', for: 'all', from: 'sam' },

@@ -294,7 +294,7 @@
   @supports (-webkit-touch-callout: none) { input, select, textarea { font-size: max(16px, 1em); } }   /* M8: zoom is allowed again; 16 px fields keep iOS from zooming in on focus */
   .aplus { position: relative; } .aplus::after, [data-munlink]::after { content: ""; position: absolute; inset: -7px; } [data-munlink] { position: relative; min-height: 44px; }   /* M9: 44 pt taps */
   :is(html[data-theme=elegant], html[data-theme=moody]) :is(#r-title, #w-title) { font-family: var(--serif); font-weight: 500; letter-spacing: 0; }   /* M10: every sheet title in one style */
-  .seg button { white-space: nowrap; flex: 1 1 auto; padding: 0 6px; }   /* M2: "to grade" stays on one line on an SE */
+  .seg button { white-space: nowrap; flex: 1 1 0; min-width: 0; padding: 0 4px; text-align: center; overflow: hidden; text-overflow: ellipsis; }   /* equal thirds, so each label sits centred under the sliding pill (the pill is always 1/n wide); "to grade" still fits on an SE */
   @media (max-width: 389px) { .pt.sz-M .pev { display: block; margin-top: 4px; } .pt.sz-M .pev .m { font-size: 11px; } .pt.sz-M .pev ~ .pev .m { display: none; } .seg button { font-size: 12px; } }   /* M3: small phones stack the time under the name */
   :root { --red: #FF7A70; } html[data-theme=light] { --red: #D70015; } html[data-theme=elegant] { --red: #A33A55; } html[data-theme=moody] { --red: #D8728A; }   /* A1: readable reds, same as the desktop */
   :root { --tint0: #0A84FF; } html[data-theme=light] { --tint0: #007AFF; } html[data-theme=elegant] { --tint0: #2F6B4A; } html[data-theme=moody] { --tint0: #9DB27F; }
@@ -1040,7 +1040,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm7.4 (12/13 9pm)';
+    const BUILD = 'm7.5 (12/13 10pm)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if (DEMO) setTimeout(() => demoBar(true), 0);
     const helpPref = () => { try { const v = localStorage.getItem('wheel-help'); return v == null ? null : v === '1'; } catch (e) { return null; } };
