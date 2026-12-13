@@ -729,7 +729,7 @@
 <script>
 'use strict';
 const IC = { plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd7.4 (12/13 2:30pm)';
+const BUILD = 'd7.5 (12/13 noon)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -1293,14 +1293,13 @@ function accountHtml(grp, rw) {
   let fr = '';
   if (isOwner()) {
     if (!A.users && !A.loading && !DEMO) { A.loading = true; post({ action: 'users' }).then(j => { A.users = j.users || []; }).catch(e => { A.err = String(e.message || e); A.users = []; }).finally(() => { A.loading = false; if (VIEW === 'settings' && SSEC === 'account') renderAll(); }); }
-    const inv = A.invite ? `<div class="row ainv"><span class="grow">${esc(A.invite.email)} ${A.invite.already ? 'was already invited' : 'is invited'}. send them the how-to:</span><a class="btn sm tint" href="${Invite.gmail(A.invite.email)}" target="_blank" rel="noopener">write the email in gmail</a><a class="btn sm" href="${Invite.mailto(A.invite.email)}">other mail app</a></div>` : '';
+    const inv = A.invite ? `<div class="row ainv"><span class="grow">${esc(A.invite.email)} ${A.invite.already ? 'was already invited' : 'is invited'}. send them the how-to:</span><a class="btn sm tint" href="${Invite.gmail(A.invite.email)}" target="_blank" rel="noopener">write the email in gmail</a><a class="btn sm" href="${Invite.mailto(A.invite.email)}">other mail app</a><button class="btn sm" data-act="inv-copy" data-e="${esc(A.invite.email)}">copy the email</button></div>` : '';
     const list = (A.users || []).map(u => `<div class="row"><span class="grow">${esc(u.email)}</span><span class="muted">${u.seen ? 'seen ' + dayLabel(D0(u.seen)) : 'not signed in yet'}</span><a class="btn sm" href="${Invite.gmail(u.email)}" target="_blank" rel="noopener">email</a><button class="btn sm${A.del === u.email ? ' danger' : ''}" data-act="acct-del" data-e="${esc(u.email)}">${A.del === u.email ? 'remove?' : 'remove'}</button></div>`).join('');
     fr = grp('friends', `<div class="row"><span>invite</span><input class="grow txt" id="inv-email" type="email" placeholder="friend@ncsu.edu" autocomplete="off" spellcheck="false"><button class="btn tint" data-act="invite"${A.busy ? ' disabled' : ''}>invite</button></div>${A.err ? `<div class="loaderr">${esc(A.err)}</div>` : ''}${inv}` +
       (A.loading ? '<div class="row"><span class="muted">–</span></div>' : list || '<div class="row"><span class="muted">no one yet. invite someone by the email of their google account.</span></div>'));
   }
   return rw('1fr 1fr', you, ex) + fr;
 }
-const inviteMsg = i => `you’re invited to my assignments app. open ${location.origin + location.pathname.replace(/[^/]*$/, '')} on your computer or phone and sign in with google as ${i.email}. your data stays in your own google drive.`;
 function exportAll() {
   if (!data) return;
   const go = () => {
@@ -2998,7 +2997,7 @@ document.addEventListener('click', e => {
     case 'acct-signout': Cloud.signOut(); INVITED = false; store.set('desk-cache', null); data = null; LIVE = null; SIGNERR = ''; renderAll(); return;
     case 'invite': { const i = $('inv-email'), e = i && i.value.trim().toLowerCase(); if (!e) return; ACCT.busy = true; ACCT.err = ''; renderAll();
       post({ action: 'invite', email: e }).then(j => { ACCT.invite = j; ACCT.users = null; }).catch(x => { ACCT.err = String(x.message || x); }).finally(() => { ACCT.busy = false; renderAll(); }); return; }
-    case 'inv-copy': { try { navigator.clipboard.writeText(inviteMsg(ACCT.invite)); } catch (x) {} t.textContent = 'copied'; setTimeout(() => { if (t.isConnected) t.textContent = 'copy'; }, 1400); return; }
+    case 'inv-copy': Invite.copy(t.dataset.e).then(ok => { t.textContent = ok ? 'copied · paste into any email' : 'couldn’t copy'; setTimeout(() => { if (t.isConnected) t.textContent = 'copy the email'; }, 2500); }); return;
     case 'acct-del': { const e = t.dataset.e; if (ACCT.del !== e) { ACCT.del = e; renderAll(); setTimeout(() => { if (ACCT.del === e) { ACCT.del = null; renderAll(); } }, 5000); return; }
       ACCT.del = null; post({ action: 'user_remove', email: e }).then(() => { toast('removed ' + e); ACCT.users = null; renderAll(); }).catch(x => toast('couldn’t: ' + (x.message || x))); return; }
     case 'add-course': SSEC = 'courses'; store.set('desk-setsec', SSEC); SQ = ''; REPORT = null; NEWT = null; FIN = null;

@@ -1,5 +1,7 @@
 // what's new: newest first, one short line each (shown in settings on the phone and desktop)
 window.CHANGES = [
+  ['12/13', ['the invite email is your own wording, and “copy the email” keeps the link clickable when pasted'
+  ]],
   ['12/13', ['“open gemini” and “open chatgpt” start with the syllabus prompt already filled in', 'duplicates are caught: the same assignment or course can’t be added twice', 'settings › account › start over, and an “exit demo” button in the demo'
   ]],
   ['12/13', ['phone: overdue assignments show first; moodle and announcements match the computer (class colours, ✓ and ✎)', 'add a course from its syllabus any time, in settings › courses', 'grades read number first, then letter, everywhere'

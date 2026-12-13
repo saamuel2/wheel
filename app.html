@@ -1016,7 +1016,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm6.4 (12/13 2:30pm)';
+    const BUILD = 'm6.5 (12/13 noon)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if (DEMO) setTimeout(() => demoBar(true), 0);
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});   // opens offline from the saved copy
@@ -2492,7 +2492,6 @@
     $('gate').addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.tagName === 'TEXTAREA') return; if (GATE === 'setup') { e.preventDefault(); setupGo(); } });
     // settings › account
     let ACCT = { users: null, loading: false, invite: null, device: null, busy: false, err: '' };
-    const inviteMsg = i => `you’re invited to my assignments app. open ${location.origin + location.pathname.replace(/[^/]*$/, '')} on your computer or phone and sign in with google as ${i.email}. your data stays in your own google drive.`;
     function acctPage() {
       if (DEMO) return '<div class="grp" style="margin-top:0">demo</div><div class="group"><div class="task srow"><span class="tg">you’re looking at a made-up semester. nothing here is saved.</span></div><a class="lrow" href="' + (/github\.io$/.test(location.hostname) ? './' : 'index.html') + '" style="color:var(--tint);text-decoration:none">exit the demo</a></div>';
       const A = ACCT, r = (k, v) => `<div class="task srow"><span>${k}</span><span class="tg">${v}</span></div>`, ac = (appData && appData.account) || {};
@@ -2503,7 +2502,7 @@
       if (isOwner()) {
         if (!A.users && !A.loading && !DEMO) { A.loading = true; post({ action: 'users' }).then(j => { A.users = j.users || []; }).catch(e => { A.err = String(e.message || e); A.users = []; }).finally(() => { A.loading = false; if (SPAGE === 'account') renderSettings(); }); }
         h += '<div class="grp">friends</div><div class="group">' + `<div class="task srow"><input class="sin" id="inv-email" type="email" placeholder="friend@ncsu.edu" autocapitalize="off" spellcheck="false" style="flex:1"><button class="rm" id="inv-go" style="color:var(--tint)"${A.busy ? ' disabled' : ''}>invite</button></div>` +
-          (A.invite ? `<div class="task srow"><span class="tg" style="flex:1">${esc(A.invite.email)} ${A.invite.already ? 'was already invited' : 'is invited'}</span></div><a class="lrow" href="${Invite.gmail(A.invite.email)}" target="_blank" rel="noopener" style="color:var(--tint);text-decoration:none">write the email in gmail</a><a class="lrow" href="${Invite.mailto(A.invite.email)}" style="color:var(--tint);text-decoration:none">other mail app</a>` : '') +
+          (A.invite ? `<div class="task srow"><span class="tg" style="flex:1">${esc(A.invite.email)} ${A.invite.already ? 'was already invited' : 'is invited'}</span></div><a class="lrow" href="${Invite.gmail(A.invite.email)}" target="_blank" rel="noopener" style="color:var(--tint);text-decoration:none">write the email in gmail</a><a class="lrow" href="${Invite.mailto(A.invite.email)}" style="color:var(--tint);text-decoration:none">other mail app</a><button class="lrow" id="inv-copy" data-e="${esc(A.invite.email)}" style="color:var(--tint)">copy the email</button>` : '') +
           (A.err ? r('<span style="color:var(--red)">' + esc(A.err) + '</span>', '') : '') +
           ((A.users || []).map(u => `<div class="task srow"><span class="hcn">${esc(u.email)}<span class="tg"> ${u.seen ? 'seen ' + esc(dayLabel(u.seen)) : 'not signed in yet'}</span></span><button class="rm" data-del="${esc(u.email)}" style="color:var(--red)">${ACCT.del === u.email ? 'remove?' : 'remove'}</button></div>`).join('') || r('<span class="tg">no one yet</span>', '')) + '</div>';
       }
@@ -2545,7 +2544,7 @@
       else if (b.id === 'acct-export') exportAll();
       else if (b.id === 'inv-go') { const em = ($('inv-email').value || '').trim().toLowerCase(); if (!em) return; ACCT.busy = true; ACCT.err = ''; renderSettings();
         post({ action: 'invite', email: em }).then(j => { ACCT.invite = j; ACCT.users = null; }).catch(x => { ACCT.err = String(x.message || x); }).finally(() => { ACCT.busy = false; renderSettings(); }); }
-      else if (b.id === 'inv-copy') { try { navigator.clipboard.writeText(inviteMsg(ACCT.invite)); } catch (x) {} b.textContent = 'copied'; }
+      else if (b.id === 'inv-copy') Invite.copy(b.dataset.e).then(ok => { b.textContent = ok ? 'copied · paste into any email' : 'couldn’t copy'; });
       else if (b.dataset.del) { const em = b.dataset.del; if (ACCT.del !== em) { ACCT.del = em; renderSettings(); return; } ACCT.del = null; post({ action: 'user_remove', email: em }).then(() => { ptoast('removed'); ACCT.users = null; renderSettings(); }).catch(() => ptoast('couldn’t')); }
     });
     $('settings-card').addEventListener('change', e => { if (e.target.id !== 'acct-name' || !appData || !appData.account) return; const n = e.target.value.trim().slice(0, 40); appData.account.name = n; if (appData.profile) appData.profile.name = n; GP.key = ''; setGreeting(); post({ action: 'name_set', name: n }).then(() => ptoast('saved')).catch(() => ptoast('couldn’t save your name')); });
