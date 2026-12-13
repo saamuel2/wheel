@@ -36,32 +36,38 @@
   <p class="date">last updated 12/13/2026</p>
 
   <h2>the short version</h2>
-  <p>your assignments, grades and settings are kept in a google sheet in your own google drive. this site has no database, no accounts of its own, no ads and no analytics. nothing is sold or shared.</p>
+  <p>this is a small app run by one student for a few friends. your assignments, grades and settings are stored in google sheets in the app owner’s google drive, used only to run the app for you. there are no ads, no analytics and no tracking, and nothing is sold or shared. you can export everything, or have your account deleted, at any time.</p>
 
-  <h2>what is stored, and where</h2>
+  <h2>your account</h2>
   <ul>
-    <li><b>your google sheet.</b> assignments, due dates, grades, grading rules, attendance, semesters and feedback notes. it belongs to you: you can open, edit, share or delete it in google drive.</li>
-    <li><b>your google apps script.</b> the small program that connects the app to your sheet runs in your own google account. it reads your google calendar to show “next up” and never changes it. it reads your google tasks for the to-do list, and adds or ticks off a task only when you do that in the app.</li>
-    <li><b>this browser.</b> your connection key, theme, widget layout and a copy of your last data are kept in this browser’s storage so the app opens quickly and works offline. they never leave your device except to reach your own script.</li>
-    <li><b>moodle (only if you turn it on).</b> your moodle key and address are kept in your script’s settings. the app reads announcements, assignments and grades from moodle and copies them to your sheet. it never posts, submits or changes anything in moodle.</li>
+    <li><b>signing in.</b> you sign in with your ncsu email and a one-time code (an invite, or a code from another device you’re signed in on). each device then keeps its own sign-in key; only a scrambled copy of it is stored, so it can’t be read back.</li>
+    <li><b>what’s stored.</b> your email, the first name you give, when you last signed in, and how many devices are signed in.</li>
+  </ul>
+
+  <h2>your data, and who can see it</h2>
+  <ul>
+    <li><b>where it lives.</b> your semesters, courses, grading rules, assignments, grades, attendance, gpa history and feedback notes are kept in google sheets made for your account, in the app owner’s google drive.</li>
+    <li><b>who can see it.</b> no other user can see your data. the app owner can technically open those sheets, because they’re in their drive; they won’t, except to fix a problem you ask about. feedback notes you send are shared with the owner, since that’s what they’re for.</li>
+    <li><b>this device.</b> your sign-in key, theme, widget layout and a copy of your last data are kept in this browser’s storage, so the app opens quickly and works offline.</li>
+    <li><b>not shared between accounts.</b> calendars, google tasks, moodle and the owner’s other connections are only ever used for the owner’s own account.</li>
   </ul>
 
   <h2>other services the app talks to</h2>
   <ul>
-    <li><b>google</b> (sheets, apps script, calendar, tasks), under <a href="https://policies.google.com/privacy">google’s privacy policy</a>.</li>
-    <li><b>open-meteo</b> for the weather widget. the app sends your approximate location (rounded to about 100 m), and only if you allow location in your browser. you can turn the weather widget off.</li>
-    <li><b>your school’s moodle</b>, only if you connect it.</li>
+    <li><b>google</b> (sheets and apps script), which store and serve your data, under <a href="https://policies.google.com/privacy">google’s privacy policy</a>.</li>
+    <li><b>open-meteo</b> for the weather widget. the app sends your approximate location (rounded to about 100 m), and only if you allow location in your browser. you can remove the weather widget.</li>
+    <li><b>jsdelivr</b>, only when you export, to load the spreadsheet maker.</li>
   </ul>
 
-  <h2>deleting your data</h2>
+  <h2>your choices</h2>
   <ul>
-    <li>delete your sheet (and its script) in google drive. that removes everything the app keeps about you.</li>
-    <li>to clear this device, remove the site’s data in your browser settings, or delete the home-screen app.</li>
-    <li>to disconnect moodle, reset the key in moodle under preferences › security keys; the old one stops working right away.</li>
+    <li><b>export.</b> settings › account › export gives you a spreadsheet of everything, any time.</li>
+    <li><b>delete.</b> ask the person who invited you to delete your account. everything in it is erased, and your sign-in stops working on every device.</li>
+    <li><b>sign out.</b> settings › account › sign out removes the sign-in from that device. to clear everything on a device, remove the site’s data in your browser settings.</li>
   </ul>
 
   <h2>terms</h2>
-  <p>the app is provided as is, free, with no warranty. grades and gpa are worked out from the rules you enter and can be wrong; your school’s official records always win. don’t rely on the app for deadlines you can’t afford to miss. you’re responsible for following your school’s rules on using moodle and other school systems.</p>
+  <p>the app is provided as is, free, with no warranty. grades and gpa are worked out from the rules you enter and can be wrong; your school’s official records always win. don’t rely on the app for deadlines you can’t afford to miss. use of the app is by invitation and can end at any time; you’ll be able to export your data first.</p>
 
   <footer>questions or a problem? open an issue on <a href="https://github.com/saamuel2/wheel/issues">github</a>.</footer>
 </main>

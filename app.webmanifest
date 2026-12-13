@@ -1,7 +1,7 @@
 {
   "name": "assignments",
   "short_name": "assignments",
-  "description": "a calm planner for your assignments, grades and gpa, kept in your own google sheet.",
+  "description": "a calm planner for your assignments, grades and gpa, on your computer and your phone.",
   "start_url": "app.html",
   "scope": "./",
   "display": "standalone",

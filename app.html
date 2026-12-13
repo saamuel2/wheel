@@ -11,9 +11,9 @@
 <link rel="manifest" href="app.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="assignments">
-<meta name="description" content="a calm planner for your assignments, grades and gpa, kept in your own google sheet.">
+<meta name="description" content="a calm planner for your assignments, grades and gpa, on your computer and your phone.">
 <meta property="og:title" content="assignments">
-<meta property="og:description" content="a calm planner for your assignments, grades and gpa, kept in your own google sheet.">
+<meta property="og:description" content="a calm planner for your assignments, grades and gpa, on your computer and your phone.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://saamuel2.github.io/wheel/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -130,6 +130,17 @@
     box-shadow: var(--e2); transition: transform var(--dur-slow) var(--spring); transform: translateX(calc(100% * var(--i))); }
   .seg button { position: relative; flex: 1; border: 0; background: none; color: var(--text); font: 600 13px/32px inherit; font-family: inherit; touch-action: manipulation; }
   .grp { font-size: var(--fs-sub); color: var(--sub); margin: 24px 16px 8px; }
+  /* sign in, first run and import: a page over the app */
+  #gate { position: fixed; inset: 0; z-index: 1500; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; padding: calc(env(safe-area-inset-top) + 28px) 0 calc(env(safe-area-inset-bottom) + 40px); }
+  #gate h1 { font-size: 34px; margin: 0 20px 6px; } #gate .lead { color: var(--sub); margin: 0 20px 18px; line-height: 1.45; font-size: var(--fs-sub); }
+  :is(html[data-theme=elegant], html[data-theme=moody]) #gate h1 { font-family: var(--serif); font-weight: 500; }
+  #gate .frow input, #gate .frow select { flex: 1; min-width: 0; text-align: right; background: none; border: 0; color: var(--text); font: inherit; }
+  #gate .gbtn { display: block; width: calc(100% - 40px); margin: 18px 20px 0; min-height: 50px; border: 0; border-radius: 14px; background: var(--tint); color: #fff; font: inherit; font-weight: 600; font-size: 17px; }
+  #gate .gbtn[disabled] { opacity: .5; } #gate .glink { display: block; margin: 16px 20px 0; color: var(--tint); background: none; border: 0; font: inherit; font-size: var(--fs-sub); padding: 6px 0; text-align: left; }
+  #gate .gerr { color: var(--red); margin: 10px 20px 0; font-size: var(--fs-sub); } #gate .gbar { display: flex; justify-content: space-between; align-items: center; margin: 0 20px 10px; } #gate .gbar button { background: none; border: 0; color: var(--tint); font: inherit; font-size: 17px; padding: 8px 0; min-height: 44px; }
+  #gate textarea { display: block; width: calc(100% - 40px); margin: 0 20px; min-height: 150px; border-radius: 12px; border: 0; padding: 10px 12px; background: var(--card); color: var(--text); font: inherit; font-size: 14px; }
+  #gate .irow { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--sep, rgba(128,128,128,.2)); } #gate .irow:first-child { border-top: 0; } #gate .irow .in { flex: 1; min-width: 0; } #gate .irow .in b { display: block; font-weight: 500; } #gate .irow .in span { color: var(--sub); font-size: var(--fs-sub); }
+  #gate .irow select { max-width: 96px; background: none; border: 0; color: var(--tint); font: inherit; font-size: var(--fs-sub); } #gate .code { font-family: ui-monospace, Menlo, monospace; letter-spacing: .08em; }
   .foot { font-size: var(--fs-sub); color: var(--sub); margin: 10px 16px 0; line-height: 1.4; }
   .grp.late { color: var(--red); } .delrow { width: 100%; border: 0; background: none; color: var(--red); font: inherit; font-size: var(--fs-body); justify-content: center; cursor: pointer; } #f-delg[hidden] { display: none; }
   .group { background: var(--card); border-radius: var(--r-card); overflow: hidden; }
@@ -653,6 +664,7 @@
   <div id="rot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>rotate back to portrait</div>
   <div id="ptr"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
   <div class="scrim" id="scrim"></div>
+  <div id="gate" hidden></div>
   <div class="sheet" id="sheet">
     <div class="grab"></div>
     <div class="sh-bar"><button id="sh-cancel">cancel</button><span id="sh-title">new assignment</span><button id="sh-save">add</button></div>
@@ -669,6 +681,7 @@
       </div>
       <div class="gap-top group" id="f-mdg" hidden><a class="frow mdrow" id="f-md" target="_blank" rel="noopener">open in moodle</a></div>
       <div class="gap-top group" id="f-delg"><button class="frow delrow" id="f-del">delete</button></div>
+      <div class="gap-top group" id="f-impg"><button class="frow" id="f-imp" style="color:var(--tint)">import a whole list instead</button></div>
     </div>
   </div>
 
@@ -720,6 +733,7 @@
   <script src="engine.js"></script>
   <script src="sheetrules.js"></script>
   <script src="demo.js"></script>
+  <script src="import.js"></script>
 <script>
     // --- TAB SWITCHING ---
     const navBar = document.getElementById('nav-bar');
@@ -741,7 +755,10 @@
     function each(...fns) { fns.forEach(f => { try { f(); } catch (e) { console.error(f.name || 'render', e); } }); }
     const API = 'https://script.google.com/macros/s/AKfycbyE5xal4egIeVobrupwSZYgtbmTQL781t3pHox0GeEMQCsSQe7T65qXm1P4pBzDonN5/exec';
     // the connection key lives on this device only (typed once in settings); it is never written into the app's code
-    let TOKEN = (() => { try { return localStorage.getItem('wheel-key') || JSON.parse(localStorage.getItem('wheel-token') || '""') || ''; } catch (e) { return ''; } })();   // one key for both apps on this browser
+    let TOKEN = (() => { try { return localStorage.getItem('wheel-key') || JSON.parse(localStorage.getItem('wheel-token') || '""') || ''; } catch (e) { return ''; } })();
+    let SESSION = (() => { try { return JSON.parse(localStorage.getItem('wheel-session') || '""') || ''; } catch (e) { return ''; } })();   // a friend's account on this device (backend Accounts.gs); TOKEN is Sam's own key
+    const authed = () => !!(TOKEN || SESSION), isOwner = () => !!TOKEN, authOf = () => TOKEN ? { token: TOKEN } : { session: SESSION };
+   // one key for both apps on this browser
     let appData = null;
     const VOPTS = [['weather', 'weather'], ['budget', 'food budget'], ['completion', 'completion']];
     let SLOT2 = 'weather'; try { const v = localStorage.getItem('wheel-slot'); if (VOPTS.some(o => o[0] === v)) SLOT2 = v; } catch (e) {}   // the "variable" tile: weather, food budget or completion
@@ -864,13 +881,14 @@
     // every request is a POST with the key in its body, so the key never sits in a URL, browser history or Google's request logs.
     // a POST that a browser drops ("load failed") is tried once more after a moment.
     function apiSend(body, ctl, retry) {
-      const go = () => fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', cache: 'no-store', signal: ctl ? ctl.signal : undefined, body: JSON.stringify(Object.assign({ token: TOKEN }, body)) }).then(r => r.json());
+      const go = () => fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', cache: 'no-store', signal: ctl ? ctl.signal : undefined, body: JSON.stringify(Object.assign({}, body, authOf())) }).then(r => r.json());
       return go().catch(e => { if (!retry || (e && (e.name === 'SyntaxError' || e.name === 'AbortError'))) throw e; return new Promise(r => setTimeout(r, 900)).then(go); });
     }
     const apiGet = (q, ctl) => apiSend(Object.assign({ action: 'read' }, q), ctl, true);   // reads: safe to repeat
     let fetchP = null, fetchNow = false;
     function fetchData(silent, now) {
       if (DEMO) { if (!silent) { appData = demoData(); synced(); } return Promise.resolve(); }
+      if (!authed()) { gate('signin'); return Promise.resolve(); }
       if (now) fetchNow = true;
       if (fetchP && Date.now() - fetchT0 < 25000) return fetchP;   // a request cut off when the phone slept never answers: start over after 25 s
       const me = fetchT0 = Date.now(); fetching = true;
@@ -879,7 +897,9 @@
         .then(data => {
           if (me !== fetchT0) return; fetching = false; fetchP = null; const asap = fetchNow; fetchNow = false;
           if (asap && pending) commit(pending);
+          if (data.error === 'signed out') { signedOut(); return; }
           if (data.error) { const e = new Error(data.error); e.app = true; throw e; }
+          if (data.needsTerm) gate('setup'); else if (GATE === 'setup') gate('');
           if (EVT) { data.events = EVT.events; data.calendars = EVT.calendars; }
           ['assignments', 'attendance', 'courses'].forEach(k => { if (!Array.isArray(data[k])) data[k] = []; });   // a history-only semester: empty lists, not missing ones
           applyOv(data); stash = data; saveCache(data); mergeIss(data.notes);
@@ -987,7 +1007,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm5.4 (12/13 9:00am)';
+    const BUILD = 'm5.5 (12/13 10:30am)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});   // opens offline from the saved copy
     let TERM = localStorage.getItem('wheel-term') || '';   // the semester you picked ('' = whichever is current)
@@ -1020,7 +1040,7 @@
     // demo (?demo or anywhere but the live site): made-up classes only, the same set as the desktop demo, dated around today
     // an empty state: what this place is for, and the one thing to do next (act: data-first value, or '' for none)
     const firstHtml = (title, line, act, label) => `<div class="first"><b>${title}</b><span>${line}</span>${act ? `<button type="button" data-first="${act}">${label}</button>` : ''}</div>`;
-    document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-first]'); if (!b) return; if (b.dataset.first === 'add') openSheet(null); });
+    document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-first]'); if (!b) return; if (b.dataset.first === 'add') openSheet(null); if (b.dataset.first === 'import') openImport(); });
     const NOCOURSE = () => firstHtml('no courses yet', 'add your courses and how each one is graded on the computer, in settings › courses. they show up here right after.', '', '');
     function demoData() {   // demo.js: the same made-up semester the desktop shows
       const d = DemoData(); d.grades.gpa = null; d.grades.credits = d.grades.courses.reduce((a, c) => a + (c.credits || 0), 0);
@@ -1086,7 +1106,7 @@
       // this week: what's left first (with its day), then what's done, compact (checkbox + title), oldest first — still there to uncheck
       const wk = appData.assignments.filter(a => a.t >= rg.s && a.t <= rg.e).sort((x, y) => (x.t - y.t) || (x.r - y.r));
       const open = wk.filter(a => !a.d), done = wk.filter(a => a.d);
-      box.innerHTML = '<div class="grp">still to do</div><div class="group">' + (open.length ? open.map(a => rowHtml(a, dayLabel(a.t))).join('') : (appData.assignments.length ? '<div class="empty-row">all caught up</div>' : firstHtml('nothing here yet', 'add what’s due and it shows up here, on the wheel and in the sheet.', appData.historyOnly ? '' : 'add', 'add an assignment'))) + '</div>' +
+      box.innerHTML = '<div class="grp">still to do</div><div class="group">' + (open.length ? open.map(a => rowHtml(a, dayLabel(a.t))).join('') : (appData.assignments.length ? '<div class="empty-row">all caught up</div>' : ((appData.setup || []).length ? firstHtml('nothing here yet', 'import what’s due from your syllabi and it shows up here, on the wheel and in the sheet.', appData.historyOnly ? '' : 'import', 'import your assignments') : firstHtml('nothing here yet', 'add your courses on a computer first (settings › courses), then import what’s due.', '', '')))) + '</div>' +
         (done.length ? '<div class="grp">done</div><div class="group mini">' + done.map(miniRowHtml).join('') + '</div>' : '');
     }
 
@@ -1136,7 +1156,7 @@
       box.innerHTML = list.length ? (filter === 'grade' ? groupBy(list, a => a.c, a => `<div class="grp"><b style="color:${ink(colorFor(a.c))}">${esc(a.c)}</b> ${cName(a.c)}</div>`, gradeRowHtml)
           : filter === 'done' || filter === 'all' ? groupBy(list, a => wkStart(a.t), a => `<div class="grp">${wkLabel(wkStart(a.t))}</div>`, a => rowHtml(a, dayLabel(a.t)))
           : listHtml(list, false))
-        : !appData.assignments.length ? firstHtml('nothing on the sheet yet', 'add assignments one at a time with the + button.', appData.historyOnly ? '' : 'add', 'add your first assignment')
+        : !appData.assignments.length ? firstHtml('nothing on the sheet yet', 'bring in the whole semester at once: paste a list, or have an ai read your syllabus. the + button adds one at a time.', appData.historyOnly ? '' : 'import', 'import your assignments')
         : '<div class="empty">' + ({done:'nothing done yet', grade:'everything is graded', week:'nothing due this week'}[filter] || 'all caught up') + '</div>';
     }
 
@@ -1150,7 +1170,7 @@
     function post(body, retryBody) {
       const start = Date.now(); let n = 0;
       const once = b => { const ac = typeof AbortController === 'function' ? new AbortController() : null, to = ac && setTimeout(() => ac.abort(), 15000);
-        return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify(b), signal: ac ? ac.signal : undefined })
+        return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify(Object.assign({}, b, authOf())), signal: ac ? ac.signal : undefined })
           .then(r => r.json()).finally(() => clearTimeout(to)); };
       const wait = ms => new Promise(res => { let t; const go = () => { clearTimeout(t); window.removeEventListener('online', go); res(); }; t = setTimeout(go, ms); window.addEventListener('online', go); });
       const attempt = () => once(n && retryBody ? retryBody : body).then(j => { if (!j || !j.ok) throw Object.assign(new Error((j && j.error) || 'couldn’t save'), { final: true }); return j; },
@@ -1217,7 +1237,7 @@
       if (pending) commit(pending);
       DEL[k] = Date.now() + 90000; delete OV[k]; gradeHold.delete(k); appData.assignments.splice(i, 1); localGrades(appData); saveCache(); drawWheel(false); renderTasks(); renderGrades(); try { renderDash(); } catch (e) {}
       if (DEMO) return;
-      fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ token: TOKEN, term: termQ(), action: 'delete', row: a.r, match: { n: a.n, c: a.c } }) })
+      fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ ...authOf(), term: termQ(), action: 'delete', row: a.r, match: { n: a.n, c: a.c } }) })
         .then(r => r.json()).then(j => { if (!j || !j.ok) throw new Error('x'); setTimeout(() => fetchData(true), 1500); })
         .catch(() => { delete DEL[k]; appData.assignments.splice(Math.min(i, appData.assignments.length), 0, a); localGrades(appData); saveCache(); drawWheel(false); renderTasks(); renderGrades(); showFail('couldn’t delete ' + a.n, () => deleteAssignment(a, true)); });
     }
@@ -1419,9 +1439,9 @@
         (ISS.length ? '<button class="lrow" id="iss-copy">copy list</button>' : '') + '</div>';
       const cs = appData && appData.setup ? '<div class="grp">courses</div><div class="group">' + appData.setup.map(x => `<button class="lrow" data-rules="${esc(x.code)}" style="color:var(--text)"><b style="color:${ink(colorFor(x.code))};margin-right:8px">${esc(x.code)}</b>${esc(x.cfg ? x.cfg.name : '')}<span class="push tg">${x.cfg && x.cfg.credits !== '' ? esc(x.cfg.credits) + ' cr' : ''} ${IC.r}</span></button>`).join('') + '</div>' : '';
       const T = termsOf(), sem = T.length ? '<div class="grp">semesters</div><div class="group">' + T.slice().reverse().map(t => `<button class="lrow" data-term="${esc(t.id)}" style="color:var(--text)">${esc(t.name)}<span class="push tg">${t.status === 'current' ? 'current' : t.status === 'finished' ? 'finished' : ''}${t.id === (appData && appData.term) ? ' ' + TICK : !t.sheet ? ' ' + IC.r : ''}</span></button>`).join('') + '</div>' : '';
-      const info = '<div class="grp">app info</div><div class="group">' + ((window.CHANGES || []).length ? prow('what’s new', window.CHANGES[0][0], 'new') : '') + r('build', BUILD) + r('source', DEMO ? 'demo snapshot' : '<a href="' + sheetUrlOf() + '" target="_blank" rel="noopener" style="color:var(--tint);text-decoration:none">google sheets ' + IC.ext + '</a>') + r('privacy', '<a href="privacy.html" target="_blank" rel="noopener" style="color:var(--tint);text-decoration:none">privacy and terms ' + IC.ext + '</a>') +
+      const info = '<div class="grp">app info</div><div class="group">' + ((window.CHANGES || []).length ? prow('what’s new', window.CHANGES[0][0], 'new') : '') + r('build', BUILD) + r('source', DEMO ? 'demo snapshot' : !isOwner() ? 'your account' : '<a href="' + sheetUrlOf() + '" target="_blank" rel="noopener" style="color:var(--tint);text-decoration:none">google sheets ' + IC.ext + '</a>') + r('privacy', '<a href="privacy.html" target="_blank" rel="noopener" style="color:var(--tint);text-decoration:none">privacy and terms ' + IC.ext + '</a>') +
         r('last synced', lastSync ? lastSync.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '—') +
-        (DEMO ? '' : '<div class="task srow iss-row"><span style="flex:none;margin-right:12px">connection key</span><input class="sin iss-in" id="key-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" style="-webkit-text-security: disc; text-align: right" value="' + esc(TOKEN) + '"><button class="iss-add" id="key-save">save</button></div>') +
+        (DEMO || !isOwner() ? '' : '<div class="task srow iss-row"><span style="flex:none;margin-right:12px">connection key</span><input class="sin iss-in" id="key-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" style="-webkit-text-security: disc; text-align: right" value="' + esc(TOKEN) + '"><button class="iss-add" id="key-save">save</button></div>') +
         '</div>';
       $('settings-card').innerHTML = setPage({ th, cs, wg, iss, info });
     }
@@ -1885,6 +1905,7 @@
     // ———— settings, organised like ios: a list of sections with icons, each opening its own page ————
     let SPAGE = '';
     const SI = {
+      account: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.3 3.8-5 7-5s5.8 1.7 7 5"/>',
       appearance: '<path d="M12 3a9 9 0 1 0 0 18z" fill="currentColor"/><circle cx="12" cy="12" r="9"/>',
       widgets: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
       courses: '<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11v5c3 2 7 2 10 0v-5"/>',
@@ -1892,7 +1913,8 @@
       about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
       semesters: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
       moodle: '<path d="M3 9l9-4 9 4-9 4-9-4z"/><path d="M7 11v4.5c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V11M21 9v5"/>' };
-    const SPAGES = [[['appearance', 'appearance', '#7C83E8'], ['widgets', 'widgets', '#2FB9A4']], [['semesters', 'semesters', '#3AA7C8'], ['moodle', 'moodle', '#9A78D8'], ['courses', 'courses', '#4FAE5B']], [['feedback', 'feedback', '#E06B8B'], ['about', 'about', '#C98557']]];
+    const SPAGES_ALL = [[['account', 'account', '#4E9BD1']], [['appearance', 'appearance', '#7C83E8'], ['widgets', 'widgets', '#2FB9A4']], [['semesters', 'semesters', '#3AA7C8'], ['moodle', 'moodle', '#9A78D8'], ['courses', 'courses', '#4FAE5B']], [['feedback', 'feedback', '#E06B8B'], ['about', 'about', '#C98557']]];
+    const SPAGESf = () => SPAGES_ALL.map(g => g.filter(x => x[0] !== 'moodle' || isOwner() || DEMO));
     const stile = (k, c) => `<span class="stile" style="background:${c}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SI[k]}</svg></span>`;
     const CHART_COLS = { default: ['#0A84FF', '#D9714A', '#9A62D8'], light: ['#007AFF', '#D9714A', '#8A5AC8'], elegant: ['#2E7D52', '#5A62B8', '#B8608F'], moody: ['#78A04A', '#CC5C7C', '#6C8BDA'] };
     function gpaSeries() {
@@ -1947,15 +1969,16 @@
     }
     function setPage(P) {
       const title = $('set-title'), back = $('set-back');
-      const all = SPAGES.flat(), cur = all.find(x => x[0] === SPAGE);
+      const all = SPAGESf().flat(), cur = all.find(x => x[0] === SPAGE);
       if (title) title.textContent = cur ? cur[1] : 'settings'; if (back) back.hidden = !cur;
       if (!cur) {
         const crs = ((appData && appData.grades && appData.grades.courses) || []).reduce((a, c) => a + (+c.credits > 0 ? +c.credits : 0), 0), t = termNow();
-        const sum = { appearance: THEME === 'default' ? 'dark' : THEME, widgets: PG.tiles.length + ' on the dashboard', semesters: t ? t.name : '', moodle: MD && MD.pulled ? 'checked ' + fmtT(MD.pulled) : '', courses: appData && appData.setup ? appData.setup.length + '' : '', feedback: ISS.length ? String(ISS.length) : '', about: BUILD.split(' ')[0] };
+        const sum = { appearance: THEME === 'default' ? 'dark' : THEME, widgets: PG.tiles.length + ' on the dashboard', semesters: t ? t.name : '', moodle: MD && MD.pulled ? 'checked ' + fmtT(MD.pulled) : '', courses: appData && appData.setup ? appData.setup.length + '' : '', feedback: ISS.length ? String(ISS.length) : '', about: BUILD.split(' ')[0], account: isOwner() ? 'owner' : ((appData && appData.account && appData.account.email) || '').split('@')[0] };
         const PF = appData && appData.profile, nm = String((PF && PF.name) || GR.name || '').toLowerCase();
         return `<div class="group sme"><span class="av">${PF && PF.photo ? `<img src="${esc(PF.photo)}" alt="" referrerpolicy="no-referrer">` : esc(nm[0] || '–')}</span><span><b>${esc(nm || 'you')}</b><span class="tg">${esc(t ? t.name : '')}${crs ? ' · ' + crs + ' hours' : ''}</span></span></div>` +
-          SPAGES.map(g => '<div class="group sgroup">' + g.map(([k, l, c]) => `<button class="lrow srow2" data-spage="${k}">${stile(k, c)}<span class="sl">${l}</span><span class="push tg">${esc(sum[k] || '')} ${IC.r}</span></button>`).join('') + '</div>').join('');
+          SPAGESf().map(g => '<div class="group sgroup">' + g.map(([k, l, c]) => `<button class="lrow srow2" data-spage="${k}">${stile(k, c)}<span class="sl">${l}</span><span class="push tg">${esc(sum[k] || '')} ${IC.r}</span></button>`).join('') + '</div>').join('');
       }
+      if (SPAGE === 'account') return acctPage();
       if (SPAGE === 'appearance') return P.th;
       if (SPAGE === 'widgets') return '<div class="group" style="margin-top:0"><button class="lrow" data-parr="1">arrange widgets</button></div>' + P.wg;
       if (SPAGE === 'semesters') return semPage();
@@ -2204,7 +2227,7 @@
     const saveISS = () => { try { localStorage.setItem('wheel-issues', JSON.stringify(ISS)); } catch (e) {} };
     function syncIss() {
       if (DEMO) return;
-      ISS.filter(i => !i.s && !i.p).forEach(i => { i.p = 1; fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ token: TOKEN, term: termQ(), action: 'note_add', text: i.x, ts: i.t }) })
+      ISS.filter(i => !i.s && !i.p).forEach(i => { i.p = 1; fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ ...authOf(), term: termQ(), action: 'note_add', text: i.x, ts: i.t }) })
         .then(r => r.json()).then(j => { i.p = 0; if (j && j.ok) { i.s = 1; saveISS(); } }).catch(() => { i.p = 0; }); });
     }
     // the list is shared with the desktop through the sheet's Notes tab: server notes + any not sent yet; removing one resolves it there
@@ -2234,7 +2257,7 @@
     const dayShort = ms => new Date(ms).toLocaleDateString([], { weekday: 'short' }).toLowerCase();
     function resolveIss(it) {
       ISSRM.push(issKey(it)); saveRM(); if (DEMO) return;
-      fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ token: TOKEN, term: termQ(), action: 'note_done', text: it.x, ts: it.t }) }).catch(() => {});
+      fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ ...authOf(), term: termQ(), action: 'note_done', text: it.x, ts: it.t }) }).catch(() => {});
     }
     const GR = { rand: false };   // name: what you typed; until then, the first name on your google account
     const grName = () => String(GR.name != null ? GR.name : ((appData && appData.profile && appData.profile.name) || '').split(/\s+/)[0]).trim().toLowerCase();
@@ -2298,7 +2321,7 @@
       $('f-class').innerHTML = '<option value=""></option>' + Object.keys(names).sort().map(k => `<option value="${esc(k)}">${esc(names[k])}</option>`).join('');
       $('sh-title').textContent = a ? 'edit assignment' : 'new assignment'; $('sh-save').textContent = a ? 'save' : 'add';
       $('f-name').value = a ? a.n : ''; $('f-class').value = a ? a.c : ''; $('f-type').value = a ? (a.y || '') : '';
-      $('f-delg').hidden = !a; $('f-due').value = a ? toStr(a.t) : ''; updDue(); $('f-grade').value = a && a.g != null && a.g !== '' ? fmtG(a.g) : ''; $('f-done').checked = a ? !!a.d : false;
+      $('f-delg').hidden = !a; $('f-impg').hidden = !!a; $('f-due').value = a ? toStr(a.t) : ''; updDue(); $('f-grade').value = a && a.g != null && a.g !== '' ? fmtG(a.g) : ''; $('f-done').checked = a ? !!a.d : false;
       { const u = a ? mdUrlOf(a) : ''; $('f-mdg').hidden = !u; if (u) $('f-md').href = u; }
       formOk(); clearTimeout(shT);
       $('scrim').style.display = 'block'; $('sheet').style.display = 'flex'; void $('sheet').offsetHeight;
@@ -2337,6 +2360,7 @@
           renderTasks(); renderDash(); drawWheel(false); showFail('couldn’t save', () => applySheet(a, vals, due, gn));
         });
     }
+    $('f-imp').addEventListener('click', () => { closeSheet(); setTimeout(openImport, 300); });
     $('fab').addEventListener('click', () => $('topbar').dataset.v === 'view-attendance' ? openAbs(null) : openSheet(null));
     // course filter: a pull-down menu like the filter in messages; the button fills in while a course is picked
     function setCF(c) { CF = c || ''; try { localStorage.setItem('wheel-cfilter', CF); } catch (e) {} $('ffab').classList.toggle('on', !!CF); }
@@ -2467,6 +2491,129 @@
     setGreeting(); drawWheel(); // draw empty skeleton immediately
     each(renderTasks, renderGrades, renderAtt, renderSettings, renderSide);
     if (!DEMO) { try { const c = JSON.parse(localStorage.getItem('wheel-cache') || 'null'); if (c && c.data && c.data.assignments) { appData = c.data; synced(); } } catch (e) {} }
+    // ---------- accounts: friends sign in with their ncsu email + a one-time code (an invite, or a code from their other device) ----------
+    let GATE = '', GERR = '', GBUSY = false, SICODE = '', SU = null, IMP = null;
+    function gate(mode) {
+      GATE = mode; const g = $('gate'); g.hidden = !mode; document.body.style.overflow = mode ? 'hidden' : '';
+      if (!mode) { g.innerHTML = ''; return; }
+      const em = (() => { try { return JSON.parse(localStorage.getItem('wheel-email') || '""'); } catch (e) { return ''; } })();
+      const fr = (l, inner) => `<div class="frow"><label>${l}</label>${inner}</div>`;
+      if (mode === 'signin') g.innerHTML = `<h1>sign in</h1><p class="lead">use your ncsu email and the 6-character code you were given: an invite, or a code from another device you’re signed in on.</p>
+        <div class="group">${fr('email', `<input id="si-email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@ncsu.edu" value="${esc(em)}">`)}${fr('code', `<input id="si-code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="ABC-123" maxlength="9" value="${esc(SICODE)}">`)}</div>
+        ${GERR ? `<div class="gerr">${esc(GERR)}</div>` : ''}<button class="gbtn" id="si-go"${GBUSY ? ' disabled' : ''}>${GBUSY ? 'signing in…' : 'sign in'}</button>
+        <a class="glink" href="?demo=1">try the demo instead</a><button class="glink" id="si-key">have a connection key?</button>`;
+      else if (mode === 'key') g.innerHTML = `<h1>connection key</h1><div class="group">${fr('key', '<input id="si-keyin" autocomplete="off" autocapitalize="off" spellcheck="false">')}</div><button class="gbtn" id="si-keygo">connect</button><button class="glink" id="si-back">back</button>`;
+      else if (mode === 'setup') { SU = SU || { name: (appData && appData.account && appData.account.name) || '', term: nextTermName(), start: '', ldoc: '', exams: '' };
+        g.innerHTML = `<h1>welcome</h1><p class="lead">let’s set up your semester: its dates now, then your courses (on a computer, for now), then everything that’s due.</p>
+        <div class="group">${!isOwner() ? fr('first name', `<input data-su="name" autocomplete="given-name" value="${esc(SU.name)}" placeholder="for the greeting">`) : ''}${fr('semester', `<input data-su="term" value="${esc(SU.term)}">`)}</div>
+        <div class="gap-top group">${fr('first day of classes', `<input type="date" data-su="start" value="${esc(SU.start)}">`)}${fr('last day of classes', `<input type="date" data-su="ldoc" value="${esc(SU.ldoc)}">`)}${fr('last exam day', `<input type="date" data-su="exams" value="${esc(SU.exams)}">`)}</div>
+        ${GERR ? `<div class="gerr">${esc(GERR)}</div>` : ''}<button class="gbtn" id="su-go"${GBUSY ? ' disabled' : ''}>${GBUSY ? 'setting up…' : 'make my semester'}</button><button class="glink" id="g-out">sign out</button>`; }
+      else if (mode === 'import') g.innerHTML = importHtml();
+    }
+    const nextTermName = () => { const d = new Date(), m = d.getMonth(), y = d.getFullYear(); return m === 11 ? 'spring ' + (y + 1) : m < 4 ? 'spring ' + y : m < 7 ? 'summer ' + y : 'fall ' + y; };
+    function signIn() {
+      const e = ($('si-email').value || '').trim().toLowerCase(); SICODE = ($('si-code').value || '').trim();
+      if (!/^[^@\s]+@[^@\s]+$/.test(e) || SICODE.replace(/[^a-z0-9]/gi, '').length !== 6) { GERR = 'add your email and the 6-character code'; return gate('signin'); }
+      GBUSY = true; GERR = ''; try { localStorage.setItem('wheel-email', JSON.stringify(e)); } catch (x) {} gate('signin');
+      fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ action: 'auth_finish', email: e, code: SICODE, device: 'phone' }) }).then(r => r.json())
+        .then(j => { GBUSY = false; if (!j || !j.ok) { GERR = (j && j.error) || 'couldn’t sign in'; return gate('signin'); }
+          SESSION = j.session; SICODE = ''; try { localStorage.setItem('wheel-session', JSON.stringify(SESSION)); } catch (x) {} gate(''); appData = null; fetchData(false, true); })
+        .catch(() => { GBUSY = false; GERR = 'couldn’t reach the app’s server; check your connection'; gate('signin'); });
+    }
+    function signedOut(msg) { SESSION = ''; try { localStorage.setItem('wheel-session', '""'); localStorage.removeItem('wheel-cache'); } catch (x) {} appData = null; GERR = msg == null ? 'you were signed out on this phone; sign in again' : msg; gate('signin'); }
+    function setupGo() {
+      const S = SU; if (!S || GBUSY) return; GERR = '';
+      if (!S.term.trim()) GERR = 'give the semester a name, like spring 2027'; else if (!S.start || !S.ldoc) GERR = 'add the first and last day of classes'; else if (S.ldoc <= S.start) GERR = 'the last day comes after the first'; else if (S.exams && S.exams < S.ldoc) GERR = 'the last exam day comes after classes end';
+      if (GERR) return gate('setup');
+      GBUSY = true; gate('setup');
+      const nm = S.name.trim(), first = !isOwner() && nm && nm !== ((appData && appData.account) || {}).name ? post({ action: 'name_set', name: nm }).catch(() => {}) : Promise.resolve();
+      first.then(() => post({ action: 'term_new', name: S.term.trim().toLowerCase(), start: S.start, ldoc: S.ldoc, exams: S.exams }))
+        .then(() => { GBUSY = false; SU = null; TERM = ''; try { localStorage.setItem('wheel-term', ''); } catch (x) {} gate(''); fetchData(false, true); ptoast('semester ready'); })
+        .catch(e => { GBUSY = false; GERR = 'couldn’t make the semester: ' + (e.message || e); gate('setup'); });
+    }
+    // import a list (import.js): pasted, from a sheet, or from an ai reading a syllabus
+    const impCourses = () => ((appData && appData.setup) || []).map(x => ({ code: x.code, name: (x.cfg && x.cfg.name) || '', types: (x.cats || []).filter(k => k.type).map(k => [String(k.type).toUpperCase(), k.name]) }));
+    function openImport() { IMP = IMP || { text: '', rows: [], cls: '', ai: false, busy: false }; GERR = ''; gate('import'); }
+    function importHtml() {
+      const cs = impCourses(), t = termNow(), I = IMP;
+      if (!cs.length) return `<div class="gbar"><button id="imp-x">close</button><span></span><span></span></div><h1>import</h1><p class="lead">each assignment belongs to a course, so add your courses first (on a computer, in settings › courses).</p>`;
+      const n = I.rows.filter(r => r.on && (r.c || I.cls)).length, sel = (v, attr) => `<select ${attr}><option value="">${attr.includes('imp-cls') ? '–' : esc(I.cls || '–')}</option>${cs.map(c => `<option value="${esc(c.code)}"${v === c.code ? ' selected' : ''}>${esc(c.code)}</option>`).join('')}</select>`;
+      return `<div class="gbar"><button id="imp-x">cancel</button><b>import</b><button id="imp-go"${n && !I.busy ? '' : ' disabled'}>${I.busy ? 'adding…' : 'add' + (n ? ' ' + n : '')}</button></div>
+        <p class="lead">one assignment per line, with its due date. a list from a sheet, or from an ai reading your syllabus, works too.</p>
+        <button class="glink" id="imp-ai" style="margin-top:0">${I.ai ? 'hide the ai prompt' : 'from a syllabus, with ai'}</button>
+        ${I.ai ? `<p class="lead" style="margin-top:8px">1. copy this · 2. paste it into gemini or chatgpt with your syllabus attached · 3. paste the answer below</p><textarea id="imp-prompt" readonly>${esc(Import.prompt(cs, t))}</textarea><button class="glink" id="imp-copy">copy the prompt</button>` : ''}
+        <div class="grp">your list</div><textarea id="imp-text" spellcheck="false" placeholder="Problem Set 1   1/15">${esc(I.text)}</textarea>
+        <div class="gap-top group"><div class="frow"><label>course for the rest</label>${sel(I.cls, 'id="imp-cls"')}</div></div>
+        ${I.rows.length ? `<div class="grp">${I.rows.length} found</div><div class="group">${I.rows.map((r, i) => `<div class="irow"><label class="sw"><input type="checkbox" data-ir="${i}"${r.on ? ' checked' : ''}><i></i></label><div class="in"><b>${esc(r.name)}</b><span>${esc(dayLabel(pdI(r.due)))}${r.type ? ' · ' + esc(r.type) : ''}</span></div>${sel(r.c, `data-irc="${i}"`)}</div>`).join('')}</div>` : ''}
+        ${GERR ? `<div class="gerr">${esc(GERR)}</div>` : ''}`;
+    }
+    const pdI = s => { const p = String(s).split('-'); return new Date(+p[0], p[1] - 1, +p[2]).getTime(); };
+    function importParse() { const cs = impCourses(); IMP.rows = Import.parse(IMP.text, { codes: cs.map(c => c.code), types: Object.fromEntries(cs.map(c => [c.code, c.types.map(x => x[0])])), term: termNow() }); }
+    function importGo() {
+      const I = IMP, rows = I.rows.filter(r => r.on && (r.c || I.cls)).map(r => ({ name: r.name, className: r.c || I.cls, type: r.type, due: r.due, outOf: r.out == null ? '' : r.out }));
+      if (!rows.length || I.busy) return; I.busy = true; GERR = ''; gate('import');
+      const local = () => rows.forEach(r => appData.assignments.push({ r: 0, n: r.name, c: r.className, y: r.type, t: pdI(r.due), d: false, g: '', o: r.outOf === '' ? null : r.outOf }));
+      const done = () => { IMP = null; gate(''); ptoast('added ' + rows.length); try { localGrades(appData); saveCache(); drawWheel(false); renderTasks(); renderGrades(); renderDash(); } catch (e) {} };
+      if (DEMO) { local(); return done(); }
+      post({ action: 'add_many', term: termQ(), rows }).then(() => { local(); done(); setTimeout(() => fetchData(true), 1500); }).catch(e => { I.busy = false; GERR = 'couldn’t add: ' + (e.message || e); gate('import'); });
+    }
+    $('gate').addEventListener('click', e => {
+      const id = e.target.closest('button') && e.target.closest('button').id;
+      if (id === 'si-go') return signIn(); if (id === 'si-key') return gate('key'); if (id === 'si-back') return gate('signin');
+      if (id === 'si-keygo') { const v = ($('si-keyin').value || '').trim(); if (!v) return; TOKEN = v; try { localStorage.setItem('wheel-key', v); localStorage.setItem('wheel-token', JSON.stringify(v)); } catch (x) {} gate(''); return fetchData(false, true); }
+      if (id === 'su-go') return setupGo(); if (id === 'g-out') return acctSignout();
+      if (id === 'imp-x') { gate(''); return; } if (id === 'imp-go') return importGo(); if (id === 'imp-ai') { IMP.ai = !IMP.ai; return gate('import'); }
+      if (id === 'imp-copy') { const x = $('imp-prompt'); try { navigator.clipboard.writeText(x.value); } catch (er) { x.select(); document.execCommand('copy'); } e.target.textContent = 'copied'; return; }
+    });
+    $('gate').addEventListener('input', e => { const t = e.target;
+      if (t.dataset.su && SU) SU[t.dataset.su] = t.value;
+      if (t.id === 'imp-text' && IMP) { IMP.text = t.value; importParse(); clearTimeout(IMP.tm); IMP.tm = setTimeout(() => { const a = document.activeElement, pos = a && a.id === 'imp-text' ? a.selectionStart : null; gate('import'); if (pos != null) { const x = $('imp-text'); x.focus(); x.setSelectionRange(pos, pos); } }, 500); } });
+    $('gate').addEventListener('change', e => { const t = e.target; if (!IMP) return;
+      if (t.id === 'imp-cls') { IMP.cls = t.value; gate('import'); } else if (t.dataset.ir != null) { IMP.rows[+t.dataset.ir].on = t.checked; gate('import'); } else if (t.dataset.irc != null) { IMP.rows[+t.dataset.irc].c = t.value; gate('import'); } });
+    $('gate').addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.tagName === 'TEXTAREA') return; if (GATE === 'signin') { e.preventDefault(); signIn(); } else if (GATE === 'setup') { e.preventDefault(); setupGo(); } });
+    // settings › account
+    let ACCT = { users: null, loading: false, invite: null, device: null, busy: false, err: '' };
+    const inviteMsg = i => `you’re invited to my assignments app. open ${location.origin + location.pathname.replace(/[^/]*$/, '')} on your computer or phone and sign in with ${i.email} and the code ${i.code} (it works once, for 14 days).`;
+    function acctPage() {
+      const A = ACCT, r = (k, v) => `<div class="task srow"><span>${k}</span><span class="tg">${v}</span></div>`, ac = (appData && appData.account) || {};
+      let h = '<div class="grp" style="margin-top:0">you</div><div class="group">' + (isOwner() ? r('signed in with', 'your connection key') :
+        r('email', esc(ac.email || '')) + `<div class="task srow"><span>first name</span><input class="sin" id="acct-name" maxlength="40" value="${esc(ac.name || '')}" style="text-align:right"></div>` +
+        (A.device ? r('another device', `code <b class="code">${esc(A.device.code)}</b> · 15 min`) : '<button class="lrow" id="acct-dev">sign in on another device</button>') + '<button class="lrow" id="acct-out" style="color:var(--red)">sign out of this phone</button>') + '</div>';
+      h += '<div class="grp">your data</div><div class="group"><button class="lrow" id="acct-export">export everything</button></div><div class="foot">a spreadsheet of your assignments, grades, courses, attendance and gpa history; it opens in google sheets or excel.</div>';
+      if (isOwner()) {
+        if (!A.users && !A.loading && !DEMO) { A.loading = true; post({ action: 'users' }).then(j => { A.users = j.users || []; }).catch(e => { A.err = String(e.message || e); A.users = []; }).finally(() => { A.loading = false; if (SPAGE === 'account') renderSettings(); }); }
+        h += '<div class="grp">friends</div><div class="group">' + `<div class="task srow"><input class="sin" id="inv-email" type="email" placeholder="friend@ncsu.edu" autocapitalize="off" spellcheck="false" style="flex:1"><button class="rm" id="inv-go" style="color:var(--tint)"${A.busy ? ' disabled' : ''}>invite</button></div>` +
+          (A.invite ? `<div class="task srow"><span class="tg" style="flex:1">${esc(inviteMsg(A.invite))}</span></div><button class="lrow" id="inv-copy">copy the invite</button>` : '') +
+          (A.err ? r('<span style="color:var(--red)">' + esc(A.err) + '</span>', '') : '') +
+          ((A.users || []).map(u => `<div class="task srow"><span class="hcn">${esc(u.name || u.email)}<span class="tg"> ${u.seen ? 'seen ' + esc(dayLabel(u.seen)) : 'not yet'}</span></span><button class="rm" data-kick="${esc(u.email)}">sign out</button><button class="rm" data-del="${esc(u.email)}" style="color:var(--red)">${ACCT.del === u.email ? 'erase?' : 'delete'}</button></div>`).join('') || r('<span class="tg">no one yet</span>', '')) + '</div>';
+      }
+      return h;
+    }
+    function acctSignout() { const s = SESSION; post({ action: 'signout' }).catch(() => {}).finally(() => { if (SESSION === s) signedOut(''); }); }
+    function exportAll() {
+      const d = appData; if (!d) return;
+      const go = () => { const wb = XLSX.utils.book_new(), add = (n, rows) => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), n), ymdS = ms => { const x = new Date(ms); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+        add('assignments', [['due', 'name', 'course', 'type', 'done', 'grade', 'out of']].concat((d.assignments || []).map(a => [a.t ? ymdS(a.t) : '', a.n, a.c, a.y, a.d ? 'yes' : '', a.g == null ? '' : a.g, a.o == null ? '' : a.o])));
+        add('grades', [['course', 'name', 'credits', 'grade %', 'letter']].concat(((d.grades && d.grades.courses) || []).map(c => [c.code, c.name || '', c.credits == null ? '' : c.credits, c.raw == null ? '' : Math.round(c.raw * 100) / 100, c.letter || ''])));
+        add('grading rules', [['course', 'category', 'type', 'weight', 'items', 'drop', 'combine']].concat((d.setup || []).flatMap(x => (x.cats || []).map(k => [x.code, k.name, k.type, k.weight, k.items, k.drop, k.combine]))));
+        add('attendance', [['course', 'rule', 'absences']].concat((d.attendance || []).map(a => [a.code, a.rule || '', (a.dates || []).map(ymdS).join(', ')])));
+        add('gpa history', [['course', 'name', 'term', 'hours', 'letter', 'grade points']].concat((d.history || []).map(h => [h.code, h.name || '', h.term, h.hours == null ? '' : h.hours, h.letter || '', h.gp == null ? '' : h.gp])));
+        XLSX.writeFile(wb, 'assignments ' + ((termNow() || {}).name || 'export') + ' ' + ymdS(Date.now()) + '.xlsx'); };
+      if (window.XLSX) return go();
+      const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; sc.onload = go; sc.onerror = () => ptoast('couldn’t load the exporter'); document.head.appendChild(sc);
+    }
+    $('settings-card').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.id === 'acct-dev') post({ action: 'device_code' }).then(j => { ACCT.device = j; renderSettings(); setTimeout(() => { ACCT.device = null; if (SPAGE === 'account') renderSettings(); }, 15 * 6e4); }).catch(x => ptoast('couldn’t make a code'));
+      else if (b.id === 'acct-out') acctSignout();
+      else if (b.id === 'acct-export') exportAll();
+      else if (b.id === 'inv-go') { const em = ($('inv-email').value || '').trim().toLowerCase(); if (!em) return; ACCT.busy = true; ACCT.err = ''; renderSettings();
+        post({ action: 'invite', email: em }).then(j => { ACCT.invite = j; ACCT.users = null; }).catch(x => { ACCT.err = String(x.message || x); }).finally(() => { ACCT.busy = false; renderSettings(); }); }
+      else if (b.id === 'inv-copy') { try { navigator.clipboard.writeText(inviteMsg(ACCT.invite)); } catch (x) {} b.textContent = 'copied'; }
+      else if (b.dataset.del) { const em = b.dataset.del; if (ACCT.del !== em) { ACCT.del = em; renderSettings(); return; } ACCT.del = null; post({ action: 'user_delete', email: em }).then(() => { ptoast('deleted'); ACCT.users = null; renderSettings(); }).catch(() => ptoast('couldn’t')); }
+      else if (b.dataset.kick) post({ action: 'user_signout', email: b.dataset.kick }).then(() => { ptoast('signed out everywhere'); ACCT.users = null; renderSettings(); }).catch(() => ptoast('couldn’t'));
+    });
+    $('settings-card').addEventListener('change', e => { if (e.target.id !== 'acct-name' || !appData || !appData.account) return; const n = e.target.value.trim().slice(0, 40); appData.account.name = n; if (appData.profile) appData.profile.name = n; GP.key = ''; setGreeting(); post({ action: 'name_set', name: n }).then(() => ptoast('saved')).catch(() => ptoast('couldn’t save your name')); });
     fetchData(false, true); // load data
     window.addEventListener('pageshow', e => { if (e.persisted) fetchData(true, true); });   // reopened from the app switcher
   </script>

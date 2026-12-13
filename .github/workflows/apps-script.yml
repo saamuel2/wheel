@@ -1,4 +1,4 @@
-# Pushes backend/Code.gs + backend/Grades.gs into the Apps Script projects whenever they change on main,
+# Pushes backend/Code.gs, Grades.gs, Moodle.gs and Accounts.gs into the Apps Script projects whenever they change on main,
 # then points the existing web app deployment at the new version (same /exec URL).
 # Every other file in each project (manifest, Sorting.gs, Emails.gs, …) is pulled first and left as it is.
 #
@@ -46,7 +46,7 @@ jobs:
             cd "$GITHUB_WORKSPACE"
           }
           set -o pipefail
-          sync "$BACKEND_SCRIPT_ID" Code.gs Grades.gs Moodle.gs
+          sync "$BACKEND_SCRIPT_ID" Code.gs Grades.gs Moodle.gs Accounts.gs
           if [ -n "$BACKEND_DEPLOY_ID" ]; then
             cd "$(mktemp -d)" && echo "{\"scriptId\":\"$BACKEND_SCRIPT_ID\"}" > .clasp.json
             clasp deploy -i "$BACKEND_DEPLOY_ID" -d "github ${GITHUB_SHA::7}" 2>&1 | tee deploy.log

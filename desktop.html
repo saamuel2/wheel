@@ -12,9 +12,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="assignments">
-<meta name="description" content="a calm planner for your assignments, grades and gpa, kept in your own google sheet.">
+<meta name="description" content="a calm planner for your assignments, grades and gpa, on your computer and your phone.">
 <meta property="og:title" content="assignments">
-<meta property="og:description" content="a calm planner for your assignments, grades and gpa, kept in your own google sheet.">
+<meta property="og:description" content="a calm planner for your assignments, grades and gpa, on your computer and your phone.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://saamuel2.github.io/wheel/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -311,7 +311,8 @@
   .chip.dragging { opacity: .35; } .day { transition: box-shadow var(--dur-fast), background-color var(--dur-fast); } .day.drop { box-shadow: inset 0 0 0 2px var(--tint); background: color-mix(in srgb, var(--tint) 8%, var(--card)); }
   body.dragon .chip { cursor: grabbing; }
   .pop.paste { width: 600px; } .pvbox { padding: 4px 16px 8px; } .popset textarea.txt { display: block; width: 100%; max-width: none; height: auto; min-height: 120px; padding: 8px 10px; resize: vertical; font: inherit; font-size: var(--fs-sub); line-height: 1.4; }
-  .pvtab { width: calc(100% - 32px); margin: 0 16px; border-collapse: collapse; } .pvtab td { padding: 4px 4px; } .popset .pvtab .txt { width: 100%; max-width: none; } .pvtab td:nth-child(1) { width: 22px; } .pvtab td:nth-child(2) { width: 140px; } .pvtab td:nth-child(4) { width: 64px; }
+  .pvtab { width: calc(100% - 32px); margin: 0 16px; border-collapse: collapse; } .pvtab td { padding: 4px 4px; } .popset .pvtab .txt { width: 100%; max-width: none; } .pvtab td:nth-child(1) { width: 22px; } .pvtab td:nth-child(2) { width: 140px; } .pvtab td:nth-child(4) { width: 96px; } .pvtab td:nth-child(5) { width: 64px; }
+  .pvhelp { gap: 12px; } .pvhelp .muted { font-size: var(--fs-sub); } .pvai { margin: 0 16px 10px; padding: 10px 12px; border-radius: 12px; background: var(--card2); } .pvai ol { margin: 0 0 8px; padding-left: 18px; color: var(--sub); font-size: var(--fs-sub); } .popset .pvai textarea.txt { min-height: 140px; font-size: 12px; }
   .pvtab tr.off .txt { opacity: .4; } .pvty { text-transform: uppercase; }
   .pop.asg { width: 330px; } .aefm .row { height: 40px; } .popset .txt.aenm { display: block; width: calc(100% - 32px); max-width: none; margin: 2px 16px 6px; font-weight: 600; }
   .popset .aefm .txt { height: 30px; } .popset .aefm .row .txt { width: 150px; max-width: 150px; } .popset .aefm .row .aeg .txt { width: 69px; } .aefm .aesm { text-align: left; }
@@ -572,6 +573,14 @@
   .loadfail { display: flex; align-items: center; gap: 12px; margin: 0 0 20px; padding: 12px 16px; border-radius: var(--r-md); background: color-mix(in srgb, var(--red) 12%, var(--card)); } .loadfail span { flex: 1; } .loaderr { color: var(--red); font-size: var(--fs-sub); margin: -4px 0 8px; }
   .emptyw { display: grid; place-items: center; min-height: 120px; color: var(--sub); font-size: var(--fs-body); } .card > .emptyw { flex: 1; }
   /* empty states: one short line and the one thing to do next */
+  /* sign in and first run */
+  body.signedout .side .nav:not([data-view=dash]) { visibility: hidden; }
+  .signin { min-height: 70vh; display: grid; place-items: center; } .signin .card { width: min(440px, 100%); padding: 28px 28px 20px; }
+  .signin .row, .setup .row { display: flex; align-items: center; padding: 6px 0; }
+  .signin h1 { margin-bottom: 6px; } .signin p { margin: 0 0 14px; line-height: 1.45; } .signin .row, .setup .row { gap: 12px; } .signin .row > span, .setup .row > span { width: 150px; flex: none; color: var(--sub); }
+  .signin .row .txt, .setup .row .txt { flex: 1; max-width: none; } .signin .aeft, .setup .aeft { margin-top: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .sikey { margin-top: 18px; color: var(--sub); font-size: var(--fs-sub); } .sikey summary { cursor: pointer; } .sikey .row { margin-top: 8px; }
+  .setup { max-width: 620px; padding: 8px 24px 20px; } .setup .first { padding: 20px 0 14px; } .code { font-family: ui-monospace, Menlo, monospace; letter-spacing: .08em; color: var(--text); }
   .first { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 34px 20px; }
   .first b { font-weight: 700; font-size: 19px; color: var(--text); } :is(html[data-theme=elegant], html[data-theme=moody]) .first b { font-family: var(--serif); font-weight: 500; font-size: 22px; } .first span { color: var(--sub); max-width: 420px; line-height: 1.45; } .first .btn { margin-top: 10px; }
   td.empty .first { padding: 40px 20px; } .card.first { grid-column: 1 / -1; } .wkfirst { margin-bottom: 16px; }
@@ -709,12 +718,13 @@
 <script src="engine.js"></script>
 <script src="sheetrules.js"></script>
 <script src="demo.js"></script>
+<script src="import.js"></script>
 <script src="lamp.js"></script>
 <script src="nature.js"></script>
 <script>
 'use strict';
 const IC = { plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd6.8 (12/13 9:00am)';
+const BUILD = 'd6.9 (12/13 10:30am)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -734,6 +744,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 let KEY = store.get('wheel-token', '') || (() => { try { return localStorage.getItem('wheel-key') || ''; } catch (e) { return ''; } })();   // one key for both apps on this browser
+let SESSION = store.get('wheel-session', '');   // a friend's account on this browser (backend Accounts.gs); KEY is Sam's own key
+const authed = () => !!(KEY || SESSION), isOwner = () => !!KEY, authOf = () => KEY ? { token: KEY } : { session: SESSION };
 let TERM = store.get('desk-term', '');   // the semester you picked ('' = whichever is current)
 let SEM_START = new Date(2026, 7, 16).getTime();   // Sunday of week 1, same as the phone (classes began Wed Aug 19, 2026)
 
@@ -863,12 +875,13 @@ let fetchT0 = 0;
 let LOADERR = '';   // why the last load failed ('' = fine); shown in place when there's nothing saved to show
 function load(silent) {
   if (DEMO) { if (!data) { data = demoData(); lastSync = Date.now(); setSync('ok'); renderAll(); } return Promise.resolve(); }
-  if (!KEY) { setSync('off', 'not connected'); renderAll(); return Promise.resolve(); }
+  if (!authed()) { setSync('off', 'not signed in'); renderAll(); return Promise.resolve(); }
   if (fetching && Date.now() - fetchT0 < 25000) return Promise.resolve();   // a request cut off by sleep never answers: give up on it after 25 s
   const me = fetchT0 = Date.now(); fetching = true; gear();
   const ctl = typeof AbortController === 'function' ? new AbortController() : null; setTimeout(() => { if (ctl) ctl.abort(); }, 20000);
   return apiGet({ term: TERM }, ctl).then(d => {
     if (me !== fetchT0) return; fetching = false;
+    if (d.error === 'signed out') { signedOut(); return; }
     if (d.error) { LOADERR = d.error === 'bad token' ? 'wrong connection key' : 'couldn’t load the sheet: ' + d.error; setSync('off', LOADERR); if (d.error === 'bad token') data = null; if (!data) renderAll(); return; }
     LOADERR = '';
     if (EVT) { d.events = EVT.events; d.calendars = EVT.calendars; }
@@ -879,7 +892,7 @@ function load(silent) {
 }
 let EVT = store.get('desk-ev', null), evFetching = false;
 function loadEvents(fresh) {
-  if (DEMO || !KEY || evFetching) return; evFetching = true;
+  if (DEMO || !authed() || evFetching) return; evFetching = true;
   apiGet({ part: 'events', fresh: fresh ? 1 : 0 }).then(r => {
     evFetching = false; if (!r || r.error || !r.events) return;
     EVT = { events: r.events, calendars: r.calendars }; store.set('desk-ev', EVT);
@@ -919,7 +932,7 @@ let inflight = 0;   // saves on their way to the sheet — an app update never r
 // every request is a POST with the key in its body, so the key never sits in a URL, browser history or Google's request logs.
 // a POST that a browser drops ("load failed") is tried once more after a moment.
 function apiSend(body, ctl, retry) {
-  const go = () => fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', cache: 'no-store', signal: ctl ? ctl.signal : undefined, body: JSON.stringify(Object.assign({ token: KEY }, body)) }).then(r => r.json());
+  const go = () => fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', cache: 'no-store', signal: ctl ? ctl.signal : undefined, body: JSON.stringify(Object.assign({}, body, authOf())) }).then(r => r.json());
   return go().catch(e => { if (!retry || (e && (e.name === 'SyntaxError' || e.name === 'AbortError'))) throw e; return new Promise(r => setTimeout(r, 900)).then(go); });
 }
 const apiGet = (q, ctl) => apiSend(Object.assign({ action: 'read' }, q), ctl, true);   // reads: safe to repeat
@@ -929,7 +942,7 @@ function post(body) {
   return apiSend(body, null, true).then(j => { inflight--; gear(); if (!j || !j.ok) throw new Error((j && j.error) || 'couldn’t save'); return j; }, e => { inflight--; gear(); throw e; });
 }
 const cached = store.get('desk-cache', null);
-if (!DEMO && cached && KEY && (!TERM || cached.term === TERM)) { data = cached; applyTerm(); }
+if (!DEMO && cached && authed() && (!TERM || cached.term === TERM)) { data = cached; applyTerm(); }
 
 // ===================== new version → reload into it, keeping the view and scroll (like the phone) =====================
 function smoothReload() {
@@ -1179,7 +1192,9 @@ function newTerm() {
 }
 function termBar() { const b = $('termbar'); if (!b) return; const on = viewingPast(); b.hidden = !on; if (on) b.innerHTML = `<span>viewing <b>${esc(termNow().name)}</b></span><button class="btn sm" data-act="term-back">back to ${esc(termCur().name)}</button>`; }
 function renderAll() {
-  if (!DEMO && !KEY && VIEW !== 'settings') { $('v-' + VIEW).innerHTML = connectHtml(); return; }
+  if (!DEMO && !authed()) { document.body.classList.add('signedout'); $('v-' + VIEW).innerHTML = signinHtml(); return; }
+  document.body.classList.remove('signedout');
+  if (data && data.needsTerm && VIEW !== 'settings') { $('v-' + VIEW).innerHTML = setupHtml(); return; }
   subnav(); try { sideWheel(); brandColor(); placePill(); termBar(); } catch (x) {}
   const fn = { dash: renderDash, sheet: renderSheet, grades: renderGrades, att: renderAtt, settings: renderSettings, course: renderCourse }[VIEW];
   const v = $('v-' + VIEW);
@@ -1221,6 +1236,80 @@ function skeletonHtml() {
     <div class="glance">${card('this week')}${card('next up')}<div class="col">${card('completion')}${card('last day of classes')}</div>${card('grades')}</div>
     <div class="weekbar"><span class="t">&nbsp;</span></div>
     <div class="days">${[0, 1, 2, 3, 4, 5, 6].map(i => { const d0 = addDays(ws, i); return `<div class="day${d0 === T ? ' today' : d0 < T ? ' past' : ''}"><div class="dh"><span class="dn">${DAYS[new Date(d0).getDay()]}</span><span class="dd">${md(d0)}</span></div></div>`; }).join('')}</div>`;
+}
+// ---------- accounts: friends sign in with their ncsu email + a one-time code (an invite, or a code from their other device) ----------
+let SIGNING = false, SIGNERR = '', SICODE = '';
+function signinHtml() {
+  return `<div class="signin"><div class="card"><h1>sign in</h1><p class="muted">use your ncsu email and the 6-character code you were given: an invite, or a code from another device you’re signed in on.</p>
+    ${SIGNERR ? `<div class="loaderr">${esc(SIGNERR)}</div>` : ''}
+    <label class="row"><span>email</span><input class="txt" id="si-email" type="email" autocomplete="email" spellcheck="false" placeholder="you@ncsu.edu" value="${esc(store.get('wheel-email', ''))}"></label>
+    <label class="row"><span>code</span><input class="txt" id="si-code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="ABC-123" maxlength="9" value="${esc(SICODE)}"></label>
+    <div class="aeft"><a class="link" href="?demo=1">try the demo instead</a><button class="btn tint" data-act="signin"${SIGNING ? ' disabled' : ''}>${SIGNING ? 'signing in…' : 'sign in'}</button></div>
+    <details class="sikey"><summary>have a connection key?</summary><div class="row"><input class="grow txt" id="key-in" autocomplete="off" spellcheck="false" aria-label="connection key"><button class="btn" data-act="savekey">connect</button></div></details></div></div>`;
+}
+function signIn() {
+  const e = ($('si-email').value || '').trim().toLowerCase(); SICODE = ($('si-code').value || '').trim();
+  if (!/^[^@\s]+@[^@\s]+$/.test(e) || SICODE.replace(/[^a-z0-9]/gi, '').length !== 6) { SIGNERR = 'add your email and the 6-character code'; return renderAll(); }
+  SIGNING = true; SIGNERR = ''; store.set('wheel-email', e); renderAll();
+  fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ action: 'auth_finish', email: e, code: SICODE, device: 'computer' }) }).then(r => r.json())
+    .then(j => { SIGNING = false; if (!j || !j.ok) { SIGNERR = (j && j.error) || 'couldn’t sign in'; return renderAll(); }
+      SESSION = j.session; SICODE = ''; store.set('wheel-session', SESSION); data = null; LIVE = null; if (j.isNew) { VIEW = 'dash'; } load(); renderAll(); })
+    .catch(() => { SIGNING = false; SIGNERR = 'couldn’t reach the app’s server; check your connection'; renderAll(); });
+}
+function signedOut() { SESSION = ''; store.set('wheel-session', ''); store.set('desk-cache', null); data = null; LIVE = null; LOADERR = ''; SIGNERR = 'you were signed out on this computer; sign in again'; setSync('off', 'signed out'); renderAll(); }
+// a new account: the semester first (courses and assignments follow from the empty states)
+const nextTermName = () => { const d = new Date(), m = d.getMonth(), y = d.getFullYear(); return m === 11 ? 'spring ' + (y + 1) : m < 4 ? 'spring ' + y : m < 7 ? 'summer ' + y : 'fall ' + y; };
+let SU = null;
+function setupHtml() {
+  SU = SU || { name: (data && data.account && data.account.name) || '', term: nextTermName(), start: '', ldoc: '', exams: '', busy: false, err: '' };
+  const f = (k, l, type, ph) => `<label class="row"><span>${l}</span><input class="txt" ${type ? `type="${type}" ` : ''}data-su="${k}" value="${esc(SU[k])}" placeholder="${ph || ''}" autocomplete="off"></label>`;
+  return `<div class="head"><h1>welcome</h1></div><div class="setup card"><div class="first"><b>let’s set up your semester</b><span>three steps: your semester’s dates now, then your courses, then everything that’s due (an ai can read your syllabi for you).</span></div>
+    ${!isOwner() ? f('name', 'your first name', '', 'for the greeting') : ''}${f('term', 'semester', '', 'spring 2027')}${f('start', 'first day of classes', 'date')}${f('ldoc', 'last day of classes', 'date')}${f('exams', 'last exam day', 'date', '')}
+    ${SU.err ? `<div class="loaderr">${esc(SU.err)}</div>` : ''}<div class="aeft"><span class="muted">you can change all of this later in settings</span><button class="btn tint" data-act="su-go"${SU.busy ? ' disabled' : ''}>${SU.busy ? 'setting up…' : 'next: your courses'}</button></div></div>`;
+}
+function setupGo() {
+  const S = SU; if (!S || S.busy) return; S.err = '';
+  if (!S.term.trim()) S.err = 'give the semester a name, like spring 2027'; else if (!S.start || !S.ldoc) S.err = 'add the first and last day of classes'; else if (S.ldoc <= S.start) S.err = 'the last day comes after the first'; else if (S.exams && S.exams < S.ldoc) S.err = 'the last exam day comes after classes end';
+  if (S.err) return renderAll();
+  S.busy = true; renderAll();
+  const nm = S.name.trim(), first = !isOwner() && nm && nm !== ((data.account || {}).name || '') ? post({ action: 'name_set', name: nm }).catch(() => {}) : Promise.resolve();
+  first.then(() => post({ action: 'term_new', name: S.term.trim().toLowerCase(), start: S.start, ldoc: S.ldoc, exams: S.exams }))
+    .then(() => { SU = null; TERM = ''; store.set('desk-term', ''); data = null; return load(); }).then(() => toast('semester ready: now add your courses'))
+    .catch(e => { S.busy = false; S.err = 'couldn’t make the semester: ' + (e.message || e); renderAll(); });
+}
+// settings › account: who you are, other devices, friends (for Sam), and exporting everything
+let ACCT = { users: null, loading: false, invite: null, device: null, busy: false, err: '' };
+function accountHtml(grp, rw) {
+  const A = ACCT, you = isOwner() ? grp('you', `<div class="row"><span>signed in with</span><span class="muted">your connection key (owner)</span></div>`)
+    : grp('you', `<div class="row"><span>email</span><span class="muted">${esc((data && data.account && data.account.email) || store.get('wheel-email', ''))}</span></div>
+      <div class="row"><span>first name</span><input class="txt" data-acct="name" maxlength="40" autocomplete="off" value="${esc((data && data.account && data.account.name) || '')}"></div>
+      <div class="row"><span>another device</span>${A.device ? `<span class="muted">sign in there with your email and <b class="code">${esc(A.device.code)}</b> (for 15 minutes)</span>` : '<button class="btn sm" data-act="acct-device">get a code</button>'}</div>
+      <div class="row"><span>this computer</span><button class="btn sm" data-act="acct-signout">sign out</button></div>`);
+  const ex = grp('your data', `<div class="row"><span class="grow muted">a spreadsheet of your assignments, grades, courses, attendance and gpa history; it opens in google sheets or excel</span><button class="btn sm" data-act="export"${DEMO || !data ? ' disabled' : ''}>export</button></div>`);
+  let fr = '';
+  if (isOwner()) {
+    if (!A.users && !A.loading && !DEMO) { A.loading = true; post({ action: 'users' }).then(j => { A.users = j.users || []; }).catch(e => { A.err = String(e.message || e); A.users = []; }).finally(() => { A.loading = false; if (VIEW === 'settings' && SSEC === 'account') renderAll(); }); }
+    const inv = A.invite ? `<div class="row ainv"><span class="grow">send ${esc(A.invite.email)}: <span class="muted" id="inv-msg">${esc(inviteMsg(A.invite))}</span></span><button class="btn sm" data-act="inv-copy">copy</button></div>` : '';
+    const list = (A.users || []).map(u => `<div class="row"><span class="grow">${esc(u.name || u.email)} <span class="muted">${esc(u.name ? u.email : '')}</span></span><span class="muted">${u.seen ? 'seen ' + dayLabel(D0(u.seen)) : 'not yet'} · ${u.devices} device${u.devices === 1 ? '' : 's'}</span><button class="btn sm" data-act="acct-kick" data-e="${esc(u.email)}">sign out</button><button class="btn sm${A.del === u.email ? ' danger' : ''}" data-act="acct-del" data-e="${esc(u.email)}">${A.del === u.email ? 'erase everything?' : 'delete'}</button></div>`).join('');
+    fr = grp('friends', `<div class="row"><span>invite</span><input class="grow txt" id="inv-email" type="email" placeholder="friend@ncsu.edu" autocomplete="off" spellcheck="false"><button class="btn tint" data-act="invite"${A.busy ? ' disabled' : ''}>invite</button></div>${A.err ? `<div class="loaderr">${esc(A.err)}</div>` : ''}${inv}` +
+      (A.loading ? '<div class="row"><span class="muted">–</span></div>' : list || '<div class="row"><span class="muted">no one yet. an invite is a code that works once, for 14 days.</span></div>'));
+  }
+  return rw('1fr 1fr', you, ex) + fr;
+}
+const inviteMsg = i => `you’re invited to my assignments app. open ${location.origin + location.pathname.replace(/[^/]*$/, '')} on your computer or phone and sign in with ${i.email} and the code ${i.code} (it works once, for 14 days).`;
+function exportAll() {
+  if (!data) return;
+  const go = () => {
+    const L = (() => { try { return live(); } catch (e) { return null; } })(), wb = XLSX.utils.book_new(), add = (name, rows) => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), name);
+    add('assignments', [['due', 'name', 'course', 'type', 'done', 'grade', 'out of']].concat((data.assignments || []).map(a => [a.t ? ymd(a.t) : '', a.n, a.c, a.y, a.d ? 'yes' : '', a.g === '' || a.g == null ? '' : a.g, a.o == null ? '' : a.o])));
+    if (L && L.courses) add('grades', [['course', 'name', 'credits', 'grade %', 'letter']].concat(L.courses.map(c => [c.code, courseName(c.code), c.credits == null ? '' : c.credits, c.raw == null ? '' : Math.round(c.raw * 100) / 100, c.letter || ''])));
+    add('grading rules', [['course', 'category', 'type', 'weight', 'items', 'drop', 'combine']].concat((data.setup || []).flatMap(x => (x.cats || []).map(k => [x.code, k.name, k.type, k.weight, k.items, k.drop, k.combine]))));
+    add('attendance', [['course', 'rule', 'absences']].concat((data.attendance || []).map(a => [a.code, a.rule || '', (a.dates || []).map(d => ymd(d)).join(', ')])));
+    add('gpa history', [['course', 'name', 'term', 'hours', 'letter', 'grade points']].concat((data.history || []).map(h => [h.code, h.name || '', h.term, h.hours == null ? '' : h.hours, h.letter || '', h.gp == null ? '' : h.gp])));
+    XLSX.writeFile(wb, 'assignments ' + ((termNow() || {}).name || 'export') + ' ' + ymd(Date.now()) + '.xlsx');
+  };
+  if (window.XLSX) return go();
+  const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; sc.onload = go; sc.onerror = () => toast('couldn’t load the exporter; check your connection'); document.head.appendChild(sc);
 }
 function connectHtml(msg) {
   return `<div class="connect card"><div class="ct">connection key</div>${msg ? `<div class="loaderr">${esc(msg)}</div>` : ''}
@@ -1296,12 +1385,12 @@ function renderDash(v) {
   const wn = weekNo(ws);
   v.innerHTML = `<div class="head"><h1>${esc(greet())}</h1><div class="tools">${GEDIT ? `<button class="iconbtn gpen${GPLACE ? ' on' : ''}" data-act="gplus" aria-label="add a widget" title="add a widget">${IC.plus}</button><button class="btn tint" data-act="gedit">done</button>` : ''}</div></div>
     ${gridHtml({ wk, done, rel })}
-    ${!data.assignments.length && !data.historyOnly ? `<div class="card wkfirst">${firstHtml('your week fills in as you add assignments', ((data.setup || []).length ? 'each one lands on its due day here, and the wheel tracks how much of the week is done.' : 'start with your courses, then add what’s due.'), (data.setup || []).length ? 'add' : 'add-course', (data.setup || []).length ? 'add an assignment' : 'add a course')}</div>` : ''}
+    ${!data.assignments.length && !data.historyOnly ? `<div class="card wkfirst">${firstHtml('your week fills in as you add assignments', ((data.setup || []).length ? 'import your syllabus dates and each one lands on its due day here; the wheel tracks how much of the week is done.' : 'start with your courses, then bring in what’s due.'), (data.setup || []).length ? 'paste' : 'add-course', (data.setup || []).length ? 'import your assignments' : 'add a course')}</div>` : ''}
     ${late.length ? `<div class="overdue"><div class="weekbar"><span class="t late">${late.length} overdue</span></div><div class="row">${late.map(a => chipHtml(a, true)).join('')}</div></div>` : ''}
     <div class="weekbar"><span class="t">${wn < 1 ? 'before the semester' : 'week ' + wn}</span>${weekOff ? '<button class="btn sm" data-act="wk0">this week</button>' : ''}
       <span class="r">${wk.length - done} to do<button class="iconbtn" data-act="wk-" aria-label="previous week">${IC.l}</button><button class="iconbtn" data-act="wk+" aria-label="next week">${IC.r}</button></span></div>
     <div class="days">${days}</div>
-    <div class="pair">${Array.isArray(data.ra) ? safe(raHtml, raAll ? 0 : 8) : ''}${safe(todoHtml, tdAll ? 0 : 8)}</div>`;   // ra tasks only for a sheet with an RA tab
+    <div class="pair">${Array.isArray(data.ra) ? safe(raHtml, raAll ? 0 : 8) : ''}${isOwner() || DEMO ? safe(todoHtml, tdAll ? 0 : 8) : ''}</div>`;   // ra tasks only for a sheet with an RA tab
 }
 function wheelCourses(wk) { const seen = []; wk.forEach(a => { if (!seen.includes(a.c) && a.c && !blankCls(a.c)) seen.push(a.c); }); return seen.sort(); }
 // week wheel. When the same week's rings re-render with a different count (e.g. 4/6 → 5/6), only the changed ring moves, from where it was.
@@ -1754,8 +1843,9 @@ function gTileBody() {
     `<div class="row grm">${t.ws.length > 1 ? `<button class="btn sm danger" data-act="grm" data-all="0">remove ${esc(wName(w))}</button><button class="btn sm danger" data-act="grm" data-all="1">remove stack</button>` : `<button class="btn sm danger" data-act="grm" data-all="1">remove</button>`}</div>`;
 }
 const gCan = (k, t) => WDEF[k][1].includes(t.s) && !t.ws.some(z => z.w === 'wheel') && k !== 'wheel' && (k === 'countdown' || !t.ws.some(z => z.w === k));   // can widget k join stack t?
+const wAllowed = k => (k !== 'ann' && k !== 'moodle') || isOwner() || DEMO;   // moodle is Sam's
 function gPlusBody() {
-  const ks = WORDER.filter(k => k === 'countdown' || !gHas(k));
+  const ks = WORDER.filter(k => (k === 'countdown' || !gHas(k)) && wAllowed(k));
   return ks.length ? ks.map(k => `<button class="row prow" data-act="gpick" data-w="${k}"><span>${esc(WDEF[k][0])}</span><span class="muted">${WDEF[k][1].split('').map(s => WSZN[s]).join(', ')}</span></button>`).join('') : '<div class="row"><span class="muted">every widget is out</span></div>';
 }
 function gPlace(t) {   // drop the picked widget onto a stack
@@ -1765,7 +1855,7 @@ function gPlace(t) {   // drop the picked widget onto a stack
 }
 function gAddBody() {
   const { x, y } = GADD || {}; if (x == null) return '';
-  const rows = WORDER.filter(k => k === 'countdown' || !gHas(k)).map(k => {
+  const rows = WORDER.filter(k => (k === 'countdown' || !gHas(k)) && wAllowed(k)).map(k => {
     const ok = WDEF[k][1].split('').filter(s => gFits(x, y, s));
     return ok.length ? `<div class="row"><span>${esc(WDEF[k][0])}</span><span class="seg gseg">${ok.map(s => `<button data-act="gput" data-w="${k}" data-s="${s}">${WSZN[s]}</button>`).join('')}</span></div>` : '';
   }).join('');
@@ -2061,7 +2151,7 @@ function parseDateText(s) {
   return ymd(dt.getTime());
 }
 const gsEmbed = () => sheetUrl() + '?rm=minimal#gid=' + (termSheetId() === FALL26_ID ? '1498365095' : '772812577') + '&range=A1';   // Assignments tab (new terms keep the template's tab id)
-const sheetHead = () => `<div class="head"><h1>sheet</h1><div class="tools"><button class="btn${SF.out ? ' on' : ''}" data-act="outof">out of</button>${data.historyOnly ? '' : '<button class="btn" data-act="paste">paste</button>'}${data.historyOnly ? '' : `<button class="btn${SF.gs ? ' on' : ''}" data-act="gs">google sheet</button><a class="btn ic" href="${sheetUrl()}" target="_blank" rel="noopener" aria-label="open in google sheets" title="open in google sheets">${IC.ext.replace(/width="11" height="11"/, 'width="15" height="15"')}</a>`}${data.historyOnly ? '' : '<button class="btn tint" data-act="add">add assignment</button>'}</div></div>`;
+const sheetHead = () => `<div class="head"><h1>sheet</h1><div class="tools"><button class="btn${SF.out ? ' on' : ''}" data-act="outof">out of</button>${data.historyOnly ? '' : '<button class="btn" data-act="paste">import</button>'}${data.historyOnly || !isOwner() ? '' : `<button class="btn${SF.gs ? ' on' : ''}" data-act="gs">google sheet</button><a class="btn ic" href="${sheetUrl()}" target="_blank" rel="noopener" aria-label="open in google sheets" title="open in google sheets">${IC.ext.replace(/width="11" height="11"/, 'width="15" height="15"')}</a>`}${data.historyOnly ? '' : '<button class="btn tint" data-act="add">add assignment</button>'}</div></div>`;
 // embed view: the page itself stops scrolling and the sheet fills everything below the header
 // the sheet frame lives outside the page views and loads once, in the background, so showing it is instant
 function gsHost() {
@@ -2163,7 +2253,7 @@ function renderSheet(v) {
   }
   v.innerHTML = `<div class="stick">${top}
     <table class="grid h">${colg}<thead><tr>${th}</tr></thead></table></div>
-    <table class="grid b">${colg}<tbody>${rows}${list.length || DRAFTS.length ? '' : `<tr><td colspan="${ncol}" class="empty">${!data.assignments.length ? (data.historyOnly ? 'no assignments' : firstHtml('nothing on the sheet yet', 'add assignments one at a time, or paste a list from a syllabus.', 'add', 'add your first assignment')) : ({ upcoming: 'all caught up', grade: 'everything is graded', done: 'nothing done yet', week: 'nothing due this week' }[SF.f] || 'nothing here')}</td></tr>`}</tbody></table>
+    <table class="grid b">${colg}<tbody>${rows}${list.length || DRAFTS.length ? '' : `<tr><td colspan="${ncol}" class="empty">${!data.assignments.length ? (data.historyOnly ? 'no assignments' : firstHtml('nothing on the sheet yet', 'bring in the whole semester at once: paste a list, or have an ai read your syllabus. you can also add them one at a time.', 'paste', 'import your assignments')) : ({ upcoming: 'all caught up', grade: 'everything is graded', done: 'nothing done yet', week: 'nothing due this week' }[SF.f] || 'nothing here')}</td></tr>`}</tbody></table>
     `;
   if (justAdded) { const i = data.assignments.indexOf(justAdded); justAdded = null; const r = v.querySelector(`tr[data-i="${i}"]`); if (r) { r.querySelectorAll('td').forEach(td => { td.style.transition = 'background 1.2s'; td.style.background = 'var(--fill)'; }); setTimeout(() => r.querySelectorAll('td').forEach(td => td.style.background = ''), 900); } }
 }
@@ -2484,9 +2574,10 @@ const SI = {   // section icons, same line style as the rest
   about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
   semesters: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   moodle: '<path d="M3 9l9-4 9 4-9 4-9-4z"/><path d="M7 11v4.5c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V11M21 9v5"/>',
-  search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>'
+  search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+  account: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.3 3.8-5 7-5s5.8 1.7 7 5"/>'
 };
-const SECS = [['appearance', 'appearance', '#c2c7f8'], ['widgets', 'widgets', '#91e3d6'],
+const SECS = [['account', 'account', '#a9cfe8'], ['appearance', 'appearance', '#c2c7f8'], ['widgets', 'widgets', '#91e3d6'],
   ['feedback', 'feedback', '#f6b8c9'], ['about', 'about', '#e4b39b'], ['semesters', 'semesters', '#bfe6ef'], ['moodle', 'moodle', '#e2d5f8'], ['courses', 'courses', '#b2e2b6']];   // course colors, toned per theme like the courses are
 const themed = c => (TMAP[THEME] && TMAP[THEME][c]) || c;
 const inkOn = c => { const n = parseInt(c.slice(1), 16), l = (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; return l > .62 ? 'rgba(0,0,0,.72)' : '#fff'; };
@@ -2512,7 +2603,7 @@ const SHORTCUTS = [['anywhere', [[kb('1'), '–', kb('5')], 'switch pages'], [[k
     [[kb('F2')], 'edit inside a cell'], [[kb('esc')], 'put back what was there'], [[kb('mod', 'c'), kb('mod', 'v')], 'copy and paste cells']]];
 // one flat list of every setting, for search
 function settingsIndex() {
-  const out = [['moodle', 'moodle key'], ['moodle', 'forums'], ['moodle', 'archived'], ['appearance', 'theme'], ['appearance', 'accent color'], ['appearance', 'sidebar'], ['appearance', 'lamp'], ['appearance', 'google sheets tab icon'], ['motion', 'motion'], ['motion', 'all motion']].concat(MOTION_LIST.map(([, l]) => ['motion', l]),
+  const out = [['moodle', 'moodle key'], ['moodle', 'forums'], ['moodle', 'archived'], ['appearance', 'theme'], ['appearance', 'accent color'], ['appearance', 'sidebar'], ['account', 'account'], ['account', 'export'], ['account', 'invite a friend'], ['account', 'another device'], ['appearance', 'lamp'], ['appearance', 'google sheets tab icon'], ['motion', 'motion'], ['motion', 'all motion']].concat(MOTION_LIST.map(([, l]) => ['motion', l]),
     [['widgets', 'greeting'], ['widgets', 'name'], ['widgets', 'calendars'], ['widgets', 'countdown'], ['widgets', 'layout'], ['widgets', 'weather'], ['widgets', 'forums'], ['feedback', 'notes'], ['semesters', 'semesters'], ['semesters', 'new semester'], ['semesters', 'report card'], ['about', 'what’s new'], ['about', 'build'], ['about', 'privacy'], ['about', 'source'], ['about', 'last synced'], ['about', 'connection key']],
     ((data && data.setup) || []).map(x => ['courses', spaceCode(x.code) + ' ' + (x.cfg ? x.cfg.name : '')]),
     SHORTCUTS.flatMap(([, ...rows]) => rows.map(r => ['shortcuts', r[1]])));
@@ -2578,13 +2669,15 @@ function setPaneHtml() {
     h = `<div class="srw fbrow" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="scell">${grp('notes', ns.map(n => `<div class="row"><span class="ntx">${esc(n.x)}</span><button class="btn sm" data-act="note-rm" data-k="${esc(noteKey(n))}">remove</button></div>`).join('') +
         `<div class="row nnew"><input class="grow txt" id="note-in" data-k="note-in" maxlength="300" autocomplete="off" aria-label="new note"><button class="btn tint" data-act="note-add">add</button>${ns.length ? '<button class="btn" data-act="note-copy">copy list</button>' : ''}</div>`)}</div>` +
       ((window.CHANGES || []).length ? `<div class="scell scroll">${grp('what’s new', `<div class="news">${newsHtml()}</div>`)}</div>` : '') + '</div>';
+  } else if (SSEC === 'account') {
+    h = accountHtml(grp, rw);
   } else if (SSEC === 'shortcuts') {
     h = '';
   } else {
     const kb = () => cols(...SHORTCUTS.map(([g, ...rows]) => grp(g, rows.map(([keys, l]) => `<div class="row"><span>${l}</span><span class="keys">${keys.join('')}</span></div>`).join(''))));
     h = rw('1fr 1fr', grp('app', `<div class="row"><span>build</span><span class="muted">${BUILD}</span></div>
-      <div class="row"><span>source</span>${DEMO ? '<span class="muted">demo snapshot</span>' : `<a href="${sheetUrl()}" target="_blank" rel="noopener">google sheets ${IC.ext}</a>`}</div><div class="row"><span>privacy</span><a href="privacy.html" target="_blank" rel="noopener">privacy and terms ${IC.ext}</a></div>
-      <div class="row"><span>last synced</span><span class="muted">${lastSync ? fmtT(lastSync) : '–'}</span><button class="btn sm" data-act="sync">refresh</button></div>`), grp('connection', `<div class="row"><span>connection key</span><input class="txt" id="key-in" type="text" spellcheck="false" autocapitalize="off" data-1p-ignore data-lpignore="true" style="-webkit-text-security: disc" value="${esc(KEY)}" autocomplete="off"><button class="btn" data-act="savekey">save</button></div>`)) + rw('1fr 1fr 1fr', ...SHORTCUTS.map(([g, ...rows]) => grp(g === 'anywhere' ? 'keyboard shortcuts' : g, rows.map(([keys, l]) => `<div class="row"><span>${l}</span><span class="keys">${keys.join('')}</span></div>`).join(''))));
+      <div class="row"><span>source</span>${DEMO ? '<span class="muted">demo snapshot</span>' : !isOwner() ? '<span class="muted">your account</span>' : `<a href="${sheetUrl()}" target="_blank" rel="noopener">google sheets ${IC.ext}</a>`}</div><div class="row"><span>privacy</span><a href="privacy.html" target="_blank" rel="noopener">privacy and terms ${IC.ext}</a></div>
+      <div class="row"><span>last synced</span><span class="muted">${lastSync ? fmtT(lastSync) : '–'}</span><button class="btn sm" data-act="sync">refresh</button></div>`), isOwner() && grp('connection', `<div class="row"><span>connection key</span><input class="txt" id="key-in" type="text" spellcheck="false" autocapitalize="off" data-1p-ignore data-lpignore="true" style="-webkit-text-security: disc" value="${esc(KEY)}" autocomplete="off"><button class="btn" data-act="savekey">save</button></div>`)) + rw('1fr 1fr 1fr', ...SHORTCUTS.map(([g, ...rows]) => grp(g === 'anywhere' ? 'keyboard shortcuts' : g, rows.map(([keys, l]) => `<div class="row"><span>${l}</span><span class="keys">${keys.join('')}</span></div>`).join(''))));
   }
   return h;
 }
@@ -2593,7 +2686,7 @@ function setSideHtml() {
   const cur = k => !SQ.trim() && (inCourse ? k === 'courses' && false : SSEC === k);
   const P = data && data.profile, full = String((P && P.name) || nm).toLowerCase();
   return `<div class="card sxme"><span class="av">${P && P.photo ? `<img src="${esc(P.photo)}" alt="" referrerpolicy="no-referrer">` : full ? esc(full[0]) : sicon('about', 20)}</span><span class="who"><b>${esc(full || '–')}</b><span>${gapj(esc(semLabel()), cr ? cr + ' hours' : '')}</span></span></div>
-      <div class="card sxnav">${SECS.map(([k, l]) => `<button class="${cur(k) ? 'on' : ''}" data-act="setsec" data-s="${k}">${stile(k)}<span>${l}</span>${k === 'feedback' && notesList().length ? `<span class="badge">${notesList().length}</span>` : ''}</button>` +
+      <div class="card sxnav">${SECS.filter(x => x[0] !== 'moodle' || isOwner() || DEMO).map(([k, l]) => `<button class="${cur(k) ? 'on' : ''}" data-act="setsec" data-s="${k}">${stile(k)}<span>${l}</span>${k === 'feedback' && notesList().length ? `<span class="badge">${notesList().length}</span>` : ''}</button>` +
         (k === 'courses' ? cs.map(x => `<button class="sxsub${inCourse && COURSE === x.code ? ' on' : ''}" data-act="rules" data-code="${esc(x.code)}"><i class="sxdot" style="background:${colorFor(x.code)}"></i><span>${esc(spaceCode(x.code))}</span></button>`).join('') : '')).join('')}</div>`;
 }
 // ---------- looking back ----------
@@ -2886,38 +2979,30 @@ function termYearFix(y) {   // pasted dates without a year land inside the open 
   for (const k of [-1, 1]) { const x = new Date(d); x.setFullYear(x.getFullYear() + k); if (x.getTime() >= s0 - 30 * 864e5 && x.getTime() <= e0 + 45 * 864e5) return ymd(x.getTime()); }
   return y;
 }
-function parseSchedule(text) {
-  const out = [], DT = /\b(?:(?:sun|mon|tue|wed|thu|fri|sat)[a-z]*\.?,?\s+)?(\d{1,2}[\/\-.]\d{1,2}(?:[\/\-.]\d{2,4})?|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(?:,?\s*\d{4})?)\b/i;
-  String(text || '').split(/\r?\n/).forEach(line => {
-    const cells = line.split('\t').map(x => x.trim()).filter(Boolean); if (!cells.length) return;
-    let due = null, rest = [];
-    if (cells.length > 1) cells.forEach(c => { const d = !due && parseDateText(c); if (d) due = d; else rest.push(c); });
-    else { const m = DT.exec(line); if (m) { due = parseDateText(m[1]); rest = [line.slice(0, m.index) + ' ' + line.slice(m.index + m[0].length)]; } }
-    if (!due) return;
-    const name = rest.join(' ').replace(/\b(sun|mon|tue|wed|thu|fri|sat)(day)?\b\.?,?/gi, '').replace(/^[\s\-–—:|•*·,.]+|[\s\-–—:|•*·,]+$/g, '').replace(/\s{2,}/g, ' ').trim(); if (!name) return;
-    const low = name.toLowerCase(), ty = (TYPE_WORDS.find(([re]) => re.test(low)) || [])[1] || '';
-    out.push({ on: true, due: termYearFix(due), name, type: ty });
-  });
-  return out;
-}
+// import.js reads the list (any course, type, due date and out of it finds on each line)
+const importCourses = () => courseList().map(c => { const st = ((data && data.setup) || []).find(x => x.code === c.code); return { code: c.code, name: (st && st.cfg && st.cfg.name) || c.name, types: ((st && st.cats) || []).filter(k => k.type).map(k => [String(k.type).toUpperCase(), k.name]) }; });
+function parseSchedule(text) { const cs = importCourses(); return Import.parse(text, { codes: cs.map(c => c.code), types: Object.fromEntries(cs.map(c => [c.code, c.types.map(t => t[0])])), term: termNow() }); }
 function pasteRowsHtml() {
   const R = PASTE.rows; if (!R.length) return '';
-  return `<table class="pvtab">${R.map((r, i) => `<tr class="${r.on ? '' : 'off'}"><td><input type="checkbox" data-pvr="${i}.on"${r.on ? ' checked' : ''}></td><td><input class="txt" type="date" data-pvr="${i}.due" value="${r.due}"></td>
-    <td><input class="txt" data-pvr="${i}.name" value="${esc(r.name)}"></td><td><input class="txt pvty" data-pvr="${i}.type" value="${esc(r.type)}" maxlength="6"></td></tr>`).join('')}</table>`;
+  const cs = courseList(), sel = (r, i) => `<select class="txt pvc" data-pvr="${i}.c" aria-label="course"><option value="">${PASTE.cls ? esc(spaceCode(PASTE.cls)) : '–'}</option>${cs.map(c => `<option value="${esc(c.code)}"${r.c === c.code ? ' selected' : ''}>${esc(spaceCode(c.code))}</option>`).join('')}</select>`;
+  return `<table class="pvtab">${R.map((r, i) => `<tr class="${r.on ? '' : 'off'}"><td><input type="checkbox" data-pvr="${i}.on"${r.on ? ' checked' : ''} aria-label="include"></td><td><input class="txt" type="date" data-pvr="${i}.due" value="${r.due}" aria-label="due"></td>
+    <td><input class="txt" data-pvr="${i}.name" value="${esc(r.name)}" aria-label="name"></td><td>${sel(r, i)}</td><td><input class="txt pvty" data-pvr="${i}.type" value="${esc(r.type)}" maxlength="6" aria-label="type"></td></tr>`).join('')}</table>`;
 }
-function pasteGo() { const n = PASTE.rows.filter(r => r.on && r.name.trim() && r.due).length; return { n, ok: n > 0 && !!PASTE.cls && !PASTE.busy }; }
+function pasteGo() { const R = PASTE.rows.filter(r => r.on && r.name.trim() && r.due), n = R.length; return { n, ok: n > 0 && R.every(r => r.c || PASTE.cls) && !PASTE.busy }; }
 function pasteBody() {
   const g = pasteGo();
-  return `<div class="row"><span>course</span><select class="txt" data-pv="cls"><option value=""${PASTE.cls ? '' : ' selected'}>–</option>${courseList().map(c => `<option value="${esc(c.code)}"${PASTE.cls === c.code ? ' selected' : ''}>${esc(spaceCode(c.code))}</option>`).join('')}</select></div>
+  if (!courseList().length) return `<div class="first">${'<b>add a course first</b><span>each assignment belongs to a course, so the list needs your courses to land in.</span><button class="btn tint" data-act="add-course">add a course</button>'}</div>`;
+  const ai = PASTE.ai ? `<div class="pvai"><ol><li>copy this, and attach your syllabus (pdf or a photo)</li><li>paste both into gemini or chatgpt</li><li>paste its answer into the box below</li></ol><textarea class="txt" id="pv-prompt" readonly rows="7" aria-label="prompt for an ai">${esc(Import.prompt(importCourses(), termNow()))}</textarea><div class="aeft"><span class="muted">one syllabus at a time works best</span><button class="btn sm" data-act="pv-copy">copy</button></div></div>` : '';
+  return `<div class="row pvhelp"><span class="muted">one assignment per line, with its due date. a list from a sheet or an ai works too.</span><button class="link" data-act="pv-ai">${PASTE.ai ? 'hide the ai prompt' : 'from a syllabus, with ai'}</button></div>${ai}<div class="row"><span>course</span><select class="txt" data-pv="cls"><option value=""${PASTE.cls ? '' : ' selected'}>${PASTE.rows.some(r => r.c) ? 'from the list' : '–'}</option>${courseList().map(c => `<option value="${esc(c.code)}"${PASTE.cls === c.code ? ' selected' : ''}>${esc(spaceCode(c.code))}</option>`).join('')}</select></div>
     <div class="pvbox"><textarea class="txt" id="pv-text" data-pv="text" rows="6" spellcheck="false" aria-label="schedule">${esc(PASTE.text)}</textarea></div>
     <div id="pv-list">${pasteRowsHtml()}</div>
     <div class="aeft"><span></span><button class="btn tint" id="pv-go" data-act="pv-go"${g.ok ? '' : ' disabled'}>${PASTE.busy ? 'adding…' : g.n ? 'add ' + g.n : 'add'}</button></div>`;
 }
 function pasteRefresh(list) { if (list) { const l = $('pv-list'); if (l) l.innerHTML = pasteRowsHtml(); } const b = $('pv-go'), g = pasteGo(); if (b) { b.disabled = !g.ok; b.textContent = g.n ? 'add ' + g.n : 'add'; } }
 function pasteAdd() {
-  const g = pasteGo(); if (!g.ok) return; const cls = PASTE.cls, rows = PASTE.rows.filter(r => r.on && r.name.trim() && r.due).map(r => ({ name: r.name.trim(), className: cls, type: r.type.trim().toUpperCase(), due: r.due }));
+  const g = pasteGo(); if (!g.ok) return; const cls = PASTE.cls, rows = PASTE.rows.filter(r => r.on && r.name.trim() && r.due).map(r => ({ name: r.name.trim(), className: r.c || cls, type: r.type.trim().toUpperCase(), due: r.due, outOf: r.out == null ? '' : r.out }));
   PASTE.busy = true; renderPop();
-  const local = () => rows.forEach((r, i) => { const a = { r: 0, n: r.name, c: cls, y: r.type, t: fromYmd(r.due), d: false, g: '', o: null }; data.assignments.push(a); setOv(a, {}, true); });
+  const local = () => rows.forEach((r, i) => { const a = { r: 0, n: r.name, c: r.className, y: r.type, t: fromYmd(r.due), d: false, g: '', o: r.outOf === '' ? null : r.outOf }; data.assignments.push(a); setOv(a, {}, true); });
   if (DEMO) { local(); PASTE = null; closePop(); toast('added ' + rows.length); return changed(); }
   post({ action: 'add_many', rows }).then(() => { local(); PASTE = null; closePop(); toast('added ' + rows.length); changed(); setTimeout(() => load(true), 1500); })
     .catch(e => { if (PASTE) PASTE.busy = false; renderPop(); toast('couldn’t add: ' + (e.message || e)); });
@@ -2939,7 +3024,7 @@ function asgBody() {
 }
 function renderPop() {
   const box = $('pop'); if (!box || !POP) return; box.classList.toggle('asg', POP === 'asg'); box.classList.toggle('paste', POP === 'paste'); const body = popBody(POP);
-  box.innerHTML = `<div class="pophd"><span>${(POP === 'asg' ? (a => a ? `<b style="color:${ink(colorFor(a.c))}">${esc(spaceCode(a.c))}</b>` : '')(asgCur()) : ({ greet: 'greeting', cal: 'calendars', cd: 'countdown', var: 'variable', new: 'what’s new', paste: 'paste', gadd: 'add a widget', gplus: 'add a widget', addasg: 'add assignment', mdpick: 'link to', gtile: (t => t ? esc(wName(gCur(t))) : '')(gTile(GSEL)) })[POP])}</span>${POP === 'asg' ? '' : '<button class="link" data-act="popdone">done</button>'}</div><div class="set popset">${body}</div>`;
+  box.innerHTML = `<div class="pophd"><span>${(POP === 'asg' ? (a => a ? `<b style="color:${ink(colorFor(a.c))}">${esc(spaceCode(a.c))}</b>` : '')(asgCur()) : ({ greet: 'greeting', cal: 'calendars', cd: 'countdown', var: 'variable', new: 'what’s new', paste: 'import assignments', gadd: 'add a widget', gplus: 'add a widget', addasg: 'add assignment', mdpick: 'link to', gtile: (t => t ? esc(wName(gCur(t))) : '')(gTile(GSEL)) })[POP])}</span>${POP === 'asg' ? '' : '<button class="link" data-act="popdone">done</button>'}</div><div class="set popset">${body}</div>`;
 }
 // ===================== events =====================
 function mdAdd(it) {   // the add-assignment row, filled in from moodle; the type is left for Sam
@@ -2990,6 +3075,8 @@ document.addEventListener('click', e => {
     case 'close': return closeDrawer();
     case 'pop': return openPop(t.dataset.p, t);
     case 'popdone': return closePop();
+    case 'pv-ai': if (PASTE) { PASTE.ai = !PASTE.ai; renderPop(); } return;
+    case 'pv-copy': { const x = $('pv-prompt'); if (x) { try { navigator.clipboard.writeText(x.value); } catch (e) { x.select(); document.execCommand('copy'); } t.textContent = 'copied'; setTimeout(() => { if (t.isConnected) t.textContent = 'copy'; }, 1400); } return; }
     case 'paste': { if (VIEW !== 'sheet') go('sheet'); PASTE = PASTE || { cls: '', text: '', rows: [] }; openPop('paste'); setTimeout(() => { const x = $('pv-text'); if (x) x.focus(); }, 30); return; }
     case 'pv-go': return pasteAdd();
     case 'asg': { if (DRAGGED || !t.classList.contains('done')) return; const a = byIdx(t.dataset.i); if (a) { AEA = a; openPop('asg', t); } return; }   // open cards: the split buttons do it; a completed card opens its editor (for grades)
@@ -3009,6 +3096,17 @@ document.addEventListener('click', e => {
     case 'fin-open': finOpen(); renderAll(); $('main').scrollTop = 0; return;
     case 'fin-x': FIN = null; return renderAll();
     case 'fin-go': return finGo();
+    case 'signin': return signIn();
+    case 'su-go': return setupGo();
+    case 'export': return exportAll();
+    case 'acct-device': post({ action: 'device_code' }).then(j => { ACCT.device = j; renderAll(); setTimeout(() => { ACCT.device = null; if (SSEC === 'account') renderAll(); }, 15 * 6e4); }).catch(e => toast('couldn’t make a code: ' + (e.message || e))); return;
+    case 'acct-signout': { const s = SESSION; post({ action: 'signout' }).catch(() => {}).finally(() => { if (SESSION === s) { SESSION = ''; store.set('wheel-session', ''); store.set('desk-cache', null); data = null; SIGNERR = ''; renderAll(); } }); return; }
+    case 'invite': { const i = $('inv-email'), e = i && i.value.trim().toLowerCase(); if (!e) return; ACCT.busy = true; ACCT.err = ''; renderAll();
+      post({ action: 'invite', email: e }).then(j => { ACCT.invite = j; ACCT.users = null; }).catch(x => { ACCT.err = String(x.message || x); }).finally(() => { ACCT.busy = false; renderAll(); }); return; }
+    case 'inv-copy': { try { navigator.clipboard.writeText(inviteMsg(ACCT.invite)); } catch (x) {} t.textContent = 'copied'; setTimeout(() => { if (t.isConnected) t.textContent = 'copy'; }, 1400); return; }
+    case 'acct-del': { const e = t.dataset.e; if (ACCT.del !== e) { ACCT.del = e; renderAll(); setTimeout(() => { if (ACCT.del === e) { ACCT.del = null; renderAll(); } }, 5000); return; }
+      ACCT.del = null; post({ action: 'user_delete', email: e }).then(() => { toast('deleted ' + e); ACCT.users = null; renderAll(); }).catch(x => toast('couldn’t: ' + (x.message || x))); return; }
+    case 'acct-kick': { const e = t.dataset.e; post({ action: 'user_signout', email: e }).then(() => { toast('signed ' + e + ' out everywhere'); ACCT.users = null; renderAll(); }).catch(x => toast('couldn’t: ' + (x.message || x))); return; }
     case 'add-course': SSEC = 'courses'; store.set('desk-setsec', SSEC); SQ = ''; REPORT = null; NEWT = null; FIN = null;
       NEWC = { step: 1, code: '', name: '', full: '', credits: '3', color: nextColor(), tpl: '', head: {}, cats: [] }; if (VIEW !== 'settings') go('settings', false); else renderAll();
       setTimeout(() => { const i = document.querySelector('[data-nc=code]'); if (i) i.focus(); }, 60); return;
@@ -3127,6 +3225,7 @@ document.addEventListener('input', e => {
   if (t.id === 'sq') { SF.q = t.value; saveSF(); renderAll(); return; }
   if (t.id === 'md-q') { const dr = $('drawer'), k = dr && dr.dataset.md; MDQ = t.value; if (k && k.startsWith('pick:')) { mdPicker(k.slice(5), true); const i = $('md-q'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } return; }
   if (t.id === 'acc-any') { ACC = t.value; applyAccent(); return; }
+  if (t.dataset.su && SU) { SU[t.dataset.su] = t.value; return; }
   if (t.dataset.pv === 'text' && PASTE) { PASTE.text = t.value; PASTE.rows = parseSchedule(t.value); return pasteRefresh(true); }
   if (t.dataset.pvr && PASTE) { const [i, k] = t.dataset.pvr.split('.'); if (k !== 'on') PASTE.rows[+i][k] = k === 'type' ? t.value.toUpperCase() : t.value; return pasteRefresh(false); }
   if (t.dataset.nc && NEWC) { let v = t.value; if (t.dataset.nc === 'code') { v = v.toLowerCase().replace(/\s+/g, ''); if (v !== t.value) t.value = v; } NEWC[t.dataset.nc] = v; NEWC.err = ''; return ncRefresh(); }
@@ -3163,7 +3262,9 @@ document.addEventListener('change', e => {
   if (t.dataset.draft && t.dataset.df) { const d = DRAFTS.find(x => x.id === +t.dataset.draft); if (d) d.f[t.dataset.df] = t.value; if (t.dataset.df === 't') { const s = t.parentNode.querySelector('.dtxt'); if (s) s.value = t.value ? dayLabel(fromYmd(t.value)) : ''; } if (t.dataset.df === 'c') t.style.setProperty('--c', colorFor(t.value)); return; }
   if (t.dataset.rc != null) { const tm = termList().find(x => x.id === t.value); if (tm) { RCSEL = tm.id === (data && data.term) ? null : tm.id; loadReport(tm); renderAll(); } return; }
   if (t.dataset.fin && FIN) { const [i, k] = t.dataset.fin.split('.'); FIN.rows[+i][k] = t.value; return renderAll(); }
-  if (t.dataset.pv === 'cls' && PASTE) { PASTE.cls = t.value; return pasteRefresh(false); }
+  if (t.dataset.acct === 'name' && data && data.account) { const n = t.value.trim().slice(0, 40); data.account.name = n; if (data.profile) data.profile.name = n; GP.key = ''; post({ action: 'name_set', name: n }).then(() => toast('saved')).catch(() => toast('couldn’t save your name')); return; }
+  if (t.dataset.pv === 'cls' && PASTE) { PASTE.cls = t.value; return pasteRefresh(true); }
+  if (t.dataset.pvr && PASTE && /\.c$/.test(t.dataset.pvr)) { PASTE.rows[+t.dataset.pvr.split('.')[0]].c = t.value; return pasteRefresh(false); }
   if (t.dataset.pvr && PASTE && t.type === 'checkbox') { const i = +t.dataset.pvr.split('.')[0]; PASTE.rows[i].on = t.checked; t.closest('tr').classList.toggle('off', !t.checked); return pasteRefresh(false); }
   if (t.dataset.ae) { const a = asgCur(); if (!a) return; const f = t.dataset.ae;
     if (f === 'd') { if (!!a.d !== t.checked) toggleDone(a); }
@@ -3382,6 +3483,7 @@ document.addEventListener('mouseover', e => {
   if (!g) { sv.classList.remove('rf'); return; }
   sv.querySelectorAll(`[data-ri="${g.dataset.ri}"]`).forEach(x => x.classList.add('hot')); sv.classList.add('rf');
 });
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target || !e.target.id) return; if (/^si-/.test(e.target.id)) { e.preventDefault(); signIn(); } else if (e.target.dataset && e.target.dataset.su) { e.preventDefault(); setupGo(); } else if (e.target.id === 'inv-email') { e.preventDefault(); const b = document.querySelector('[data-act=invite]'); if (b) b.click(); } });
 load();
 setTimeout(() => { if (!DEMO && KEY) gsHost(); }, 2000);   // warm up the google sheet so the toggle is instant
 </script>
