@@ -4,6 +4,12 @@ window.CHANGES = [
   //   for: 'all' (everyone sees it) or 'sam' (only sam sees it)    from: 'sam' (sam asked), 'friends' (friends' feedback) or 'audit'
   // plain-string lines (older) count as { for: 'sam', from: 'sam' }: friends weren't using the app yet.
   ['12/13', [
+    { t: 'moodle: “get my key from moodle” now opens a page with the link to copy; nc state’s moodle address is filled in', for: 'all', from: 'sam' },
+    { t: 'attendance cards say each course’s rule: how many absences are free and what each extra one costs', for: 'all', from: 'sam' },
+    { t: 'sheet: six courses fit on one line; search sits beside import; “done” is part of “all”', for: 'all', from: 'sam' },
+    { t: 'grades: the gpa cards are the size of a course card', for: 'all', from: 'sam' },
+    { t: 'completion bars: every label in the same style again', for: 'all', from: 'sam' },
+    { t: 'front page: the phone looks like an iphone 16 pro', for: 'sam', from: 'sam' },
     { t: 'little ? buttons explain things all over the app; turn them off in settings › appearance', for: 'all', from: 'sam' },
     { t: 'each course’s grading page starts with how it’s graded, in plain words', for: 'all', from: 'sam' },
     { t: 'what’s new shows friends only what changed for them; you see everything, tagged with who it’s for and where it came from', for: 'sam', from: 'sam' },

@@ -246,7 +246,7 @@ function onFill(hex) {
 // mdLaunchUrl(site) is that sign-in page; mdKeyFrom(text) takes a pasted key or that whole link and returns the 32-letter key (or '').
 function mdLaunchUrl(site) {
   const s = String(site || '').trim().replace(/\/+$/, ''); if (!/^https:\/\//.test(s)) return '';
-  return s + '/admin/tool/mobile/launch.php?service=moodle_mobile_app&urlscheme=moodlemobile&passport=' + Math.random().toString(36).slice(2, 12);
+  return s + '/admin/tool/mobile/launch.php?service=moodle_mobile_app&urlscheme=moodlemobile&confirmed=1&passport=' + Math.random().toString(36).slice(2, 12);   // confirmed=1: moodle shows a page with the link instead of jumping to an app
 }
 function mdKeyFrom(text) {
   const t = String(text || '').trim(); if (/^[a-f0-9]{32}$/i.test(t)) return t.toLowerCase();

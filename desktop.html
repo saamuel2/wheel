@@ -102,6 +102,7 @@
   .empty { color: var(--sub); padding: 16px 0; text-align: center; }
   .muted { color: var(--sub); }
   .seg { display: inline-flex; background: var(--fill); border-radius: var(--r-ctl); padding: 2px; flex: none; }
+  @media (max-width: 1239px) { #v-sheet .toolbar .seg button { padding: 4px 8px; } #v-sheet .cchips { gap: 4px; } #v-sheet .fchip { padding: 0 8px; } }   /* six course chips still fit on one line */
   .seg button { border: 0; background: none; padding: 4px 12px; border-radius: var(--r-ctl); font-weight: 600; font-size: var(--fs-sub); }
   .seg button.on { background: #636366; box-shadow: var(--e1); } html[data-theme=elegant] .seg button.on { background: var(--card); } html[data-theme=moody] .seg button.on { background: #3A3A3A; }
   /* selected segment: the same raised pill as the phone */
@@ -274,8 +275,8 @@
   html { --coin: #E2C27A; --coin2: #C9A458; } html[data-theme=elegant] { --coin: #D9BC7C; --coin2: #BB9A55; } html[data-theme=moody] { --coin: #C9B27A; --coin2: #A68E58; }
   .coins { position: absolute; right: 14px; bottom: 10px; height: 70%; width: auto; aspect-ratio: 1; opacity: .9; pointer-events: none; }
   .wline { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; } .wline path { fill: var(--tint); opacity: .16; }
-  .cbars .cbt i b { writing-mode: vertical-rl; transform: rotate(180deg); left: 50%; right: auto; translate: -50% 0; top: 5px; bottom: auto; color: color-mix(in srgb, var(--cd) 30%, var(--text)); text-shadow: none; font-size: var(--fs-caption); letter-spacing: .02em; margin: 0; }
-  .cbars .cbt i b.out { top: auto; bottom: 100%; margin-bottom: 4px; } .cbars .cbt i b:not(.out) { color: var(--con, var(--cd)); }   /* M5/A1: white on the fill */
+  .cbars .cbt i b { writing-mode: vertical-rl; transform: rotate(180deg); left: 50%; right: auto; translate: -50% 0; top: 5px; bottom: auto; color: var(--cd); text-shadow: none; font-size: var(--fs-caption); letter-spacing: .02em; margin: 0; }
+  .cbars .cbt i b.out { top: auto; bottom: 100%; margin-bottom: 4px; color: color-mix(in srgb, var(--cd) 55%, var(--text)); }   /* one style for every bar: the bar's own colour, deep */
   .bgc { position: relative; } .bgc > :not(svg) { position: relative; z-index: 1; }
   .cdm { display: flex; flex-direction: column; } .cdrow { display: flex; align-items: baseline; gap: 10px; min-width: 0; } .cdrow .cdsub { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .cdb { display: flex; flex-direction: column; } .cdb .cdbody { height: auto; flex: none; } .cdb .cdots { margin-top: auto; }
@@ -344,12 +345,12 @@
   /* sheet */
   .stick { position: sticky; top: -32px; z-index: 5; background: var(--bg); padding: 32px 0 0; margin-top: -32px; }
   .toolbar { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
-  .cchips { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; min-width: 0; }
-  .fchip { border: 0; padding: 0 12px; height: 32px; border-radius: var(--r-ctl); background: var(--fill); text-align: left; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }   /* D19: one line, code then grade */
-  .fchip .a { font-weight: 700; font-size: var(--fs-footnote); display: flex; align-items: center; gap: 4px; } .fchip .a b { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .cchips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; }
+  .fchip { border: 0; padding: 0 9px; height: 32px; border-radius: var(--r-ctl); background: var(--fill); text-align: left; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }   /* D19: one line, code then grade */
+  .fchip .a { font-weight: 700; font-size: var(--fs-footnote); display: flex; align-items: center; gap: 4px; color: var(--ci); } .fchip .a b { display: none; }   /* the code wears the course colour, like everywhere else */
   .fchip .g { font-size: var(--fs-caption); color: color-mix(in srgb, var(--sub) 65%, var(--text)); font-weight: 600; font-variant-numeric: tabular-nums; }
   .fchip.on { box-shadow: inset 0 0 0 2px var(--c); background: var(--card); }
-  .search { width: 190px; flex: none; height: 41px; padding-left: 36px !important; background: var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M20 20l-4.6-4.6'/%3E%3C/svg%3E") no-repeat 12px 50% / 15px 15px !important; }
+  .search { width: 170px; flex: none; height: 36px; padding-left: 36px !important; background: var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M20 20l-4.6-4.6'/%3E%3C/svg%3E") no-repeat 12px 50% / 15px 15px !important; }
   .toolbar .seg { height: 41px; align-items: stretch; } .toolbar .seg button { padding: 0 12px; }
   .grid tr.draft td { background: var(--fill); }
   .grid td.w36 { position: relative; }
@@ -745,7 +746,7 @@
 <script>
 'use strict';
 const IC = { more: '<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>', plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd8.0 (12/13 1:50pm)';
+const BUILD = 'd8.1 (12/13 4:15pm)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -1423,7 +1424,7 @@ function wheelSvg(wk) {
 // ———————————————————————— moodle ————————————————————————
 // a read-only copy of NC State Moodle (pulled once for now) and Sam's choices about it, both on the home sheet.
 // the tracker stays the source of truth: a Moodle grade only lands in a row when approved here.
-let MD_SITE = store.get('wheel-md-site', '');   // your school's moodle address: a setting, also kept by the backend with the key
+let MD_SITE = store.get('wheel-md-site', '') || 'https://moodle-courses2527.wolfware.ncsu.edu';   // NC State's moodle this school year unless changed   // your school's moodle address: a setting, also kept by the backend with the key
 const mdTake = j => { MD = j; MD.state = MD.state || {}; if (j.site && j.site !== MD_SITE) { MD_SITE = j.site; store.set('wheel-md-site', MD_SITE); } };
 let MD = null, MDLOAD = false, MDERR = '', MDPULL = null, MDX = new Set();   // MDX: announcements expanded in the widget   // MDPULL: progress text while a pull runs
 let UPSLOT = store.get('desk-upslot', 'next'), upEdit = false;
@@ -1946,7 +1947,7 @@ function completionHtml(pen) {
   const A = data.assignments || [], codes = courseList().map(c => c.code).filter(c => !isExtra(c));
   const rows = codes.map(c => { const m = A.filter(a => a.c === c); return { c, n: m.length, d: m.filter(a => a.d).length }; }).filter(r => r.n);
   return `<div class="card vcard"><div class="ct">completion${pen}</div><div class="cbars">${rows.map(r => { const p = Math.round(100 * r.d / r.n), m = String(r.c).match(/^([a-z]+)\s*(\d.*)$/i) || [0, r.c, ''];
-    return `<div class="cb" title="${esc(spaceCode(r.c))}: ${r.d} of ${r.n} done"><div class="cbt"><i data-c="${esc(r.c)}" data-p="${p}" style="height:${CBP[r.c] != null ? CBP[r.c] : p}%;background:${colorFor(r.c)};--cd:color-mix(in srgb, ${colorFor(r.c)} 45%, #000);--con:${onFill(colorFor(r.c))}"><b class="${p < 30 ? 'out' : ''}">${p}</b></i></div><span>${esc(m[1])}<br>${esc(m[2])}</span></div>`; }).join('')}</div></div>`;
+    return `<div class="cb" title="${esc(spaceCode(r.c))}: ${r.d} of ${r.n} done"><div class="cbt"><i data-c="${esc(r.c)}" data-p="${p}" style="height:${CBP[r.c] != null ? CBP[r.c] : p}%;background:${colorFor(r.c)};--cd:color-mix(in srgb, ${colorFor(r.c)} 32%, #000)"><b class="${p < 30 ? 'out' : ''}">${p}</b></i></div><span>${esc(m[1])}<br>${esc(m[2])}</span></div>`; }).join('')}</div></div>`;
 }
 // weather (same source and drawings as the phone): open-meteo at your saved location, Raleigh until the browser shares one
 let WX = null, wxAt = 0;
@@ -2068,7 +2069,7 @@ function parseDateText(s) {
   return ymd(dt.getTime());
 }
 const gsEmbed = () => sheetUrl() + '?rm=minimal#gid=' + (termSheetId() === FALL26_ID ? '1498365095' : '772812577') + '&range=A1';   // Assignments tab (new terms keep the template's tab id)
-const sheetHead = () => `<div class="head"><h1>sheet</h1><div class="tools">${SF.gs ? '<button class="btn on" data-act="gs">back to the app’s sheet</button>' : ''}<button class="btn" data-act="sheetmore" aria-label="more sheet options" title="more">${IC.more}</button>${data.historyOnly ? '' : '<button class="btn" data-act="paste">import</button><button class="btn tint" data-act="add">add assignment</button>'}</div></div>`;   // D7: the rarely used switches live under •••
+const sheetHead = () => `<div class="head"><h1>sheet</h1><div class="tools">${SF.gs ? '<button class="btn on" data-act="gs">back to the app’s sheet</button>' : `<input class="txt search" id="sq" data-k="sq" aria-label="search the sheet" placeholder="search" value="${esc(SF.q)}" autocomplete="off">`}<button class="btn" data-act="sheetmore" aria-label="more sheet options" title="more">${IC.more}</button>${data.historyOnly ? '' : '<button class="btn" data-act="paste">import</button><button class="btn tint" data-act="add">add assignment</button>'}</div></div>`;   // D7: the rarely used switches live under •••
 function sheetMoreBody() {
   const sw = (on, act, label, sub) => `<button class="smrow" data-act="${act}"><span class="grow"><b>${label}</b><span class="muted">${sub}</span></span><label class="sw" aria-hidden="true"><input type="checkbox"${on ? ' checked' : ''} tabindex="-1"><i></i></label></button>`;
   return sw(SF.out, 'outof', 'points column', 'show what each assignment is out of') +
@@ -2123,7 +2124,8 @@ document.addEventListener('mousedown', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') ctxClose(); }); addEventListener('scroll', ctxClose, true);
 function renderSheet(v) {
   const A = data.assignments, T = today(), ws = weekStart(Date.now()), nws = addDays(ws, 7);
-  const F = [['upcoming', 'upcoming'], ['week', 'this week'], ['grade', 'to grade'], ['done', 'done'], ['all', 'all']];
+  if (SF.f === 'done') SF.f = 'all';   // "done" folded into "all" (12/13)
+  const F = [['upcoming', 'upcoming'], ['week', 'this week'], ['grade', 'to grade'], ['all', 'all']];
   let list = A.filter(a => !blankCls(a.c) || a.c === '').filter(a => STAY.has(kOf(a)) || (SF.f === 'upcoming' ? !a.d : SF.f === 'done' ? a.d : SF.f === 'grade' ? (a.d && (a.g == null || a.g === '') && !isExtra(a.c)) : SF.f === 'week' ? (a.t >= ws && a.t < nws) : true));
   if (SF.cls.length) list = list.filter(a => SF.cls.includes(a.c));
   if (SF.q) { const q = SF.q.toLowerCase(); list = list.filter(a => (a.n + ' ' + a.c + ' ' + a.y).toLowerCase().includes(q)); }
@@ -2168,7 +2170,7 @@ function renderSheet(v) {
   });
   const top = `${sheetHead()}
     <div class="toolbar"><div class="seg">${F.map(f => `<button class="${SF.f === f[0] ? 'on' : ''}" data-act="sf" data-f="${f[0]}">${f[1]}</button>`).join('')}</div>
-      <div class="cchips">${classes.map(chip).join('')}</div><input class="txt search" id="sq" data-k="sq" aria-label="search" value="${esc(SF.q)}" autocomplete="off"></div>`;
+      <div class="cchips">${classes.map(chip).join('')}</div></div>`;   // search lives in the header now, so six course chips fit on one line
   if (SF.gs) {   // the real sheet (Assignments, columns A–G) under the same header; the frame is built once so refreshes don't reload it
     const st = v.querySelector('.stick.gs');
     if (st) st.innerHTML = top; else v.innerHTML = `<div class="stick gs">${top}</div>`;
@@ -2215,7 +2217,7 @@ function drawDonuts() {
   requestAnimationFrame(step);
 }
 function gpaCard(act, title, shown, val, how) {
-  return `<div class="card gpa${shown ? '' : ' hid'}" data-act="${act}"><div class="ct">${title}<span class="r"><button class="eyebtn" data-act="${act}" aria-label="${shown ? 'hide' : 'show'}">${shown ? EYE_OPEN : EYE_SHUT}</button></span></div>${shown ? `<div class="big">${val != null ? cnt('gpa-' + act, Number(val), 3) : '–'}</div><div class="sec"><div class="ct">how it was calculated</div>${how}</div>` : `<div class="masked big">${val != null ? Number(val).toFixed(3) : '–'}</div>`}</div>`;
+  return `<div class="card gpa${shown ? '' : ' hid'}" data-act="${act}"><div class="ct">${title}<span class="r"><button class="eyebtn" data-act="${act}" aria-label="${shown ? 'hide' : 'show'}">${shown ? EYE_OPEN : EYE_SHUT}</button></span></div>${shown ? `<div class="big">${val != null ? cnt('gpa-' + act, Number(val), 3) : '–'}</div>${how ? `<div class="sec"><div class="ct">how it was calculated</div>${how}</div>` : ''}` : `<div class="masked big">${val != null ? Number(val).toFixed(3) : '–'}</div>`}</div>`;
 }
 // overall NCSU GPA: finished terms from the GPA Tracker + this term's live letters
 function overallGpa(L) {
@@ -2236,11 +2238,7 @@ function renderGrades(v) {
   const pts = lg.reduce((s, c) => s + c.gp * c.credits, 0), cr = lg.reduce((s, c) => s + c.credits, 0);
   const how = c => !(c.cats || []).length ? '' : `<div class="how">${c.cats.filter(k => k.share > 0 || k.kind !== 'normal').map(k => `<div${k.att ? ` title="${esc(attTxt(k.att))}"` : ''}><span class="k">${esc(k.name)}${k.att ? `<span class="attn">${esc(attTxt(k.att))}</span>` : ''}</span><span class="w">${k.share > 0 ? Math.round(k.share * 1000) / 10 + '%' : esc(k.kind === 'bonus' ? 'bonus' : k.kind === 'flat' ? '± final' : 'extra')}</span><span class="s">${k.pct != null ? f2(k.pct) : '–'}</span></div>`).join('')}</div>`;
   v.innerHTML = `<div class="head"><h1>grades</h1></div>
-    ${L.courses.length ? `<div class="gparow">${gpaCard('gpa', 'term gpa', showGpa, L.gpa, `<ol class="trace">${lg.map(c => `<li>${esc(spaceCode(c.code))}: ${esc(c.letter)} = ${c.gp} × ${c.credits} cr = ${fp(c.gp * c.credits)}</li>`).join('')}
-          ${pf.length ? `<li>${esc(pf.map(c => spaceCode(c.code)).join(', '))}: pass/fail, not in GPA</li>` : ''}<li>${fp(pts)} grade points ÷ ${cr} credits = ${cr ? (pts / cr).toFixed(3) : '–'}</li></ol>`)}
-    ${(() => { const O = overallGpa(L); return O ? gpaCard('gpa2', 'overall gpa', showGpa2, O.gpa, `<ol class="trace">${O.terms.map(t => `<li>${esc(t.term)}${t.live ? ' (this term, live)' : ''}: ${fp(t.pts)} grade points ÷ ${t.hrs} credits = ${(t.pts / t.hrs).toFixed(3)}</li>`).join('')}
-          <li>${O.terms.map(t => fp(t.pts)).join(' + ')} = ${fp(O.pts)} grade points ÷ ${O.hrs} credits = ${O.gpa.toFixed(3)}</li></ol>`) : ''; })()}</div>` : ''}
-    <div class="ccards">${L.courses.length ? '' : `<div class="card">${firstHtml('no courses yet', 'add your courses and how each one is graded; grades work themselves out from there.', 'add-course', 'add a course')}</div>`}${L.courses.map(c => { const col = colorFor(c.code); return `<button class="cc" style="--c:${col};--ci:${ink(col)}" data-act="course" data-code="${esc(c.code)}">
+    <div class="ccards">${L.courses.length ? gpaCard('gpa', 'term gpa', showGpa, L.gpa, '') + (O => O ? gpaCard('gpa2', 'overall gpa', showGpa2, O.gpa, '') : '')(overallGpa(L)) : ''}${L.courses.length ? '' : `<div class="card">${firstHtml('no courses yet', 'add your courses and how each one is graded; grades work themselves out from there.', 'add-course', 'add a course')}</div>`}${L.courses.map(c => { const col = colorFor(c.code); return `<button class="cc" style="--c:${col};--ci:${ink(col)}" data-act="course" data-code="${esc(c.code)}">
       <div class="top"><span class="code">${esc(spaceCode(c.code))}</span><span class="nmx">${esc(c.name)}</span>${c.passFail ? '<span class="pf">S/U</span>' : `<span class="pf">${c.credits} cr</span>`}</div>
       <div class="donut">${donutSvg(c, col)}<div class="c"><div class="dl" style="color:${ink(col)}">${esc(c.letter || '–')}</div><div class="cp">${c.raw != null ? cnt('cp-' + c.code, c.raw, 2) + (c._rule && c._rule.binCutoffs ? ' pts' : '%') : ''}</div></div></div>
       ${how(c)}</button>`; }).join('')}</div>`;
@@ -2563,8 +2561,8 @@ function setPaneHtml() {
     if (d) d.forums.forEach(f => (byC[f.code] = byC[f.code] || []).push(f));
     const conn = grp('connection', `<div class="row"><span>last pulled</span><span class="muted">${MD && MD.pulled ? dayLabel(D0(MD.pulled)) + ' ' + fmtT(MD.pulled) : MDERR ? esc(MDERR) : '–'}</span></div><div class="row"><span>checks</span><span class="muted">${MD && MD.err ? 'last check failed: ' + esc(MD.err) : (CLOUD() ? 'whenever the app is open' : 'every hour, 6am to midnight')}</span></div>` +
       (MDPULL ? `<div class="row"><span>pulling</span><span class="muted">${esc(MDPULL)}</span></div>` : `<div class="row"><span>moodle address</span><span class="mdkey"><input class="txt" type="url" id="md-site" data-k="md-site" value="${esc(MD_SITE)}" placeholder="https://moodle.yourschool.edu" autocomplete="off" spellcheck="false" aria-label="moodle address"></span></div><div class="row"><span>moodle key</span><span class="mdkey"><input class="txt" type="password" id="md-key" data-k="md-key" autocomplete="off" spellcheck="false" aria-label="moodle key"><button class="btn sm tint" data-act="md-pull">pull</button></span></div><div class="row mdhelp"><div class="mdsteps"><b>getting your key</b><ol>
-        <li>put your school’s moodle address above, then press <button class="link" data-act="md-launch">get my key from moodle ↗</button>. sign in if moodle asks.</li>
-        <li>moodle then tries to open its phone app. if your browser asks to open an app, press cancel. if the page shows a “click here” link, right-click it and choose <i>copy link</i>.</li>
+        <li>press <button class="link" data-act="md-launch">get my key from moodle ↗</button>. a moodle page opens; sign in if it asks.</li>
+        <li>on that page, right-click <b>“click here if the app does not open automatically”</b> and choose <i>copy link address</i>. (if your browser asks to open an app, press cancel.)</li>
         <li>paste that link into the key box and press pull. the app takes the key out of it. (if you already have the 32-letter key, paste that instead.)</li></ol>
         <span class="muted">moodle stays read-only: nothing here ever changes it. stuck? say so in settings › feedback.</span></div></div>`));
     const counts = {}; if (d) d.posts.forEach(p => counts[p.forum] = (counts[p.forum] || 0) + 1);
@@ -3079,7 +3077,7 @@ document.addEventListener('click', e => {
       setTimeout(() => { const g = document.querySelector('#pop [data-ae="g"]'); if (g) { g.focus(); g.select(); } }, 40); return; }   // open from the card first, then save without redrawing it away
     case 'md-launch': { const si = $('md-site'), site = String(si ? si.value : MD_SITE).trim().replace(/\/+$/, '').replace(/^(?!https?:\/\/)/, 'https://'), u = mdLaunchUrl(site);
       if (!u || !/\./.test(site)) { toast('add your school’s moodle address first'); if (si) si.focus(); return; }
-      MD_SITE = site; store.set('wheel-md-site', site); window.open(u, '_blank', 'noopener'); return; }
+      MD_SITE = site; store.set('wheel-md-site', site); window.open(u, '_blank'); return; }
     case 'md-pull': { const i = $('md-key'), key = i && i.value.trim(), si = $('md-site'), site = String(si ? si.value : MD_SITE).trim().replace(/\/+$/, '').replace(/^(?!https?:\/\/)/, 'https://');
       if (!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[\w.~-]+)*$/i.test(site)) { toast('add your school’s moodle address first'); if (si) si.focus(); return; }
       const key2 = mdKeyFrom(key); if (!key2) { toast('that isn’t a moodle key or a moodlemobile:// link'); return; }

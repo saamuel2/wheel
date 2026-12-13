@@ -107,6 +107,13 @@
     out.forEach(t => { if (t === cur) t.status = 'current'; else if (t.status === 'current') t.status = ''; });
     return out;
   }
+  // the attendance card's sentence, from the course's own grading rules (friends have no hand-written rule like sam's sheet)
+  function attRule(x) {
+    const c = (x.cats || []).find(k => String(k.combine || '').toLowerCase() === 'attendance'); if (!c) return 'not graded on attendance';
+    const o = {}; String(c.other || '').split(';').forEach(p => { const i = p.indexOf(':'); if (i > 0) o[p.slice(0, i).trim().toLowerCase()] = p.slice(i + 1).trim(); });
+    const pts = /point/i.test((x.head || {})['grade by'] || ''), w = c.weight === '' || c.weight == null ? '' : c.weight + (pts ? ' points' : '%');
+    return (o['free absences'] || 0) + ' free, then −' + (o['per absence'] || 0) + ' each' + (w ? ' · ' + w + ' of your grade' : '');
+  }
   function ruleOf(x) { try { const t = SheetRules.tables([{ code: x.code, head: x.head || {}, cats: x.cats || [] }]); return SheetRules.fromSheet(t.courses, t.cats)[0] || null; } catch (e) { return null; } }
   function read(q) {
     const doc = DOC, u = user() || {};
@@ -121,7 +128,7 @@
       assignments: b.assignments.map(a => ({ r: a.r, n: a.n, c: a.c, y: a.y || '', t: msOf(a.due), d: !!a.d, g: a.g == null ? '' : a.g, o: a.o == null ? null : a.o })),
       courses: b.setup.map(x => x.code + ' ' + ((x.cfg && x.cfg.name) || '')), setup, colors: Object.assign({}, b.colors),
       grades: { engine: true, gpa: null, courses: b.setup.filter(x => x.cats && x.cats.length).map(x => { const r = ruleOf(x); return r && { code: x.code, name: (x.cfg && x.cfg.name) || '', credits: Number(x.cfg && x.cfg.credits) || 0, passFail: !!(r.cutoffs && r.cutoffs.S != null), rule: safe(r) }; }).filter(Boolean) },
-      attendance: b.setup.map(x => { const a = (b.attendance || []).find(y => y.code === x.code) || {}; return { code: x.code, rule: a.rule || '', dates: (a.dates || []).map(msOf) }; }),
+      attendance: b.setup.map(x => { const a = (b.attendance || []).find(y => y.code === x.code) || {}; return { code: x.code, rule: a.rule || attRule(x), dates: (a.dates || []).map(msOf) }; }),
       weeks: [] });
   }
 
