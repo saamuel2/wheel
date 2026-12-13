@@ -74,29 +74,51 @@
       'List repeating items (like weekly quizzes) once per date. Skip anything without a date. No notes or explanations.'
     ].join('\n');
   }
+  // ---------- course codes: "PHI 325", "phi325-001", "PHI/REL 325", "CH-101" → phi325 / ch101 ----------
+  const CODE_OK = /^[a-z]{1,8}\d{2,4}[a-z]{0,2}$/;
+  function codeFix(raw) {
+    let s = String(raw || '').toLowerCase().trim().replace(/[`*]/g, '');
+    s = s.replace(/^([a-z]+)\s*\/\s*[a-z]+/, '$1');                 // cross-listed: keep the first subject
+    s = s.replace(/^([a-z]+[\s-]*\d{2,4}[a-z]{0,2})[\s.\-_]+(sec(tion)?\s*)?\d{3}$/, '$1');   // a section number after the course number
+    return s.replace(/[^a-z0-9]/g, '');
+  }
+  const codeOk = c => CODE_OK.test(String(c || ''));
+  // a short everyday name from the official one: "introduction to general chemistry i" → "general chemistry"
+  function nickOf(full) {
+    const w = String(full || '').toLowerCase().replace(/[^a-z0-9&' ]+/g, ' ').replace(/^(an?\s+)?(intro(duction)?\s+(to\s+)?|principles\s+of\s+|fundamentals\s+of\s+|survey\s+of\s+|topics\s+in\s+)/, '').split(/\s+/).filter(Boolean)
+      .filter(x => !/^(i{1,3}|iv|v)$/.test(x));
+    return (/^(and|of|the|for|in|&|to|with)$/.test(w[1] || '') ? w.slice(0, 1) : w.slice(0, 2)).join(' ');
+  }
   // ---------- a whole course from one syllabus: what to ask an ai, and reading its answer ----------
   function syllabusPrompt(term, taken) {
     return [
       'I’m setting up a planner app for this semester. Read the syllabus I’ve attached and describe the course in exactly the format below. Reply with only a code block: no notes, no explanations.',
       '',
-      'course | <short code, like ch201: subject letters + number, lowercase, no space> | <course name, lowercase> | <credit hours>',
+      'course | <code: subject letters + number, lowercase, no space, no section, like ch201> | <the official course title, lowercase> | <a nickname of 1–2 words> | <credit hours>',
+      '(nickname: what a student would call it. If none of my other courses shares this subject, the subject alone is best, like "chemistry"; otherwise add what tells them apart, like "organic chem")',
       'grade by | weights        (or "grade by | points" if the final grade is total points earned out of total possible)',
       'category | <name, like exams> | <2–3 letter type code, like EX> | <percent of the final grade, or total points if graded by points> | drop <how many lowest are dropped, or leave blank>',
       '(one category line for every graded part of the course; the percents should add up to 100)',
-      'item | <assignment name> | <its category’s type code> | <due date as YYYY-MM-DD> | <points it’s out of, if known>',
-      '(one item line for every graded assignment, quiz, exam, project or paper that has a date; list repeating ones once per date)',
+      '(if a category is graded from attendance, its last column is: attendance, <absences allowed with no penalty> free, <points off that category per extra absence, out of 100> per absence)',
+      'item | <assignment name> | <its category’s type code> | <due date as YYYY-MM-DD, or none> | <points it’s out of, if known>',
+      '(one item line for every graded assignment, quiz, exam, project or paper; list repeating ones once per date. If the syllabus gives no date, write none.)',
+      '(a category with no separate assignments, like participation, gets one item named after it with the date none; an attendance category needs no items)',
       '',
-      term && term.start ? 'My semester runs ' + term.start + (term.ldoc ? ' to ' + term.ldoc : '') + ', so use those years. Skip anything without a date.' : 'Skip anything without a date.',
+      term && term.start ? 'My semester runs ' + term.start + (term.ldoc ? ' to ' + term.ldoc : '') + ', so use those years.' : '',
       taken && taken.length ? 'Courses I’ve already added (use a different code): ' + taken.join(', ') + '.' : '',
       '',
       'Example:',
-      'course | ch201 | organic chemistry i | 4',
+      'course | ch201 | organic chemistry i | organic chem | 4',
       'grade by | weights',
-      'category | exams | EX | 45 | drop 1',
-      'category | problem sets | HW | 25 |',
-      'category | final exam | FI | 30 |',
+      'category | exams | EX | 40 | drop 1',
+      'category | problem sets | HW | 20 |',
+      'category | final exam | FI | 25 |',
+      'category | participation | PA | 5 |',
+      'category | attendance | AT | 10 | attendance, 3 free, 10 per absence',
       'item | Problem Set 1 | HW | 2027-01-15 | 20',
-      'item | Exam 1 | EX | 2027-02-10 | 100'
+      'item | Exam 1 | EX | 2027-02-10 | 100',
+      'item | Final Exam | FI | none | 100',
+      'item | Participation | PA | none |'
     ].filter(x => x !== '').join('\n').replace('Example:', '\nExample:');
   }
   // → { course: { code, name, credits }, head, cats: [{ name, type, weight, items, combine, drop }], items: [rows like parse()], problems: [] }
@@ -106,16 +128,27 @@
     String(text || '').split(/\r?\n/).forEach(line => {
       const l = line.trim().replace(/^[`*\-•]+\s*/, ''); if (!l.includes('|')) return;
       const c = cells(l), k = c[0].toLowerCase();
-      if (k === 'course') { const code = String(c[1] || '').toLowerCase().replace(/[^a-z0-9]/g, ''); out.course = { code, name: String(c[2] || '').toLowerCase().trim(), credits: c[3] === '' || c[3] == null || isNaN(Number(c[3])) ? '' : Number(c[3]) }; }
+      if (k === 'course') { const num = v => v === '' || v == null || isNaN(Number(v)) ? '' : Number(v), raw = String(c[1] || ''), full = String(c[2] || '').toLowerCase().trim();
+        const old = c.length <= 4 || (num(c[3]) !== '' && (c[4] == null || c[4] === ''));   // old 4-column answers: course | code | name | credits
+        const nick = old ? nickOf(full) : String(c[3] || '').toLowerCase().trim() || nickOf(full);
+        out.course = { code: codeFix(raw), raw: raw.trim(), name: nick || full, full: full !== nick ? full : '', credits: old ? num(c[3]) : num(c[4]) }; }
       else if (k === 'grade by') { if (/points/i.test(c[1] || '')) out.head = { 'grade by': 'points', 'entered as': 'points' }; }
-      else if (k === 'category') { const w = parseFloat(String(c[3] || '').replace('%', '')), d = /(\d+)/.exec(c[4] || ''); out.cats.push({ name: String(c[1] || '').toLowerCase(), type: String(c[2] || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6), weight: isNaN(w) ? '' : w, items: '', drop: d ? Number(d[1]) : '', combine: 'average' }); }
-      else if (k === 'item') { const due = parseDate(c[3]); if (!due || !c[1]) return; const o = parseFloat(c[4]); out.items.push({ on: true, name: c[1], type: String(c[2] || '').toUpperCase(), due: yearFix(due, term), c: out.course ? out.course.code : '', out: isNaN(o) ? null : o }); }
+      else if (k === 'category') { const w = parseFloat(String(c[3] || '').replace('%', '')), last = String(c[4] || ''), name = String(c[1] || '').toLowerCase();
+        const cat = { name, type: String(c[2] || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6), weight: isNaN(w) ? '' : w, items: '', drop: '', combine: 'average' };
+        if (/attend/i.test(last) || (/^attendance$/.test(name) && !/drop/i.test(last))) {   // graded from the attendance tab
+          const fr = /(\d+)\s*free/i.exec(last), per = /(\d+(?:\.\d+)?)\s*(?:points?\s*)?(?:off\s*)?per/i.exec(last);
+          cat.combine = 'attendance'; cat.other = 'free absences: ' + (fr ? fr[1] : 0) + '; per absence: ' + (per ? per[1] : 0); cat.att = { free: fr ? +fr[1] : 0, per: per ? +per[1] : 0 };
+        } else { const d = /(\d+)/.exec(last); cat.drop = d ? Number(d[1]) : ''; }
+        out.cats.push(cat); }
+      else if (k === 'item') { if (!c[1]) return; const due = parseDate(c[3]), o = parseFloat(c[4]), end = term && (term.exams || term.ldoc);
+        if (!due && !end) return;
+        out.items.push({ on: true, name: c[1], type: String(c[2] || '').toUpperCase(), due: due ? yearFix(due, term) : end, nodate: !due, c: out.course ? out.course.code : '', out: isNaN(o) ? null : o }); }
     });
     if (out.head['grade by'] === 'points') out.cats.forEach(x => x.combine = 'points');
     if (out.course) out.items.forEach(i => i.c = out.course.code);
     const P = out.problems;
     if (!out.course || !out.course.code) P.push('no “course |” line: paste the whole answer');
-    else if (!/^[a-z]{1,5}\d{2,4}[a-z]?$/.test(out.course.code)) P.push('the course code should look like ch201');
+    else if (!codeOk(out.course.code)) P.push('the course code “' + (out.course.raw || out.course.code) + '” should be the subject letters, then the number, like ch201');
     if (out.course && !out.course.name) P.push('the course has no name');
     if (!out.cats.length) P.push('no grading categories');
     const types = new Set(); out.cats.forEach(x => { if (!x.type) P.push('a category has no type code'); else if (types.has(x.type)) P.push('two categories share the type ' + x.type); types.add(x.type); });
@@ -136,5 +169,5 @@
       if (r.dup) { if (r.on !== false) n++; r.on = false; } seen.add(k); });
     return n;
   }
-  root.Import = { parse, parseDate, prompt, yearFix, syllabusPrompt, parseSyllabus, dedupe, sameName: (a, b) => norm(a) === norm(b) };
+  root.Import = { parse, parseDate, prompt, yearFix, syllabusPrompt, parseSyllabus, dedupe, codeFix, codeOk, nickOf, sameName: (a, b) => norm(a) === norm(b) };
 })(typeof window !== 'undefined' ? window : globalThis);

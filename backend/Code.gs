@@ -636,7 +636,7 @@ function blockSave_(ss, sh, b) {
 
 function courseAdd_(ss, b) {
   var code = str_(b.code).toLowerCase().replace(/\s+/g, ''), name = str_(b.name), cr = cellIn_(b.credits), color = str_(b.color).toLowerCase();
-  if (!/^[a-z]{1,5}\d{2,4}[a-z]?$/.test(code)) return { ok: false, error: 'course code looks like bch351' };
+  if (!/^[a-z]{1,8}\d{2,4}[a-z]{0,2}$/.test(code)) return { ok: false, error: 'the course code should be the subject letters, then the number, like bch351' };
   if (!name) return { ok: false, error: 'name needed' };
   if (cr !== '' && typeof cr !== 'number') return { ok: false, error: 'credit hours must be a number' };
   var cfg = ss.getSheetByName('Config'), v = cfg.getRange(2, 1, 10, 1).getValues(), row = 0;

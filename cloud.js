@@ -178,7 +178,7 @@
         const i = a.dates.indexOf(b.date); if (b.action === 'absence_add') { if (i >= 0) return { ok: true, dup: true }; a.dates.push(b.date); a.dates.sort(); } else if (i >= 0) a.dates.splice(i, 1); return { ok: true }; }
       case 'course_add': {
         const code = String(b.code || '').toLowerCase().replace(/\s+/g, ''), name = String(b.name || '').trim(), cr = b.credits === '' || b.credits == null ? '' : Number(b.credits);
-        if (!/^[a-z]{1,5}\d{2,4}[a-z]?$/.test(code)) return { ok: false, error: 'course code looks like bch351' };
+        if (!/^[a-z]{1,8}\d{2,4}[a-z]{0,2}$/.test(code)) return { ok: false, error: 'the course code should be the subject letters, then the number, like bch351' };
         if (!name) return { ok: false, error: 'name needed' }; if (cr !== '' && isNaN(cr)) return { ok: false, error: 'credit hours must be a number' };
         if (B.setup.some(x => x.code === code)) return { ok: false, error: code + ' is already a course' }; if (B.setup.length >= 8) return { ok: false, error: 'this semester is full: 8 courses' };
         const x = { code, cfg: { name, credits: cr, full: String(b.full || '') }, head: b.head || {}, cats: b.cats || [] };
