@@ -1037,7 +1037,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm6.7 (12/13 12:50pm)';
+    const BUILD = 'm6.8 (12/13 1:10pm)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if (DEMO) setTimeout(() => demoBar(true), 0);
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});   // opens offline from the saved copy
@@ -1954,7 +1954,7 @@
       if (SPAGE === 'semesters') return semPage();
       if (SPAGE === 'moodle') return mdPage();
       if (SPAGE === 'courses') return P.cs.replace('<div class="grp">', '<div class="grp" style="margin-top:0">') + (DEMO || !appData || appData.historyOnly ? '' : '<div class="group gap-top"><button class="lrow" id="c-add">add a course from its syllabus</button></div><div class="foot">an ai reads the syllabus and fills in the course, how it’s graded and its due dates.</div>');
-      if (SPAGE === 'feedback') return (CLOUD() ? '<div class="foot" style="margin:0 16px 10px">notes you add here go straight to sam, who builds the app. say what’s confusing, broken or missing.</div>' : DEMO ? '<div class="foot" style="margin:0 16px 10px">in the real app, notes here reach the person who builds it. in the demo they stay on this device.</div>' : '<div class="foot" style="margin:0 16px 10px">notes go to your notes tab, and the morning feedback task works through them.</div>') + P.iss.replace('<div class="grp">', '<div class="grp" style="margin-top:0">') + (isOwner() && !DEMO ? ffbPage() : '');
+      if (SPAGE === 'feedback') return (CLOUD() ? '<div class="foot" style="margin:0 16px 10px">feedback about the app goes here: anything confusing, broken or missing, or an idea. (for notes about your classes, add an assignment instead.)</div>' : DEMO ? '<div class="foot" style="margin:0 16px 10px">in the real app, notes here reach the person who builds it. in the demo they stay on this device.</div>' : '<div class="foot" style="margin:0 16px 10px">notes go to your notes tab, and the morning feedback task works through them.</div>') + P.iss.replace('<div class="grp">', '<div class="grp" style="margin-top:0">') + (isOwner() && !DEMO ? ffbPage() : '');
       return P.info.replace('<div class="grp">', '<div class="grp" style="margin-top:0">');
     }
     document.addEventListener('click', e => {
@@ -2537,7 +2537,7 @@
         h += '<div class="grp">friends</div><div class="group">' + `<div class="task srow"><input class="sin" id="inv-email" type="email" placeholder="friend@ncsu.edu" autocapitalize="off" spellcheck="false" style="flex:1"><button class="rm" id="inv-go" style="color:var(--tint)"${A.busy ? ' disabled' : ''}>invite</button></div>` +
           (A.invite ? `<div class="task srow"><span class="tg" style="flex:1">${esc(A.invite.email)} ${A.invite.already ? 'was already invited' : 'is invited'}</span></div><a class="lrow" href="${Invite.gmail(A.invite.email)}" target="_blank" rel="noopener" style="color:var(--tint);text-decoration:none">write the email in gmail</a><a class="lrow" href="${Invite.mailto(A.invite.email)}" style="color:var(--tint);text-decoration:none">other mail app</a><button class="lrow" id="inv-copy" data-e="${esc(A.invite.email)}" style="color:var(--tint)">copy the email</button>` : '') +
           (A.err ? r('<span style="color:var(--red)">' + esc(A.err) + '</span>', '') : '') +
-          ((A.users || []).map(u => `<div class="task srow"><span class="hcn">${esc(u.email)}<span class="tg"> ${u.seen ? 'seen ' + esc(dayLabel(u.seen)) : 'not signed in yet'}</span></span><button class="rm" data-del="${esc(u.email)}" style="color:var(--red)">${ACCT.del === u.email ? 'remove?' : 'remove'}</button></div>`).join('') || r('<span class="tg">no one yet</span>', '')) + '</div>';
+          ((A.users || []).map(u => `<div class="task srow"><span class="hcn">${esc(u.email)}<span class="tg"> ${u.seen ? 'seen ' + esc(dayLabel(u.seen)) + ', ' + esc(fmtT(u.seen)) : 'not signed in yet'}</span></span><button class="rm" data-del="${esc(u.email)}" style="color:var(--red)">${ACCT.del === u.email ? 'remove?' : 'remove'}</button></div>`).join('') || r('<span class="tg">no one yet</span>', '')) + '</div>';
       }
       return h;
     }

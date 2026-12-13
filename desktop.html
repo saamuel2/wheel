@@ -93,6 +93,7 @@
   .link { border: 0; background: none; color: var(--tint); font-weight: 600; padding: 0; }
   .head .iconbtn.dh { width: 32px; height: 32px; color: var(--sub); } .head .iconbtn.dh:hover { color: var(--text); } .head .tools .iconbtn.dh + .iconbtn.dh { margin-left: 2px; }
   #pop.smore { width: 300px; max-width: calc(100vw - 32px); } #pop.smore .popset { padding: 4px 8px 8px; }
+  .mdsteps { font-size: var(--fs-sub); line-height: 1.5; } .mdsteps ol { margin: 6px 0 8px; padding-left: 20px; } .mdsteps li { margin: 3px 0; } .mdsteps .link { font: inherit; padding: 0; }
   .smrow { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; text-decoration: none; padding: 10px 4px; border-radius: 8px; } .smrow:hover { background: var(--fill); } .smrow .grow { display: flex; flex-direction: column; gap: 1px; } .smrow .muted { font-size: var(--fs-sub); } .smrow .sw { pointer-events: none; }
   .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* A5: read aloud, not shown */
   .iconbtn { border: 0; background: var(--fill); width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-headline); line-height: 1; padding: 0 0 2px; }
@@ -742,7 +743,7 @@
 <script>
 'use strict';
 const IC = { more: '<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>', plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd7.7 (12/13 12:50pm)';
+const BUILD = 'd7.8 (12/13 1:10pm)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -1308,7 +1309,7 @@ function accountHtml(grp, rw) {
   if (isOwner()) {
     if (!A.users && !A.loading && !DEMO) { A.loading = true; post({ action: 'users' }).then(j => { A.users = j.users || []; }).catch(e => { A.err = String(e.message || e); A.users = []; }).finally(() => { A.loading = false; if (VIEW === 'settings' && SSEC === 'account') renderAll(); }); }
     const inv = A.invite ? `<div class="row ainv"><span class="grow">${esc(A.invite.email)} ${A.invite.already ? 'was already invited' : 'is invited'}. send them the how-to:</span><a class="btn sm tint" href="${Invite.gmail(A.invite.email)}" target="_blank" rel="noopener">write the email in gmail</a><a class="btn sm" href="${Invite.mailto(A.invite.email)}">other mail app</a><button class="btn sm" data-act="inv-copy" data-e="${esc(A.invite.email)}">copy the email</button></div>` : '';
-    const list = (A.users || []).map(u => `<div class="row"><span class="grow">${esc(u.email)}</span><span class="muted">${u.seen ? 'seen ' + dayLabel(D0(u.seen)) : 'not signed in yet'}</span><a class="btn sm" href="${Invite.gmail(u.email)}" target="_blank" rel="noopener">email</a><button class="btn sm${A.del === u.email ? ' danger' : ''}" data-act="acct-del" data-e="${esc(u.email)}">${A.del === u.email ? 'remove?' : 'remove'}</button></div>`).join('');
+    const list = (A.users || []).map(u => `<div class="row"><span class="grow">${esc(u.email)}</span><span class="muted">${u.seen ? 'seen ' + dayLabel(D0(u.seen)) + ', ' + fmtT(u.seen) : 'not signed in yet'}</span><a class="btn sm" href="${Invite.gmail(u.email)}" target="_blank" rel="noopener">email</a><button class="btn sm${A.del === u.email ? ' danger' : ''}" data-act="acct-del" data-e="${esc(u.email)}">${A.del === u.email ? 'remove?' : 'remove'}</button></div>`).join('');
     fr = grp('friends', `<div class="row"><span>invite</span><input class="grow txt" id="inv-email" type="email" placeholder="friend@ncsu.edu" autocomplete="off" spellcheck="false"><button class="btn tint" data-act="invite"${A.busy ? ' disabled' : ''}>invite</button></div>${A.err ? `<div class="loaderr">${esc(A.err)}</div>` : ''}${inv}` +
       (A.loading ? '<div class="row"><span class="muted">–</span></div>' : list || '<div class="row"><span class="muted">no one yet. invite someone by the email of their google account.</span></div>'));
   }
@@ -1333,7 +1334,7 @@ function connectHtml(msg) {
     <div style="display:flex;gap:8px"><input class="grow txt" id="key-in" autocomplete="off"><button class="btn tint" data-act="savekey">connect</button></div>
     </div>`;
 }
-let FAV = store.get('desk-fav', KEY ? 'sheets' : 'app');   // tab icon: the app's own, or google sheets' (kept for anyone already connected before 12/13/26)
+let FAV = KEY ? store.get('desk-fav', 'sheets') : 'app';   // tab icon: the app's own, or google sheets' (kept for anyone already connected before 12/13/26)
 const GR = Object.assign({ rand: false }, store.get('wheel-greet', {}));   // name: what you typed; until then, the first name on your google account
 const grName = () => String(GR.name != null ? GR.name : ((data && data.profile && data.profile.name) || '').split(/\s+/)[0]).trim().toLowerCase();
 const DOTW = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
@@ -2519,7 +2520,7 @@ const SHORTCUTS = [['anywhere', [[kb('1'), '–', kb('5')], 'switch pages'], [[k
     [[kb('F2')], 'edit inside a cell'], [[kb('esc')], 'put back what was there'], [[kb('mod', 'c'), kb('mod', 'v')], 'copy and paste cells']]];
 // one flat list of every setting, for search
 function settingsIndex() {
-  const out = [['moodle', 'moodle key'], ['moodle', 'forums'], ['moodle', 'archived'], ['appearance', 'theme'], ['appearance', 'accent color'], ['appearance', 'sidebar'], ['account', 'account'], ['account', 'export'], ['account', 'invite a friend'], ['account', 'another device'], ['appearance', 'lamp'], ['appearance', 'google sheets tab icon'], ['motion', 'motion'], ['motion', 'all motion']].concat(MOTION_LIST.map(([, l]) => ['motion', l]),
+  const out = [['moodle', 'moodle key'], ['moodle', 'forums'], ['moodle', 'archived'], ['appearance', 'theme'], ['appearance', 'accent color'], ['appearance', 'sidebar'], ['account', 'account'], ['account', 'export'], ['account', 'invite a friend'], ['account', 'another device'], ['appearance', 'lamp'], ...(isOwner() ? [['appearance', 'google sheets tab icon']] : []), ['motion', 'motion'], ['motion', 'all motion']].concat(MOTION_LIST.map(([, l]) => ['motion', l]),
     [['widgets', 'greeting'], ['widgets', 'name'], ['widgets', 'calendars'], ['widgets', 'countdown'], ['widgets', 'layout'], ['widgets', 'weather'], ['widgets', 'forums'], ['feedback', 'notes'], ['semesters', 'semesters'], ['semesters', 'new semester'], ['semesters', 'report card'], ['about', 'what’s new'], ['about', 'build'], ['about', 'privacy'], ['about', 'source'], ['about', 'last synced'], ['about', 'connection key']],
     ((data && data.setup) || []).map(x => ['courses', spaceCode(x.code) + ' ' + (x.cfg ? x.cfg.name : '')]),
     SHORTCUTS.flatMap(([, ...rows]) => rows.map(r => ['shortcuts', r[1]])));
@@ -2540,7 +2541,7 @@ function setPaneHtml() {
   if (SSEC === 'appearance') {
     h = rw('minmax(0,2fr) minmax(0,1fr)', grp('theme', `<div class="thms">${THEMES.map(([k, l, bg, card, tint]) => `<button class="thm${THEME === k ? ' on' : ''}" data-act="theme" data-t="${k}" aria-label="${l}">
         <span class="thv" style="background:${bg}"><i class="ts" style="background:${card}"></i><i class="tc" style="background:${card}"><b style="background:${ACC || tint}"></b></i><i class="tc t2" style="background:${card}"></i></span><span class="thl">${l}</span></button>`).join('')}</div>`), grp('accent and motion', `<div class="row"><span>accent</span><div class="accs"><button class="acc${!ACC ? ' on' : ''}" data-act="accent" data-c="" title="theme" aria-label="theme color" style="background:${THEMES.find(x => x[0] === THEME)[4]}"></button><i class="accsep"></i>${ACCENTS.map(([c, l]) => `<button class="acc${ACC === c ? ' on' : ''}" data-act="accent" data-c="${c}" title="${l}" aria-label="${l}" style="background:${c}"></button>`).join('')}
-        <label class="acc any${ACC && !ACCENTS.some(x => x[0] === ACC) ? ' on' : ''}" title="any color" style="${ACC && !ACCENTS.some(x => x[0] === ACC) ? '--acc:' + ACC : ''}"><input type="color" id="acc-any" value="${ACC || '#3B82F6'}" aria-label="any color"></label></div></div><div class="row"><span>motion</span>${sw('data-mo="all"', MO.all)}</div><div class="row"><span>google sheets tab icon</span>${sw('data-fav="1"', FAV === 'sheets')}</div>`)) + rw('1fr', grp('sidebar', `<div class="sdts">${SIDES.map(([k, l]) => `<button class="sdt${SIDE === k ? ' on' : ''}" data-act="side" data-s="${k}" aria-pressed="${SIDE === k}" aria-label="${l}"><span class="sdv">${SIDE_PIC[k]}</span><span class="thl">${l}</span></button>`).join('')}</div>`)) + motionHtml();
+        <label class="acc any${ACC && !ACCENTS.some(x => x[0] === ACC) ? ' on' : ''}" title="any color" style="${ACC && !ACCENTS.some(x => x[0] === ACC) ? '--acc:' + ACC : ''}"><input type="color" id="acc-any" value="${ACC || '#3B82F6'}" aria-label="any color"></label></div></div><div class="row"><span>motion</span>${sw('data-mo="all"', MO.all)}</div>${isOwner() ? `<div class="row"><span>google sheets tab icon</span>${sw('data-fav="1"', FAV === 'sheets')}</div>` : ''}`)) + rw('1fr', grp('sidebar', `<div class="sdts">${SIDES.map(([k, l]) => `<button class="sdt${SIDE === k ? ' on' : ''}" data-act="side" data-s="${k}" aria-pressed="${SIDE === k}" aria-label="${l}"><span class="sdv">${SIDE_PIC[k]}</span><span class="thl">${l}</span></button>`).join('')}</div>`)) + motionHtml();
   }
   function motionHtml() { return rw('1fr', grp('effects', `<div class="egrid">${MOTION_LIST.map(([k, l]) => `<div class="row${MO.all ? '' : ' mo-sub'}"><span>${l}</span>${sw(`data-mo="${k}"`, MO[k])}</div>`).join('')}</div>`)); }
   if (SSEC === 'appearance') { /* built above */ } else if (SSEC === 'widgets') {
@@ -2555,7 +2556,11 @@ function setPaneHtml() {
     const d = mdData(), byC = {};
     if (d) d.forums.forEach(f => (byC[f.code] = byC[f.code] || []).push(f));
     const conn = grp('connection', `<div class="row"><span>last pulled</span><span class="muted">${MD && MD.pulled ? dayLabel(D0(MD.pulled)) + ' ' + fmtT(MD.pulled) : MDERR ? esc(MDERR) : '–'}</span></div><div class="row"><span>checks</span><span class="muted">${MD && MD.err ? 'last check failed: ' + esc(MD.err) : (CLOUD() ? 'whenever the app is open' : 'every hour, 6am to midnight')}</span></div>` +
-      (MDPULL ? `<div class="row"><span>pulling</span><span class="muted">${esc(MDPULL)}</span></div>` : `<div class="row"><span>moodle address</span><span class="mdkey"><input class="txt" type="url" id="md-site" data-k="md-site" value="${esc(MD_SITE)}" placeholder="https://moodle.yourschool.edu" autocomplete="off" spellcheck="false" aria-label="moodle address"></span></div><div class="row"><span>moodle key</span><span class="mdkey"><input class="txt" type="password" id="md-key" data-k="md-key" autocomplete="off" spellcheck="false" aria-label="moodle key"><button class="btn sm tint" data-act="md-pull">pull</button></span></div><div class="row mdhelp"><span class="muted">the key is in moodle under your profile › preferences › security keys (the “moodle mobile web service” one). moodle stays read-only: nothing here ever changes it.</span></div>`));
+      (MDPULL ? `<div class="row"><span>pulling</span><span class="muted">${esc(MDPULL)}</span></div>` : `<div class="row"><span>moodle address</span><span class="mdkey"><input class="txt" type="url" id="md-site" data-k="md-site" value="${esc(MD_SITE)}" placeholder="https://moodle.yourschool.edu" autocomplete="off" spellcheck="false" aria-label="moodle address"></span></div><div class="row"><span>moodle key</span><span class="mdkey"><input class="txt" type="password" id="md-key" data-k="md-key" autocomplete="off" spellcheck="false" aria-label="moodle key"><button class="btn sm tint" data-act="md-pull">pull</button></span></div><div class="row mdhelp"><div class="mdsteps"><b>getting your key</b><ol>
+        <li>put your school’s moodle address above, then press <button class="link" data-act="md-launch">get my key from moodle ↗</button>. sign in if moodle asks.</li>
+        <li>moodle then tries to open its phone app. if your browser asks to open an app, press cancel. if the page shows a “click here” link, right-click it and choose <i>copy link</i>.</li>
+        <li>paste that link into the key box and press pull. the app takes the key out of it. (if you already have the 32-letter key, paste that instead.)</li></ol>
+        <span class="muted">moodle stays read-only: nothing here ever changes it. stuck? say so in settings › feedback.</span></div></div>`));
     const counts = {}; if (d) d.posts.forEach(p => counts[p.forum] = (counts[p.forum] || 0) + 1);
     const forums = !d ? '<div class="row"><span class="muted">–</span></div>' : Object.keys(byC).sort((a, b) => (mdCourseOk(b) - mdCourseOk(a)) || a.localeCompare(b)).map(code => byC[code].map(f =>
       `<div class="row"><span>${mdCode(code)} ${esc(f.title)} <span class="muted">${counts[f.id] || 0}</span></span><label class="sw"><input type="checkbox" data-mdf="${esc(f.id)}"${forumOn(f) ? ' checked' : ''}><i></i></label></div>`).join('')).join('');
@@ -2585,7 +2590,7 @@ function setPaneHtml() {
     h = `<div class="srw fbrow" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="scell">${grp('notes', ns.map(n => `<div class="row"><span class="ntx">${esc(n.x)}</span><button class="btn sm" data-act="note-rm" data-k="${esc(noteKey(n))}">remove</button></div>`).join('') +
         `<div class="row nnew"><input class="grow txt" id="note-in" data-k="note-in" maxlength="300" autocomplete="off" aria-label="new note"><button class="btn tint" data-act="note-add">add</button>${ns.length ? '<button class="btn" data-act="note-copy">copy list</button>' : ''}</div>`)}</div>` +
       ((window.CHANGES || []).length ? `<div class="scell scroll">${grp('what’s new', `<div class="news">${newsHtml()}</div>`)}</div>` : '') + '</div>';
-    if (CLOUD()) h = `<p class="muted fbnote">notes you add here go straight to sam, who builds the app. say what’s confusing, broken or missing.</p>` + h;
+    if (CLOUD()) h = `<p class="muted fbnote">feedback about the app goes here: anything confusing, broken or missing, or an idea. (for notes about your classes, add a to-do or an assignment instead.)</p>` + h;
     if (isOwner() && !DEMO) h += friendFbHtml(grp);
   } else if (SSEC === 'account') {
     h = accountHtml(grp, rw);
@@ -3066,12 +3071,15 @@ document.addEventListener('click', e => {
     case 'md-mine': { const c = t.closest('.mdi[data-k], .mdr[data-k]'), q = c && mdQueue().find(x => x.it.key === c.dataset.k); if (!q || !q.row) return;
       AEA = q.row; openPop('asg', c); mdSet('i:' + q.it.key, Object.assign({}, q.st, { seen: q.it.grade, r: 1 }), true);
       setTimeout(() => { const g = document.querySelector('#pop [data-ae="g"]'); if (g) { g.focus(); g.select(); } }, 40); return; }   // open from the card first, then save without redrawing it away
+    case 'md-launch': { const si = $('md-site'), site = String(si ? si.value : MD_SITE).trim().replace(/\/+$/, '').replace(/^(?!https?:\/\/)/, 'https://'), u = mdLaunchUrl(site);
+      if (!u || !/\./.test(site)) { toast('add your school’s moodle address first'); if (si) si.focus(); return; }
+      MD_SITE = site; store.set('wheel-md-site', site); window.open(u, '_blank', 'noopener'); return; }
     case 'md-pull': { const i = $('md-key'), key = i && i.value.trim(), si = $('md-site'), site = String(si ? si.value : MD_SITE).trim().replace(/\/+$/, '').replace(/^(?!https?:\/\/)/, 'https://');
       if (!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[\w.~-]+)*$/i.test(site)) { toast('add your school’s moodle address first'); if (si) si.focus(); return; }
-      if (!/^[a-f0-9]{32}$/i.test(key || '')) { toast('that doesn’t look like a moodle key'); return; }
+      const key2 = mdKeyFrom(key); if (!key2) { toast('that isn’t a moodle key or a moodlemobile:// link'); return; }
       MD_SITE = site; store.set('wheel-md-site', site);
       i.value = ''; MDPULL = 'starting'; renderAll();
-      moodlePull(key).then(n => toast('pulled ' + n + ' things from moodle')).catch(e => { MDPULL = null; toast('couldn’t pull: ' + ((e && e.message) || 'moodle didn’t answer')); renderAll(); }); return; }
+      moodlePull(key2).then(n => toast('pulled ' + n + ' things from moodle')).catch(e => { MDPULL = null; toast('couldn’t pull: ' + ((e && e.message) || 'moodle didn’t answer')); renderAll(); }); return; }
     case 'setslot': SLOT = t.dataset.v; store.set('desk-slot', SLOT); renderPop(); return renderAll();
     case 'note-add': return addNote();
     case 'note-rm': return rmNote(t.dataset.k);

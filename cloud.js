@@ -36,7 +36,10 @@
   // invite-only: Sam's backend says whether this email is on his list (asked once a day; a dead connection keeps the last answer)
   function invited() {
     const u = user(); if (!u) return Promise.resolve(false);
-    const c = ls.get('wheel-ginv', null); if (c && c.email === u.email && Date.now() - c.t < DAY) return Promise.resolve(c.ok);
+    const c = ls.get('wheel-ginv', null);
+    if (c && c.email === u.email && Date.now() - c.t < DAY) {   // the answer is cached for a day, but say hello every half hour so sam's "seen" time stays current
+      if (c.ok && Date.now() - (c.hi || c.t) > 30 * 6e4) { c.hi = Date.now(); ls.set('wheel-ginv', c); fetch(BACKEND, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ action: 'invited', email: u.email }) }).catch(() => {}); }
+      return Promise.resolve(c.ok); }
     return fetch(BACKEND, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ action: 'invited', email: u.email }) }).then(r => r.json())
       .then(j => { const ok = !!(j && j.invited); ls.set('wheel-ginv', { email: u.email, ok, t: Date.now() }); return ok; })
       .catch(() => !!(c && c.email === u.email && c.ok));

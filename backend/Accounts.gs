@@ -52,7 +52,7 @@ function userRemove_(b) {
 // anyone: is this email invited? (also notes when they were last seen, at most every few hours)
 function invited_(b) {
   var email = String(b.email || '').trim().toLowerCase(), u = emailOk_(email) ? findInvite_(email) : null;
-  if (u) { try { if (!(u.seen instanceof Date) || Date.now() - u.seen.getTime() > 6 * 36e5) invitedSheet_().getRange(u.row, 3).setValue(new Date()); } catch (e) {} }
+  if (u) { try { if (!(u.seen instanceof Date) || Date.now() - u.seen.getTime() > 15 * 6e4) invitedSheet_().getRange(u.row, 3).setValue(new Date()); } catch (e) {} }
   return { ok: true, invited: !!u };
 }
 // an invited person's feedback → the "Friend feedback" tab of Sam's home sheet (when · from · note · device · summarized).

@@ -240,3 +240,16 @@ function onFill(hex) {
   const start = () => { run(); new MutationObserver(later).observe(document.body, { childList: true, subtree: true }); };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
+
+// Moodle key help (friends): newer Moodle only shows a web-service key once, so the way in is Moodle's own
+// "open in the app" sign-in, which ends at moodlemobile://token=<base64 of site:::key:::private>.
+// mdLaunchUrl(site) is that sign-in page; mdKeyFrom(text) takes a pasted key or that whole link and returns the 32-letter key (or '').
+function mdLaunchUrl(site) {
+  const s = String(site || '').trim().replace(/\/+$/, ''); if (!/^https:\/\//.test(s)) return '';
+  return s + '/admin/tool/mobile/launch.php?service=moodle_mobile_app&urlscheme=moodlemobile&passport=' + Math.random().toString(36).slice(2, 12);
+}
+function mdKeyFrom(text) {
+  const t = String(text || '').trim(); if (/^[a-f0-9]{32}$/i.test(t)) return t.toLowerCase();
+  const m = /token=([A-Za-z0-9+/=%_-]+)/.exec(t); if (!m) return '';
+  try { const raw = atob(decodeURIComponent(m[1]).replace(/-/g, '+').replace(/_/g, '/')), parts = raw.split(':::'); const k = (parts[1] || '').trim(); return /^[a-f0-9]{32}$/i.test(k) ? k.toLowerCase() : ''; } catch (e) { return ''; }
+}
