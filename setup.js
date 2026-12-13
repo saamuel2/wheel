@@ -89,7 +89,7 @@
         <div class="row"><span>how it’s graded</span><div class="seg">${PRESETS.map(p => `<button data-preset="${p[0]}" class="${S.manual.preset === p[0] ? 'on' : ''}">${p[1]}</button>`).join('')}</div></div></div>
         <p class="hint" style="font-size:14px">you can fine-tune the weights later in settings › courses.</p>
         <div class="btns"><button class="b2" data-go="nomanual">cancel</button><span class="grow"></span><button class="b" data-go="addmanual"${S.busy ? ' disabled' : ''}>${S.busy ? 'adding…' : 'add this course'}</button></div>` : '';
-    return `${bar()}<div class="kick">step 2 of 3</div><h1>${cs.length ? 'add your next course' : 'now, your courses'}</h1>
+    return `${O.only ? '' : bar() + '<div class="kick">step 2 of 3</div>'}<h1>${O.only ? 'add a course' : cs.length ? 'add your next course' : 'now, your courses'}</h1>
       <p>one syllabus at a time. an ai reads it and writes the course out for you, then you paste that here.</p>${list}
       ${S.manual ? manual : `<div class="stp"><span class="num">1</span>copy this prompt</div>
       <div class="ind"><button class="b2" data-go="copy">${S.copied ? 'copied ✓' : 'copy the prompt'}</button> <button class="lk" data-go="show">${S.show ? 'hide it' : 'see what it says'}</button>${S.show ? `<textarea readonly style="margin-top:10px">${esc(Import.syllabusPrompt(term(), cs.map(c => c.code)))}</textarea>` : ''}</div>
@@ -100,7 +100,7 @@
       <div class="ind"><textarea data-su="answer" placeholder="course | ch201 | organic chemistry i | 4&#10;grade by | weights&#10;category | exams | EX | 45 | drop 1&#10;…">${esc(S.answer || '')}</textarea></div>
       <div class="ind">${prev}${errH()}</div>
       <div class="btns ind"><button class="b" data-go="addai"${P && !P.problems.length && !S.busy ? '' : ' disabled'}>${S.busy ? 'adding…' : P && P.course ? 'add ' + esc(P.course.code) : 'add this course'}</button><button class="lk" data-go="manual">no syllabus? add it by hand</button></div>`}
-      <div class="btns" style="margin-top:34px"><button class="b2" data-go="semester">back</button><span class="grow"></span><button class="b" data-go="extras"${cs.length ? '' : ' disabled'}>${cs.length ? 'done adding courses' : 'add a course to go on'}</button></div>`;
+      <div class="btns" style="margin-top:34px">${O.only ? '<button class="b2" data-go="extras">close</button>' : '<button class="b2" data-go="semester">back</button>'}<span class="grow"></span><button class="b" data-go="extras"${cs.length ? '' : ' disabled'}>${cs.length ? (O.only ? 'done' : 'done adding courses') : 'add a course to go on'}</button></div>`;
   }
   function extras() {
     const here = location.origin + location.pathname.replace(/[^/]*$/, '');
@@ -157,12 +157,15 @@
     }
     if (k === 'finish') { S.done = true; return go('done'); }
     if (k === 'close') { close(); return O.onDone && O.onDone(); }
+    if (k === 'extras' && O.only) { close(); return O.onDone && O.onDone(); }   // opened from settings to add courses: done is done
     if (STEPS.includes(k)) return go(k);
   }
   function close() { if (el) el.remove(); el = null; document.documentElement.style.overflow = ''; }
   function open(opts) {
     O = opts; const saved = ls.get(); css();
+    if (opts.only) S = null;
     S = S || { step: saved.step && STEPS.includes(saved.step) ? saved.step : 'welcome', done: !!saved.done, name: null, answer: '', parsed: null, busy: false, err: '' };
+    if (opts.only) S.step = opts.only;
     if (!term() && S.step !== 'welcome') S.step = 'semester';
     if (el) return draw();
     el = document.createElement('div'); el.id = 'su'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'set up your semester'); document.body.appendChild(el); document.documentElement.style.overflow = 'hidden';

@@ -1,5 +1,7 @@
 // what's new: newest first, one short line each (shown in settings on the phone and desktop)
 window.CHANGES = [
+  ['12/13', ['phone: overdue assignments show first; moodle and announcements match the computer (class colours, ✓ and ✎)', 'add a course from its syllabus any time, in settings › courses', 'grades read number first, then letter, everywhere'
+  ]],
   ['12/13', ['a step-by-step welcome for new accounts: semester dates, then each course straight from its syllabus with an ai', 'elegant is the default theme; your photo comes from your google account', 'friends’ feedback goes to sam’s list, not into the app automatically'
   ]],
   ['12/13', ['friends sign in with google; everything they keep lives in their own google drive, and their moodle works too', 'settings › account: invite a friend by their google email; export everything as a spreadsheet', 'import a whole semester: paste a list, or copy the prompt into gemini or chatgpt with a syllabus and paste its answer', 'a new account starts with a short setup: semester dates, then courses, then assignments'
