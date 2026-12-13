@@ -99,6 +99,7 @@
   .pasth { font-size: var(--fs-sub); line-height: 1.5; margin: 0 0 8px; } .pasto { font-size: var(--fs-sub); margin: 0 0 10px; padding-left: 20px; line-height: 1.5; } .pastt { width: 100%; min-height: 120px; font: 12px/1.4 ui-monospace, Menlo, monospace; resize: vertical; box-sizing: border-box; } .pastl .row { padding: 6px 0; } #past-prev { margin-top: 10px; }
   .pastw { padding: 2px 16px 16px; } .pastw .row { display: flex; justify-content: space-between; gap: 12px; align-items: center; } .pastw .row .txt { width: 160px; }
   html[data-theme=elegant] .cbars .cbt i b:not(.out) { color: rgba(255,255,255,.94); }   /* elegant: every label on a fill is light */
+  .mdnudge { display: grid; gap: 10px; justify-items: start; padding: 4px 0; } .mdnudge p { margin: 0; line-height: 1.45; font-size: var(--fs-sub); }
   #pop { max-height: calc(100vh - 24px); overflow-y: auto; } #pop.paste { max-height: 88vh; }   /* tall panels scroll inside the window */
   .smrow { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; text-decoration: none; padding: 10px 4px; border-radius: 8px; } .smrow:hover { background: var(--fill); } .smrow .grow { display: flex; flex-direction: column; gap: 1px; } .smrow .muted { font-size: var(--fs-sub); } .smrow .sw { pointer-events: none; }
   .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* A5: read aloud, not shown */
@@ -744,13 +745,15 @@
 <script src="shared.js"></script>
 <script src="cloud.js"></script>
 <script src="setup.js"></script>
+<script src="tour.js"></script>
+<script src="qr.js"></script>
 <script src="invite.js"></script>
 <script src="lamp.js"></script>
 <script src="nature.js"></script>
 <script>
 'use strict';
 const IC = { more: '<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>', plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd8.3 (12/13 7pm)';
+const BUILD = 'd8.4 (12/13 9pm)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -1298,7 +1301,31 @@ function cloudStatus(st) {
 if (window.Cloud) { Cloud.on((k, x) => { if (k === 'status') cloudStatus(x); if (k === 'remote' && CLOUD() && data) load(true); });
   if (CLOUD() && !Cloud.tokenOk() && !Cloud.lastError() && navigator.onLine) Cloud.connect(true); }   // signed in before, sign-in expired: renew it quietly
 // the welcome walkthrough's hooks into this app (setup.js)
-const setupOpts = () => ({ phone: false, post, data: () => data, user: () => (window.Cloud && Cloud.user()) || {}, reload: () => { LIVE = null; return load(true); }, onDone: () => { VIEW = 'dash'; renderAll(); } });
+// the quick tour (tour.js): after the walkthrough, and from settings › about
+function tourOpts() {
+  const app = location.origin + location.pathname.replace(/[^/]*$/, '') + 'app.html', back = VIEW;
+  let qr = ''; try { qr = QR.svg(app, { fg: '#16302b', label: 'a code that opens the app on your phone' }); } catch (e) {}
+  return { go: v => { if (VIEW !== v) go(v); },
+    onEnd: () => { if (VIEW !== 'dash') go('dash'); },
+    steps: [
+      { view: 'dash', sel: '.gt[data-w=wheel]', title: 'your week', text: 'the wheel fills in as you finish this week’s work, one ring per course. the arrows show other weeks.' },
+      { view: 'dash', sel: '.gt[data-w=next]', title: 'next up', text: 'what’s coming in the next few days, with your google calendar events beside it if you connect it.' },
+      { view: 'dash', sel: '#main .head .tools', title: 'add and arrange', text: '<b>add assignment</b> for anything not in a syllabus. <b>arrange</b> moves, resizes and swaps the widgets.' },
+      { view: 'sheet', sel: '.nav[data-view=sheet]', title: 'the sheet', text: 'every assignment this semester. tick the circle when it’s done; type a grade like <b>18/20</b> and your course grade updates.' },
+      { view: 'grades', sel: '#main .ccards', title: 'grades', text: 'each course’s grade, worked out with the rules from its syllabus. your term and overall gpa come last.' },
+      { view: 'att', sel: '.nav[data-view=att]', title: 'attendance', text: 'mark a class you missed. courses that grade attendance update on their own.' },
+      { view: 'settings', sel: '.nav[data-view=settings]', title: 'settings', text: 'courses, semesters, moodle and how it looks. the <b>?</b> bubbles explain anything, and <b>feedback</b> sends a note straight to sam.' },
+      { view: 'dash', title: 'now, your phone', html: `<p>it’s the same app on your phone, already set up.</p><div class="qr">${qr}<ol><li>point your phone’s <b>camera</b> at the code.</li><li><b>sign in with google</b> using the same ncsu account.</li><li>tap <b>share</b> › <b>add to home screen</b>.</li></ol></div>` }
+    ] };
+}
+let PAST_CB = null;   // the walkthrough's "earlier semesters" card waits for the import to finish
+const setupOpts = () => ({ phone: false, post, data: () => data, user: () => (window.Cloud && Cloud.user()) || {}, reload: () => { LIVE = null; return load(true); },
+  tour: true, onDone: o => { VIEW = 'dash'; renderAll(); if (o && o.tour) setTimeout(() => Tour.start(tourOpts()), 350); },
+  extras: CLOUD() ? {
+    moodle: { has: () => !!(MD && MD.pulled), launch: () => window.open(mdLaunchUrl(MD_SITE), '_blank'), connect: key => moodlePull(key) },
+    cal: { has: () => Cloud.has('cal'), on: () => Cloud.grant('cal', 'cal-on') },
+    past: { has: () => termList().some(t => t.past), open: cb => { PAST_CB = cb; openPop('past'); const w = $('popw'); if (w) w.style.zIndex = 2100; } }
+  } : null });
 // settings › feedback, for Sam: what friends have sent (the daily "assignments feedback" task also summarizes it)
 let FFB = { items: null, loading: false };
 const fbStatus = f => f.status === 'fixed' ? ' · fixed' + (f.fixed ? ' in ' + f.fixed : '') : f.status && f.status !== 'new' ? ' · ' + f.status : f.summarized ? '' : ' · new';   // issue tracking: new → planned → fixed (in a build) / won't fix
@@ -1647,7 +1674,7 @@ const GIU = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke=
 const WORDER = ['wheel', 'next', 'ann', 'moodle', 'grades', 'completion', 'countdown', 'weather', 'budget'].filter(k => k !== 'budget' || !!KEY);   // the food budget is sam's own
 const wName = w => w.w === 'countdown' ? cdTitle(cdCfg(w)) : WDEF[w.w][0];
 function gridDefault() {   // what the dashboard looked like before the grid, so nothing moves on day one
-  const md = !!(MD && (MD.connected || (MD.rows || []).length)), up = md ? ['next', 'ann', 'moodle'] : ['next'], at = Math.max(0, up.indexOf(typeof UPSLOT === 'string' ? UPSLOT : 'next'));   // moodle tiles only once moodle is connected
+  const md = !!(MD && (MD.connected || (MD.rows || []).length)), up = md ? ['next', 'ann', 'moodle'] : CLOUD() && !KEY ? ['next', 'moodle', 'ann'] : ['next'], at = Math.max(0, up.indexOf(typeof UPSLOT === 'string' ? UPSLOT : 'next'));   // moodle tiles once moodle is connected; a friend gets them from the start, where they offer to connect it
   const v = ['budget', 'weather', 'completion'].includes(SLOT) && (SLOT !== 'budget' || ((data && data.weeks) || []).some(w => w.budget != null)) ? SLOT : 'completion';   // the food budget only for a sheet that has one
   return { v: 1, n: 6, tiles: [
     { id: 't1', x: 0, y: 0, s: 'B', ws: [{ w: 'wheel' }], at: 0 },
@@ -1700,7 +1727,7 @@ function gridHtml(ctx) {
     if (o.y > t.y) { tall[t.id] = 'gd'; tall[o.id] = 'sd'; } else { tall[t.id] = 'gu'; tall[o.id] = 'su'; } });
   const tiles = GRID.tiles.map(t => { const w = gCur(t), many = t.ws.length > 1;
     const rz = GEDIT && !GPLACE && gSizes(t).length > 1 ? ['tl', 'tr', 'bl', 'br'].map(c => `<i class="grz ${c}" data-c="${c}"></i>`).join('') : '';
-    return `<div class="gt sz-${t.s}${many ? ' stack' : ''}${tall[t.id] ? ' ' + tall[t.id] : ''}${GSEL === t.id && POP === 'gtile' ? ' sel' : ''}${GPLACE ? (gCan(GPLACE, t) ? ' can' : ' cant') : ''}" data-t="${t.id}" style="${pos(t.x, t.y, t.s)}">${safe(wHtml, w, t.s, ctx)}${(n => n ? `<i class="gbadge" title="${n} waiting">${n > 9 ? '9+' : n}</i>` : t.ws.some(x => un[x.w]) ? '<i class="gbadge dot" title="something new further in this stack"></i>' : '')(un[(t.ws[t.at || 0] || t.ws[0]).w] || 0)}` +
+    return `<div class="gt sz-${t.s}${many ? ' stack' : ''}${tall[t.id] ? ' ' + tall[t.id] : ''}${GSEL === t.id && POP === 'gtile' ? ' sel' : ''}${GPLACE ? (gCan(GPLACE, t) ? ' can' : ' cant') : ''}" data-t="${t.id}" data-w="${esc(w.w)}" style="${pos(t.x, t.y, t.s)}">${safe(wHtml, w, t.s, ctx)}${(n => n ? `<i class="gbadge" title="${n} waiting">${n > 9 ? '9+' : n}</i>` : t.ws.some(x => un[x.w]) ? '<i class="gbadge dot" title="something new further in this stack"></i>' : '')(un[(t.ws[t.at || 0] || t.ws[0]).w] || 0)}` +
       (many ? `<button class="gar l" data-act="gprev" data-t="${t.id}" aria-label="previous widget"></button><button class="gar r" data-act="gnext" data-t="${t.id}" aria-label="next widget"></button>` : '') + rz + '</div>'; }).join('');
   return `<div class="wgrid${GEDIT ? ' edit' : ''}" id="wgrid">${cells}${tiles}</div>`;
 }
@@ -1750,15 +1777,19 @@ function nextDayHtml() {   // big: day by day like the ios calendar widget — t
   }
   return `<div class="card up wday" data-act="upcoming"><div class="ct">next up</div><div class="nlist">${html || '<div class="muted nnone">nothing coming up</div>'}</div></div>`;   // ends at the last day that fits; no count
 }
+// a friend who hasn't connected moodle yet: the widget says what it does and connects in one click
+const mdNone = () => !DEMO && !KEY && CLOUD() && !MDLOAD && !(MD && MD.pulled);
+const mdNudge = k => `<div class="mdnudge"><p class="muted">${k === 'ann' ? 'your courses’ moodle announcements show up here.' : 'new grades from moodle show up here, ready to approve, and it notices what you’ve turned in.'}</p><button class="btn tint" data-act="md-setup">connect moodle</button></div>`;
 function mdBigHtml(k, s) {
-  const body = MDERR ? `<div class="muted">${esc(MDERR)}</div>` : !MD ? '<div class="muted">–</div>' : k === 'ann' ? annList() : mdList();
+  const body = mdNone() ? mdNudge(k) : MDERR ? `<div class="muted">${esc(MDERR)}</div>` : !MD ? '<div class="muted">–</div>' : k === 'ann' ? annList() : mdList();
   const n = !MD ? 0 : k === 'ann' ? annPosts().filter(p => !mdSt('p:' + p.id).r).length : mdQueue().filter(q => !q.st.r).length;
-  return `<div class="card mdw${s === 'M' ? ' wmed' : ''}"><div class="ct mdh"><span>${k === 'ann' ? 'announcements' : 'moodle'}</span><span class="mdt">${MDSYNC ? 'checking…' : mdWhen()}</span><button class="mdsync${MDSYNC ? ' spin' : ''}" data-act="md-sync" aria-label="check moodle now" title="${MD && MD.err ? 'last check failed — click to try again' : 'check moodle now'}">${CLOCK}</button></div><div class="mdl">${body}</div></div>`;
+  return `<div class="card mdw${s === 'M' ? ' wmed' : ''}"><div class="ct mdh"><span>${k === 'ann' ? 'announcements' : 'moodle'}</span>${mdNone() ? '' : `<span class="mdt">${MDSYNC ? 'checking…' : mdWhen()}</span><button class="mdsync${MDSYNC ? ' spin' : ''}" data-act="md-sync" aria-label="check moodle now" title="${MD && MD.err ? 'last check failed — click to try again' : 'check moodle now'}">${CLOCK}</button>`}</div><div class="mdl">${body}</div></div>`;
 }
 function mdMedHtml(k) {   // medium: the newest two, one line each; tap for the full thing
   const n = !MD ? 0 : k === 'ann' ? annPosts().filter(p => !mdSt('p:' + p.id).r).length : mdQueue().filter(q => !q.st.r).length;
   let rows = '<div class="muted">–</div>';
-  if (MDERR) rows = `<div class="muted">${esc(MDERR)}</div>`;
+  if (mdNone()) rows = mdNudge(k);
+  else if (MDERR) rows = `<div class="muted">${esc(MDERR)}</div>`;
   else if (MD && k === 'ann') { const ps = annPosts().slice(0, 2); rows = ps.length ? ps.map(p => `<button class="mdc${mdSt('p:' + p.id).r ? '' : ' unread'}" data-act="md-exp" data-p="${esc(p.id)}">${mdCode(p.code)}<span class="t">${esc(p.title)}</span></button>`).join('') : '<div class="muted">no announcements</div>'; }
   else if (MD) { const q = mdQueue().slice(0, 2); rows = q.length ? q.map(x => `<button class="mdc${x.st.r ? '' : ' unread'}" data-act="md-all">${mdCode(x.it.code)}<span class="t">${esc(x.it.title)}</span><span class="k">${x.kind === 'turned' ? 'turned in' : x.kind === 'grade' ? 'grade' : 'link'}</span></button>`).join('') : '<div class="muted">all caught up</div>'; }
   return `<div class="card mdw wmed"><div class="ct">${k === 'ann' ? 'announcements' : 'moodle'}${n ? `<span class="mdn">${n} new</span>` : ''}</div><div class="mdcs">${rows}</div></div>`;
@@ -2629,6 +2660,7 @@ function setPaneHtml() {
     const kb = () => cols(...SHORTCUTS.map(([g, ...rows]) => grp(g, rows.map(([keys, l]) => `<div class="row"><span>${l}</span><span class="keys">${keys.join('')}</span></div>`).join(''))));
     h = rw('1fr 1fr', grp('app', `<div class="row"><span>build</span><span class="muted">${BUILD}</span></div>
 <div class="row"><span>privacy</span><a href="privacy.html" target="_blank" rel="noopener">privacy and terms ${IC.ext}</a></div>
+      <div class="row"><span>a quick tour</span><button class="btn sm" data-act="tour">take the tour</button></div>
       <div class="row"><span>last synced</span><span class="muted">${lastSync ? fmtT(lastSync) : '–'}</span><button class="btn sm" data-act="sync">refresh</button></div>`), isOwner() && grp('connection', `<div class="row"><span>connection key</span><input class="txt" id="key-in" type="text" spellcheck="false" autocapitalize="off" data-1p-ignore data-lpignore="true" style="-webkit-text-security: disc" value="${esc(KEY)}" autocomplete="off"><button class="btn" data-act="savekey">save</button></div>`)) + rw('1fr 1fr 1fr', ...SHORTCUTS.map(([g, ...rows]) => grp(g === 'anywhere' ? 'keyboard shortcuts' : g, rows.map(([keys, l]) => `<div class="row"><span>${l}</span><span class="keys">${keys.join('')}</span></div>`).join(''))));
   }
   return h;
@@ -2744,7 +2776,7 @@ async function pastGo() {
   if (PAST.mode === 'tr') terms = PAST.res.terms.map(t => ({ key: t.key, name: t.name, start: t.start, rows: t.rows }));
   else { const h = +PAST.hours, gp = +PAST.points > 0 ? +PAST.points / h : +PAST.gpa; terms = [{ key: 'EARLY', name: 'before this app', start: '1900-01-01', rows: [{ code: 'earlier', name: 'earlier semesters', hours: h, gp: Math.round(gp * 1000) / 1000 }] }]; }
   PAST.busy = true; PAST.err = ''; renderPop();
-  try { const r = await apiSend({ action: 'history_import', terms }); if (!r || !r.ok) throw new Error((r && r.error) || 'couldn’t add them'); PAST = { mode: 'tr', text: '', hours: '', points: '', gpa: '', res: null, busy: false, err: '' }; closePop(); toast('added: your overall gpa now includes them'); load(true); }
+  try { const r = await apiSend({ action: 'history_import', terms }); if (!r || !r.ok) throw new Error((r && r.error) || 'couldn’t add them'); PAST = { mode: 'tr', text: '', hours: '', points: '', gpa: '', res: null, busy: false, err: '' }; closePop(); if (PAST_CB) { const cb = PAST_CB; PAST_CB = null; load(true).then(cb).catch(cb); } toast('added: your overall gpa now includes them'); load(true); }
   catch (e) { PAST.busy = false; PAST.err = e.message; renderPop(); }
 }
 // ---------- finish semester: confirm each course's official letter, then it goes to the gpa record ----------
@@ -2935,7 +2967,7 @@ document.addEventListener('input', e => { const id = e.target.id;
 document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.ad; if (k && ADDD) ADDD.f[k] = e.target.value; });
 document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.ad; if (k && ADDD) { ADDD.f[k] = e.target.value; if (k === 'c') renderPop(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && POP === 'addasg' && e.target.dataset && e.target.dataset.ad) { e.preventDefault(); addSave(); } });
-function closePop() { if (POP === 'addasg' && ADDD) { const i = DRAFTS.indexOf(ADDD); if (i >= 0) DRAFTS.splice(i, 1); ADDD = null; } POP = null; const w = $('popw'); if (w) w.classList.remove('on'); renderAll(); }
+function closePop() { if (POP === 'addasg' && ADDD) { const i = DRAFTS.indexOf(ADDD); if (i >= 0) DRAFTS.splice(i, 1); ADDD = null; } POP = null; const w = $('popw'); if (w) { w.classList.remove('on'); w.style.zIndex = ''; } renderAll(); }
 function popBody(k) {
   if (k === 'asg') return asgBody();
   if (k === 'addasg') return addBody();
@@ -3137,6 +3169,8 @@ document.addEventListener('click', e => {
     case 'md-unarch': { const id = 'i:' + t.dataset.key; mdSet(id, Object.assign({}, mdSt(id), { arch: 0 })); return; }
     case 'md-tyes': case 'md-tno': { const c = t.closest('.mdr[data-k]'), q = c && mdQueue().find(x => x.it.key === c.dataset.k); if (!q) return; const id = 'i:' + q.it.key, yes = act === 'md-tyes';
       mdSet(id, Object.assign({}, mdSt(id), { subAsk: yes ? 'done' : 'no', r: 1 }), true); if (yes && q.row && !q.row.d) toggleDone(q.row); else renderAll(); return; }   // asked once: either answer stops the question
+    case 'tour': return Tour.start(tourOpts());
+    case 'md-setup': SSEC = 'moodle'; store.set('desk-setsec', SSEC); return go('settings');
     case 'md-approve': { const c = t.closest('.mdi[data-k], .mdr[data-k]'), q = c && mdQueue().find(x => x.it.key === c.dataset.k); if (q && q.row) mdApprove(q.row, q.it); return; }
     case 'md-mine': { const c = t.closest('.mdi[data-k], .mdr[data-k]'), q = c && mdQueue().find(x => x.it.key === c.dataset.k); if (!q || !q.row) return;
       AEA = q.row; openPop('asg', c); mdSet('i:' + q.it.key, Object.assign({}, q.st, { seen: q.it.grade, r: 1 }), true);

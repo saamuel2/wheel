@@ -931,7 +931,7 @@
           if (me !== fetchT0) return; fetching = false; fetchP = null; const asap = fetchNow; fetchNow = false;
           if (asap && pending) commit(pending);
           if (data.error) { const e = new Error(data.error); e.app = true; throw e; }
-          if (CLOUD() && Setup.needed(data)) setTimeout(() => Setup.open({ phone: true, post, data: () => appData, user: () => Cloud.user() || {}, reload: () => fetchData(false, true), onDone: () => { try { document.querySelector('.nav-item[data-target="view-dashboard"]').click(); } catch (e) {} } }), 0);   // a new account: the welcome walkthrough (setup.js)
+          if (CLOUD() && Setup.needed(data)) setTimeout(() => Setup.open({ phone: true, post, data: () => appData, extras: { cal: { has: () => Cloud.has('cal'), on: () => Cloud.grant('cal', 'cal-on') } }, user: () => Cloud.user() || {}, reload: () => fetchData(false, true), onDone: () => { try { document.querySelector('.nav-item[data-target="view-dashboard"]').click(); } catch (e) {} } }), 0);   // a new account: the welcome walkthrough (setup.js)
           setTimeout(photoSync, 0);
           if (EVT) { data.events = EVT.events; data.calendars = EVT.calendars; }
           ['assignments', 'attendance', 'courses'].forEach(k => { if (!Array.isArray(data[k])) data[k] = []; });   // a history-only semester: empty lists, not missing ones
@@ -1040,7 +1040,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm7.3 (12/13 7pm)';
+    const BUILD = 'm7.4 (12/13 9pm)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if (DEMO) setTimeout(() => demoBar(true), 0);
     const helpPref = () => { try { const v = localStorage.getItem('wheel-help'); return v == null ? null : v === '1'; } catch (e) { return null; } };

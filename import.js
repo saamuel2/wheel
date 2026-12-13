@@ -90,9 +90,11 @@
     return (/^(and|of|the|for|in|&|to|with)$/.test(w[1] || '') ? w.slice(0, 1) : w.slice(0, 2)).join(' ');
   }
   // ---------- a whole course from one syllabus: what to ask an ai, and reading its answer ----------
-  function syllabusPrompt(term, taken) {
+  // many: every syllabus attached to one message → one block per course, each starting with its own course line
+  function syllabusPrompt(term, taken, many) {
     return [
-      'I’m setting up a planner app for this semester. Read the syllabus I’ve attached and describe the course in exactly the format below. Reply with only a code block: no notes, no explanations.',
+      many ? 'I’m setting up a planner app for this semester. Read every syllabus I’ve attached (one per course) and describe each course in exactly the format below, one block per course, each block starting with its own course line. Put all the blocks in a single code block: no notes, no explanations.'
+        : 'I’m setting up a planner app for this semester. Read the syllabus I’ve attached and describe the course in exactly the format below. Reply with only a code block: no notes, no explanations.',
       '',
       'course | <code: subject letters + number, lowercase, no space, no section, like ch201> | <the official course title, lowercase> | <a nickname of 1–2 words> | <credit hours>',
       '(nickname: what a student would call it. If none of my other courses shares this subject, the subject alone is best, like "chemistry"; otherwise add what tells them apart, like "organic chem")',
@@ -156,6 +158,14 @@
     out.items.forEach(i => { if (i.type && !types.has(i.type)) i.type = ''; });
     return out;
   }
+  // an answer with several courses: split before each "course |" line and read each block on its own
+  function parseSyllabi(text, term) {
+    const lines = String(text || '').split(/\r?\n/), blocks = []; let cur = null;
+    lines.forEach(line => { const l = line.trim().replace(/^[`*\-•]+\s*/, '');
+      if (/^course\s*\|/i.test(l)) { cur = []; blocks.push(cur); }
+      if (cur) cur.push(line); else if (l.includes('|')) { cur = []; blocks.push(cur); cur.push(line); } });
+    return blocks.map(b => parseSyllabus(b.join('\n'), term)).filter(P => P.course || P.cats.length || P.items.length);
+  }
   // ---------- guard rails: the same assignment twice ----------
   // names compare without case, spaces, punctuation or a leading "the"; "Problem Set 1" = "problem set #1" = "PS1"? no: only formatting differs
   const norm = s => String(s || '').toLowerCase().replace(/^the\s+/, '').replace(/[#.:,;'"’()\[\]\-–—_/\\]+/g, ' ').replace(/\s+/g, '').replace(/^0+(\d)/, '$1');
@@ -203,5 +213,5 @@
     if (out.cum && out.terms.length) { const h = out.terms.reduce((s, t) => s + t.hours, 0); if (Math.abs(h - out.cum.hours) > .01) out.problems.push('the semesters found have ' + h + ' gpa hours; the transcript’s total is ' + out.cum.hours + '. some lines may not have copied; check each semester, or use the totals'); }
     return out;
   }
-  root.Import = { transcript, parse, parseDate, prompt, yearFix, syllabusPrompt, parseSyllabus, dedupe, codeFix, codeOk, nickOf, sameName: (a, b) => norm(a) === norm(b) };
+  root.Import = { transcript, parse, parseDate, prompt, yearFix, syllabusPrompt, parseSyllabus, parseSyllabi, dedupe, codeFix, codeOk, nickOf, sameName: (a, b) => norm(a) === norm(b) };
 })(typeof window !== 'undefined' ? window : globalThis);

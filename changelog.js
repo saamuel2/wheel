@@ -4,6 +4,12 @@ window.CHANGES = [
   //   for: 'all' (everyone sees it) or 'sam' (only sam sees it)    from: 'sam' (sam asked), 'friends' (friends' feedback) or 'audit'
   // plain-string lines (older) count as { for: 'sam', from: 'sam' }: friends weren't using the app yet.
   ['12/13', [
+    { t: 'setup: nc state’s spring dates are filled in for you', for: 'all', from: 'sam' },
+    { t: 'setup: put all your syllabi in one ai chat and add every course at once, each as a card you can untick', for: 'all', from: 'sam' },
+    { t: 'setup: connect moodle, google calendar and earlier semesters right from the extras step', for: 'all', from: 'sam' },
+    { t: 'a one-minute tour after setup, ending with a code to open the app on your phone (settings › about to see it again)', for: 'all', from: 'sam' },
+    { t: 'the moodle widget offers to connect moodle until it’s connected', for: 'all', from: 'sam' },
+    { t: 'invite email restyled to look like the app, with what to have ready', for: 'sam', from: 'sam' },
     { t: 'turned something in on moodle? the moodle widget asks once if you want it marked done', for: 'all', from: 'sam' },
     { t: 'connect google calendar in settings › widgets to see your events in next up', for: 'all', from: 'sam' },
     { t: 'add earlier semesters (paste your mypack transcript or just the totals) so overall gpa counts them', for: 'all', from: 'sam' },
