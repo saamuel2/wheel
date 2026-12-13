@@ -74,5 +74,54 @@
       'List repeating items (like weekly quizzes) once per date. Skip anything without a date. No notes or explanations.'
     ].join('\n');
   }
-  root.Import = { parse, parseDate, prompt, yearFix };
+  // ---------- a whole course from one syllabus: what to ask an ai, and reading its answer ----------
+  function syllabusPrompt(term, taken) {
+    return [
+      'I’m setting up a planner app for this semester. Read the syllabus I’ve attached and describe the course in exactly the format below. Reply with only a code block: no notes, no explanations.',
+      '',
+      'course | <short code, like ch201: subject letters + number, lowercase, no space> | <course name, lowercase> | <credit hours>',
+      'grade by | weights        (or "grade by | points" if the final grade is total points earned out of total possible)',
+      'category | <name, like exams> | <2–3 letter type code, like EX> | <percent of the final grade, or total points if graded by points> | drop <how many lowest are dropped, or leave blank>',
+      '(one category line for every graded part of the course; the percents should add up to 100)',
+      'item | <assignment name> | <its category’s type code> | <due date as YYYY-MM-DD> | <points it’s out of, if known>',
+      '(one item line for every graded assignment, quiz, exam, project or paper that has a date; list repeating ones once per date)',
+      '',
+      term && term.start ? 'My semester runs ' + term.start + (term.ldoc ? ' to ' + term.ldoc : '') + ', so use those years. Skip anything without a date.' : 'Skip anything without a date.',
+      taken && taken.length ? 'Courses I’ve already added (use a different code): ' + taken.join(', ') + '.' : '',
+      '',
+      'Example:',
+      'course | ch201 | organic chemistry i | 4',
+      'grade by | weights',
+      'category | exams | EX | 45 | drop 1',
+      'category | problem sets | HW | 25 |',
+      'category | final exam | FI | 30 |',
+      'item | Problem Set 1 | HW | 2027-01-15 | 20',
+      'item | Exam 1 | EX | 2027-02-10 | 100'
+    ].filter(x => x !== '').join('\n').replace('Example:', '\nExample:');
+  }
+  // → { course: { code, name, credits }, head, cats: [{ name, type, weight, items, combine, drop }], items: [rows like parse()], problems: [] }
+  function parseSyllabus(text, term) {
+    const out = { course: null, head: { 'grade by': 'weights' }, cats: [], items: [], problems: [] };
+    const cells = l => l.split('|').map(x => x.trim());
+    String(text || '').split(/\r?\n/).forEach(line => {
+      const l = line.trim().replace(/^[`*\-•]+\s*/, ''); if (!l.includes('|')) return;
+      const c = cells(l), k = c[0].toLowerCase();
+      if (k === 'course') { const code = String(c[1] || '').toLowerCase().replace(/[^a-z0-9]/g, ''); out.course = { code, name: String(c[2] || '').toLowerCase().trim(), credits: c[3] === '' || c[3] == null || isNaN(Number(c[3])) ? '' : Number(c[3]) }; }
+      else if (k === 'grade by') { if (/points/i.test(c[1] || '')) out.head = { 'grade by': 'points', 'entered as': 'points' }; }
+      else if (k === 'category') { const w = parseFloat(String(c[3] || '').replace('%', '')), d = /(\d+)/.exec(c[4] || ''); out.cats.push({ name: String(c[1] || '').toLowerCase(), type: String(c[2] || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6), weight: isNaN(w) ? '' : w, items: '', drop: d ? Number(d[1]) : '', combine: 'average' }); }
+      else if (k === 'item') { const due = parseDate(c[3]); if (!due || !c[1]) return; const o = parseFloat(c[4]); out.items.push({ on: true, name: c[1], type: String(c[2] || '').toUpperCase(), due: yearFix(due, term), c: out.course ? out.course.code : '', out: isNaN(o) ? null : o }); }
+    });
+    if (out.head['grade by'] === 'points') out.cats.forEach(x => x.combine = 'points');
+    if (out.course) out.items.forEach(i => i.c = out.course.code);
+    const P = out.problems;
+    if (!out.course || !out.course.code) P.push('no “course |” line: paste the whole answer');
+    else if (!/^[a-z]{1,5}\d{2,4}[a-z]?$/.test(out.course.code)) P.push('the course code should look like ch201');
+    if (out.course && !out.course.name) P.push('the course has no name');
+    if (!out.cats.length) P.push('no grading categories');
+    const types = new Set(); out.cats.forEach(x => { if (!x.type) P.push('a category has no type code'); else if (types.has(x.type)) P.push('two categories share the type ' + x.type); types.add(x.type); });
+    if (out.head['grade by'] === 'weights' && out.cats.length) { const sum = out.cats.reduce((a, x) => a + (Number(x.weight) || 0), 0); if (Math.abs(sum - 100) > 0.5) P.push('the weights add up to ' + Math.round(sum * 10) / 10 + ', not 100'); }
+    out.items.forEach(i => { if (i.type && !types.has(i.type)) i.type = ''; });
+    return out;
+  }
+  root.Import = { parse, parseDate, prompt, yearFix, syllabusPrompt, parseSyllabus };
 })(typeof window !== 'undefined' ? window : globalThis);

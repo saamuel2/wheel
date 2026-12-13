@@ -110,7 +110,7 @@
     if (q.part === 'events') return { v: 3, events: [], calendars: [] };
     if (q.part === 'moodle') { const m = doc.moodle || {}; return { pulled: m.pulled || 0, err: m.err || '', site: m.site || '', connected: !!m.key, rows: (m.rows || []).map(r => { const o = {}; MCOLS.forEach((c, i) => o[c] = r[i] == null ? '' : r[i]); if (typeof o.data === 'string') { try { o.data = JSON.parse(o.data); } catch (e) { o.data = {}; } } o.data = o.data || {}; return o; }), state: m.state || {} }; }
     const list = terms(doc), t = list.find(x => x.id === q.term) || list.find(x => x.status === 'current') || list[list.length - 1];
-    const base = { v: 3, terms: list, history: doc.history || [], notes: (doc.notes || []).filter(n => !n.done), profile: { name: (doc.profile && doc.profile.name) || '', photo: '' }, account: { email: u.email || '', name: (doc.profile && doc.profile.name) || '' }, errors: {} };
+    const base = { v: 3, terms: list, history: doc.history || [], notes: (doc.notes || []).filter(n => !n.done), profile: { name: (doc.profile && doc.profile.name) || '', photo: u.picture || '' }, account: { email: u.email || '', name: (doc.profile && doc.profile.name) || '' }, errors: {} };
     if (!t) return Object.assign(base, { term: '', assignments: [], courses: [], setup: [], attendance: [], weeks: [], needsTerm: true });
     const b = doc.t[t.id] || (doc.t[t.id] = { assignments: [], setup: [], colors: {}, attendance: [], nextR: 1 });
     const setup = b.setup.map(x => Object.assign({ layout: 'blocks' }, JSON.parse(JSON.stringify(x)), x.cats && x.cats.length ? {} : { bare: true }));
@@ -199,7 +199,7 @@
     await ready();
     if (body.action === 'read') { if (Date.now() - lastSync > 20e3 && !syncing) setTimeout(sync, 0); return read(body); }
     if (body.action === 'moodle_pull') return pullMoodle();
-    if (body.action === 'note_add') { const u = user(); if (u) fetch(BACKEND, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ action: 'feedback', email: u.email, text: body.text }) }).catch(() => {}); }
+    if (body.action === 'note_add') { const u = user(); if (u) fetch(BACKEND, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ action: 'feedback', email: u.email, text: body.text, device: /app\.html/.test(location.pathname) ? 'phone' : 'computer' }) }).catch(() => {}); }   // to Sam's "Friend feedback" list
     const res = apply(DOC, body);
     if (res && res.ok !== false && !WRITE_ONLY_LOCAL.has(body.action)) { OPS.push(body); persist(); soon(); }
     return res;

@@ -55,11 +55,34 @@ function invited_(b) {
   if (u) { try { if (!(u.seen instanceof Date) || Date.now() - u.seen.getTime() > 6 * 36e5) invitedSheet_().getRange(u.row, 3).setValue(new Date()); } catch (e) {} }
   return { ok: true, invited: !!u };
 }
-// an invited person's feedback note → Sam's Notes, tagged with their email (at most 30 a day each)
+// an invited person's feedback → the "Friend feedback" tab of Sam's home sheet (when · from · note · device · summarized).
+// It never goes to Notes: that tab is Sam's own list, which the daily "assignments feedback" task acts on by itself.
+// The daily task summarizes new friend feedback for Sam instead (and fills column E); settings › feedback lists it too.
+function friendFeedbackSheet_() {
+  var ss = homeSS_(), sh = ss.getSheetByName('Friend feedback');
+  if (!sh) { sh = ss.insertSheet('Friend feedback'); sh.getRange(1, 1, 1, 5).setValues([['when', 'from', 'note', 'device', 'summarized']]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  return sh;
+}
 function feedback_(b) {
   var email = String(b.email || '').trim().toLowerCase(), text = String(b.text || '').trim().slice(0, 1000);
   if (!text || !findInvite_(email)) return { ok: false, error: 'not invited' };
   var cache = CacheService.getScriptCache(), k = 'fb_' + email, n = Number(cache.get(k) || 0); if (n >= 30) return { ok: false, error: 'that’s a lot of feedback for one day' };
   cache.put(k, String(n + 1), 21600);
-  return noteAdd_(homeSS_(), { text: text, ts: Date.now(), from: email });
+  friendFeedbackSheet_().appendRow([new Date(), email, text, String(b.device || ''), '']);
+  return { ok: true };
+}
+// Sam: friends' feedback, newest first
+function friendFeedback_() {
+  var sh = friendFeedbackSheet_(), last = sh.getLastRow(); if (last < 2) return { ok: true, items: [] };
+  return { ok: true, items: sh.getRange(2, 1, last - 1, 5).getValues().filter(function (r) { return str_(r[2]); }).map(function (r) {
+    return { t: r[0] instanceof Date ? r[0].getTime() : 0, from: str_(r[1]), x: str_(r[2]), device: str_(r[3]), summarized: !!r[4] }; }).reverse() };
+}
+
+// Sam: his profile (Profile tab, row 2: name · photo), e.g. his google photo from the app's "sign in with google"
+function profileSet_(b) {
+  var ss = homeSS_(), sh = ss.getSheetByName('Profile');
+  if (!sh) { sh = ss.insertSheet('Profile'); sh.getRange(1, 1, 1, 2).setValues([['name', 'photo']]).setFontWeight('bold'); }
+  if (b.photo != null) { var p = String(b.photo); if (p && !/^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//i.test(p)) return { ok: false, error: 'not a google photo' }; sh.getRange(2, 2).setValue(p); }
+  if (b.name != null) sh.getRange(2, 1).setValue(String(b.name).trim().slice(0, 60));
+  return { ok: true, profile: readProfile_() };
 }

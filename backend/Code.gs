@@ -187,6 +187,8 @@ function write_(parse) {
     if (b.action === 'invite') return out_(invite_(b));
     if (b.action === 'users') return out_(usersList_());
     if (b.action === 'user_remove') return out_(userRemove_(b));
+    if (b.action === 'friend_feedback') return out_(friendFeedback_());
+    if (b.action === 'profile_set') return out_(profileSet_(b));
     if (b.action === 'term_new') return out_(termNew_(b));
     if (b.action === 'term_finish') return out_(termFinish_(b));
     // feedback lives on the home sheet (one list for every semester)

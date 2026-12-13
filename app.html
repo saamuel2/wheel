@@ -619,7 +619,7 @@
   .termpill[hidden] { display: none; } .termpill b { color: var(--text); } .termpill button { border: 0; border-radius: var(--r-md); padding: 4px 10px; background: var(--fill); color: var(--text); font: inherit; font-weight: 600; }
 </style>
 <link rel="stylesheet" href="fonts/newsreader.css">
-<script>try{var t=localStorage.getItem('wheel-theme');if(t==='light'||t==='elegant'||t==='moody')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script>try{var t=localStorage.getItem('wheel-theme');if(t==null)t='elegant';if(t==='light'||t==='elegant'||t==='moody')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <script src="changelog.js"></script>
 </head>
 <body>
@@ -736,6 +736,7 @@
   <script src="import.js"></script>
   <script src="shared.js"></script>
   <script src="cloud.js"></script>
+  <script src="setup.js"></script>
 <script>
     // --- TAB SWITCHING ---
     const navBar = document.getElementById('nav-bar');
@@ -902,7 +903,8 @@
           if (me !== fetchT0) return; fetching = false; fetchP = null; const asap = fetchNow; fetchNow = false;
           if (asap && pending) commit(pending);
           if (data.error) { const e = new Error(data.error); e.app = true; throw e; }
-          if (data.needsTerm) gate('setup'); else if (GATE === 'setup') gate('');
+          if (CLOUD() && Setup.needed(data)) setTimeout(() => Setup.open({ phone: true, post, data: () => appData, user: () => Cloud.user() || {}, reload: () => fetchData(false, true), onDone: () => { try { document.querySelector('.nav-item[data-target="view-dashboard"]').click(); } catch (e) {} } }), 0);   // a new account: the welcome walkthrough (setup.js)
+          setTimeout(photoSync, 0);
           if (EVT) { data.events = EVT.events; data.calendars = EVT.calendars; }
           ['assignments', 'attendance', 'courses'].forEach(k => { if (!Array.isArray(data[k])) data[k] = []; });   // a history-only semester: empty lists, not missing ones
           applyOv(data); stash = data; saveCache(data); mergeIss(data.notes);
@@ -1010,7 +1012,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm6.1 (12/13 11:10am)';
+    const BUILD = 'm6.2 (12/13 12:30pm)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});   // opens offline from the saved copy
     let TERM = localStorage.getItem('wheel-term') || '';   // the semester you picked ('' = whichever is current)
@@ -1913,7 +1915,7 @@
       if (SPAGE === 'semesters') return semPage();
       if (SPAGE === 'moodle') return mdPage();
       if (SPAGE === 'courses') return P.cs.replace('<div class="grp">', '<div class="grp" style="margin-top:0">');
-      if (SPAGE === 'feedback') return P.iss.replace('<div class="grp">', '<div class="grp" style="margin-top:0">');
+      if (SPAGE === 'feedback') return (CLOUD() ? '<div class="foot" style="margin:0 16px 10px">notes you add here go straight to sam, who builds the app. say what’s confusing, broken or missing.</div>' : '') + P.iss.replace('<div class="grp">', '<div class="grp" style="margin-top:0">') + (isOwner() && !DEMO ? ffbPage() : '');
       return P.info.replace('<div class="grp">', '<div class="grp" style="margin-top:0">');
     }
     document.addEventListener('click', e => {
@@ -2487,7 +2489,7 @@
     const inviteMsg = i => `you’re invited to my assignments app. open ${location.origin + location.pathname.replace(/[^/]*$/, '')} on your computer or phone and sign in with google as ${i.email}. your data stays in your own google drive.`;
     function acctPage() {
       const A = ACCT, r = (k, v) => `<div class="task srow"><span>${k}</span><span class="tg">${v}</span></div>`, ac = (appData && appData.account) || {};
-      let h = '<div class="grp" style="margin-top:0">you</div><div class="group">' + (isOwner() ? r('signed in with', 'your connection key') :
+      let h = '<div class="grp" style="margin-top:0">you</div><div class="group">' + (isOwner() ? r('signed in with', 'your connection key') + (((window.Cloud && Cloud.user()) || {}).picture ? r('photo', 'from your google account') : '<button class="lrow" id="g-recon">use my google photo</button>') :
         r('google account', esc(((window.Cloud && Cloud.user()) || {}).email || '')) + `<div class="task srow"><span>first name</span><input class="sin" id="acct-name" maxlength="40" value="${esc(ac.name || '')}" style="text-align:right"></div>` +
         (Cloud.state() === 'reconnect' ? '<button class="lrow" id="g-recon">reconnect google to save</button>' : r('kept in', 'your google drive' + (Cloud.pending() ? ' · saving' : ''))) + '<button class="lrow" id="acct-out" style="color:var(--red)">sign out of this phone</button>') + '</div>';
       h += '<div class="grp">your data</div><div class="group"><button class="lrow" id="acct-export">export everything</button></div><div class="foot">a spreadsheet of your assignments, grades, courses, attendance and gpa history; it opens in google sheets or excel.</div>';
@@ -2499,6 +2501,20 @@
           ((A.users || []).map(u => `<div class="task srow"><span class="hcn">${esc(u.email)}<span class="tg"> ${u.seen ? 'seen ' + esc(dayLabel(u.seen)) : 'not signed in yet'}</span></span><button class="rm" data-del="${esc(u.email)}" style="color:var(--red)">${ACCT.del === u.email ? 'remove?' : 'remove'}</button></div>`).join('') || r('<span class="tg">no one yet</span>', '')) + '</div>';
       }
       return h;
+    }
+    // settings › feedback, for Sam: what friends have sent (the daily "assignments feedback" task also summarizes it)
+    let FFB = { items: null, loading: false };
+    function ffbPage() {
+      if (!FFB.items && !FFB.loading) { FFB.loading = true; post({ action: 'friend_feedback' }).then(j => { FFB.items = j.items || []; }).catch(() => { FFB.items = []; }).finally(() => { FFB.loading = false; if (SPAGE === 'feedback') renderSettings(); }); }
+      const it = FFB.items || [];
+      return '<div class="grp">from friends</div><div class="group">' + (it.length ? it.map(f => `<div class="task srow"><span class="hcn">${esc(f.x)}<span class="tg"> ${esc(f.from.split('@')[0])} · ${esc(f.device || '')} · ${f.t ? esc(dayLabel(f.t)) : ''}${f.summarized ? '' : ' · new'}</span></span></div>`).join('') : '<div class="task srow"><span class="tg">' + (FFB.loading ? '–' : 'nothing from friends yet') + '</span></div>') + '</div>';
+    }
+    // Sam signed in with google once (settings › account › photo): his profile photo follows his google one
+    let PHSYNC = false;
+    function photoSync() {
+      if (PHSYNC || !isOwner() || DEMO || !appData || !window.Cloud) return; const u = Cloud.user(); if (!u || !u.picture) return;
+      PHSYNC = true; if (appData.profile && appData.profile.photo === u.picture) return;
+      post({ action: 'profile_set', photo: u.picture }).then(j => { if (j.profile) { appData.profile = j.profile; try { renderSettings(); } catch (e) {} } }).catch(() => {});
     }
     function acctSignout() { if (window.Cloud) Cloud.signOut(); INVITED = false; try { localStorage.removeItem('wheel-cache'); } catch (x) {} appData = null; GERR = ''; gate('signin'); }
     function exportAll() {

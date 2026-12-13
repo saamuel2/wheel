@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>assignments</title>
 <link rel="stylesheet" href="fonts/newsreader.css">
-<script>try{var t=localStorage.getItem('wheel-theme');t=t&&t.replace(/"/g,'');if(t==='light'||t==='elegant'||t==='moody')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script>try{var t=localStorage.getItem('wheel-theme');t=t==null?'elegant':t.replace(/"/g,'');if(t==='light'||t==='elegant'||t==='moody')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <link rel="stylesheet" href="tokens.css">
 <style>
   /* same tokens and themes as the phone app (2.38) */
@@ -576,6 +576,7 @@
   /* sign in and first run */
   body.signedout .side .nav:not([data-view=dash]) { visibility: hidden; }
   .signin { min-height: 70vh; display: grid; place-items: center; } .signin .card { width: min(440px, 100%); padding: 28px 28px 20px; }
+  .fbnote { margin: 0 0 12px; } .ffb .ntx { color: var(--text); }
   .signin .row, .setup .row { display: flex; align-items: center; padding: 6px 0; }
   .signin h1 { margin-bottom: 6px; } .signin p { margin: 0 0 14px; line-height: 1.45; } .signin .row, .setup .row { gap: 12px; } .signin .row > span, .setup .row > span { width: 150px; flex: none; color: var(--sub); }
   .signin .row .txt, .setup .row .txt { flex: 1; max-width: none; } .signin .aeft, .setup .aeft { margin-top: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
@@ -721,12 +722,13 @@
 <script src="import.js"></script>
 <script src="shared.js"></script>
 <script src="cloud.js"></script>
+<script src="setup.js"></script>
 <script src="lamp.js"></script>
 <script src="nature.js"></script>
 <script>
 'use strict';
 const IC = { plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd7.1 (12/13 11:10am)';
+const BUILD = 'd7.2 (12/13 12:30pm)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -905,7 +907,7 @@ function setData(d) { if (d) ['assignments', 'attendance', 'weeks', 'setup', 'co
 const termList = () => (data && data.terms) || [];
 const termNow = () => termList().find(t => t.id === (data && data.term)) || null;
 const termCur = () => termList().find(t => t.status === 'current') || null;
-function applyTerm() { const t = termNow(); if (t && t.start) SEM_START = weekStart(fromYmd(t.start)); }
+function applyTerm() { setTimeout(photoSync, 0); const t = termNow(); if (t && t.start) SEM_START = weekStart(fromYmd(t.start)); }
 const viewingPast = () => { const t = termNow(), c = termCur(); return !!(t && c && t.id !== c.id); };
 function switchTerm(id) {
   const c = termCur(); TERM = c && c.id === id ? '' : id; store.set('desk-term', TERM);
@@ -1195,7 +1197,8 @@ function termBar() { const b = $('termbar'); if (!b) return; const on = viewingP
 function renderAll() {
   if (!DEMO && !authed()) { document.body.classList.add('signedout'); $('v-' + VIEW).innerHTML = signinHtml(); return; }
   document.body.classList.remove('signedout');
-  if (data && data.needsTerm && VIEW !== 'settings') { $('v-' + VIEW).innerHTML = setupHtml(); return; }
+  if (CLOUD() && data && Setup.needed(data)) Setup.open(setupOpts());   // a new account: the welcome walkthrough (setup.js)
+  if (data && data.needsTerm) { $('v-' + VIEW).innerHTML = ''; return; }
   subnav(); try { sideWheel(); brandColor(); placePill(); termBar(); } catch (x) {}
   const fn = { dash: renderDash, sheet: renderSheet, grades: renderGrades, att: renderAtt, settings: renderSettings, course: renderCourse }[VIEW];
   const v = $('v-' + VIEW);
@@ -1248,6 +1251,13 @@ function signinHtml() {
     <details class="sikey"><summary>have a connection key?</summary><div class="row"><input class="grow txt" id="key-in" autocomplete="off" spellcheck="false" aria-label="connection key"><button class="btn" data-act="savekey">connect</button></div></details></div></div>`;
 }
 // invite-only: once per day, Sam's backend says whether this google account is on his list
+// Sam signed in with google once (settings › account › photo): his profile photo follows his google one
+let PHSYNC = false;
+function photoSync() {
+  if (PHSYNC || !isOwner() || DEMO || !data || !window.Cloud) return; const u = Cloud.user(); if (!u || !u.picture) return;
+  PHSYNC = true; if (data.profile && data.profile.photo === u.picture) return;
+  post({ action: 'profile_set', photo: u.picture }).then(j => { if (j.profile) { data.profile = j.profile; renderAll(); } }).catch(() => {});
+}
 function checkInvite() {
   if (!CLOUD() || INVITED) return Promise.resolve(true);
   return Cloud.invited().then(ok => { if (ok) { INVITED = true; return true; } const em = (Cloud.user() || {}).email; Cloud.signOut(); data = null; SIGNERR = (em || 'that account') + ' isn’t invited yet. ask sam to add it, then sign in again.'; renderAll(); return false; });
@@ -1258,30 +1268,19 @@ function cloudStatus(st) {
 }
 if (window.Cloud) { Cloud.on((k, x) => { if (k === 'status') cloudStatus(x); if (k === 'remote' && CLOUD() && data) load(true); });
   if (CLOUD() && !Cloud.tokenOk() && !Cloud.lastError() && navigator.onLine) Cloud.connect(true); }   // signed in before, sign-in expired: renew it quietly
-// a new account: the semester first (courses and assignments follow from the empty states)
-const nextTermName = () => { const d = new Date(), m = d.getMonth(), y = d.getFullYear(); return m === 11 ? 'spring ' + (y + 1) : m < 4 ? 'spring ' + y : m < 7 ? 'summer ' + y : 'fall ' + y; };
-let SU = null;
-function setupHtml() {
-  SU = SU || { name: (data && data.account && data.account.name) || '', term: nextTermName(), start: '', ldoc: '', exams: '', busy: false, err: '' };
-  const f = (k, l, type, ph) => `<label class="row"><span>${l}</span><input class="txt" ${type ? `type="${type}" ` : ''}data-su="${k}" value="${esc(SU[k])}" placeholder="${ph || ''}" autocomplete="off"></label>`;
-  return `<div class="head"><h1>welcome</h1></div><div class="setup card"><div class="first"><b>let’s set up your semester</b><span>three steps: your semester’s dates now, then your courses, then everything that’s due (an ai can read your syllabi for you).</span></div>
-    ${!isOwner() ? f('name', 'your first name', '', 'for the greeting') : ''}${f('term', 'semester', '', 'spring 2027')}${f('start', 'first day of classes', 'date')}${f('ldoc', 'last day of classes', 'date')}${f('exams', 'last exam day', 'date', '')}
-    ${SU.err ? `<div class="loaderr">${esc(SU.err)}</div>` : ''}<div class="aeft"><span class="muted">you can change all of this later in settings</span><button class="btn tint" data-act="su-go"${SU.busy ? ' disabled' : ''}>${SU.busy ? 'setting up…' : 'next: your courses'}</button></div></div>`;
-}
-function setupGo() {
-  const S = SU; if (!S || S.busy) return; S.err = '';
-  if (!S.term.trim()) S.err = 'give the semester a name, like spring 2027'; else if (!S.start || !S.ldoc) S.err = 'add the first and last day of classes'; else if (S.ldoc <= S.start) S.err = 'the last day comes after the first'; else if (S.exams && S.exams < S.ldoc) S.err = 'the last exam day comes after classes end';
-  if (S.err) return renderAll();
-  S.busy = true; renderAll();
-  const nm = S.name.trim(), first = !isOwner() && nm && nm !== ((data.account || {}).name || '') ? post({ action: 'name_set', name: nm }).catch(() => {}) : Promise.resolve();
-  first.then(() => post({ action: 'term_new', name: S.term.trim().toLowerCase(), start: S.start, ldoc: S.ldoc, exams: S.exams }))
-    .then(() => { SU = null; TERM = ''; store.set('desk-term', ''); data = null; return load(); }).then(() => toast('semester ready: now add your courses'))
-    .catch(e => { S.busy = false; S.err = 'couldn’t make the semester: ' + (e.message || e); renderAll(); });
+// the welcome walkthrough's hooks into this app (setup.js)
+const setupOpts = () => ({ phone: false, post, data: () => data, user: () => (window.Cloud && Cloud.user()) || {}, reload: () => { LIVE = null; return load(true); }, onDone: () => { VIEW = 'dash'; renderAll(); } });
+// settings › feedback, for Sam: what friends have sent (the daily "assignments feedback" task also summarizes it)
+let FFB = { items: null, loading: false };
+function friendFbHtml(grp) {
+  if (!FFB.items && !FFB.loading) { FFB.loading = true; post({ action: 'friend_feedback' }).then(j => { FFB.items = j.items || []; }).catch(() => { FFB.items = []; }).finally(() => { FFB.loading = false; if (VIEW === 'settings' && SSEC === 'feedback') renderAll(); }); }
+  const it = FFB.items || [];
+  return grp('from friends', FFB.loading && !FFB.items ? '<div class="row"><span class="muted">–</span></div>' : it.length ? it.map(f => `<div class="row ffb"><span class="grow"><span class="ntx">${esc(f.x)}</span><span class="muted"> · ${esc(f.from.split('@')[0])} · ${esc(f.device || '')} · ${f.t ? esc(dayLabel(D0(f.t))) : ''}${f.summarized ? '' : ' · new'}</span></span></div>`).join('') : '<div class="row"><span class="muted">nothing from friends yet. the daily feedback task sums up anything new.</span></div>');
 }
 // settings › account: who you are, other devices, friends (for Sam), and exporting everything
 let ACCT = { users: null, loading: false, invite: null, device: null, busy: false, err: '' };
 function accountHtml(grp, rw) {
-  const A = ACCT, gu = (window.Cloud && Cloud.user()) || {}, you = isOwner() ? grp('you', `<div class="row"><span>signed in with</span><span class="muted">your connection key (owner)</span></div>`)
+  const A = ACCT, gu = (window.Cloud && Cloud.user()) || {}, you = isOwner() ? grp('you', `<div class="row"><span>signed in with</span><span class="muted">your connection key (owner)</span></div><div class="row"><span>photo</span>${gu.picture ? '<span class="muted">from your google account</span>' : '<button class="btn sm" data-act="gsignin">use my google photo</button>'}</div>`)
     : grp('you', `<div class="row"><span>google account</span><span class="muted">${esc(gu.email || '')}</span></div>
       <div class="row"><span>first name</span><input class="txt" data-acct="name" maxlength="40" autocomplete="off" value="${esc((data && data.account && data.account.name) || '')}"></div>
       <div class="row"><span>where it’s kept</span><span class="muted">${Cloud.state() === 'reconnect' ? '<button class="btn sm tint" data-act="gsignin">reconnect google</button>' : 'your google drive' + (Cloud.pending() ? ' · saving' : '')}</span></div>
@@ -2559,6 +2558,8 @@ function setPaneHtml() {
     h = `<div class="srw fbrow" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="scell">${grp('notes', ns.map(n => `<div class="row"><span class="ntx">${esc(n.x)}</span><button class="btn sm" data-act="note-rm" data-k="${esc(noteKey(n))}">remove</button></div>`).join('') +
         `<div class="row nnew"><input class="grow txt" id="note-in" data-k="note-in" maxlength="300" autocomplete="off" aria-label="new note"><button class="btn tint" data-act="note-add">add</button>${ns.length ? '<button class="btn" data-act="note-copy">copy list</button>' : ''}</div>`)}</div>` +
       ((window.CHANGES || []).length ? `<div class="scell scroll">${grp('what’s new', `<div class="news">${newsHtml()}</div>`)}</div>` : '') + '</div>';
+    if (CLOUD()) h = `<p class="muted fbnote">notes you add here go straight to sam, who builds the app. say what’s confusing, broken or missing.</p>` + h;
+    if (isOwner() && !DEMO) h += friendFbHtml(grp);
   } else if (SSEC === 'account') {
     h = accountHtml(grp, rw);
   } else if (SSEC === 'shortcuts') {
@@ -2987,7 +2988,6 @@ document.addEventListener('click', e => {
     case 'fin-x': FIN = null; return renderAll();
     case 'fin-go': return finGo();
     case 'gsignin': return Cloud.connect(false);
-    case 'su-go': return setupGo();
     case 'export': return exportAll();
     case 'acct-signout': Cloud.signOut(); INVITED = false; store.set('desk-cache', null); data = null; LIVE = null; SIGNERR = ''; renderAll(); return;
     case 'invite': { const i = $('inv-email'), e = i && i.value.trim().toLowerCase(); if (!e) return; ACCT.busy = true; ACCT.err = ''; renderAll();
@@ -3113,7 +3113,6 @@ document.addEventListener('input', e => {
   if (t.id === 'sq') { SF.q = t.value; saveSF(); renderAll(); return; }
   if (t.id === 'md-q') { const dr = $('drawer'), k = dr && dr.dataset.md; MDQ = t.value; if (k && k.startsWith('pick:')) { mdPicker(k.slice(5), true); const i = $('md-q'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } return; }
   if (t.id === 'acc-any') { ACC = t.value; applyAccent(); return; }
-  if (t.dataset.su && SU) { SU[t.dataset.su] = t.value; return; }
   if (t.dataset.pv === 'text' && PASTE) { PASTE.text = t.value; PASTE.rows = parseSchedule(t.value); return pasteRefresh(true); }
   if (t.dataset.pvr && PASTE) { const [i, k] = t.dataset.pvr.split('.'); if (k !== 'on') PASTE.rows[+i][k] = k === 'type' ? t.value.toUpperCase() : t.value; return pasteRefresh(false); }
   if (t.dataset.nc && NEWC) { let v = t.value; if (t.dataset.nc === 'code') { v = v.toLowerCase().replace(/\s+/g, ''); if (v !== t.value) t.value = v; } NEWC[t.dataset.nc] = v; NEWC.err = ''; return ncRefresh(); }
@@ -3371,7 +3370,7 @@ document.addEventListener('mouseover', e => {
   if (!g) { sv.classList.remove('rf'); return; }
   sv.querySelectorAll(`[data-ri="${g.dataset.ri}"]`).forEach(x => x.classList.add('hot')); sv.classList.add('rf');
 });
-document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target || !e.target.id) return; if (e.target.dataset && e.target.dataset.su) { e.preventDefault(); setupGo(); } else if (e.target.id === 'inv-email') { e.preventDefault(); const b = document.querySelector('[data-act=invite]'); if (b) b.click(); } });
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target || !e.target.id) return; if (e.target.id === 'inv-email') { e.preventDefault(); const b = document.querySelector('[data-act=invite]'); if (b) b.click(); } });
 load();
 setTimeout(() => { if (!DEMO && KEY) gsHost(); }, 2000);   // warm up the google sheet so the toggle is instant
 </script>

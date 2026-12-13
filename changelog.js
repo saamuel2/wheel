@@ -1,5 +1,7 @@
 // what's new: newest first, one short line each (shown in settings on the phone and desktop)
 window.CHANGES = [
+  ['12/13', ['a step-by-step welcome for new accounts: semester dates, then each course straight from its syllabus with an ai', 'elegant is the default theme; your photo comes from your google account', 'friends’ feedback goes to sam’s list, not into the app automatically'
+  ]],
   ['12/13', ['friends sign in with google; everything they keep lives in their own google drive, and their moodle works too', 'settings › account: invite a friend by their google email; export everything as a spreadsheet', 'import a whole semester: paste a list, or copy the prompt into gemini or chatgpt with a syllabus and paste its answer', 'a new account starts with a short setup: semester dates, then courses, then assignments'
   ]],
   ['12/13', ['your connection key no longer appears in web addresses: every request carries it privately', 'a front page, a privacy page, and link previews when you share the app', 'empty pages explain themselves and offer the next step (add an assignment, add a course)', 'moodle works with any school: add your moodle address next to the key', 'the countdown uses your semester’s own last day of classes; your greeting uses your google first name', 'demo: desktop and phone show exactly the same made-up semester']],
