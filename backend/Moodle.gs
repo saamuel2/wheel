@@ -1,4 +1,4 @@
-// Moodle: a read-only copy of what NC State Moodle shows (announcements and other forums, assignments, quizzes, gradebook items),
+// Moodle: a read-only copy of what your school's Moodle shows (the site is a setting, kept with the key in Script Properties) (announcements and other forums, assignments, quizzes, gradebook items),
 // kept on the home sheet so it carries across devices and semesters. Nothing here ever writes to Moodle.
 //   "Moodle" tab        the latest snapshot, one row per course, forum, post or graded item (replaced on each pull)
 //   "Moodle state" tab  Sam's own choices, one row per key: read/unread, links to tracker rows, archive, which forums show
@@ -17,7 +17,7 @@ function moodleTab_(ss, name, head) {
 function moodleKey_(b) {
   var key = String(b.key || ''), site = String(b.site || '').replace(/\/+$/, '');
   if (!/^[a-f0-9]{32}$/i.test(key)) return { ok: false, error: 'that doesn’t look like a moodle key' };
-  if (!/^https:\/\/[a-z0-9.-]+\.ncsu\.edu$/i.test(site)) return { ok: false, error: 'unexpected moodle site' };
+  if (!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[\w.~-]+)*$/i.test(site)) return { ok: false, error: 'that doesn’t look like a moodle address' };
   PropertiesService.getScriptProperties().setProperties({ MOODLE_TOKEN: key, MOODLE_SITE: site });
   return { ok: true };
 }
@@ -64,7 +64,7 @@ function moodleStates_(b) {
 }
 
 function readMoodle_() {
-  var P = PropertiesService.getScriptProperties(), ss = homeSS_(), res = { pulled: Number(P.getProperty('MOODLE_PULLED')) || 0, err: P.getProperty('MOODLE_ERR') || '', rows: [], state: {} };
+  var P = PropertiesService.getScriptProperties(), ss = homeSS_(), res = { pulled: Number(P.getProperty('MOODLE_PULLED')) || 0, err: P.getProperty('MOODLE_ERR') || '', site: P.getProperty('MOODLE_SITE') || '', connected: !!P.getProperty('MOODLE_TOKEN'), rows: [], state: {} };
   var sh = ss.getSheetByName(MOODLE_TAB_);
   if (sh && sh.getLastRow() > 1) {
     var v = sh.getRange(2, 1, sh.getLastRow() - 1, MOODLE_COLS_.length).getDisplayValues();

@@ -12,7 +12,8 @@ var SHEET_ID   = '1qtYm2XQwOKEK4u-cE_PcxbEWTcJYpa8EZ-6ceO_hwJ0';   // fall 2026:
 var HOME_ID    = '19dC2hjuPzw-USwoIIA39WP76OMFTIDdsoyB9ACfRLpA';
 var TEMPLATE_ID = '1T-K5Ld4sishvvzBBASMTBEpUvgGCUD7OO7JEoPcY7NY';   // "assignments template": every new semester is a copy of it
 var APP_FOLDER_ID = '1837DdBvueT2SiSIaMz3VsiYqhw3rEiNb';             // Drive folder "assignments app"   // "assignments home": Semesters (every term) + GPA (finished courses)
-var CAL_ID     = 'sjstrimp@ncsu.edu';      // your main calendar (always included)
+// your main calendar (always included): the CAL_ID script property if set, else your Google account's own calendar
+function calId_() { var p = PropertiesService.getScriptProperties().getProperty('CAL_ID'); if (p) return p; try { return CalendarApp.getDefaultCalendar().getId(); } catch (e) { return ''; } }
 // "next up" shows every calendar that's checked in Google Calendar's sidebar. To limit it, add a script property
 // CALENDARS with the calendar names to include, separated by commas.
 var TZ         = 'America/New_York';
@@ -127,8 +128,10 @@ function closeWeeks_(ss) {
   return n;
 }
 
-function doGet(e) {
-  var p = (e && e.parameter) || {};
+// Reads come in as POSTs ({ action: 'read', token, term, part }) so the key never sits in a URL.
+// doGet still answers reads for app builds from before 12/13/26 (they update themselves within a minute); writes are POST only.
+function doGet(e) { return read_((e && e.parameter) || {}); }
+function read_(p) {
   if (!token_() || p.token !== token_()) return out_({ error: 'bad token' });
   if (p.part === 'moodle') { try { return out_(readMoodle_()); } catch (err) { return out_({ error: 'moodle: ' + err }); } }   // the Moodle snapshot and Sam's choices about it, loaded on their own
   if (p.part === 'events') {   // calendar loads separately so a slow calendar never holds up the sheet
@@ -140,7 +143,6 @@ function doGet(e) {
     if (!r.error && txt.length < 90000) { try { cache.put('events_v1', txt, 300); } catch (x) {} }
     return ContentService.createTextOutput(txt).setMimeType(ContentService.MimeType.JSON);
   }
-  if (p.w) return write_(function () { return JSON.parse(p.w); });
   var pk = pickTerm_(p.term), res = { v: 3, terms: pk.list, term: pk.term.id }, errors = {};
   if (pk.term.id && !pk.term.sheet) {   // a finished term kept only as GPA history: the report card comes from that
     res.assignments = []; res.courses = []; res.historyOnly = true;
@@ -167,9 +169,12 @@ function doGet(e) {
   return out_(res);
 }
 
-function doPost(e) { return write_(function () { return JSON.parse(e.postData.contents); }); }
+function doPost(e) {
+  var b; try { b = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'bad request' }); }
+  if (b && b.action === 'read') return read_(b);   // reads skip the write lock
+  return write_(function () { return b; });
+}
 
-// the same writes over GET (?w=<json>), used by the apps as a fallback when a browser refuses the POST
 function write_(parse) {
   var lock = LockService.getScriptLock();
   try {
@@ -808,14 +813,14 @@ var CAL_LIST_ = [];
 // the apps use it as the default and let you switch each calendar on or off for "next up" on each device.
 function readEvents_() {
   var only = String(PropertiesService.getScriptProperties().getProperty('CALENDARS') || '').split(',').map(function (x) { return x.trim().toLowerCase(); }).filter(String);
-  var cals = [];
+  var cals = [], CALID = calId_();
   CalendarApp.getAllCalendars().forEach(function (c) {
-    var main = c.getId() === CAL_ID, hidden = false; try { hidden = c.isHidden(); } catch (x) {}
+    var main = c.getId() === CALID, hidden = false; try { hidden = c.isHidden(); } catch (x) {}
     if (hidden && !main) return;
     var sel; if (main) sel = true; else if (only.length) sel = only.indexOf(String(c.getName()).toLowerCase()) > -1; else { try { sel = c.isSelected(); } catch (x) { sel = false; } }
     cals.push({ cal: c, name: c.getName(), col: c.getColor(), sel: !!sel, main: main });
   });
-  if (!cals.length) { var m = CalendarApp.getCalendarById(CAL_ID); if (m) cals = [{ cal: m, name: m.getName(), col: m.getColor(), sel: true }]; }
+  if (!cals.length) { var m = CALID && CalendarApp.getCalendarById(CALID); if (m) cals = [{ cal: m, name: m.getName(), col: m.getColor(), sel: true }]; }
   if (!cals.length) throw new Error('no calendars found for the account running this script');
   CAL_LIST_ = cals.map(function (c) { return { name: c.name, col: c.col, sel: c.sel, main: !!c.main }; });
   var now = new Date(), from = new Date(now.getTime() - 3600000), to = new Date(now.getTime() + EVENT_DAYS * 864e5), out = [], seen = {};

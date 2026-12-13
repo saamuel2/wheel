@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>assignments – privacy and terms</title>
+<meta name="description" content="what the assignments app stores, where it lives, and how to delete it.">
+<meta name="theme-color" content="#E5E3DF">
+<link rel="icon" type="image/png" href="favicon-desktop.png?v=4">
+<link rel="stylesheet" href="fonts/newsreader.css">
+<style>
+  /* every setting for this page, in one place */
+  :root {
+    --bg: #E5E3DF; --text: #183C40; --sub: #4F5F55; --line: rgba(24,60,64,.14);
+    --serif: "Newsreader", Georgia, serif; --sans: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif;
+    --width: 700px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  main { max-width: var(--width); margin: 0 auto; padding: 28px 24px 64px; }
+  a { color: inherit; }
+  .back { color: var(--sub); text-decoration: none; font-size: 15px; }
+  h1, h2 { font-family: var(--serif); font-weight: 500; letter-spacing: -.01em; }
+  h1 { font-size: 48px; margin: 28px 0 4px; line-height: 1.05; }
+  h2 { font-size: 27px; margin: 40px 0 8px; }
+  p, li { color: var(--sub); } b { color: var(--text); font-weight: 600; }
+  ul { padding-left: 22px; } li { margin-bottom: 6px; }
+  .date { font-size: 15px; }
+  footer { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 18px; font-size: 14px; color: var(--sub); }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">‹ assignments</a>
+  <h1>privacy and terms</h1>
+  <p class="date">last updated 12/13/2026</p>
+
+  <h2>the short version</h2>
+  <p>your assignments, grades and settings are kept in a google sheet in your own google drive. this site has no database, no accounts of its own, no ads and no analytics. nothing is sold or shared.</p>
+
+  <h2>what is stored, and where</h2>
+  <ul>
+    <li><b>your google sheet.</b> assignments, due dates, grades, grading rules, attendance, semesters and feedback notes. it belongs to you: you can open, edit, share or delete it in google drive.</li>
+    <li><b>your google apps script.</b> the small program that connects the app to your sheet runs in your own google account. it reads your google calendar to show “next up” and never changes it. it reads your google tasks for the to-do list, and adds or ticks off a task only when you do that in the app.</li>
+    <li><b>this browser.</b> your connection key, theme, widget layout and a copy of your last data are kept in this browser’s storage so the app opens quickly and works offline. they never leave your device except to reach your own script.</li>
+    <li><b>moodle (only if you turn it on).</b> your moodle key and address are kept in your script’s settings. the app reads announcements, assignments and grades from moodle and copies them to your sheet. it never posts, submits or changes anything in moodle.</li>
+  </ul>
+
+  <h2>other services the app talks to</h2>
+  <ul>
+    <li><b>google</b> (sheets, apps script, calendar, tasks), under <a href="https://policies.google.com/privacy">google’s privacy policy</a>.</li>
+    <li><b>open-meteo</b> for the weather widget. the app sends your approximate location (rounded to about 100 m), and only if you allow location in your browser. you can turn the weather widget off.</li>
+    <li><b>your school’s moodle</b>, only if you connect it.</li>
+  </ul>
+
+  <h2>deleting your data</h2>
+  <ul>
+    <li>delete your sheet (and its script) in google drive. that removes everything the app keeps about you.</li>
+    <li>to clear this device, remove the site’s data in your browser settings, or delete the home-screen app.</li>
+    <li>to disconnect moodle, reset the key in moodle under preferences › security keys; the old one stops working right away.</li>
+  </ul>
+
+  <h2>terms</h2>
+  <p>the app is provided as is, free, with no warranty. grades and gpa are worked out from the rules you enter and can be wrong; your school’s official records always win. don’t rely on the app for deadlines you can’t afford to miss. you’re responsible for following your school’s rules on using moodle and other school systems.</p>
+
+  <footer>questions or a problem? open an issue on <a href="https://github.com/saamuel2/wheel/issues">github</a>.</footer>
+</main>
+</body>
+</html>
