@@ -25,7 +25,7 @@ jobs:
           phi325 1676208563682-634bf0875649
           e115 1584949091598-c31daaaa4aa9
           EOF
-      - name: course photo pool (friends' courses: one per subject theme, two where subjects repeat; desktop.html coursePhoto)
+      - name: course photo pool for friends’ courses, one or two per subject theme (desktop.html coursePhoto)
         run: |
           mkdir -p img/courses/pool
           while read name id; do

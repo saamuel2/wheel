@@ -291,11 +291,13 @@
   .spin .hands { transform-origin: 12px 12px; animation: hands 1.1s linear infinite; } @keyframes hands { to { transform: rotate(360deg); } }
   .gt.stack .mdsync { margin-right: 6px; }
   /* moodle rows (A1) */
-  .mdr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0 8px 10px; border-top: .5px solid var(--sep); box-shadow: inset 3px 0 0 var(--c); } .mdr:first-child { border-top: 0; }
-  .mdrn { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mdrs { font-size: var(--fs-caption); color: var(--sub); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mdrs .mgv { color: var(--text); } .mdrs .msg { color: var(--tint); font-weight: 600; }
+  .mdr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 8px 0 8px 10px; border-top: .5px solid var(--sep); box-shadow: inset 3px 0 0 var(--c); } .mdr:first-child { border-top: 0; }
+  .mdrn { font-weight: 600; display: flex; gap: 8px; align-items: baseline; } .mdrn .t { flex: 1; min-width: 0; overflow-wrap: anywhere; } .mdrn .g { flex: none; font-variant-numeric: tabular-nums; color: var(--text); }   /* full titles wrap; the score sits on the right */
+  .mdrs { font-size: var(--fs-caption); color: var(--sub); margin-top: 2px; overflow-wrap: anywhere; } .mdrs .mgv { color: var(--text); } .mdrs .msg { color: var(--tint); font-weight: 600; }
   .mdra { display: flex; gap: 3px; align-items: center; } .mib2 { flex: none; width: 28px; height: 28px; border: 0; border-radius: 8px; display: grid; place-items: center; background: none; color: var(--sub); cursor: pointer; padding: 0; } .mib2:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
   .mib2 svg { width: 16px; height: 16px; } .mib2.ok { background: var(--tint); color: #fff; } .mib2.ok:hover { filter: brightness(1.08); } .mib2.wide { width: 34px; } .mib2.wide svg { width: 20px; } .mib2.soft { color: var(--tint); } .mib2.off { opacity: .3; cursor: default; }
-  .mdpq { width: 100%; margin-bottom: 6px; } .mdpl { max-height: 260px; overflow: auto; } .mdpadd { color: var(--tint); border-top: .5px solid var(--sep); margin-top: 4px; justify-content: flex-start; gap: 6px; }
+  .mdphd { padding: 0 16px; } .popset .txt.mdpq { display: block; box-sizing: border-box; width: 100% !important; max-width: none; height: 36px; margin: 2px 0 8px; padding: 0 12px; background: var(--fill); border-radius: var(--r-ctl); box-shadow: none; outline: none; } .popset .txt.mdpq:focus { box-shadow: 0 0 0 2px color-mix(in srgb, var(--tint) 35%, transparent); }   /* the search box, flush with the list */
+  .mdpfrom { font-size: var(--fs-caption); color: var(--sub); margin: -2px 0 8px; overflow-wrap: anywhere; } .mdpfrom b { color: var(--text); } .mdpl { max-height: 260px; overflow: auto; } .mdpadd { color: var(--tint); border-top: .5px solid var(--sep); margin-top: 4px; justify-content: flex-start; gap: 6px; }
   .mdi { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 6px; padding: 8px 8px 8px 10px; border-radius: var(--r-ctl); background: var(--card2); }
   .mdi .mh { grid-column: 1; display: flex; gap: 8px; align-items: center; font-size: var(--fs-caption); color: var(--sub); min-width: 0; white-space: nowrap; overflow: hidden; }
   .mc { color: var(--ci, var(--text)); font-weight: 700; } .mdi .mt { grid-column: 1; font-size: var(--fs-footnote); font-weight: 500; line-height: 1.3; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -1321,7 +1323,7 @@ function tourOpts() {
       { view: 'dash', sel: '.gt[data-w=wheel]', title: 'your week', text: 'the wheel fills in as you finish this week’s work, one ring per course. the arrows show other weeks.' },
       { view: 'dash', before: () => restore(), sel: '.gt[data-w=next]', title: 'next up', text: 'what’s coming in the next few days, with your google calendar events beside it if you connect it. the arrows flip through the widgets stacked here.' },
       ...['moodle', 'ann'].filter(w => !GRID.tiles.some(t => t.ws.some(y => y.w === w))).length ? [] : [
-      { view: 'dash', before: () => showW('moodle'), sel: '.gt[data-w=moodle]', title: 'moodle', text: 'new grades from moodle wait here for you to approve, and it asks when moodle says you’ve turned something in. until moodle is connected, it offers to connect.' },
+      { view: 'dash', before: () => showW('moodle'), sel: '.gt[data-w=moodle]', title: 'moodle and canvas', text: 'grades and assignments from moodle and canvas wait here for your approval, connect or adjust any time in settings.' },
       { view: 'dash', before: () => showW('ann'), sel: '.gt[data-w=ann]', title: 'announcements', text: 'your courses’ moodle announcements, newest first. open one to read it here.' }],
       { view: 'sheet', before: () => restore(), sel: '.nav[data-view=sheet]', title: 'the sheet', text: 'every assignment this semester. tick the circle when it’s done; type a grade like <b>18/20</b> and your course grade updates.' },
       { view: 'grades', sel: '.nav[data-view=grades]', title: 'grades', text: 'each course’s grade, worked out with the rules from its syllabus. your term and overall gpa come last.' },
@@ -1611,16 +1613,17 @@ function mdList() {   // option A1: one line of facts; pencil, then the green ch
   const q = mdQueue(); if (!q.length) return '<div class="muted">all caught up</div>';
   const b = (act, icon, label, cls, extra) => `<button class="mib2${cls ? ' ' + cls : ''}" data-act="${act}" title="${esc(label)}" aria-label="${esc(label)}"${extra || ''}>${icon}</button>`;
   return q.map(({ it, kind, guess, row }) => { const g = mdGradeTxt(it), col = colorFor(it.code), code = `<b style="color:${ink(col)}">${esc(it.code)}</b>`;
-    let name, facts, acts;
-    if (kind === 'turned') { name = row.n; facts = gapj(code, `<b class="mgv">turned in on ${it.src}</b>`, it.subAt ? dayLabel(D0(it.subAt)) + ', ' + fmtT(it.subAt) : '', 'mark it done?');
+    let name, facts, acts;   // full titles (they wrap); the score on the right; the row it would link to, in full with its date
+    if (kind === 'turned') { name = row.n; facts = gapj(code, `<b class="mgv">turned in</b>`, it.subAt ? dayLabel(D0(it.subAt)) + ', ' + fmtT(it.subAt) : '', 'mark it done?');
       acts = b('md-tno', IC.x, 'not yet: keep it open', 'soft') + b('md-tyes', TICK, 'yes, mark it done', 'ok'); }
-    else if (kind === 'grade') { name = row.n; facts = gapj(code, `${it.src} <b class="mgv">${esc(g)}</b>`, 'yours ' + (row.g === '' || row.g == null ? '–' : esc(fmtG(row.g)) + (row.o ? '/' + esc(String(row.o)) : '')));
-      acts = b('md-mine', PENCIL, 'edit it — the cursor starts in the grade') + b('md-approve', TICK, 'take ' + it.src + '’s grade', 'ok'); }
+    else if (kind === 'grade') { name = row.n; facts = gapj(code, 'yours ' + (row.g === '' || row.g == null ? '–' : esc(fmtG(row.g)) + (row.o ? '/' + esc(String(row.o)) : '')));
+      acts = b('md-mine', PENCIL, 'edit it — the cursor starts in the grade') + b('md-approve', TICK, 'take this grade', 'ok'); }
     else { name = it.title; const gi = guess ? ` data-i="${data.assignments.indexOf(guess)}"` : '';
-      facts = gapj(code, g ? `${it.src} <b class="mgv">${esc(g)}</b>` : 'no grade', guess ? `<span class="msg">→ ${esc(guess.n)}</span>` : 'no match');
+      facts = gapj(code, guess ? `<span class="msg">→ ${esc(guess.n)}${guess.t ? ', ' + dayLabel(D0(guess.t)) : ''}</span>` : 'no matching row');
       acts = b('md-pick', PENCIL, 'choose the row') + (g && guess ? b('md-accept', TICK, 'link it (then take the grade here)', 'soft', gi) + b('md-both', CK2, 'link it and take the grade', 'ok wide', gi)
         : b('md-accept', TICK, guess ? 'link it' : 'no suggestion — use the pencil', 'ok' + (guess ? '' : ' off'), gi + (guess ? '' : ' disabled'))); }
-    return `<div class="mdr" data-k="${esc(it.key)}" data-url="${esc(it.url || '')}" style="--c:${col}"><div class="mdrm"><div class="mdrn">${esc(name)}</div><div class="mdrs">${facts}</div></div><div class="mdra">${acts}</div></div>`; }).join('');
+    name = `<span class="t">${esc(name)}</span>${g ? `<span class="g">${esc(g)}</span>` : ''}`;
+    return `<div class="mdr" data-k="${esc(it.key)}" data-url="${esc(it.url || '')}" style="--c:${col}"><div class="mdrm"><div class="mdrn">${name}</div><div class="mdrs">${facts}</div></div><div class="mdra">${acts}</div></div>`; }).join('');
 }
 
 // ———— the drawer: an announcement in full, or the row picker ————
@@ -2546,7 +2549,7 @@ function renderAtt(v) {
   const at = data.attendance || [];
   v.innerHTML = `<div class="head"><h1>attendance</h1></div><div class="acards">${at.length ? '' : `<div class="card">${firstHtml('no courses yet', 'once you add courses, each one gets a card here for logging absences against its attendance rule.', data.historyOnly ? '' : 'add-course', 'add a course')}</div>`}` +
     at.map(x => { const col = colorFor(x.code), g = gradeOf(x.code), linked = g && g.cats.some(k => (k.notes || []).some(n => /absence/.test(n)));
-      return `<div class="card ac"><div class="ct"><b style="color:${ink(col)}">${esc(spaceCode(x.code))}</b><span style="text-transform:none;letter-spacing:0">${esc(courseName(x.code))}</span>${linked ? '<span class="r muted">counts toward grade</span>' : ''}</div>
+      return `<div class="card ac"><div class="ct"><b style="color:${ink(col)}">${esc(spaceCode(x.code))}</b><span style="text-transform:none;letter-spacing:0">${esc(courseName(x.code))}</span>${linked ? '<span class="r muted">graded</span>' : ''}</div>
       <div class="n">${x.dates.length}</div><div class="rule">${esc(x.rule || '–')}</div>
       <div class="dates">${x.dates.slice().sort((a, b) => a - b).map(d => `<span class="dchip">${dayLabel(d)}<button data-act="abs-rm" data-code="${esc(x.code)}" data-d="${ymd(d)}" aria-label="remove">${IC.x}</button></span>`).join('')}</div>
       <div class="bottom"><input type="date" class="txt" id="abs-${esc(x.code)}" value="${ymd(Date.now())}"><button class="btn" style="white-space:nowrap" data-act="abs-add" data-code="${esc(x.code)}">add absence</button></div></div>`; }).join('') + '</div>';
@@ -2980,7 +2983,7 @@ let MDPK = null;
 function mdPickBody() {
   const d = mdData(), it = d && d.items.find(x => x.key === MDPK); if (!it) return '';
   const q = MDQ.trim().toLowerCase(), taken = mdLinked(), rows = (data.assignments || []).filter(a => (q ? a.n.toLowerCase().includes(q) || a.c.includes(q) : a.c === it.code) && !taken.has(a.c + '|' + a.n)).sort((a, b) => (a.t || 0) - (b.t || 0));
-  return `<input class="txt mdpq" id="mdp-q" value="${esc(MDQ)}" autocomplete="off" aria-label="search your assignments"><div class="mdpl">${rows.map(a => `<button class="row prow" data-act="mdp-link" data-i="${data.assignments.indexOf(a)}"><span>${esc(a.n)}</span><span class="muted">${a.t ? dayLabel(D0(a.t)) : ''}</span></button>`).join('') || '<div class="row"><span class="muted">–</span></div>'}</div><button class="row prow mdpadd" data-act="mdp-add">${IC.plus}<span>add to tracker</span></button>`;
+  return `<div class="mdphd"><div class="mdpfrom">${mdCode(it.code)} <b>${esc(it.title)}</b>${it.due ? ' · due ' + dayLabel(D0(it.due)) : ''}${mdGradeTxt(it) ? ' · ' + esc(mdGradeTxt(it)) : ''}</div><input class="txt mdpq" id="mdp-q" value="${esc(MDQ)}" placeholder="search your assignments" autocomplete="off" aria-label="search your assignments"></div><div class="mdpl">${rows.map(a => `<button class="row prow" data-act="mdp-link" data-i="${data.assignments.indexOf(a)}"><span>${esc(a.n)}</span><span class="muted">${a.t ? dayLabel(D0(a.t)) : ''}</span></button>`).join('') || '<div class="row"><span class="muted">–</span></div>'}</div><button class="row prow mdpadd" data-act="mdp-add">${IC.plus}<span>add it as a new assignment</span></button>`;
 }
 document.addEventListener('input', e => { if (e.target.id === 'mdp-q') { MDQ = e.target.value; const l = document.querySelector('#pop .mdpl'), tmp = document.createElement('div'); tmp.innerHTML = mdPickBody(); const nl = tmp.querySelector('.mdpl'); if (l && nl) l.replaceWith(nl); } });
 let ADDD = null;
