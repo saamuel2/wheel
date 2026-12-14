@@ -70,7 +70,8 @@
 #su .xc .act { grid-row: 1 / span 2; grid-column: 3; } #su .xc .more { grid-column: 2 / span 2; margin-top: 8px; } #su .xc .more input { width: 100%; box-sizing: border-box; }
 #su .xc .b, #su .xc .b2 { min-height: 38px; padding: 0 16px; font-size: 15px; border-radius: 10px; } #su .xc .on { color: var(--tint); font-weight: 600; font-size: 14px; white-space: nowrap; }
 #su .row.sem { flex-wrap: nowrap; } #su .row.sem > span.t { flex: 1; width: auto; min-width: 0; } #su .row.sem .lk { flex: none; } #su .sem .t b { display: block; color: var(--text); font-weight: 600; } #su .sem .t span { color: var(--sub); font-size: 14px; }
-#su .steps3.one { width: 100%; grid-template-columns: minmax(0, 1fr); }   /* long steps wrap instead of pushing their button out of view */
+#su .hxgif { display: block; width: 100%; margin: 18px 0 0; border-radius: 12px; box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 6px 20px rgba(0,0,0,.08); }   /* the install steps, animated (helper-steps.gif) */
+.steps3.one { width: 100%; grid-template-columns: minmax(0, 1fr); }   /* long steps wrap instead of pushing their button out of view */
 .steps3.one > div { align-items: center; min-height: 30px; gap: 10px; } #su .steps3.one .grow { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; } #su .b2.small, #su .b.small { min-height: 34px; padding: 0 14px; font-size: 14px; border-radius: 10px; flex: none; }
 #su .aib { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
 #su .ex { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0 6px; } #su .ex .hide { grid-column: 3; justify-self: end; font-size: 13px; color: var(--sub); padding: 0; margin-top: -2px; }
@@ -231,7 +232,8 @@
         <div><span class="num">2</span><span class="grow"><b>open chrome’s extensions page:</b> paste <b>chrome://extensions</b> into a new tab.</span><button class="b2 small" data-go="hx-copy">${S.hxCopied ? 'copied' : 'copy address'}</button></div>
         <div><span class="num">3</span><span class="grow"><b>turn on developer mode</b>, top right.</span></div>
         <div><span class="num">4</span><span class="grow"><b>click load unpacked</b> and choose the <b>assignments-helper</b> folder.</span></div></div>
-      <p class="hint" style="margin:12px 0 0 34px">come back to this tab afterwards; it notices the helper by itself. (it reads moodle and canvas only, and never changes them.)</p>`;
+      <p class="hint" style="margin:12px 0 0 34px">come back to this tab afterwards; it notices the helper by itself. (it reads moodle and canvas only, and never changes them.)</p>
+      <img class="hxgif" src="helper-steps.gif" alt="the four steps: download and unzip the helper, open chrome://extensions, turn on developer mode, load unpacked and choose the assignments-helper folder" loading="lazy">`;
     return `${bar()}${kick()}<h1>moodle and canvas</h1>
       <p>${has ? 'the helper is in. it’s reading moodle and canvas with the sign-ins you already have.' : 'add the assignments helper to chrome, and your moodle and canvas assignments, scores and announcements come in by themselves.'}</p>
       ${body}

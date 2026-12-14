@@ -96,7 +96,7 @@ async function canvasFetch(site, codes, say) {
   await pool(cs, async (c, k) => { say('reading canvas assignments ' + (k + 1) + ' of ' + cs.length);
     let as = []; try { as = await get('courses/' + c.id + '/assignments?include[]=submission&order_by=due_at'); } catch (e) { if (e.signin) throw e; return; }
     as.filter(a => a.published !== false).forEach(a => { const s = a.submission || {}, max = a.points_possible > 0 ? a.points_possible : null, score = s.excused ? null : s.score == null ? null : Number(s.score);
-      const turned = !!s.submitted_at || /^(submitted|pending_review)$/.test(s.workflow_state || '');
+      const turned = !!s.submitted_at || /^(submitted|pending_review)$/.test(s.workflow_state || '') || (s.workflow_state === 'graded' && score != null);   // graded in class (no upload) counts as turned in
       R({ kind: 'item', key: 'ca' + a.id, course: 'cc' + c.id, code: CODE[c.id], title: a.name || '–', who: a.is_quiz_assignment || a.quiz_id || (a.submission_types || []).includes('online_quiz') ? 'quiz' : 'assign',
         time: ms(s.graded_at), due: ms(a.due_at), grade: score, max, pct: score != null && max ? Math.round(score / max * 10000) / 100 : null, url: a.html_url || site + '/courses/' + c.id + '/assignments/' + a.id,
         data: { fb: '', sub: turned ? 'submitted' : 'new', subAt: ms(s.submitted_at), late: !!s.late, missing: !!s.missing, excused: !!s.excused, src: 'canvas' } }); }); }, 3);

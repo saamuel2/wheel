@@ -4,6 +4,8 @@ window.CHANGES = [
   //   for: 'all' (everyone sees it) or 'sam' (only sam sees it)    from: 'sam' (sam asked), 'friends' (friends' feedback) or 'audit'
   // plain-string lines (older) count as { for: 'sam', from: 'sam' }: friends weren't using the app yet.
   ['12/14', [
+    { t: 'setup shows adding the chrome helper as a short animation, under the four steps', for: 'all', from: 'sam' },
+    { t: 'canvas quizzes graded in class count as turned in', for: 'all', from: 'audit' },
     { t: 'the chrome helper: brings in moodle and canvas with the sign-ins already in chrome (no keys to paste), every hour while chrome is open. it replaces the moodle step in setup; pasting a moodle key still works without chrome', for: 'all', from: 'sam' },
     { t: 'moodle and canvas now apply themselves: a posted score fills an empty grade, a changed due date moves the row, clear matches link, and assignments posted later are added', for: 'all', from: 'sam' },
     { t: 'canvas items show in the moodle and announcements widgets, marked canvas, on the computer and the phone', for: 'all', from: 'sam' },
