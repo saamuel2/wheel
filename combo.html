@@ -20,10 +20,11 @@
   /* glass: the Capri wallpaper exactly as the Today View shows it behind this spot (blurred, top widget), a light tint,
      and the native-widget edge. Widgets can't see through, so a new wallpaper or position needs a new crop. */
   .box { position:relative; width:var(--W); height:calc(var(--W) * var(--RATIO)); overflow:hidden;
+    border-radius:calc(var(--u)*6.425);
     background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAFSAswDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDraUUlOrQyCgUClpAFLigUUAFFLiloATFFLRigAopcUUAJRilooAMUUUuKAEopcUUAGKKKWgBKWjFLQAmKWijFABRilooAKKKWgAFFFLQACloooAUUopKUUDClFJTqQBS0gpaAFFKKQUooGLS0lLSAKKBS0AJS4oooGFFLiigBKWlooASjFLRQAmKMUtGKQCYoxS4pcUANxRinYooAbijFOooAbijFOoxTAbijFOxSYoATFGKXFGKBCYoxS4oxQAmKMUuKMUAJS0uKMUhiYoxTsUYoATFGKWigBMUYp1FADaKdSUAJikxTqMUANxRinYoxQA3FGKdikxQAmKTFOopgNxRinUYoAxRS0UoqyApRSUtIApRQKWgAooFLQAUUUuKAEpcUUUAGKKKXFACUUuKKAEpcUtFACUtFGKACjFLRQAUUUUAFFLiigAooooAKUUCloAKBRSigApRSUooAKdTadQAClpBS0hi0opBS0ALS0lKKQxRRQKKAClFFLQAUUUtAxMUuKKKQBRRS4oASilooATFLiiigYYoxS4oxQISilxRigBKKXFGKAEopcUYoATFGKXFGKAExRilxRigBKKWloAbS4paKAExRiloxQAUUuKKAEopaKBiUUtFACUlOooAbijFOoxQA3FGKdijFADcUYpcUYoASkxTsUYoAw6WgUVoZiiiilFIBaKKWgAoopaACiilxQAUYpaKACiijFABRS4ooATFLiiigAoopcUAJRilooAKKKKACiloxQAlLilooAKKKKAClpBS0AFKKSlFABTqbSihgKKWkpaAFFFAopDHUCkFLQAopaSlpDHUUgpaAClpBS0DClxSCloAKKKKQBS0UtACYpaKKBhRRiloASjFLRQAmKMUtFACYoxS0UAJijFLRQAmKMUtFACYpcUUUAFFGKXFACUUuKKAExS4oooAMUUUuKAEopcUYoASilxRikAlGKXFGKAExRilxS0ANxRinUUANxRinUUAYFKKSlFamQtLSCloGApaKBSAUUUUooABS0UUAFGKWigAooooAKKXFFACUuKKKACiilxQAlLRS0AJiloooAKKKKBBRRRTAKKMUtIYUUUUAFLSUtABSikpRQAtLSUooAKWkpaQCilpBS0DFoFAooAdS02lFIY6ikFLQAUtJS0hhSikp1MAooopAFLRRQMKKKKAClxRRQAYooooAKKKKACiiloASilpKACiiigAooooAKKXFGKACjFLRQAUUUUgCiilxQAlGKWigBMUYpaKADFFGKXFACUUuKKAEopaKAOepaSlrUyFFKKQU4UAFLQKKAFpaSlpDCloFFABRRS0AGKKKKACilxRQAUYpaKACiijFABRS0UAJijFLRQAYooooEFFFFABRRRTAKKKKAFFFFFIApRSU6gYUopKUUAFKKSlFAC0tNp1IAFLSCloGLSikFFADqWkoFIYopaQUtABS0lKKQxaBRSimAUUUUgCloFFAwooooAKXFFLQAlLRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUALRRRQAUUUUgCloooAKKKUUAFGKWigYlLRRigDnRRRSitTEWlFJS0AKKUUgpRQAtAopaACiilpDCiiloAMUtFFABRRiloATFLiiigAoopcUAJRS0UAJRilooAMUmKWimISiloxQAlFGKKACijFLSAKKKKYBTqbTqAClFJS0gClFJSigYU6m06kAClpBS0AKKKBRQMdQKKKQC0tJSigYUopKdQAUCiihjFoooFIBaKKKAClFFLQMKKKKACiiigAooxRigAooooAKKKKACiiigQUUUUAFFFFABRRRQMWikpaACiiigBaKBRQAU6m0opALRRQKAFooooGc6KWigVqYiiiiloAKUUCloABS0UooAKKKUUAFLRRikMKWiigAopcUUAGKKKKACilxRigBKWlooATFGKWigBMUlOopiG0UuKKAEooooAKKKKACiiigAp1JS0AFKKSlpAFLSCloAKdSCloGApaQUtIBRRRS0DFoooFAC0opKUUgCnU2nUDCiigUALQKKBQMWiilpAApaKKACiilxQMTFLRRQIKKKKACkNLRQAlFFFABRRSZoAWkzSUUALmjNJRQAuaWm0UAOopM0UAOopKM0ALS0lFAxaUUlFADqKQUtIBaKSloA54UtFLWpkFFLRQAUoopaACloFFACilpKUUAApaKKQwpaKKACloxS0AJiloooAKKXFFACUYpaKAExRilooATFFLRQISilxSYpgJRilooASilooASjFLRQAUUUUgAUtFFACiiilFABS0UooGFAopaQBSiiloAKUUgpaBhSikFLQAtLSClpDAUtFFABSikpaQwpRSU6gAoooFAAKWiigAooooAKKKKACkNLSUAFFFIaAA0lFFABRRRTEFFGaTNAC0UmaM0ALRRmigBaM0lFIB1LmmilpjFpc02lzSAWlptLQA6im0uaAMKlxRS1ZmFGKWigApcUUUAFKKKWgApaBRQAUtFFABS0CloGFFFLQAUUUUAFFLRQAYoxRRQAYoxRRQAYoxRRQAlFLRQISkxTsUmKAExRilooATFGKWigAxRRilxQAlLRS4oABS0UtACClopRQMBRRS0gClopaBhRRS0AFKKBS0hhS0UUAFFLiigAoopRQMBS0UCkACloooAKKKKACilxSUAFFFFACGiiigApDS0UxDaKKKACkoooAKKKQ0CFpM0UUwFzRSUUDFpc02jNADqWm0UgHUtNzS5oAWjNJmloAXNLmm0ZpDMjFFKKKszDFFLiloATFLRRigApaKKAClFGKKAClFApaACgUUtAwoopaACiilpAJS4opaAExRS0UAFFGKMUwCkpcUYoATFGKWigBMUUtFAhtFOooAbS0tGKAExRilxS4oASjFLRigAoxS0UDCloxS0gEpaMUtABRS4ooGFLRS0AFLRRSGFLRRQAUUUoFIYClooFAAKWiigAoopaADFFFFABQaKKAEooooASiiigApDS0hpiEooooEJRRRQAUlKaSmAUUUUCCikozQAtFJmloGFGaKKAFopKWkAuaKSimA7NLTaKQGXSigUtUIKKBS0AFFFLigQlLRRQAUtFFAC0UUooAKKKBQMUUUUtAAKWiikAUYpaKACiilxQAlFLRQAlFLRQAlFLRQAlFLRimAlFLijFACUUtFACYpcUuKMUAJRS4paQCYpaMUtACYpaKXFACUtFLQMSlxRS0AFKKKKQwpaKKACiilpAApaKBTGAFLRRSAKXFFFABRRRQAUUUUBYKKKKAENFLSUAIaKWkoAKQ0tFMQ2iiigQlFKaSmAGkpaSgQUlLSGgBKKKKACiiigBc0tNpRQAtFFFAC0UlLQAUuaSigZnUCilpiCiiloAKKKKAClxRS0CCiiigAFLRRQAUtAooGFLQKWgApRSClpAFLigUUAFFLRQAUYpaKAExRiloxQAmKMUuKMUAJijFLilxQA3FFOxRigBKKWigBKMUtLigBKKXFFAwxRS0YoASlxS0UAJS0YpaAEpaKXFIYlLRRQAUtFLQAUUUUAApaKKQwpaKKACiiigAopcUtAxMUYpaKBCYpKdRQA2g0uKSgBKKWkoASilpKYhDSU6kNACUlLQaYhKQ0tFAhKKKKAG0UppKACiiigAooooAXNLTaWgBaKKKAFooFFAGfRRSimAUUUtABRS0UAFFFGKACloooEFFFLQAUUUooGLRRQKAFoFFLSAKUUUtABRRS0AGKKKKBhRS4opAJRS0UAJilxRRTAMUYpaMUgExRS4oxQAlLilooATFLRilxQAlGKXFLigYmKKWigAxRiiloASilxRigBKXFLRQAUUUUAFKKTFLSGFKKQUtABRRRQAUtFLQMKKKKACiiigAooooAKSlooEJSU6kxQA2iloxQA3FFLSYpiEpKdSEUAIaSlpDTEIaKWjFAhKTFLRQA2inUmKAEooooAKKKWmIBS0UUhgKWkFLQBQFFFKBTABS0UUAFGKXFFABRRRQAUUuKKACiiloAKWiigApaBRSAUUUUooABS0UCgBaKKUUDDFFFFIApaMUtAxMUUtFABRRiloASjFLRQAmKXFFFABRRS0AGKKKWgBKKXFLSASjFLRigYlLRilxQISilxRQMSilooATFLRRQAUUuKKACiiigYUoopaACiiikAUUuKKAExRilooAMUmKWigBKKWigBKKMUUAJRS0UxDaSnYpKAEpKdikpiG0lOooAaRSU7FJTEJSYpaKAEopaTFAgpMUuKKACiiigAoopcUAAooooAo4paKXFACYpaKMUAFGKWigAxRS0YoASilpaAExRS0YoAKUUUUAFKKAKKAClFApaACloFFAwpaKKQBS0CloGFFFFABS4oooAKKKKQBRRS4oGJS4oooAKWjFLQAmKWjFLQAmKWlxRQAmKXFFFABijFFFABijFFFABijFFFABRRS0DEopcUUAGKKWikAUUUYoAKWiigAoopcUDEopaKAEopaKAEopaKAEopcUlACYopaKBCUlLiigBKSnUmKYDcUmKdRQIbSU6jFMQ2kxTsUmKBDcUUtFMBKKXFGKBCUUuKMUAJRS4ooASloooApUUuKKACilxS0AJiiloxQAUUtFACYpcUUYoGFFLiigQlLRRQMKWjFLQAUCiloAKUUlLSAKUUCloGFFFFABS0UUgCiiigYUuKKKACilooAMUtFFABS0UUAFLRRQAUUUuKACjFLRQMTFLRRSAKKMUYoAKKMUYoAKKMUYoAKKXFFACUYpaKACijFLQMSlxRS4oASlopaVwExRilooAKKKKAEoxS0UAJikp1FADaSnYpKYCUUuKSgBKKWjFAhtGKWimA2jFLRigQ2ilpKBCEUmKdSEUwEpKdSUxCUUuKMUCEopcUUAFGKWigCliloxS0DExS4oxS4oASjFOxRigBMUUuKXFIBtFOxRigBMUYpcUYoATFLS4ooASjFLS4oGJS4opaAEpcUUtABRRRQAUtFFIAoopaBhiiilxQAlLiiloAKKMUtABiiiloAMUUUUAFLRiloAKKMUtIYmKWiigAooxS4oASilxRigBKKXFGKAEopaKBiUuKKXFACYopcUtIBKMUtGKACijFLQAlGKWigBMUuKKKACiiigAooooATFGKWigBKKWkoATFJTqSgBMUlLRTASilxSUCExRS0UwEpDS0UCGUUtFMQ3FFLRQISilxSYpgFFGKXFAhKMUtFAFTFLiloxSKExS4paKAExS0uKMUXCwlFLilxSAbRTsUYoATFGKXFGKAEopcUYoASilxRQAYpaKMUAFFLiigYmKWlxRQAlLiloxQAlLiloxQAlLS4ooATFLRS4oASlxRRQAUUuKWgBMUtFGKBhS0UYpAFGKWigAxRS0YoASilxRQMSlpaKAExRilxRikAmKWlxRQAlGKWigBMUtFGKACilxRigBKKXFFACUUtFAxMUuKKKBBijFFFABikxS0UAJRS0GgBKKKKAENFLSUAJSU6kpgJRS0lAhMUUtFACUhpaKYhppKdTaAA0lLRTEJRS4pMUCCijFLigQlGKWimBXxRilxS1JYmKMUuKXFADaWlooATFGKXFLigBMUYpcUUAJijFLRQAmKMUtFACYopaWgBuKXFLijFACYpaWigBMUUuKXFACUYpaKACilxRQAmKWloxQAlLRS0DExS0YpaAEoxS0uKQCUYpaWgBKKXFLQAmKKWjFABRS0YoGJilxS4oxSASjFOxRigBMUYpcUYoATFFLijFACUUuKMUAJRS4oxQAlFLS0DG0tLRQAlFLRQAmKMUtFAhMUUtFADaKWigBKKKKAA0lLSGgAooopgJRS0mKACkpaKBCUlOpMUwEpKWkNAhKKDRQIQ0lOpMUwEopcUYoEJRS4oxQAlLilooAgopaWkWJijFLijFK4CUtLRQAmKMUuKMUAJiinYoxQAlFLRQAlFLRTASilooATFGKXFLigBMUUuKKAEpcUtGKQCUUtLQAmKKXFLQAlGKWlxQAlFLS0AJijFLiigBKXFLRigBKWlxS4oGNxS0uKXFACYoxTsUYpAJijFOxRQAmKMUtLigBuKMU7FGKBjcUYp2KMUANxRinYoxQA3FGKXFGKAExRilooATFGKWigBMUYpaKAExRilooATFGKWigQlFLRQAlFGKKAExSU6koASilxRimAlGKKKBCUUtGKAEpMUtFACUUppMUxCGkNOptACUYpcUlAhKKWimAlFLijFAhKKXFFACYoxS0UARUUtFSaCYpcUYpcUAJRS4ooASlxS0YoATFGKXFGKAExRS4oxQISilpaAG0tLRQAmKMUuKMUAJilpcUYoATFGKdijFAxMUYp2KXFADcUYp2KXFADcUYp2KXFIBuKXFLS4oAbilxS4paAG4pcUuKXFADcUuKWlxQA3FLS0tAxMUYpcUUAJS0tGKAExRilxRigBMUYp2KMUANxRinYpMUAJijFLijFACYopaKAG0U6igBtFOooAbRS4oxQAlFLijFACUUuKMUCExSU6koASilpMUAJiilooASilpMUwCkxS4ooEJikp1FADaMUuKKAG0UtGKYhppKdiigBlFOpMUCExRilxRimAmKMUuKMUAJijFLijFACUUtLQBDRRRUlhRRRQA6iiikAUUUUwCiiigAooooAKWiigAooooAKBRRQAtFFFADqKKKQC0UUUAFLRRQAUooooGLRRRQACloooAKUUUUAFFFFACiloooAKWiigAooooAKKKKACiiigAooooAKKKKACiiigAoNFFACUUUUAFFFFABRRRQAUUUUCCkNFFACUUUUAFJRRQAUUUUwCiiigQhooooAKKKKAG0UUUxBSGiigApDRRQAUUUUAFFFFMQUUUUhhS0UUAf//Z) center / cover no-repeat; }
-  .box::before { content:''; position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,11,12,.30), rgba(10,11,12,.42)); }
+  .box::before { content:''; position:absolute; inset:0; background:rgba(0,0,0,.62); }
   .box::after { content:''; position:absolute; inset:0; pointer-events:none;
-    box-shadow: inset 0 calc(var(--u)*0.279) 0 rgba(255,255,255,.22), inset 0 0 0 calc(var(--u)*0.209) rgba(255,255,255,.12), inset 0 -calc(var(--u)*0.279) 0 rgba(255,255,255,.06); }
+    box-shadow: inset calc(var(--u)*0.447) calc(var(--u)*0.447) 0 rgba(255,255,255,.20), inset calc(var(--u)*-0.307) calc(var(--u)*-0.307) 0 rgba(255,255,255,.08); border-radius:inherit; }
 
   .tap {
     --wweb2-overlay-btn-color: rgba(0,0,0,0);
@@ -35,16 +36,16 @@
   .side { position:absolute; left:calc(var(--u)*1.676); top:calc(var(--u)*1.676); width:calc(var(--u)*48.045); height:calc(var(--u)*43.855); z-index:1; }
   .htitle { position:absolute; left:calc(var(--u)*8.380); right:calc(var(--u)*8.380); top:calc(var(--u)*1.117); height:calc(var(--u)*5.587); display:flex; align-items:center; justify-content:center;
     font-weight:600; font-size:calc(var(--u)*3.352); z-index:12; }
-  .wheel { position:absolute; left:calc(var(--u)*2.235); top:calc(var(--u)*7.542); width:calc(var(--u)*43.575); height:calc(var(--u)*22.654); pointer-events:none; }
+  .wheel { position:absolute; left:calc(var(--u)*5.866); top:calc(var(--u)*7.263); width:calc(var(--u)*36.313); height:calc(var(--u)*36.313); pointer-events:none; }
   .wheel svg { display:block; width:100%; height:100%; }
   .fill { transition: stroke-dasharray .8s cubic-bezier(.165,.84,.44,1); }
-  .pct  { position:absolute; left:0; right:0; top:calc(var(--u)*21.788); text-align:center; font-weight:400; font-size:calc(var(--u)*6.983); line-height:1; letter-spacing:-.02em; pointer-events:none; }
-  .frac { position:absolute; left:0; right:0; top:calc(var(--u)*30.726); text-align:center; color:var(--sub); font-size:calc(var(--u)*2.654); pointer-events:none; }
-  .range { position:absolute; left:calc(var(--u)*8.380); right:calc(var(--u)*8.380); bottom:calc(var(--u)*0.279); height:calc(var(--u)*7.263); display:flex; align-items:center; justify-content:center; color:var(--sub); font-size:calc(var(--u)*2.514); pointer-events:none; }
+  .pct { display:none; }
+  .frac { display:none; }
+  .range { display:none; }
   /* each half of the moon steps a week; the chevrons sit in the bottom corners */
-  .arrow { position:absolute; top:calc(var(--u)*7.263); bottom:0; width:50%; z-index:10; display:flex; align-items:flex-end; color:var(--sub); font-size:calc(var(--u)*3.911); line-height:calc(var(--u)*7.263); }
-  #prev { left:0; padding-left:calc(var(--u)*2.793); border-radius:0 0 0 calc(var(--u)*5.028); }
-  #next { right:0; justify-content:flex-end; padding-right:calc(var(--u)*2.793); border-radius:0 0 calc(var(--u)*5.028) 0; }
+  .arrow { position:absolute; top:calc(var(--u)*7.263); bottom:0; width:50%; z-index:10; }
+  #prev { left:0; }
+  #next { right:0; }
 
   /* right: what's open */
   .list { position:absolute; left:calc(var(--u)*50.838); top:calc(var(--u)*2.235); width:calc(var(--u)*47.486); height:calc(var(--u)*42.737); padding:calc(var(--u)*0.419) 0; display:flex; flex-direction:column; z-index:1; }
@@ -80,11 +81,11 @@
 <div class="box">
   <div class="side">
     <div id="hdr"></div>
-    <div class="wheel"><svg id="svg" viewBox="0 0 200 104" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="wheel"><svg id="svg" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid meet"></svg></div>
     <div class="pct" id="pct">–</div><div class="frac" id="frac">loading</div>
     <div class="range" id="range"></div>
-    <a class="tap arrow" id="prev" data-act href="#action=prev" aria-label="last week">‹</a>
-    <a class="tap arrow" id="next" data-act href="#action=next" aria-label="next week">›</a>
+    <a class="tap arrow" id="prev" data-act href="#action=prev" aria-label="last week"></a>
+    <a class="tap arrow" id="next" data-act href="#action=next" aria-label="next week"></a>
   </div>
   <div id="toast-area"></div>
   <div class="list" id="list"></div>
@@ -103,7 +104,7 @@
     TOKEN = qk || localStorage.getItem('wheelKey') || '';
   } catch (e) {}
 
-  var CUTOUT = 0.6, MAX_THICK = 18, GAP = 2.5, R = 96, MAX_ROWS = 5;   // R: outer radius in the 200-wide half-moon viewBox
+  var CUTOUT = 0.3, MAX_THICK = 26, GAP = 3, R = 98, MAX_ROWS = 5;   // wide rings: a small hole in the middle
 
   var COLORS = {
     'bch351':'#426345','biochem':'#426345','bio240':'#4F7F86','anat+phys':'#4F7F86',
@@ -170,15 +171,15 @@
     return offset > 1 ? 'in ' + offset + ' wks' : Math.abs(offset) + ' wks ago';
   }
   function belongs(course, a) { return a.c && course.toLowerCase().indexOf(String(a.c).toLowerCase()) !== -1; }
-  function dashFor(r, pct) { var h = Math.PI * r, d = pct / 100 * h; return d + ' ' + (2 * h); }
+  function dashFor(r, pct) { var c = 2 * Math.PI * r, d = pct / 100 * c; return d + ' ' + (c - d); }
 
   function drawRings(list, animate) {
     var prev = lastRings; lastRings = list;
     var svg = $('svg'), html = '';
     list.forEach(function (g, i) {
       var start = animate ? (prev[i] ? prev[i].pct : 0) : g.pct;
-      var base = '<path d="M ' + (100 - g.rad) + ' 100 A ' + g.rad + ' ' + g.rad + ' 0 0 1 ' + (100 + g.rad) + ' 100" fill="none" stroke-linecap="round" stroke-width="' + g.w + '"';
-      html += base + ' stroke="rgba(0,0,0,.22)"/>' + base + ' class="fill" stroke="' + g.color + '" stroke-dasharray="' + dashFor(g.rad, start) + '"/>';
+      var base = '<circle cx="100" cy="100" r="' + g.rad + '" fill="none" stroke-width="' + g.w + '"';
+      html += base + ' stroke="rgba(255,255,255,.10)"/>' + base + ' class="fill" stroke="' + g.color + '" stroke-dasharray="' + dashFor(g.rad, start) + '" transform="rotate(-90 100 100)"/>';
     });
     svg.innerHTML = html;
     if (animate) {
@@ -194,7 +195,7 @@
     var titleHtml = '<a class="tap htitle" data-act href="#action=refresh">' + wLabel + '</a>';
 
     if (!valid(data)) {
-      drawRings([{ rad: R - 9, w: 15.5, pct: 0, color: 'transparent' }], false);
+      drawRings([{ rad: R - 12, w: 24, pct: 0, color: 'transparent' }], false);
       $('range').textContent = fmtRange(weekRange());
       $('pct').textContent = '–';
       $('frac').textContent = loadErr === 'add ?key=' ? 'no key' : loadErr ? 'error' : 'loading';
@@ -212,7 +213,7 @@
     var rings = [];
     
     $('range').textContent = fmtRange(rg);
-    if (!courses.length) rings.push({ rad: R - 9, w: 15.5, pct: 0, color: 'transparent' });
+    if (!courses.length) rings.push({ rad: R - 12, w: 24, pct: 0, color: 'transparent' });
     else {
       var thick = Math.min(MAX_THICK, (R * (1 - CUTOUT)) / courses.length);
       courses.forEach(function (c, i) {
