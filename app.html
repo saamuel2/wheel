@@ -425,6 +425,7 @@
   .frow input, .frow select { flex: 1; min-width: 0; height: 52px; padding: 0; background: none; border: 0; outline: 0; color: var(--text); font-family: inherit; font-size: var(--fs-headline); text-align: right; text-align-last: right; -webkit-appearance: none; appearance: none; }
   .frow input::placeholder { color: #636366; } #f-name { text-align: right; text-align-last: right; } #f-type { text-transform: uppercase; }
   .frow input[type=date] { flex: none; height: 36px; margin-left: auto; color-scheme: dark; -webkit-appearance: auto; appearance: auto; }
+  .psel { font: inherit; font-size: var(--fs-body); color: var(--tint); background: transparent; border: 0; text-align: right; -webkit-appearance: none; appearance: none; padding: 0 2px; }   /* a value you tap to change, like iOS settings */
   .sw { position: relative; margin-left: auto; width: 51px; height: 31px; flex: none; }
   .sw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; z-index: 1; }
   .sw i { position: absolute; inset: 0; border-radius: var(--r-card); background: rgba(120,120,128,.32); transition: background var(--dur); }
@@ -841,7 +842,7 @@
     function applyPAcc() { const h = document.documentElement; if (PACC) h.style.setProperty('--tint', PACC); else h.style.removeProperty('--tint'); }
     function applyPMotion() { document.documentElement.classList.toggle('no-mo', !PMOTION); }
     applyPAcc(); applyPMotion();
-    document.addEventListener('change', e => { if (e.target.id === 'p-help') { try { localStorage.setItem('wheel-help', e.target.checked ? '1' : '0'); } catch (x) {} helpOn(e.target.checked); return; } if (e.target.id === 'p-motion') { PMOTION = e.target.checked; try { localStorage.setItem('wheel-motion', PMOTION ? 'on' : 'off'); } catch (x) {} applyPMotion(); } });
+    document.addEventListener('change', e => { if (e.target.id === 'p-ts') { a11ySet('text', Number(e.target.value) || 1); return; } if (e.target.dataset && e.target.dataset.pa11y) { a11ySet(e.target.dataset.pa11y, e.target.checked); try { renderDash(); renderSettings(); } catch (x) {} return; } if (e.target.id === 'p-help') { try { localStorage.setItem('wheel-help', e.target.checked ? '1' : '0'); } catch (x) {} helpOn(e.target.checked); return; } if (e.target.id === 'p-motion') { PMOTION = e.target.checked; try { localStorage.setItem('wheel-motion', PMOTION ? 'on' : 'off'); } catch (x) {} applyPMotion(); } });
 
     function getWeekRange() {
       let now = new Date(); now.setDate(now.getDate() + (weekOffset * 7));
@@ -1058,7 +1059,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm7.9 (12/13 11pm)';
+    const BUILD = 'm8.0 (12/14 12am)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if (DEMO) setTimeout(() => demoBar(true), 0);
     const helpPref = () => { try { const v = localStorage.getItem('wheel-help'); return v == null ? null : v === '1'; } catch (e) { return null; } };
@@ -1448,7 +1449,10 @@
         // X6: accent and motion, like the desktop (the desktop's effect switches stay desktop-only)
         '<div class="grp">accent</div><div class="group"><div class="task srow pacc">' + [['', 'theme'], ['#3B82F6', 'blue'], ['#3FA66B', 'green'], ['#E08A3C', 'orange'], ['#D2587E', 'pink'], ['#8B6FD6', 'purple']].map(([c, l]) =>
           `<button class="accd${PACC === c ? ' on' : ''}" data-pacc="${c}" aria-label="${l}" title="${l}" style="--a:${c || 'var(--tint0)'}"></button>`).join('') + '</div></div>' +
-        `<div class="grp">motion</div><div class="group"><div class="task srow"><span class="tg fx" style="flex:1">animations</span><label class="sw"><input type="checkbox" id="p-motion"${PMOTION ? ' checked' : ''}><i></i></label></div><div class="task srow"><span class="tg" style="flex:1">help bubbles (?)</span><label class="sw"><input type="checkbox" id="p-help"${document.documentElement.classList.contains('helpon') ? ' checked' : ''}><i></i></label></div></div><div class="foot" style="margin:6px 16px 0">turning animations off also follows your phone’s reduce motion setting.</div>`;
+        `<div class="grp">motion</div><div class="group"><div class="task srow"><span class="tg fx" style="flex:1">animations</span><label class="sw"><input type="checkbox" id="p-motion"${PMOTION ? ' checked' : ''}><i></i></label></div><div class="task srow"><span class="tg" style="flex:1">help bubbles (?)</span><label class="sw"><input type="checkbox" id="p-help"${document.documentElement.classList.contains('helpon') ? ' checked' : ''}><i></i></label></div></div><div class="foot" style="margin:6px 16px 0">turning animations off also follows your phone’s reduce motion setting.</div>` +
+        (a => `<div class="grp">accessibility</div><div class="group">
+          <div class="task srow"><span class="tg fx" style="flex:1">text size</span><select id="p-ts" class="psel" aria-label="text size">${[[1, 'normal'], [2, 'large'], [3, 'larger']].map(([v, l]) => `<option value="${v}"${(a.text || 1) === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+          ${[['contrast', 'higher contrast'], ['focus', 'focus rings and underlines'], ['pat', 'patterns on charts']].map(([k, l]) => `<div class="task srow"><span class="tg fx" style="flex:1">${l}</span><label class="sw"><input type="checkbox" data-pa11y="${k}"${a[k] ? ' checked' : ''}><i></i></label></div>`).join('')}</div>`)(a11yGet());
       const opt = (v, l) => `<option value="${v}"${CD.mode === v ? ' selected' : ''}>${l}</option>`;
       const row = (k, inner) => `<div class="task srow"><span>${k}</span>${inner}</div>`;
       const cl = calList(), on = cl.filter(c => calOn(c.name)).length, pd2 = v => { const p = String(v || '').split('-'); return p.length === 3 ? dayLabel(new Date(+p[0], p[1] - 1, +p[2]).getTime()) : ''; };
@@ -1954,7 +1958,7 @@
       return out;
     }
     function gpaChart() {
-      const S = gpaSeries(), C = CHART_COLS[THEME] || CHART_COLS.default, ser = [['term', 'term', C[0], ''], ['overall', 'overall', C[1], ''], ['unw', 'unweighted', C[2], '5 4']];
+      const S = gpaSeries(), C = CHART_COLS[THEME] || CHART_COLS.default, ser = [['term', 'term', C[0], gpaDash('term')], ['overall', 'overall', C[1], gpaDash('overall')], ['unw', 'unweighted', C[2], gpaDash('unw')]];
       if (!S.length) return '<div class="group"><div class="task srow"><span class="tg">–</span></div></div>';
       const W = 340, Hh = 190, l = 30, r = 40, top = 10, bot = 24, vals = S.flatMap(x => [x.term, x.overall, x.unw]);
       const lo = Math.min(3.6, Math.floor((Math.min(...vals) - .05) * 5) / 5), hi = Math.max(4.4, Math.ceil((Math.max(...vals) + .05) * 5) / 5), n = S.length;
@@ -1963,9 +1967,9 @@
       const last = S[n - 1], labs = ser.map(([k, , c]) => ({ v: last[k], y: Y(last[k]), c })).sort((a, b) => a.y - b.y);
       for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 12) labs[i].y = labs[i - 1].y + 12;
       const short = s => String(s).replace(/^(fall|spring|summer|winter)\s*(\d{2})?(\d{2})$/i, (m, a, b, y) => a.slice(0, 2) + ' ' + y);
-      return `<div class="group gchart"><div class="cleg">${ser.map(([, lab, c, dash]) => `<span><i class="${dash ? 'dash' : ''}" style="--c:${c}"></i>${lab}</span>`).join('')}</div>
+      return `<div class="group gchart"><div class="cleg">${ser.map(([k, lab, c, dash]) => `<span>${a11yOn('pat') ? gpaKey(k, c) : `<i class="${dash ? 'dash' : ''}" style="--c:${c}"></i>`}${lab}</span>`).join('')}</div>
         <svg viewBox="0 0 ${W} ${Hh}" class="csvg" role="img" aria-label="gpa by semester">${grid.join('')}${S.map((x, i) => `<text x="${X(i)}" y="${Hh - 6}" class="cax" text-anchor="middle">${esc(n > 5 ? short(x.name) : x.name)}</text>`).join('')}
-        ${ser.map(([k, , c, dash]) => `<polyline fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''} points="${S.map((x, i) => X(i) + ',' + Y(x[k])).join(' ')}"/>` + S.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x[k])}" r="3.5" fill="${c}" stroke="var(--card)" stroke-width="1.5"/>`).join('')).join('')}
+        ${ser.map(([k, , c, dash]) => `<polyline fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''} points="${S.map((x, i) => X(i) + ',' + Y(x[k])).join(' ')}"/>` + S.map((x, i) => gpaMark(k, X(i), Y(x[k]), 3.5, c, ' stroke="var(--card)" stroke-width="1.5"')).join('')).join('')}
         ${labs.map(o => `<text x="${W - r + 7}" y="${o.y + 3.5}" class="cval" fill="${o.c}">${o.v.toFixed(2)}</text>`).join('')}</svg>
         <div class="gkeys">${[['overall', last.overall.toFixed(3)], ['unweighted', last.unw.toFixed(3)], ['hours', String(last.hours)], [last.live ? 'this term' : last.name, last.term.toFixed(3)]].map(([k, v]) => `<div><span>${esc(k)}</span><b>${v}</b></div>`).join('')}</div></div>`;
     }

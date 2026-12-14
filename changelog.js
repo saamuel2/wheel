@@ -4,6 +4,9 @@ window.CHANGES = [
   //   for: 'all' (everyone sees it) or 'sam' (only sam sees it)    from: 'sam' (sam asked), 'friends' (friends' feedback) or 'audit'
   // plain-string lines (older) count as { for: 'sam', from: 'sam' }: friends weren't using the app yet.
   ['12/14', [
+    { t: 'settings › appearance › accessibility: text size, higher contrast, focus rings and underlines, and patterns on the completion bars and gpa chart. each is separate and starts from your device’s settings', for: 'all', from: 'sam' },
+    { t: 'new front page: tick the sample assignments and both screens fill, plus why the app exists', for: 'all', from: 'sam' },
+    { t: 'people can ask for an invite from the front page; requests show in settings › account to invite or dismiss', for: 'sam', from: 'sam' },
     { t: 'syllabus import: repeating assignments with one name get numbered, and two categories sharing a code get their own (tested with chatgpt and gemini on five syllabi)', for: 'all', from: 'sam' },
     { t: 'setup: “add your courses”; a fresh start uses the plain wheel', for: 'all', from: 'sam' },
     { t: 'tour: stops for the moodle and announcements widgets; grades points at its tab', for: 'all', from: 'sam' },

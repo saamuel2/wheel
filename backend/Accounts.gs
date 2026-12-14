@@ -14,11 +14,14 @@ function who_(b) { return !!(token_() && b.token === token_()); }
 
 function props_() { return PropertiesService.getScriptProperties(); }
 function emailOk_(e) { return /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(String(e || '')) && String(e).length <= 120; }
-function invitedSheet_() {
+function accountsSS_() {
   var P = props_(), id = P.getProperty('USERS_ID'), ss = null;
   if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }
   if (!ss) { ss = SpreadsheetApp.create('assignments · accounts'); P.setProperty('USERS_ID', ss.getId()); }
-  var sh = ss.getSheetByName('Invited');
+  return ss;
+}
+function invitedSheet_() {
+  var ss = accountsSS_(), sh = ss.getSheetByName('Invited');
   if (!sh) {
     var first = ss.getSheets()[0]; sh = first.getLastRow() === 0 ? first.setName('Invited') : ss.insertSheet('Invited');
     sh.getRange(1, 1, 1, 3).setValues([['email', 'invited', 'last seen']]).setFontWeight('bold'); sh.setFrozenRows(1);
@@ -39,6 +42,7 @@ function invite_(b) {
   var max = Number(props_().getProperty('MAX_USERS')) || MAX_USERS_;
   if (invitedRows_().length >= max) return { ok: false, error: 'that’s ' + max + ' people, the most for now' };
   invitedSheet_().appendRow([email, new Date(), '']);
+  try { requestRows_().forEach(function (x) { if (x.email === email && x.status === 'new') requestsSheet_().getRange(x.row, 4).setValue('invited'); }); } catch (e) {}   // a request it answers
   return { ok: true, email: email };
 }
 function usersList_() {
@@ -79,6 +83,35 @@ function friendFeedback_() {
   return { ok: true, items: sh.getRange(2, 1, last - 1, 7).getValues().filter(function (r) { return str_(r[2]); }).map(function (r) {
     return { t: r[0] instanceof Date ? r[0].getTime() : 0, from: str_(r[1]), x: str_(r[2]), device: str_(r[3]), summarized: !!r[4], status: str_(r[5]) || 'new', fixed: str_(r[6]) }; }).reverse() };
 }
+
+// anyone (the landing page's "ask for an invite" form): name + ncsu email → the Requests tab of the accounts sheet
+// (when · name · email · status). status: new → invited or dismissed. Limits: 3 a day per email, 40 a day in all; a filled
+// "website" field (hidden from people, seen by bots) is accepted and thrown away.
+function requestsSheet_() {
+  var ss = accountsSS_(); invitedSheet_(); var sh = ss.getSheetByName('Requests');
+  if (!sh) { sh = ss.insertSheet('Requests'); sh.getRange(1, 1, 1, 4).setValues([['when', 'name', 'email', 'status']]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  return sh;
+}
+function requestRows_() {
+  var sh = requestsSheet_(), last = sh.getLastRow(); if (last < 2) return [];
+  return sh.getRange(2, 1, last - 1, 4).getValues().map(function (r, i) { return { row: i + 2, t: r[0] instanceof Date ? r[0].getTime() : 0, name: str_(r[1]), email: str_(r[2]).toLowerCase(), status: str_(r[3]) || 'new' }; }).filter(function (x) { return x.email; });
+}
+function inviteRequest_(b) {
+  if (str_(b.website)) return { ok: true };   // a bot filled the hidden field
+  var email = String(b.email || '').trim().toLowerCase(), name = String(b.name || '').trim().replace(/\s+/g, ' ').slice(0, 60);
+  if (!name) return { ok: false, error: 'add your name' };
+  if (!emailOk_(email) || !/@ncsu\.edu$/.test(email)) return { ok: false, error: 'use your ncsu email, like unityid@ncsu.edu' };
+  if (findInvite_(email)) return { ok: true, already: 'invited' };
+  if (requestRows_().some(function (x) { return x.email === email && x.status === 'new'; })) return { ok: true, already: 'asked' };
+  var cache = CacheService.getScriptCache(), k = 'rq_' + email, n = Number(cache.get(k) || 0), all = Number(cache.get('rq_all') || 0);
+  if (n >= 3 || all >= 40) return { ok: false, error: 'too many requests today; try again tomorrow' };
+  cache.put(k, String(n + 1), 86400); cache.put('rq_all', String(all + 1), 86400);
+  requestsSheet_().appendRow([new Date(), name, email, 'new']);
+  return { ok: true };
+}
+// Sam: open requests (newest first), and dismissing one
+function requestsList_() { return { ok: true, requests: requestRows_().filter(function (x) { return x.status === 'new'; }).reverse().map(function (x) { return { t: x.t, name: x.name, email: x.email }; }) }; }
+function requestDismiss_(b) { var e = String(b.email || '').toLowerCase(); requestRows_().forEach(function (x) { if (x.email === e && x.status === 'new') requestsSheet_().getRange(x.row, 4).setValue('dismissed'); }); return { ok: true }; }
 
 // Sam: his profile (Profile tab, row 2: name · photo), e.g. his google photo from the app's "sign in with google"
 function profileSet_(b) {

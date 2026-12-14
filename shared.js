@@ -145,6 +145,39 @@ async function moodleFetch(site, key, codes, say) {
   return rows;
 }
 
+// ---------- accessibility (settings › appearance › accessibility): separate switches, saved on this device, both apps.
+// higher contrast starts from the device's own "increase contrast"; text size scales the type tokens (tokens.css). ----------
+const a11yDef = () => ({ text: 1, contrast: !!(window.matchMedia && matchMedia('(prefers-contrast: more)').matches), focus: false, pat: false });
+function a11yGet() { try { return Object.assign(a11yDef(), JSON.parse(localStorage.getItem('wheel-a11y') || '{}')); } catch (e) { return a11yDef(); } }
+function a11yApply() { const a = a11yGet(), h = document.documentElement; h.dataset.ts = String(a.text || 1); h.classList.toggle('a-contrast', !!a.contrast); h.classList.toggle('a-focus', !!a.focus); h.classList.toggle('a-pat', !!a.pat); }
+function a11ySet(k, v) { const a = a11yGet(); a[k] = v; try { localStorage.setItem('wheel-a11y', JSON.stringify(a)); } catch (e) {} a11yApply(); }
+const a11yOn = k => !!a11yGet()[k];
+// gpa chart: with patterns on, each line has its own dash and marker shape (term ●, overall ■, unweighted ▲), not just a colour
+const gpaDash = k => a11yOn('pat') ? ({ term: '', overall: '9 5', unw: '2 4' })[k] || '' : (k === 'unw' ? '5 4' : '');
+// the legend's key: with patterns on, a little line in the series' own dash with its marker in the middle
+const gpaKey = (k, c) => `<svg width="24" height="10" viewBox="0 0 24 10" aria-hidden="true" style="vertical-align:-1px;margin-right:6px;overflow:visible"><line x1="1" x2="23" y1="5" y2="5" stroke="${c}" stroke-width="2" stroke-linecap="round"${gpaDash(k) ? ` stroke-dasharray="${gpaDash(k).split(' ').map(n => n * .6).join(' ')}"` : ''}/>${gpaMark(k, 12, 5, 3.4, c)}</svg>`;
+function gpaMark(k, x, y, r, fill, extra) {
+  const e = extra || '';
+  if (!a11yOn('pat') || k === 'term') return `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"${e}/>`;
+  if (k === 'overall') return `<rect x="${x - r * .9}" y="${y - r * .9}" width="${r * 1.8}" height="${r * 1.8}" rx="1" fill="${fill}"${e}/>`;
+  return `<path d="M${x} ${y - r * 1.15}L${x + r * 1.1} ${y + r * .8}L${x - r * 1.1} ${y + r * .8}Z" fill="${fill}"${e}/>`;
+}
+(function () {
+  if (typeof document === 'undefined') return; a11yApply();
+  const css = `
+html.a-contrast { --sub: color-mix(in srgb, var(--text) 80%, var(--bg)) !important; --sep: color-mix(in srgb, var(--text) 32%, transparent) !important; --fill: color-mix(in srgb, var(--text) 13%, transparent) !important; }
+html.a-contrast :is(.card, .group, .gt, .cc, .xc, .tip) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 24%, transparent); }
+html.a-focus :focus-visible { outline: 3px solid var(--tint) !important; outline-offset: 2px !important; border-radius: 6px; }
+html.a-focus :is(a, .link, .lk):not(.btn):not(.b):not(.b2):not(.lrow):not(.nav):not(.brand) { text-decoration: underline !important; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+html.a-pat :is(.cbt i, .pb4 i) { background-image: var(--pat) !important; }   /* over the bar's own colour, even when it's set inline */
+html.a-pat :is(.cb, .pb4):nth-child(4n+1) { --pat: repeating-linear-gradient(45deg, rgba(255,255,255,.38) 0 3px, transparent 3px 8px); }
+html.a-pat :is(.cb, .pb4):nth-child(4n+2) { --pat: radial-gradient(rgba(255,255,255,.5) 1.6px, transparent 1.9px) 0 0 / 7px 7px; }
+html.a-pat :is(.cb, .pb4):nth-child(4n+3) { --pat: repeating-linear-gradient(-45deg, rgba(255,255,255,.38) 0 3px, transparent 3px 8px); }
+html.a-pat :is(.cb, .pb4):nth-child(4n+4) { --pat: repeating-linear-gradient(0deg, rgba(255,255,255,.4) 0 2px, transparent 2px 6px); }`;
+  const add = () => { if (document.getElementById('a11y-css')) return; const s = document.createElement('style'); s.id = 'a11y-css'; s.textContent = css; document.head.appendChild(s); };
+  if (document.head) add(); else document.addEventListener('DOMContentLoaded', add);
+})();
+
 // ---------- start over: forget every setting on this device too (layout, theme, walkthrough progress, calendar…),
 // keeping only the google sign-in and the local copy of the (now empty) drive file, then reload fresh ----------
 function wipeLocal() {
@@ -371,6 +404,12 @@ const HELP = {
   'donuts draw in': 'the grade rings on the grades page draw themselves in when the page opens.',
   '100% week confetti': 'confetti when you’ve finished everything due this week.',
   'sheet row hover': 'the sheet highlights the row under your pointer and shows its delete button.',
+  // accessibility
+  'accessibility': 'ways to make the app easier to see. each one is separate, and they’re saved on this device.',
+  'text size': 'makes the text bigger across the app. small text grows the most.',
+  'higher contrast': 'darker secondary text and clearer lines and card edges. it starts on if your device asks for more contrast.',
+  'focus rings and underlines': 'a thick ring around whatever the keyboard is on, and every link underlined, so neither relies on colour.',
+  'patterns on charts': 'completion bars get a stripe or dot pattern per course, and the gpa chart’s lines get their own dash and marker shape, so you can tell them apart without colour.',
   'courses': 'your courses and how each one is graded. tap one to change its rules.'
 };
 (function () {

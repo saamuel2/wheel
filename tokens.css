@@ -21,3 +21,7 @@ html[data-theme=elegant] { --sh-1: rgba(24,60,64,.08); --sh-2: rgba(24,60,64,.14
 /* status colors (an app's own theme may set its own --red) */
 :root { --red: #FF453A; --green: #30D158; --yellow: #FFD60A; --on-tint: #fff; }
 html[data-theme=light], html[data-theme=elegant] { --red: #FF3B30; --green: #34C759; --yellow: #FFCC00; }
+
+/* settings › appearance › accessibility › text size (shared.js sets data-ts): small text grows most, titles a little */
+html[data-ts="2"] { --fs-tab: 11px; --fs-caption: 12.5px; --fs-footnote: 13.5px; --fs-sub: 14.5px; --fs-callout: 15.5px; --fs-body: 16.5px; --fs-headline: 18.5px; --fs-title3: 21px; --fs-title2: 23px; --fs-title1: 29px; }
+html[data-ts="3"] { --fs-tab: 12px; --fs-caption: 14px; --fs-footnote: 15px; --fs-sub: 16px; --fs-callout: 17px; --fs-body: 18px; --fs-headline: 20px; --fs-title3: 22px; --fs-title2: 24px; --fs-title1: 30px; }
