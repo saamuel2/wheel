@@ -462,6 +462,12 @@ function renderSubmit() {
 function renderOnDuty() {
   const n = Date.now(), list = (S.onDuty || []).filter(o => new Date(o.until) > n), me = (S.cfg.short || '').toLowerCase();
   const who = x => x ? esc(fullName(x)) + (x.toLowerCase() === me ? ' <span class="tag cal">you</span>' : '') : '<span style="color:var(--sub)">none listed</span>';
+  const vil = list.find(x => x.side === 'Village');
+  if (vil) {   // over breaks one RA covers all of Wolf Village
+    $('onduty').innerHTML = `<div class="row static" style="--c:var(--k-round)"><span class="cring"></span><div class="rm"><div class="rn">all of wolf village</div>` +
+      `<div class="rs" style="white-space:normal">ra on duty: <span style="color:var(--text)">${who(vil.primary)}</span><br>until ${lc(fmtT(vil.until))} ${lc(DOW[new Date(vil.until).getDay()])}</div></div></div>`;
+    return;
+  }
   $('onduty').innerHTML = ['East', 'West'].map(side => { const o = list.find(x => x.side === side);
     return `<div class="row static" style="--c:${sideK(side)}"><span class="cring"></span><div class="rm"><div class="rn">${lc(side)}</div>` +
       (o ? `<div class="rs" style="white-space:normal">primary: <span style="color:var(--text)">${who(o.primary)}</span><br>secondary: <span style="color:var(--text)">${who(o.secondary)}</span><br>until ${lc(fmtT(o.until))} ${lc(DOW[new Date(o.until).getDay()])}</div>`

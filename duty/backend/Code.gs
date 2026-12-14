@@ -98,6 +98,9 @@ function mySchedule(short) {
   var me = short.trim().toLowerCase(), now = new Date(), out = [], all = {};
   cal.getEvents(new Date(+now - 200 * 864e5), new Date(+now + 240 * 864e5)).forEach(function (ev) {
     if (!ev.isAllDayEvent()) return;
+    // over breaks one RA covers all of Wolf Village: "RAoD: Alex (24 hour)"
+    var r = /^RAoD\s*:\s*([^(]+?)\s*(?:\((.*)\))?\s*$/i.exec(ev.getTitle());
+    if (r) { all[key_(ev.getAllDayStartDate()) + '|Village'] = { primary: r[1].trim(), secondary: '', notes: (r[2] || '').trim() }; return; }
     var m = /^WV\s+(East|West)\s*:\s*([^/(]+?)(?:\s*\/\s*([^(]+?))?\s*(?:\((.*)\))?\s*$/i.exec(ev.getTitle()); if (!m) return;
     var pri = m[2].trim(), sec = (m[3] || '').trim(), date = key_(ev.getAllDayStartDate());
     var side = m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase();
@@ -114,7 +117,7 @@ var ALL_ = null;
 // who is on duty right now on each side: the shift (started today or yesterday at 5pm) whose window holds this moment
 function onDuty_() {
   if (!ALL_) mySchedule(); var now = new Date(), res = [];
-  ['East', 'West'].forEach(function (side) {
+  ['East', 'West', 'Village'].forEach(function (side) {
     [0, 1].forEach(function (back) {
       var d = new Date(now); d.setDate(d.getDate() - back); var k = key_(d), e = ALL_[k + '|' + side]; if (!e || res.some(function (r) { return r.side === side; })) return;
       var w = win_({ date: k, notes: e.notes }); if (now >= w.st && now < w.en) res.push({ side: side, date: k, primary: e.primary, secondary: e.secondary, notes: e.notes, until: w.en.toISOString() });
