@@ -49,7 +49,7 @@ function doPost(e) {
     if (b.action === 'calendar') res.calCount = syncCalendar(short);
     if (b.action === 'testemail') res.sent = sendSummary_(b.shift || null, true);
     var sched = mySchedule(short);
-    res.log = readLog_(); res.schedule = sched; res.cal = Number(P.getProperty('CAL_LAST')) || null; res.config = cfg_(); res.sheetUrl = SpreadsheetApp.getActive().getUrl();
+    res.log = readLog_(); res.schedule = sched; res.cal = Number(P.getProperty('CAL_LAST')) || null; res.config = cfg_(); res.onDuty = onDuty_(); res.sheetUrl = SpreadsheetApp.getActive().getUrl();
     return out_(res);
   } catch (err) {
     return out_({ error: String(err && err.message || err) });
@@ -101,13 +101,26 @@ function mySchedule(short) {
     var m = /^WV\s+(East|West)\s*:\s*([^/(]+?)(?:\s*\/\s*([^(]+?))?\s*(?:\((.*)\))?\s*$/i.exec(ev.getTitle()); if (!m) return;
     var pri = m[2].trim(), sec = (m[3] || '').trim(), date = key_(ev.getAllDayStartDate());
     var side = m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase();
-    all[date + '|' + side] = { primary: pri, secondary: sec };
+    all[date + '|' + side] = { primary: pri, secondary: sec, notes: (m[4] || '').trim() };
     var role = pri.toLowerCase() === me ? 'Primary' : sec.toLowerCase() === me ? 'Secondary' : null; if (!role) return;
     out.push({ date: date, role: role, side: side, primary: pri, secondary: sec, notes: (m[4] || '').trim() });
   });
   // who has the same side the next day: on 5pm–5pm shifts that's who you hand the phone to
   out.forEach(function (s) { var d = dOf_(s.date); d.setDate(d.getDate() + 1); var n = all[key_(d) + '|' + s.side]; if (n) s.next = n; });
+  ALL_ = all;
   return out.sort(function (x, y) { return x.date < y.date ? -1 : 1; });
+}
+var ALL_ = null;
+// who is on duty right now on each side: the shift (started today or yesterday at 5pm) whose window holds this moment
+function onDuty_() {
+  if (!ALL_) mySchedule(); var now = new Date(), res = [];
+  ['East', 'West'].forEach(function (side) {
+    [0, 1].forEach(function (back) {
+      var d = new Date(now); d.setDate(d.getDate() - back); var k = key_(d), e = ALL_[k + '|' + side]; if (!e || res.some(function (r) { return r.side === side; })) return;
+      var w = win_({ date: k, notes: e.notes }); if (now >= w.st && now < w.en) res.push({ side: side, date: k, primary: e.primary, secondary: e.secondary, notes: e.notes, until: w.en.toISOString() });
+    });
+  });
+  return res;
 }
 function key_(d) { return Utilities.formatDate(d, TZ, 'yyyy-MM-dd'); }
 function dOf_(k) { var p = k.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }

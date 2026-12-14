@@ -258,7 +258,9 @@
   <!-- SCHEDULE -->
   <section class="view" id="v-sched">
     <h1>schedule</h1>
-    <div class="grp" style="margin-top:0">upcoming</div>
+    <div class="grp" style="margin-top:0">on duty now</div>
+    <div class="group" id="onduty"></div>
+    <div class="grp">upcoming</div>
     <div class="group" id="up-list"></div>
     <div class="grp">call reasons this semester</div>
     <div class="group" id="pie"></div>
@@ -301,7 +303,7 @@
 <div class="toast" id="toast"><span id="toast-t"></span><button id="toast-b">edit</button></div>
 
 <script>
-const BUILD = 'd1.7 (12/09)';
+const BUILD = 'd1.8 (12/14)';
 const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
@@ -457,7 +459,16 @@ function renderSubmit() {
   $('dl-warn').textContent = b.drafts ? b.drafts + ' unfinished entr' + (b.drafts > 1 ? 'ies' : 'y') + ' — finish them on the now tab first' : '';
   $('dl-go').href = logURL(s);
 }
+function renderOnDuty() {
+  const n = Date.now(), list = (S.onDuty || []).filter(o => new Date(o.until) > n), me = (S.cfg.short || '').toLowerCase();
+  const who = x => x ? esc(fullName(x)) + (x.toLowerCase() === me ? ' <span class="tag cal">you</span>' : '') : '<span style="color:var(--sub)">none listed</span>';
+  $('onduty').innerHTML = ['East', 'West'].map(side => { const o = list.find(x => x.side === side);
+    return `<div class="row static" style="--c:${sideK(side)}"><span class="cring"></span><div class="rm"><div class="rn">${lc(side)}</div>` +
+      (o ? `<div class="rs" style="white-space:normal">primary: <span style="color:var(--text)">${who(o.primary)}</span><br>secondary: <span style="color:var(--text)">${who(o.secondary)}</span><br>until ${lc(fmtT(o.until))} ${lc(DOW[new Date(o.until).getDay()])}</div>`
+         : `<div class="rs">${S.onDuty ? 'nobody until 5:00 pm' : DEMO ? 'shows once the app is connected' : 'pull down to load'}</div>`) + '</div></div>'; }).join('');
+}
 function renderSched() {
+  renderOnDuty();
   const n = Date.now(), up = shifts().filter(s => win(s).en > n);
   $('up-list').innerHTML = up.length ? up.map(s => { const w = win(s);
     return `<div class="row static"><div class="rm"><div class="rn">${esc(lc(shiftLabel(s)))}</div><div class="rs">${lc(fmtT(w.st))} – ${lc(fmtT(w.en))}, w/ ${esc(lc(s.role === 'Primary' ? s.secondary || '—' : s.primary || '—'))}${s.notes ? ', ' + esc(lc(s.notes)) : ''}</div></div>${S.cal ? '<span class="tag cal">on cal</span>' : ''}</div>`; }).join('')
@@ -726,7 +737,7 @@ async function sync(pull) {
     S.queue = S.queue.filter(id => S.entries[id] && !(id in sent && S.entries[id].upd === sent[id])); S.dels = S.dels.filter(x => !dels.includes(x));
     const keep = Object.values(S.entries).filter(e => S.queue.includes(e.id) || !e.upd);   // unsynced edits + a call still being typed
     S.entries = Object.fromEntries([...(j.log || []).filter(e => !S.dels.includes(e.id)), ...keep].map(e => [e.id, e]));
-    S.schedule = j.schedule || S.schedule; S.cal = j.cal || S.cal; if (j.config) S.config = j.config; if (j.sheetUrl) S.sheetUrl = j.sheetUrl; S.lastSync = Date.now(); save();
+    S.schedule = j.schedule || S.schedule; S.cal = j.cal || S.cal; if (j.config) S.config = j.config; if (j.onDuty) S.onDuty = j.onDuty; if (j.sheetUrl) S.sheetUrl = j.sheetUrl; S.lastSync = Date.now(); save();
     if (!SH) render();
   } catch (err) { console.error(err); if (/token/.test(err.message)) toast('the connection key is wrong (settings)'); } finally { syncing = false; }
 }
