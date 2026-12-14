@@ -18,8 +18,7 @@
 #tour h3 { margin: 0 0 6px; font-family: var(--serif, "Newsreader", Georgia, serif); font-weight: 500; font-size: 22px; line-height: 1.2; }
 #tour p { margin: 0; color: var(--sub); font-size: 15px; line-height: 1.5; } #tour p b { color: var(--text); font-weight: 600; }
 #tour .bt { display: flex; align-items: center; gap: 10px; margin-top: 16px; } #tour .bt .g { flex: 1; }
-#tour button { font: inherit; cursor: pointer; } #tour .nx { min-height: 38px; padding: 0 18px; border-radius: 19px; border: 0; background: var(--tint); color: #fff; font-weight: 600; font-size: 15px; }
-#tour .bk { min-height: 38px; padding: 0 14px; border-radius: 19px; border: 1px solid var(--sep, rgba(128,128,128,.3)); background: none; color: var(--text); font-size: 14px; }
+#tour button { font: inherit; cursor: pointer; } #tour .nx, #tour .bk { min-height: 36px; padding: 0 16px; border-radius: 10px; border: 0; font-weight: 600; font-size: 15px; } #tour .nx { background: var(--tint); color: #fff; } #tour .bk { background: var(--fill, rgba(128,128,128,.14)); color: var(--text); }
 #tour .sk { background: none; border: 0; color: var(--sub); font-size: 14px; padding: 6px 0; }
 #tour .dots { display: flex; gap: 5px; } #tour .dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--sep, rgba(128,128,128,.3)); } #tour .dots i.on { background: var(--tint); width: 16px; }
 #tour .qr { display: grid; grid-template-columns: 132px 1fr; gap: 16px; align-items: center; margin-top: 12px; } #tour .qr svg { width: 132px; height: 132px; border-radius: 10px; display: block; }

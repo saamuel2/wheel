@@ -304,6 +304,8 @@
   .accd.on { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--a); } .accd[data-pacc=""] { background: conic-gradient(var(--tint0) 0 50%, var(--fill) 0); box-shadow: inset 0 0 0 1px var(--sep); } .accd[data-pacc=""].on { box-shadow: inset 0 0 0 1px var(--sep), 0 0 0 2px var(--card), 0 0 0 4px var(--tint0); }
   html.no-mo *, html.no-mo *::before, html.no-mo *::after { transition-duration: 0s !important; animation-duration: 0s !important; animation-iteration-count: 1 !important; }
   .pgrid.edit { grid-template-rows: repeat(3, var(--cell)); }
+  #view-settings.pg-in { animation: pgIn .38s cubic-bezier(.2,.9,.25,1); } #view-settings.pg-back { animation: pgBack .38s cubic-bezier(.2,.9,.25,1); } #view-settings.pg-fade { animation: pgFade .25s ease-out; }
+  @keyframes pgIn { from { transform: translateX(36%); opacity: .4; } to { transform: none; opacity: 1; } } @keyframes pgBack { from { transform: translateX(-24%); opacity: .5; } to { transform: none; opacity: 1; } } @keyframes pgFade { from { opacity: .4; } to { opacity: 1; } }
   .demo-on .content { padding-top: calc(env(safe-area-inset-top) + 54px); } .demo-on .topbar { top: 28px; } .demo-on .fab { top: calc(env(safe-area-inset-top) + 48px); }   /* the demo strip sits above the page, never over it */
   .pgrid.edit .pt { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tint) 45%, transparent); overflow: visible; }
   @media (prefers-reduced-motion: no-preference) { .pgrid.edit .pt:not(.drag) { animation: pwig .3s ease-in-out infinite alternate; } .pgrid.edit .pt:nth-child(2n) { animation-delay: -.15s; } }
@@ -387,6 +389,13 @@
     background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02)), rgba(28,28,30,.8); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%);
     border-radius: var(--r-sheet) var(--r-sheet) 0 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0px -10px 40px var(--sh-4); transform: translateY(105%); transition: transform var(--dur-slow) var(--spring); }
   .sheet.show { transform: none; }
+  /* a real spring (a touch of overshoot, like iOS sheets and pages) where the browser can draw one */
+  @supports (transition-timing-function: linear(0, 1)) {
+    :root { --ios-spring: linear(0, .006, .025 2.8%, .101 6.1%, .539 18.9%, .721 25.3%, .849 31.5%, .937 38.1%, .968 41.8%, .991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001 85.9%, 1); }
+    .sheet { transition: transform .56s var(--ios-spring); } .sheet:not(.show) { transition-duration: .34s; transition-timing-function: cubic-bezier(.4,0,1,1); }
+    #view-settings.pg-in, #view-settings.pg-back { animation-timing-function: var(--ios-spring); animation-duration: .5s; }
+    .sw i, .sw i::after { transition-timing-function: var(--ios-spring) !important; }
+  }
   .grab { width: 36px; height: 5px; border-radius: var(--r-mark); background: rgba(235,235,245,.3); margin: 8px auto 0; flex: none; }
   .sh-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 4px; flex: none; }
   #sh-title, #a-title { font-size: var(--fs-headline); font-weight: 600; text-transform: lowercase; }
@@ -931,7 +940,7 @@
           if (me !== fetchT0) return; fetching = false; fetchP = null; const asap = fetchNow; fetchNow = false;
           if (asap && pending) commit(pending);
           if (data.error) { const e = new Error(data.error); e.app = true; throw e; }
-          if (CLOUD() && Setup.needed(data)) setTimeout(() => Setup.open({ phone: true, post, data: () => appData, extras: { cal: { has: () => Cloud.has('cal'), on: () => Cloud.grant('cal', 'cal-on') } }, user: () => Cloud.user() || {}, reload: () => fetchData(false, true), onDone: () => { try { document.querySelector('.nav-item[data-target="view-dashboard"]').click(); } catch (e) {} } }), 0);   // a new account: the welcome walkthrough (setup.js)
+          if (CLOUD() && Setup.needed(data)) setTimeout(() => Setup.open({ phone: true, post, data: () => appData, color: code => ink(colorFor(code)), user: () => Cloud.user() || {}, reload: () => fetchData(false, true), onDone: () => { try { document.querySelector('.nav-item[data-target="view-dashboard"]').click(); } catch (e) {} } }), 0);   // a new account: the welcome walkthrough (setup.js)
           setTimeout(photoSync, 0);
           if (EVT) { data.events = EVT.events; data.calendars = EVT.calendars; }
           ['assignments', 'attendance', 'courses'].forEach(k => { if (!Array.isArray(data[k])) data[k] = []; });   // a history-only semester: empty lists, not missing ones
@@ -1040,7 +1049,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm7.6 (12/13 10pm)';
+    const BUILD = 'm7.7 (12/14 12am)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if (DEMO) setTimeout(() => demoBar(true), 0);
     const helpPref = () => { try { const v = localStorage.getItem('wheel-help'); return v == null ? null : v === '1'; } catch (e) { return null; } };
@@ -1241,7 +1250,7 @@
       if (!a) return;
       const to = !a.d, leaves = !!el.closest('#dash-list');   // dashboard: the row slides out and comes back in the other list
       if (!el.closest('#dash-list')) gradeHold.add(kOf(a));   // sheet tab: rows stay put until you press another sort button
-      hold = true; setOv(kOf(a), snapOf(a), { d: to }); a.d = to; drawWheel(false); saveCache();
+      hold = true; setOv(kOf(a), snapOf(a), { d: to }); a.d = to; drawWheel(false); saveCache(); if (to) haptic();
       el.classList.toggle('done', to); const ck = el.querySelector('.chk'); if (ck && to) { ck.classList.remove('ckpop'); void ck.offsetWidth; ck.classList.add('ckpop'); }
       if (leaves) setTimeout(() => el.classList.add('out'), 280);
       setTimeout(release, leaves ? 720 : 450);
@@ -1284,7 +1293,7 @@
       root.addEventListener('touchstart', e => {
         const row = e.target.closest('.task[data-r]'); if (!row || e.target.closest('input, .chk')) return;
         fired = false; sx = e.touches[0].clientX; sy = e.touches[0].clientY;
-        timer = setTimeout(() => { fired = true; if (navigator.vibrate) navigator.vibrate(10);   // hold to edit; delete lives in the editor
+        timer = setTimeout(() => { fired = true; haptic();   // hold to edit; delete lives in the editor
           const a = appData.assignments.find(x => String(x.r) === row.dataset.r && x.n === row.dataset.n && x.c === row.dataset.c); if (a) openSheet(a); }, 500);
       }, { passive: true });
       root.addEventListener('touchmove', e => { const t = e.touches[0]; if (Math.abs(t.clientX - sx) > 8 || Math.abs(t.clientY - sy) > 8) stop(); }, { passive: true });
@@ -1453,6 +1462,7 @@
 
     $('seg').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; gradeHold.clear(); renderTasks(); } });
     document.addEventListener('click', e => { const b = e.target.closest('.task .chk'); if (b) toggle(b.closest('.task')); });
+    document.addEventListener('change', e => { if (e.target.closest && e.target.closest('.sw')) haptic(); });   // every switch taps back
     $('ug-btn').addEventListener('click', () => { if (UG && UG.open) saveGradeForm(); else openGradeForm(); });
     ['ug-g', 'ug-o'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveGradeForm(); } if (e.key === 'Escape') { UG = null; if (pending) commit(pending); else hideUndo(); } }));
     $('undo-btn').addEventListener('click', () => { if (again) { const fn = again; again = null; clearTimeout(failT); hideUndo(); fn(); } else undo(); });
@@ -1758,7 +1768,7 @@
       requestAnimationFrame(fitWx);
     }
     addEventListener('resize', () => { const box = $('pgrid'); if (box) { const cw = (box.clientWidth - 10 * (PGW - 1)) / PGW; if (cw > 0) box.style.setProperty('--cell', cw + 'px'); } });
-    function pgEdit(on) { PEDIT = on; PPICK = null; if (!on && WPOP && WPOP[0] === 'p') closeWpop(); renderPG(); if (on && navigator.vibrate) try { navigator.vibrate(12); } catch (e) {} }
+    function pgEdit(on) { PEDIT = on; PPICK = null; if (!on && WPOP && WPOP[0] === 'p') closeWpop(); renderPG(); if (on) haptic(); }
     function pgPut(k, s, x, y) { if (!pgFits(x, y, s)) return false; const w = { w: k }; if (k === 'countdown') w.id = PG.tiles.some(t => t.ws.some(z => z.id === 'cd0')) ? 'cd' + Date.now().toString(36) : 'cd0';
       PG.tiles.push({ id: pgNewId(), x, y, s, ws: [w], at: 0 }); PPICK = null; pgSave(); renderPG(); return true; }
     function pgTap(t, target) {   // a tap outside edit mode
@@ -1893,7 +1903,26 @@
     });
 
     // ———— settings, organised like ios: a list of sections with icons, each opening its own page ————
-    let SPAGE = '';
+    let SPAGE = '', SPTOP = 0;
+    // settings pages move like an iPhone navigation stack: in from the right, back to the left, and a swipe from the left edge goes back
+    function pageAnim(cls) { const v = $('view-settings'); if (!v || !PMOTION) return; v.classList.remove('pg-in', 'pg-back'); void v.offsetWidth; v.classList.add(cls); setTimeout(() => v.classList.remove(cls), 420); }
+    function pushPage(k) { const sc = $('scroll-container'); SPTOP = sc ? sc.scrollTop : 0; SPAGE = k; renderSettings(); if (sc) sc.scrollTop = 0; pageAnim('pg-in'); }
+    function popPage(swiped) { SPAGE = ''; renderSettings(); const sc = $('scroll-container'); if (sc) sc.scrollTop = SPTOP; if (!swiped) pageAnim('pg-back'); }
+    (function () {
+      let x0 = null, y0 = 0, dx = 0, lock = '', v = 0, lx = 0, lt = 0; const W = () => window.innerWidth;
+      document.addEventListener('touchstart', e => { const vw = $('view-settings'); x0 = null;
+        if (!SPAGE || !vw || !vw.offsetParent || e.touches.length !== 1 || e.touches[0].clientX > 24) return;
+        x0 = lx = e.touches[0].clientX; y0 = e.touches[0].clientY; lt = performance.now(); dx = 0; lock = ''; v = 0; }, { passive: true });
+      document.addEventListener('touchmove', e => { if (x0 === null) return; const t = e.touches[0], d = t.clientX - x0, now = performance.now();
+        if (!lock) { if (Math.abs(d) < 8 && Math.abs(t.clientY - y0) < 8) return; lock = Math.abs(d) > Math.abs(t.clientY - y0) ? 'x' : 'y'; }
+        if (lock !== 'x') { x0 = null; return; } if (e.cancelable) e.preventDefault();
+        dx = Math.max(0, d); v = (t.clientX - lx) / Math.max(1, now - lt); lx = t.clientX; lt = now;
+        const vw = $('view-settings'); vw.style.transition = 'none'; vw.style.transform = `translateX(${dx}px)`; vw.style.boxShadow = '-12px 0 30px rgba(0,0,0,.08)'; }, { passive: false });
+      document.addEventListener('touchend', () => { if (x0 === null) return; x0 = null; if (lock !== 'x') return; const vw = $('view-settings');
+        const go = dx > W() * .35 || (v > .5 && dx > 40);
+        vw.style.transition = 'transform .32s cubic-bezier(.2,.8,.2,1)'; vw.style.transform = go ? `translateX(${W()}px)` : '';
+        setTimeout(() => { vw.style.transition = ''; vw.style.transform = ''; vw.style.boxShadow = ''; if (go) { haptic(); popPage(true); pageAnim('pg-fade'); } }, go ? 300 : 340); });
+    })();
     const SI = {
       account: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.3 3.8-5 7-5s5.8 1.7 7 5"/>',
       appearance: '<path d="M12 3a9 9 0 1 0 0 18z" fill="currentColor"/><circle cx="12" cy="12" r="9"/>',
@@ -1972,7 +2001,7 @@
       if (SPAGE === 'appearance') return P.th;
       if (SPAGE === 'widgets') return '<div class="group" style="margin-top:0"><button class="lrow" data-parr="1">arrange widgets</button></div>' + P.wg +
         (CLOUD() ? '<div class="grp">google calendar</div><div class="group"><button class="lrow" id="p-cal" style="color:' + (Cloud.has('cal') ? 'var(--red)' : 'var(--tint)') + '">' + (Cloud.has('cal') ? 'disconnect google calendar' : 'connect google calendar') + '</button></div><div class="foot" style="margin:6px 16px 0">' +
-          (Cloud.has('cal') ? 'next up shows your events. the app only reads them, on this phone.' : 'next up can show your google calendar. tap connect, pick your ncsu account and allow “see your calendars”. the app only reads them; nothing is changed or sent anywhere.') + '</div>' : '');
+          (Cloud.has('cal') ? 'next up shows your events. the app only reads them, on this phone.' : 'show your google calendar events in next up. google asks you to allow it, then brings you back. the app only reads your calendar.') + '</div>' : '');
       if (SPAGE === 'semesters') return semPage();
       if (SPAGE === 'moodle') return mdPage();
       if (SPAGE === 'courses') return P.cs.replace('<div class="grp">', '<div class="grp" style="margin-top:0">') + (DEMO || !appData || appData.historyOnly ? '' : '<div class="group gap-top"><button class="lrow" id="c-add">add a course from its syllabus</button></div><div class="foot">an ai reads the syllabus and fills in the course, how it’s graded and its due dates.</div>');
@@ -1980,8 +2009,8 @@
       return P.info.replace('<div class="grp">', '<div class="grp" style="margin-top:0">');
     }
     document.addEventListener('click', e => {
-      const sp = e.target.closest && e.target.closest('[data-spage]'); if (sp) { SPAGE = sp.dataset.spage; renderSettings(); const sc = $('scroll-container'); if (sc) sc.scrollTop = 0; return; }
-      if (e.target.closest && e.target.closest('#set-back')) { SPAGE = ''; renderSettings(); return; }
+      const sp = e.target.closest && e.target.closest('[data-spage]'); if (sp) { return pushPage(sp.dataset.spage); }
+      if (e.target.closest && e.target.closest('#set-back')) { return popPage(); }
       if (e.target.closest && e.target.closest('[data-parr]')) { const it = document.querySelector('.nav-item[data-target="view-dashboard"]'); if (it) it.click(); setTimeout(() => pgEdit(true), 250); return; }
       const ul = e.target.closest && e.target.closest('[data-munlink]'); if (ul) { const k = 'i:' + ul.dataset.munlink; mdSet(k, Object.assign({}, mdSt(k), { link: null })); renderSettings(); return; }
       const ua = e.target.closest && e.target.closest('[data-munarch]'); if (ua) { const k = 'i:' + ua.dataset.munarch; mdSet(k, Object.assign({}, mdSt(k), { arch: 0 })); renderSettings(); return; }
@@ -2204,11 +2233,25 @@
     });
     $('c-done').addEventListener('click', closeClass);
     $('c-body').addEventListener('click', e => { const b = e.target.closest('[data-cal]'); if (b) toggleCal(b.dataset.cal); });
+    // sheets close like iOS ones: pull down from the grabber, or from the content once it's scrolled to the top;
+    // past 110px or a quick flick closes it (with a tap you can feel), otherwise it springs back
+    function dragDismiss(sh, close) {
+      let y0 = null, t0 = 0, dy = 0, lastY = 0, lastT = 0, v = 0, body = null, armed = false, buzzed = false;
+      sh.addEventListener('touchstart', e => { body = e.target.closest('.sh-body, .wbody, #w-body, #r-body');
+        if (body && body.scrollTop > 0) { y0 = null; return; } if (e.target.closest('input, textarea, select, .sw')) { y0 = null; return; }
+        y0 = lastY = e.touches[0].clientY; t0 = lastT = performance.now(); dy = 0; v = 0; armed = !body; buzzed = false; }, { passive: true });
+      sh.addEventListener('touchmove', e => { if (y0 === null) return; const y = e.touches[0].clientY, now = performance.now(), d = y - y0;
+        if (!armed) { if (Math.abs(d) < 6) return; if (d < 0 || (body && body.scrollTop > 0)) { y0 = null; return; } armed = true; }   // pulling up inside the content scrolls it
+        if (e.cancelable) e.preventDefault(); dy = Math.max(0, d); v = (y - lastY) / Math.max(1, now - lastT); lastY = y; lastT = now;
+        sh.style.transition = 'none'; sh.style.transform = 'translateY(' + (dy > 0 ? dy : 0) + 'px)';
+        if (dy > 110 && !buzzed) { buzzed = true; haptic(); } else if (dy < 100) buzzed = false; }, { passive: false });
+      sh.addEventListener('touchend', () => { if (y0 === null) return; y0 = null; if (!armed) return;
+        if (dy > 110 || (v > .55 && dy > 30)) { if (!buzzed) haptic(); sh.style.transition = 'transform .26s cubic-bezier(.4,0,1,1)'; sh.style.transform = 'translateY(110%)'; close(); setTimeout(() => { sh.style.transition = ''; sh.style.transform = ''; }, 480); }
+        else { sh.style.transition = 'transform .5s var(--spring, cubic-bezier(.2,1.3,.35,1))'; sh.style.transform = ''; } });
+    }
+    dragDismiss($('wsheet'), closeWpop);   // (not the grading-rules sheet: closing it drops unsaved edits)
     (function () {
-      const sh = $('csheet'); let y0 = null, dy = 0;
-      sh.addEventListener('touchstart', e => { if (e.target.closest('.sh-body')) return; y0 = e.touches[0].clientY; dy = 0; sh.style.transition = 'none'; }, { passive: true });
-      sh.addEventListener('touchmove', e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); sh.style.transform = 'translateY(' + dy + 'px)'; }, { passive: true });
-      sh.addEventListener('touchend', () => { if (y0 === null) return; y0 = null; sh.style.transition = ''; if (dy > 110) closeClass(); else sh.style.transform = ''; });
+      const sh = $('csheet'); dragDismiss(sh, closeClass);
     })();
 
     // --- greeting (2am-12pm morning, 12-5pm afternoon, 5pm-2am evening) ---
@@ -2362,10 +2405,7 @@
     // a plain tap on a row does nothing: the circle checks it off, a hold edits it
     // swipe the sheet down to dismiss; lift it above the keyboard
     (function () {
-      const sh = $('sheet'); let y0 = null, dy = 0;
-      sh.addEventListener('touchstart', e => { if (e.target.closest('.sh-body')) return; y0 = e.touches[0].clientY; dy = 0; sh.style.transition = 'none'; }, { passive: true });
-      sh.addEventListener('touchmove', e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); sh.style.transform = 'translateY(' + dy + 'px)'; }, { passive: true });
-      sh.addEventListener('touchend', () => { if (y0 === null) return; y0 = null; sh.style.transition = ''; if (dy > 110) closeSheet(); else sh.style.transform = ''; });
+      const sh = $('sheet'); dragDismiss(sh, closeSheet);
       if (window.visualViewport) {
         const f = () => { sh.style.setProperty('--vvh', visualViewport.height + 'px'); sh.style.setProperty('--kb', Math.max(0, window.innerHeight - visualViewport.height - visualViewport.offsetTop) + 'px'); };
         f(); visualViewport.addEventListener('resize', f); visualViewport.addEventListener('scroll', f);
@@ -2400,7 +2440,7 @@
     }
     const csOpen = () => $('csheet').classList.contains('show') && $('c-title').textContent.indexOf(attCode) === 0 && attCode;
     function failAbs(fn, retry) { fn(); renderAtt(); showFail('couldn’t save', retry); }
-    function addAbs(code, ds, quiet) {
+    function addAbs(code, ds, quiet) { haptic();
       const a = appData.attendance.find(x => x.code === code), t = toMs(ds);
       if (!a) return;
       if (a.dates.includes(t)) { showUndo('already logged', false); setTimeout(hideUndo, 1800); return; }
@@ -2445,10 +2485,7 @@
     $('a-save').addEventListener('click', () => { if ($('a-save').disabled) return; const c = $('a-class').value, d = $('a-date').value; closeAbs(); addAbs(c, d); });
     ['input', 'change'].forEach(ev => { $('a-class').addEventListener(ev, aOk); $('a-date').addEventListener(ev, () => { updAdate(); aOk(); }); });
     (function () {
-      const sh = $('asheet'); let y0 = null, dy = 0;
-      sh.addEventListener('touchstart', e => { if (e.target.closest('.sh-body')) return; y0 = e.touches[0].clientY; dy = 0; sh.style.transition = 'none'; }, { passive: true });
-      sh.addEventListener('touchmove', e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); sh.style.transform = 'translateY(' + dy + 'px)'; }, { passive: true });
-      sh.addEventListener('touchend', () => { if (y0 === null) return; y0 = null; sh.style.transition = ''; if (dy > 110) closeAbs(); else sh.style.transform = ''; });
+      const sh = $('asheet'); dragDismiss(sh, closeAbs);
     })();
 
     // Live refresh: clock bits every 30 s, sheet every 60 s, weather every 10 min (only while the app is open on screen)
@@ -2476,7 +2513,7 @@
       const em = (() => { try { return JSON.parse(localStorage.getItem('wheel-email') || '""'); } catch (e) { return ''; } })();
       const fr = (l, inner) => `<div class="frow"><label>${l}</label>${inner}</div>`;
       if (mode === 'signin') { const ge = window.Cloud && Cloud.lastError(), err = GERR || (ge && !ge.silent ? (ge.e === 'access_denied' ? 'google sign-in was cancelled' : 'google sign-in didn’t finish: ' + ge.e) : '');
-        g.innerHTML = `<h1>sign in</h1><p class="lead">sign in with your google account. your assignments and grades are kept in your own google drive, where only this app can see them.</p>
+        g.innerHTML = `<h1>sign in</h1><p class="lead">sign in with your ncsu google account. your assignments and grades are kept in your own google drive, where only this app can see them.</p><p class="lead" style="font-size:var(--fs-footnote);margin-top:-4px">google will ask you to pick your account and to let the app keep its file in your drive. that’s all it asks for.</p>
         ${err ? `<div class="gerr">${esc(err)}</div>` : ''}${window.Cloud && Cloud.configured() ? '<button class="gbtn" id="g-google">sign in with google</button>' : '<p class="lead">google sign-in is almost ready.</p>'}
         <a class="glink" href="?demo=1">try the demo instead</a><button class="glink" id="si-key">have a connection key?</button>`; }
       else if (mode === 'key') g.innerHTML = `<h1>connection key</h1><div class="group">${fr('key', '<input id="si-keyin" autocomplete="off" autocapitalize="off" spellcheck="false">')}</div><button class="gbtn" id="si-keygo">connect</button><button class="glink" id="si-back">back</button>`;

@@ -41,8 +41,8 @@
   .hero p { font-size: 21px; color: var(--sub); max-width: 560px; margin: 0; }
   .note { font-size: 15px !important; margin-top: -4px !important; }
   .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
-  .btn { display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; border-radius: 23px; font-weight: 600; font-size: 16px; text-decoration: none; border: 1px solid var(--line); background: var(--card); }
-  .btn.tint { background: var(--tint); color: #fff; border-color: var(--tint); }
+  .btn { display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; border-radius: 12px; font-weight: 600; font-size: 16px; text-decoration: none; border: 0; background: rgba(128,128,128,.14); color: inherit; }
+  .btn.tint { background: var(--tint); color: #fff; }   /* the app's buttons: filled, rounded rectangle */
   .btn:focus-visible { outline: 2px solid var(--tint); outline-offset: 3px; }
 
   .shots { position: relative; margin: 24px 0 80px; }
@@ -89,8 +89,8 @@
   <section class="hero">
     <h1>assignments</h1>
     <p>a calm planner for your assignments, grades and gpa, on your computer and your phone. bring in a whole semester from your syllabi in a minute.</p>
-    <div class="cta"><a class="btn tint demo" href="desktop.html?demo=1">try the demo</a><a class="btn open" href="desktop.html">sign in</a></div>
-    <p class="note">invite only for now: sign in with the google account you were invited with.</p>
+    <div class="cta"><a class="btn tint open" href="desktop.html">sign in</a><a class="btn demo" href="desktop.html?demo=1">try the demo</a></div>
+    <p class="note">invite only for now: sign in with the ncsu google account you were invited with.</p>
   </section>
 
   <figure class="shots" aria-label="the dashboard on a computer and a phone">

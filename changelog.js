@@ -3,6 +3,15 @@ window.CHANGES = [
   // from 12/13 each line says who it's for and where it came from:
   //   for: 'all' (everyone sees it) or 'sam' (only sam sees it)    from: 'sam' (sam asked), 'friends' (friends' feedback) or 'audit'
   // plain-string lines (older) count as { for: 'sam', from: 'sam' }: friends weren't using the app yet.
+  ['12/14', [
+    { t: 'setup: your name and semester on one screen, nc state’s dates already in', for: 'all', from: 'sam' },
+    { t: 'setup: a small picture of the ai step, shorter steps, and course cards you can fix right there', for: 'all', from: 'sam' },
+    { t: 'setup: moodle is the only extra; google calendar and earlier semesters live in settings', for: 'all', from: 'sam' },
+    { t: 'one button style everywhere, sign in first on the home page, and a note about what google asks', for: 'all', from: 'sam' },
+    { t: 'computer settings in the same order and groups as the phone', for: 'all', from: 'audit' },
+    { t: 'phone: swipe from the left edge to go back in settings, pull any sheet down to close it, springier motion and taps you can feel', for: 'all', from: 'sam' },
+    { t: 'friends’ what’s new starts at launch', for: 'sam', from: 'sam' },
+  ]],
   ['12/13', [
     { t: 'invite email back to your original plain-text wording', for: 'sam', from: 'sam' },
     { t: 'sheet: the course chips are as tall as the sort switch beside them', for: 'all', from: 'sam' },
@@ -76,8 +85,12 @@ window.CHANGES = [
 ];
 
 // what's new for one viewer: friends see only lines meant for everyone; sam sees everything, tagged
+// friends' list starts at launch: only blocks above a ['launch', []] marker (put it at the top the day invites go out).
+// with no marker yet, friends see nothing, so their what's new isn't full of pre-launch fixes. the marker itself never shows.
 window.newsFor = function (owner) {
-  return (window.CHANGES || []).map(([d, xs]) => [d, xs.map(x => typeof x === 'string' ? { t: x, for: 'sam', from: 'sam' } : Object.assign({ for: 'all', from: 'sam' }, x)).filter(x => owner || x.for === 'all')]).filter(([, xs]) => xs.length);
+  const all = window.CHANGES || [], at = all.findIndex(([d]) => d === 'launch');
+  const list = owner ? all.filter(([d]) => d !== 'launch') : at < 0 ? [] : all.slice(0, at);
+  return list.map(([d, xs]) => [d, xs.map(x => typeof x === 'string' ? { t: x, for: 'sam', from: 'sam' } : Object.assign({ for: 'all', from: 'sam' }, x)).filter(x => owner || x.for === 'all')]).filter(([, xs]) => xs.length);
 };
 window.newsTag = function (x, owner) {
   if (owner) return [x.for === 'sam' ? 'just you' : 'everyone', x.from === 'friends' ? 'from friends' : x.from === 'audit' ? 'from the audit' : 'you asked'];

@@ -99,6 +99,7 @@
   .pasth { font-size: var(--fs-sub); line-height: 1.5; margin: 0 0 8px; } .pasto { font-size: var(--fs-sub); margin: 0 0 10px; padding-left: 20px; line-height: 1.5; } .pastt { width: 100%; min-height: 120px; font: 12px/1.4 ui-monospace, Menlo, monospace; resize: vertical; box-sizing: border-box; } .pastl .row { padding: 6px 0; } #past-prev { margin-top: 10px; }
   .pastw { padding: 2px 16px 16px; } .pastw .row { display: flex; justify-content: space-between; gap: 12px; align-items: center; } .pastw .row .txt { width: 160px; }
   html[data-theme=elegant] .cbars .cbt i b:not(.out) { color: rgba(255,255,255,.94); }   /* elegant: every label on a fill is light */
+  .sxnav .sxgap { display: block; height: 1px; background: var(--sep); margin: 5px 10px; }   /* the same groups as the phone's settings */
   .mdnudge { display: grid; gap: 10px; justify-items: start; padding: 4px 0; } .mdnudge p { margin: 0; line-height: 1.45; font-size: var(--fs-sub); }
   #pop { max-height: calc(100vh - 24px); overflow-y: auto; } #pop.paste { max-height: 88vh; }   /* tall panels scroll inside the window */
   .smrow { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; text-decoration: none; padding: 10px 4px; border-radius: 8px; } .smrow:hover { background: var(--fill); } .smrow .grow { display: flex; flex-direction: column; gap: 1px; } .smrow .muted { font-size: var(--fs-sub); } .smrow .sw { pointer-events: none; }
@@ -593,7 +594,8 @@
   /* empty states: one short line and the one thing to do next */
   /* sign in and first run */
   body.signedout .side { display: none; } body.signedout .app { grid-template-columns: 1fr !important; }   /* signed out: just the sign-in card, no empty sidebar */
-  .signin { min-height: 70vh; display: grid; place-items: center; } .signin .card { width: min(440px, 100%); padding: 28px 28px 20px; }
+  .signin { position: fixed; inset: 0; z-index: 5; background: var(--bg); display: grid; place-items: center; padding: 24px; overflow-y: auto; } .signin .card { width: min(420px, 100%); padding: 30px 30px 22px; }   /* centred in the window, not beside an empty sidebar */
+  .signin .sihint { font-size: var(--fs-footnote); margin-top: -6px !important; } .signin .gbtn { width: 100%; min-height: 46px; font-size: var(--fs-body, 15px); border-radius: 12px; } .signin .aeft { justify-content: flex-start !important; }
   .fbnote { margin: 0 0 12px; } .ffb .ntx { color: var(--text); }
   .signin .row, .setup .row { display: flex; align-items: center; padding: 6px 0; }
   .signin h1 { margin-bottom: 6px; } .signin p { margin: 0 0 14px; line-height: 1.45; } .signin .row, .setup .row { gap: 12px; } .signin .row > span, .setup .row > span { width: 150px; flex: none; color: var(--sub); }
@@ -754,7 +756,7 @@
 <script>
 'use strict';
 const IC = { more: '<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>', plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd8.6 (12/13 10pm)';
+const BUILD = 'd8.7 (12/14 12am)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -1278,9 +1280,10 @@ function skeletonHtml() {
 let SIGNERR = '', INVITED = false;
 function signinHtml() {
   const e = window.Cloud && Cloud.lastError(), err = SIGNERR || (e && !e.silent ? (e.e === 'access_denied' ? 'google sign-in was cancelled' : 'google sign-in didn’t finish: ' + e.e) : '');
-  return `<div class="signin"><div class="card"><h1>sign in</h1><p class="muted">sign in with your google account. your assignments and grades are kept in your own google drive, where only this app can see them.</p>
+  return `<div class="signin"><div class="card"><h1>sign in</h1><p class="muted">sign in with your ncsu google account. your assignments and grades are kept in your own google drive, where only this app can see them.</p><p class="muted sihint">google will ask you to pick your account and to let the app keep its file in your drive. that’s all it asks for.</p>
     ${err ? `<div class="loaderr">${esc(err)}</div>` : ''}
-    <div class="aeft"><a class="link" href="?demo=1">try the demo instead</a>${window.Cloud && Cloud.configured() ? '<button class="btn tint" data-act="gsignin">sign in with google</button>' : '<span class="muted">google sign-in is almost ready</span>'}</div>
+    ${window.Cloud && Cloud.configured() ? '<button class="btn tint gbtn" data-act="gsignin">sign in with google</button>' : '<span class="muted">google sign-in is almost ready</span>'}
+    <div class="aeft"><a class="link" href="?demo=1">try the demo instead</a></div>
     <details class="sikey"><summary>have a connection key?</summary><div class="row"><input class="grow txt" id="key-in" autocomplete="off" spellcheck="false" aria-label="connection key"><button class="btn" data-act="savekey">connect</button></div></details></div></div>`;
 }
 // invite-only: once per day, Sam's backend says whether this google account is on his list
@@ -1321,7 +1324,7 @@ function tourOpts() {
 }
 let PAST_CB = null;   // the walkthrough's "earlier semesters" card waits for the import to finish
 const setupOpts = () => ({ phone: false, post, data: () => data, user: () => (window.Cloud && Cloud.user()) || {}, reload: () => { LIVE = null; return load(true); },
-  tour: true, onDone: o => { VIEW = 'dash'; renderAll(); if (o && o.tour) setTimeout(() => Tour.start(tourOpts()), 350); },
+  color: code => ink(colorFor(code)), tour: true, onDone: o => { VIEW = 'dash'; renderAll(); if (o && o.tour) setTimeout(() => Tour.start(tourOpts()), 350); },
   extras: CLOUD() ? {
     moodle: { has: () => !!(MD && MD.pulled), launch: () => window.open(mdLaunchUrl(MD_SITE), '_blank'), connect: key => moodlePull(key) },
     cal: { has: () => Cloud.has('cal'), on: () => Cloud.grant('cal', 'cal-on') },
@@ -2552,7 +2555,7 @@ const SI = {   // section icons, same line style as the rest
   account: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.3 3.8-5 7-5s5.8 1.7 7 5"/>'
 };
 const SECS = [['account', 'account', '#a9cfe8'], ['appearance', 'appearance', '#c2c7f8'], ['widgets', 'widgets', '#91e3d6'],
-  ['feedback', 'feedback', '#f6b8c9'], ['about', 'about', '#e4b39b'], ['semesters', 'semesters', '#bfe6ef'], ['moodle', 'moodle', '#e2d5f8'], ['courses', 'courses', '#b2e2b6']];   // course colors, toned per theme like the courses are
+  ['semesters', 'semesters', '#bfe6ef'], ['moodle', 'moodle', '#e2d5f8'], ['courses', 'courses', '#b2e2b6'], ['feedback', 'feedback', '#f6b8c9'], ['about', 'about', '#e4b39b']];   // same order as the phone   // course colors, toned per theme like the courses are
 const themed = c => (TMAP[THEME] && TMAP[THEME][c]) || c;
 const inkOn = c => { const n = parseInt(c.slice(1), 16), l = (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; return l > .62 ? 'rgba(0,0,0,.72)' : '#fff'; };
 const sicon = (k, sz) => `<svg viewBox="0 0 24 24" width="${sz || 15}" height="${sz || 15}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SI[k]}</svg>`;
@@ -2609,7 +2612,7 @@ function setPaneHtml() {
     const lay = `<div class="row"><span>arrange widgets</span><button class="btn sm" data-act="gedit-go">edit</button></div><div class="row"><span>start over</span><button class="btn sm" data-act="greset">reset layout</button></div>`;
     const gs = [grp('greeting', popBody('greet')), grp('layout', lay)].concat(cds.map(w => grp(cds.length > 1 ? 'countdown · ' + esc(cdTitle(cdCfg(w))) : 'countdown', cdRows(w))),
       CLOUD() ? [grp('google calendar', Cloud.has('cal') ? `<div class="row"><span>connected<span class="muted" style="display:block;font-size:var(--fs-sub)">next up shows your events. the app only reads them.</span></span><button class="btn sm" data-act="cal-off">disconnect</button></div>`
-        : `<div class="row"><span class="grow" style="display:block;line-height:1.5">show your google calendar in next up.<ol class="pasto" style="margin:6px 0 0">${Cloud.wanted('cal') ? '<li>google needs you to allow it again: press connect.</li>' : '<li>press connect.</li><li>pick your ncsu google account.</li><li>allow <b>“see your calendars”</b>. the app only reads them, on this device; nothing is changed or sent anywhere.</li><li>choose which calendars to show here afterwards.</li>'}</ol></span><button class="btn sm tint" data-act="cal-on">connect</button></div>`)] : [],
+        : `<div class="row"><span class="grow" style="display:block;line-height:1.5">${Cloud.wanted('cal') ? 'google needs you to allow the calendar again: press connect.' : 'show your google calendar events in next up. google asks you to allow it, then brings you back. the app only reads your calendar.'}</span><button class="btn sm tint" data-act="cal-on">connect</button></div>`)] : [],
       cl.length > 1 ? [grp('next up · calendars', popBody('cal'))] : [], [grp('weather', wSettings({ w: 'weather' })), grp('grades', wSettings({ w: 'grades' }))]);
     h = ''; for (let i = 0; i < gs.length; i += 2) h += rw('1fr 1fr', gs[i], gs[i + 1] || '');
   } else if (SSEC === 'moodle') {
@@ -2617,10 +2620,10 @@ function setPaneHtml() {
     const d = mdData(), byC = {};
     if (d) d.forums.forEach(f => (byC[f.code] = byC[f.code] || []).push(f));
     const conn = grp('connection', `<div class="row"><span>last pulled</span><span class="muted">${MD && MD.pulled ? dayLabel(D0(MD.pulled)) + ' ' + fmtT(MD.pulled) : MDERR ? esc(MDERR) : 'not connected yet'}</span></div><div class="row"><span>checks</span><span class="muted">${MD && MD.err && !/isn.t connected|not connected/i.test(MD.err) ? 'last check failed: ' + esc(MD.err) : !(MD && MD.pulled) ? 'once you’re connected' : (CLOUD() ? 'whenever the app is open' : 'every hour, 6am to midnight')}</span></div>` +
-      (MDPULL ? `<div class="row"><span>pulling</span><span class="muted">${esc(MDPULL)}</span></div>` : `<div class="row"><span>moodle key</span><span class="mdkey"><input class="txt" type="password" id="md-key" data-k="md-key" autocomplete="off" spellcheck="false" aria-label="moodle key"><button class="btn sm tint" data-act="md-pull">pull</button></span></div><div class="row mdhelp"><div class="mdsteps"><b>getting your key</b><ol>
-        <li>press <button class="link" data-act="md-launch">get my key from moodle ↗</button>. a moodle page opens; sign in if it asks.</li>
-        <li>on that page, right-click <b>“click here if the app does not open automatically”</b> and choose <i>copy link address</i>. (if your browser asks to open an app, press cancel.)</li>
-        <li>paste that link into the key box and press pull. the app takes the key out of it. (if you already have the 32-letter key, paste that instead.)</li></ol>
+      (MDPULL ? `<div class="row"><span>pulling</span><span class="muted">${esc(MDPULL)}</span></div>` : `<div class="row"><span>moodle link</span><span class="mdkey"><input class="txt" type="password" id="md-key" data-k="md-key" autocomplete="off" spellcheck="false" placeholder="paste the link" aria-label="moodle link or key"><button class="btn sm tint" data-act="md-pull">connect</button></span></div><div class="row mdhelp"><div class="mdsteps"><b>connecting moodle</b><ol>
+        <li><b>sign in to moodle:</b> <button class="link" data-act="md-launch">open moodle ↗</button>. it ends on a page that says <b>click here if the app does not open</b>.</li>
+        <li><b>copy that link:</b> right-click it, then copy link address. (if your browser asks to open an app, press cancel.)</li>
+        <li><b>paste it above</b> and press connect. (the 32-letter key works too.)</li></ol>
         <span class="muted">moodle stays read-only: nothing here ever changes it. stuck? say so in settings › feedback.</span></div></div>`));
     const counts = {}; if (d) d.posts.forEach(p => counts[p.forum] = (counts[p.forum] || 0) + 1);
     const forums = !d ? '<div class="row"><span class="muted">–</span></div>' : Object.keys(byC).sort((a, b) => (mdCourseOk(b) - mdCourseOk(a)) || a.localeCompare(b)).map(code => byC[code].map(f =>
@@ -2672,7 +2675,7 @@ function setSideHtml() {
   const P = data && data.profile, full = String((P && P.name) || nm).toLowerCase();
   return `<div class="card sxme"><span class="av">${P && P.photo ? `<img src="${esc(P.photo)}" alt="" data-i="${esc(full ? full[0] : '')}" referrerpolicy="no-referrer">` : full ? esc(full[0]) : sicon('about', 20)}</span><span class="who"><b>${esc(full || '–')}</b><span>${gapj(esc(semLabel()), cr ? cr + ' hours' : '')}</span></span></div>
       <div class="card sxnav">${SECS.map(([k, l]) => `<button class="${cur(k) ? 'on' : ''}" data-act="setsec" data-s="${k}">${stile(k)}<span>${l}</span>${k === 'feedback' && notesList().length ? `<span class="badge">${notesList().length}</span>` : ''}</button>` +
-        (k === 'courses' ? cs.map(x => `<button class="sxsub${inCourse && COURSE === x.code ? ' on' : ''}" data-act="rules" data-code="${esc(x.code)}"><i class="sxdot" style="background:${colorFor(x.code)}"></i><span>${esc(spaceCode(x.code))}</span></button>`).join('') : '')).join('')}</div>`;
+        (k === 'courses' ? cs.map(x => `<button class="sxsub${inCourse && COURSE === x.code ? ' on' : ''}" data-act="rules" data-code="${esc(x.code)}"><i class="sxdot" style="background:${colorFor(x.code)}"></i><span>${esc(spaceCode(x.code))}</span></button>`).join('') : '') + (['account', 'widgets', 'courses'].includes(k) ? '<i class="sxgap" aria-hidden="true"></i>' : '')).join('')}</div>`;
 }
 // ---------- looking back ----------
 const termIdx = t => termList().indexOf(t);

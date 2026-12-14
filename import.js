@@ -148,14 +148,19 @@
     });
     if (out.head['grade by'] === 'points') out.cats.forEach(x => x.combine = 'points');
     if (out.course) out.items.forEach(i => i.c = out.course.code);
-    const P = out.problems;
+    validate(out);
+    out.items.forEach(i => { if (i.type && !out.cats.some(x => x.type === i.type)) i.type = ''; });
+    return out;
+  }
+  // the checks on one read course; run again after the walkthrough's card edits
+  function validate(out) {
+    const P = out.problems = [];
     if (!out.course || !out.course.code) P.push('no “course |” line: paste the whole answer');
     else if (!codeOk(out.course.code)) P.push('the course code “' + (out.course.raw || out.course.code) + '” should be the subject letters, then the number, like ch201');
     if (out.course && !out.course.name) P.push('the course has no name');
     if (!out.cats.length) P.push('no grading categories');
     const types = new Set(); out.cats.forEach(x => { if (!x.type) P.push('a category has no type code'); else if (types.has(x.type)) P.push('two categories share the type ' + x.type); types.add(x.type); });
     if (out.head['grade by'] === 'weights' && out.cats.length) { const sum = out.cats.reduce((a, x) => a + (Number(x.weight) || 0), 0); if (Math.abs(sum - 100) > 0.5) P.push('the weights add up to ' + Math.round(sum * 10) / 10 + ', not 100'); }
-    out.items.forEach(i => { if (i.type && !types.has(i.type)) i.type = ''; });
     return out;
   }
   // an answer with several courses: split before each "course |" line and read each block on its own
@@ -213,5 +218,5 @@
     if (out.cum && out.terms.length) { const h = out.terms.reduce((s, t) => s + t.hours, 0); if (Math.abs(h - out.cum.hours) > .01) out.problems.push('the semesters found have ' + h + ' gpa hours; the transcript’s total is ' + out.cum.hours + '. some lines may not have copied; check each semester, or use the totals'); }
     return out;
   }
-  root.Import = { transcript, parse, parseDate, prompt, yearFix, syllabusPrompt, parseSyllabus, parseSyllabi, dedupe, codeFix, codeOk, nickOf, sameName: (a, b) => norm(a) === norm(b) };
+  root.Import = { transcript, parse, parseDate, prompt, yearFix, syllabusPrompt, parseSyllabus, parseSyllabi, validate, dedupe, codeFix, codeOk, nickOf, sameName: (a, b) => norm(a) === norm(b) };
 })(typeof window !== 'undefined' ? window : globalThis);

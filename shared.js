@@ -145,6 +145,14 @@ async function moodleFetch(site, key, codes, say) {
   return rows;
 }
 
+// ---------- a light tap you can feel: android vibrates; iphone safari (18+) gives one when a switch input flips ----------
+const haptic = (() => { let lb = null; return () => { try {
+  if (navigator.vibrate) { navigator.vibrate(8); return; }
+  if (!/iPhone|iPad/.test(navigator.userAgent)) return;
+  if (!lb) { lb = document.createElement('label'); lb.setAttribute('aria-hidden', 'true'); lb.style.cssText = 'position:fixed;left:-100px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+    const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; lb.appendChild(i); document.body.appendChild(lb); }
+  lb.click(); } catch (e) {} }; })();
+
 // ---------- demo mode: a small "exit demo" pill, both apps ----------
 function demoBar(phone) {
   if (document.getElementById('demobar')) return;
