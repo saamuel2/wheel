@@ -92,8 +92,15 @@
 
 <script>
 (function () {
-  var API   = 'https://script.google.com/macros/s/AKfycbxzDb4jpmzj2rf5wNCncRVA1B6dkNYPQGWTPcEGlGotFaezxDpsLGW9P5pf_Toeew7g/exec';
-  var TOKEN = 'wheel-7k2m9q';
+  // the app's own backend (same as app.html), so done/not done always matches the app.
+  // The connection key is never in this file: open the widget once as combo.html?key=YOUR_KEY and it's remembered.
+  var API = 'https://script.google.com/macros/s/AKfycbyE5xal4egIeVobrupwSZYgtbmTQL781t3pHox0GeEMQCsSQe7T65qXm1P4pBzDonN5/exec';
+  var TOKEN = '';
+  try {
+    var qk = new URLSearchParams(location.search).get('key');
+    if (qk) localStorage.setItem('wheelKey', qk);
+    TOKEN = qk || localStorage.getItem('wheelKey') || '';
+  } catch (e) {}
 
   var CUTOUT = 0.6, MAX_THICK = 18, GAP = 2.5, R = 96, MAX_ROWS = 5;   // R: outer radius in the 200-wide half-moon viewBox
 
@@ -103,9 +110,12 @@
     'gn521':'#3F7A5C','molgen':'#3F7A5C','pb421':'#6A5A8C','plant phys':'#6A5A8C',
     'phi325':'#A0627A','bioethics':'#A0627A','e115':'#5E7A56','computing':'#5E7A56'
   };
+  var MOODY = { '#b2e2b6':'#426345','#9ed2f6':'#4F7F86','#e4b39b':'#8C5A7A','#d3f1bf':'#5E9A5A','#91e3d6':'#3F7A5C','#c2c7f8':'#6A5A8C','#fbe0a3':'#A0627A','#e2d5f8':'#5E7A56' };
   function colorFor(name) {
     var n = String(name || '').toLowerCase();
     if (COLORS[n]) return COLORS[n];
+    var SC = (data && data.colors) || {}, sk = Object.keys(SC);
+    for (var j = 0; j < sk.length; j++) if (n === sk[j].toLowerCase() || n.indexOf(sk[j].toLowerCase()) !== -1) { var h = String(SC[sk[j]]).toLowerCase(); return MOODY[h] || SC[sk[j]]; }
     var keys = Object.keys(COLORS);
     for (var i = 0; i < keys.length; i++) if (n.indexOf(keys[i]) !== -1) return COLORS[keys[i]];
     return '#7A8478';
@@ -186,10 +196,10 @@
       drawRings([{ rad: R - 9, w: 15.5, pct: 0, color: 'transparent' }], false);
       $('range').textContent = fmtRange(weekRange());
       $('pct').textContent = '–';
-      $('frac').textContent = loadErr ? 'error' : 'loading';
+      $('frac').textContent = loadErr === 'add ?key=' ? 'no key' : loadErr ? 'error' : 'loading';
       $('hdr').innerHTML = titleHtml;
       $('toast-area').innerHTML = '';
-      $('list').innerHTML = '<div class="empty">' + (loadErr ? 'can\u2019t load' : 'loading\u2026') + '</div>';
+      $('list').innerHTML = '<div class="empty">' + (loadErr === 'add ?key=' ? 'add ?key= to the widget link' : loadErr ? 'can\u2019t load' : 'loading\u2026') + '</div>';
       $('pop').style.display = 'none';
       return;
     }
@@ -269,23 +279,25 @@
     }
   }
 
-  function api(qs, ms) {
+  function api(body, ms) {
     var ctl = new AbortController();
-    var t = setTimeout(function () { ctl.abort(); }, ms || 9000);
-    var fullUrl = API + '?token=' + enc(TOKEN) + (qs ? '&' + qs : '') + '&_cb=' + Date.now();
-    return fetch(fullUrl, { signal: ctl.signal, redirect: 'follow', cache: 'no-store' })
+    var t = setTimeout(function () { ctl.abort(); }, ms || 15000);
+    body.token = TOKEN;
+    return fetch(API, { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'text/plain' }, signal: ctl.signal, redirect: 'follow', cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (j) { clearTimeout(t); if (j && j.error) throw new Error(j.error); return j; },
             function (e) { clearTimeout(t); throw e; });
   }
 
   function load(then, force) {
-    api(force ? 'force=1' : '', 9000)
+    if (!TOKEN) { loadErr = 'add ?key='; then(); return; }
+    api({ action: 'read' }, 15000)
       .then(function (j) { 
         if (!valid(j)) throw new Error('bad data'); 
+        j = { assignments: j.assignments, courses: j.courses, colors: j.colors || {}, term: j.term };   // keep just what the widget shows
         data = j; 
         loadErr = ''; 
-        try { localStorage.setItem('wheelDataCache', JSON.stringify(j)); } catch (e) {} 
+        try { localStorage.setItem('wheelDataCache2', JSON.stringify(j)); } catch (e) {} 
       })
       .catch(function (e) { log('fetch failed: ' + e); loadErr = msgOf(e); })
       .then(then);
@@ -304,11 +316,11 @@
     if (m) m.d = true;                     
     toast = { ok: true, msg: 'saving...' };
     
-    try { localStorage.setItem('wheelDataCache', JSON.stringify(data)); } catch (e) {} 
+    try { localStorage.setItem('wheelDataCache2', JSON.stringify(data)); } catch (e) {} 
     
     render(false); 
 
-    var payload = { token: TOKEN, action: 'done', row: item.r, n: item.n, c: item.c };
+    var payload = { token: TOKEN, action: 'done', term: data && data.term, row: item.r, n: item.n, c: item.c };
     var ctl = new AbortController();
     var t = setTimeout(function () { ctl.abort(); }, 12000);
 
@@ -394,7 +406,7 @@
 
   var hasCache = false;
   try {
-    var cached = localStorage.getItem('wheelDataCache');
+    var cached = localStorage.getItem('wheelDataCache2');
     if (cached) {
       data = JSON.parse(cached);
       hasCache = true;
