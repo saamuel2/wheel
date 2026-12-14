@@ -4,6 +4,10 @@ window.CHANGES = [
   //   for: 'all' (everyone sees it) or 'sam' (only sam sees it)    from: 'sam' (sam asked), 'friends' (friends' feedback) or 'audit'
   // plain-string lines (older) count as { for: 'sam', from: 'sam' }: friends weren't using the app yet.
   ['12/14', [
+    { t: 'syllabus import: repeating assignments with one name get numbered, and two categories sharing a code get their own (tested with chatgpt and gemini on five syllabi)', for: 'all', from: 'sam' },
+    { t: 'setup: “add your courses”; a fresh start uses the plain wheel', for: 'all', from: 'sam' },
+    { t: 'tour: stops for the moodle and announcements widgets; grades points at its tab', for: 'all', from: 'sam' },
+    { t: 'help bubbles explain each animation in settings › appearance', for: 'all', from: 'sam' },
     { t: 'setup: you type your own name, “edit” for the semester dates, and the last exam day marked with an asterisk', for: 'all', from: 'sam' },
     { t: 'setup: edit a course you’ve already added (name, credit hours, weights) right in step 2', for: 'all', from: 'sam' },
     { t: 'setup: moodle in four short steps; finish goes straight to the tour on the dashboard', for: 'all', from: 'sam' },

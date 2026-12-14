@@ -174,7 +174,7 @@
         <p class="hint" style="font-size:14px">you can fine-tune the weights later in settings › courses.</p>${errH()}
         <div class="btns"><button class="b2" data-go="nomanual">cancel</button><span class="grow"></span><button class="b" data-go="addmanual"${S.busy ? ' disabled' : ''}>${S.busy ? 'adding…' : 'add this course'}</button></div>` : '';
     const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-    return `${O.only ? '' : bar() + kick()}<h1>${O.only ? 'add courses' : cs.length ? 'any more courses?' : 'now, your courses'}</h1>
+    return `${O.only ? '' : bar() + kick()}<h1>${O.only ? 'add courses' : cs.length ? 'any more courses?' : 'add your courses'}</h1>
       ${cs.length ? '<p>add more the same way, or continue.</p>' : ''}${list}
       ${S.manual ? manual : `${!cs.length && !L.length ? example() : ''}<div class="steps3">
         <div><span class="num">1</span><span style="flex:1;min-width:0"><b>open an ai</b> with the instructions ready.

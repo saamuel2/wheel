@@ -358,12 +358,25 @@ const HELP = {
   'theme': 'the app’s colours. elegant is the default.',
   'accent': 'the colour used for buttons and highlights.',
   'motion': 'turn animations off if you’d rather things just appear.',
+  // animations (settings › appearance › effects; phone: appearance › motion)
+  'effects': 'the small animations around the app. they’re all on to start; turn off any you don’t like.',
+  'all motion': 'one switch for every animation below. off means things just appear.',
+  'animations': 'motion around the app: pages and sheets sliding in, rows tidying away when you check them off, numbers counting up. off means things just appear.',
+  'cards lift': 'cards on the dashboard, grades and attendance rise slightly and cast a shadow when your pointer is over them.',
+  'wheel ring focus': 'point at a course in the wheel and its ring stays bright while the others fade back.',
+  'press squish': 'buttons and cards shrink a little while you press them, like a real button.',
+  'check burst': 'a small burst around the circle when you check an assignment off.',
+  'numbers count up': 'grades, percents and countdowns count up to their value when they appear.',
+  'page transitions': 'each page fades and rises in a little when you switch to it.',
+  'donuts draw in': 'the grade rings on the grades page draw themselves in when the page opens.',
+  '100% week confetti': 'confetti when you’ve finished everything due this week.',
+  'sheet row hover': 'the sheet highlights the row under your pointer and shows its delete button.',
   'courses': 'your courses and how each one is graded. tap one to change its rules.'
 };
 (function () {
   if (typeof document === 'undefined') return;
   const on = () => document.documentElement.classList.contains('helpon');
-  const SEL = '.ct, .sgl, .grp, .sxh, h1:not(.crumbs), th, label.ref > span:first-child, .tl, .k';
+  const SEL = '.ct, .sgl, .grp, .sxh, h1:not(.crumbs), th, label.ref > span:first-child, .tl, .k, .fx';
   const norm = s => String(s || '').toLowerCase().replace(/[\s ]+/g, ' ').replace(/[?:]/g, '').trim();
   function run() {
     if (!on()) return;

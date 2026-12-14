@@ -100,10 +100,10 @@
       '(nickname: what a student would call it. If none of my other courses shares this subject, the subject alone is best, like "chemistry"; otherwise add what tells them apart, like "organic chem")',
       'grade by | weights        (or "grade by | points" if the final grade is total points earned out of total possible)',
       'category | <name, like exams> | <2–3 letter type code, like EX> | <percent of the final grade, or total points if graded by points> | drop <how many lowest are dropped, or leave blank>',
-      '(one category line for every graded part of the course; the percents should add up to 100)',
+      '(one category line for every graded part of the course; the percents should add up to 100; every category gets its own type code, never one shared with another category)',
       '(attendance: if the syllabus grades attendance by counting absences, give attendance its own category, and its last column is: attendance, <F> free, <P> per absence. F = absences allowed with no penalty. P = how much of the ATTENDANCE grade each absence after those takes away, as a percent of that category: "each absence after 3 lowers your attendance grade by 20%" → attendance, 3 free, 20 per absence; "you lose 1 point of a 5-point attendance grade per absence" → 20 per absence. If instead each absence takes points off the FINAL course grade, convert it: P = (final-grade points per absence ÷ the category’s percent) × 100. Read these numbers from the syllabus: never reuse the example’s.)',
       'item | <assignment name> | <its category’s type code> | <due date as YYYY-MM-DD, or none> | <points it’s out of, if known>',
-      '(one item line for every graded assignment, quiz, exam, project or paper; list repeating ones once per date. If the syllabus gives no date, write none.)',
+      '(one item line for every graded assignment, quiz, exam, project or paper; list repeating ones once per date, numbered, like Homework 1, Homework 2. If the syllabus gives no date, write none.)',
       '(a category with no separate assignments, like participation, gets one item named after it with the date none; an attendance category needs no items)',
       '',
       term && term.start ? 'My semester runs ' + term.start + (term.ldoc ? ' to ' + term.ldoc : '') + ', so use those years.' : '',
@@ -148,6 +148,18 @@
     });
     if (out.head['grade by'] === 'points') out.cats.forEach(x => x.combine = 'points');
     if (out.course) out.items.forEach(i => i.c = out.course.code);
+    // safety nets for what the ais actually do (tested 12/13 with five syllabi):
+    // 1. two categories given the same type code (gemini: PR for a project, a proposal and a presentation) → each gets its own,
+    //    and each item goes to the category its name matches best
+    const words = s => String(s || '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2), seenT = {};
+    out.cats.forEach(c => { if (!c.type || c.combine === 'attendance') return; const t = c.type; if (seenT[t]) { let n = 2; while (out.cats.some(x => x.type === t + n)) n++; c.type = (t + n).slice(0, 6); c.was = t; } else seenT[t] = 1; });
+    if (out.cats.some(c => c.was)) out.items.forEach(i => { const same = out.cats.filter(c => c.type === i.type || c.was === i.type); if (same.length < 2) return;
+      const iw = words(i.name), score = c => words(c.name).filter(w => iw.some(x => x.startsWith(w.slice(0, 5)) || w.startsWith(x.slice(0, 5)))).length;
+      const best = same.slice().sort((a, b) => score(b) - score(a))[0]; i.type = best.type; });
+    out.cats.forEach(c => { delete c.was; });
+    // 2. repeating items all with one name (chatgpt: 28 × "WebAssign Homework") → numbered, so none is mistaken for a duplicate
+    const byName = {}; out.items.forEach(i => { const k = i.name.trim().toLowerCase(); (byName[k] = byName[k] || []).push(i); });
+    Object.values(byName).forEach(g => { if (g.length > 1) g.sort((a, b) => String(a.due).localeCompare(String(b.due))).forEach((i, n) => { i.name = i.name.trim() + ' ' + (n + 1); }); });
     validate(out);
     out.items.forEach(i => { if (i.type && !out.cats.some(x => x.type === i.type)) i.type = ''; });
     return out;
@@ -173,7 +185,7 @@
   }
   // ---------- guard rails: the same assignment twice ----------
   // names compare without case, spaces, punctuation or a leading "the"; "Problem Set 1" = "problem set #1" = "PS1"? no: only formatting differs
-  const norm = s => String(s || '').toLowerCase().replace(/^the\s+/, '').replace(/[#.:,;'"’()\[\]\-–—_/\\]+/g, ' ').replace(/\s+/g, '').replace(/^0+(\d)/, '$1');
+  const norm = s => String(s || '').toLowerCase().replace(/^the\s+/, '').replace(/[#.:,;'"’()\[\]\-–—_/\\]+/g, ' ').trim().replace(/(\d)\s+(?=\d)/g, '$1~').replace(/\s+/g, '').replace(/^0+(\d)/, '$1');   // "ch. 1–2" ≠ "ch. 12"
   const key = (code, name) => String(code || '').toLowerCase() + '|' + norm(name);
   // rows: [{ name, c (course), due, on }] (c may be blank: then fallbackCode); existing: the app's assignments [{ n, c, t }]
   // marks rows that are already on the sheet, or listed twice, with dup: '…' and on: false. Returns how many it marked.

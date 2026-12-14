@@ -42,6 +42,7 @@
   function show() {
     const s = T.steps[i], last = i === T.steps.length - 1;
     if (s.view && T.go) T.go(s.view);
+    if (s.before) try { s.before(); } catch (e) {}
     tip.innerHTML = `<div class="k">${i + 1} of ${T.steps.length}</div><h3>${esc(s.title)}</h3>${s.html || `<p>${s.text}</p>`}
       <div class="bt"><div class="dots" aria-hidden="true">${T.steps.map((x, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div><span class="g"></span>
       ${last ? '' : '<button class="sk" data-t="end">skip</button>'}${i ? '<button class="bk" data-t="back">back</button>' : ''}<button class="nx" data-t="next">${last ? 'done' : 'next'}</button></div>`;
