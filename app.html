@@ -1059,7 +1059,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm8.0 (12/13 11pm)';
+    const BUILD = 'm8.1 (12/14 1am)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if (DEMO) setTimeout(() => demoBar(true), 0);
     const helpPref = () => { try { const v = localStorage.getItem('wheel-help'); return v == null ? null : v === '1'; } catch (e) { return null; } };
@@ -1469,6 +1469,7 @@
       const info = '<div class="grp">app info</div><div class="group">' + (window.newsFor && window.newsFor(isOwner()).length ? prow('what’s new', window.newsFor(isOwner())[0][0], 'new') : '') + r('build', BUILD) + r('privacy', '<a href="privacy.html" target="_blank" rel="noopener" style="color:var(--tint);text-decoration:none">privacy and terms ' + IC.ext + '</a>') +
         r('last synced', lastSync ? lastSync.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '—') +
         (DEMO || !isOwner() ? '' : '<div class="task srow iss-row"><span style="flex:none;margin-right:12px">connection key</span><input class="sin iss-in" id="key-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" style="-webkit-text-security: disc; text-align: right" value="' + esc(TOKEN) + '"><button class="iss-add" id="key-save">save</button></div>') +
+        (DEMO || !isOwner() || !TOKEN ? '' : '<div class="task srow"><span>phone widget</span><button class="iss-add" id="wlink-copy" style="margin-left:auto">copy link</button></div>') +   // the Widget Web link, key included
         '</div>';
       $('settings-card').innerHTML = setPage({ th, cs, wg, iss, info });
     }
@@ -1486,6 +1487,7 @@
       if (e.target.closest('#key-save')) { const v = ($('key-in').value || '').trim(); TOKEN = v; try { localStorage.setItem('wheel-key', v); localStorage.setItem('wheel-token', JSON.stringify(v)); } catch (x) {} const b = $('key-save'); b.textContent = 'saved'; setTimeout(() => { if (b.isConnected) b.textContent = 'save'; }, 1200); fetchData(false, true); }
       if (e.target.closest('#ask-claude')) askClaude(false); if (e.target.closest('#ask-cancel')) askClaude(true);
       const rm = e.target.closest('[data-rmi]'); if (rm) { const it = ISS.splice(+rm.dataset.rmi, 1)[0]; saveISS(); renderSettings(); if (it && it.s) resolveIss(it); }
+      if (e.target.closest('#wlink-copy')) { const u = new URL('combo.html', location.href).href + '?key=' + encodeURIComponent(TOKEN), b = $('wlink-copy'); try { navigator.clipboard.writeText(u); } catch (x) {} b.textContent = 'copied'; setTimeout(() => { if (b.isConnected) b.textContent = 'copy link'; }, 1200); }
       if (e.target.closest('#iss-copy')) { const txt = ISS.map(i => '• ' + i.x).join('\n'); try { navigator.clipboard.writeText(txt); } catch (x) {} const b = $('iss-copy'); b.textContent = 'copied'; setTimeout(() => { if (b.isConnected) b.textContent = 'copy list'; }, 1200); }
     });
     $('settings-card').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'iss-in') { e.preventDefault(); addIss(); } });
