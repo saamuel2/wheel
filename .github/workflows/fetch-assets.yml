@@ -25,6 +25,67 @@ jobs:
           phi325 1676208563682-634bf0875649
           e115 1584949091598-c31daaaa4aa9
           EOF
+      - name: course photo pool (friends' courses: one per subject theme, two where subjects repeat; desktop.html coursePhoto)
+        run: |
+          mkdir -p img/courses/pool
+          while read name id; do
+            [ -f "img/courses/pool/${name}.webp" ] && continue
+            curl -fsSL "https://images.unsplash.com/photo-${id}?auto=format&fm=webp&fit=crop&w=1000&q=70" -o "img/courses/pool/${name}.webp" && echo "$name $(stat -c %s img/courses/pool/${name}.webp) bytes" || echo "$name FAILED"
+          done <<'EOF'
+          dna-1 1637929476734-bd7f5f78e40a
+          dna-2 1628595351029-c2bf17511435
+          chem-1 1532094349884-543bc11b234d
+          chem-2 1532187863486-abf9dbad1b69
+          lab-1 1614935151651-0bea6508db6b
+          lab-2 1602052577122-f73b9710adba
+          bio-1 1526930382372-67bf22c0fce2
+          bio-2 1576086213369-97a306d36557
+          micro-1 1760861715390-d85bd4eb617e
+          plant-1 1448375240586-882707db888b
+          math-1 1635372722656-389f87a941b7
+          math-2 1509228468518-180dd4864904
+          stats-1 1460925895917-afdab827c52f
+          stats-2 1762427354397-854a52e0ded7
+          physics-1 1507413245164-6160d8298b31
+          physics-2 1633493702341-4d04841df53b
+          code-1 1498050108023-c5249f4df085
+          code-2 1542831371-29b0f74f9713
+          eng-1 1518770660439-4636190af475
+          eng-2 1562408590-e32931084e23
+          books-1 1524995997946-a1c2e315a42f
+          books-2 1457369804613-52c61a468e7d
+          books-3 1610116306796-6fea9f4fae38
+          psych-1 1617791160536-598cf32026fb
+          psych-2 1711409645921-ef3db0501f96
+          history-1 1524661135-423995f22d0b
+          history-2 1779293109155-2cda395601d1
+          econ-1 1586974710160-55f48f417990
+          econ-2 1604594849809-dfedbc827105
+          music-1 1520523839897-bd0b52f945a0
+          music-2 1514119412350-e174d90d280e
+          art-1 1658301720419-d1c963f7993b
+          art-2 1561559679-ee3af236f671
+          env-1 1542273917363-3b1817f69a2d
+          env-2 1511497584788-876760111969
+          animal-1 1500595046743-cd271d694d30
+          animal-2 1596733430284-f7437764b1a9
+          food-1 1512621776951-a57141f2eefd
+          food-2 1579113800032-c38bd7635818
+          comm-1 1511671782779-c97d3d27a1d4
+          comm-2 1521424159246-e4a66f267e4b
+          astro-1 1475274047050-1d0c0975c63e
+          astro-2 1472552944129-b035e9ea3744
+          geo-1 1507832321772-e86cc0452e9c
+          geo-2 1601232193692-28a2a69a2d3f
+          arch-1 1479839672679-a46483c0e7c8
+          arch-2 1527576539890-dfa815648363
+          health-1 1505751172876-fa1923c5c528
+          health-2 1655313719493-16ebe4906441
+          sport-1 1502904550040-7534597429ae
+          sport-2 1549896869-ca27eeffe4fb
+          edu-1 1580582932707-520aed937b7b
+          edu-2 1503676260728-1c00da094a0b
+          EOF
       - name: newsreader font (latin, roman + italic, variable)
         run: |
           mkdir -p fonts
@@ -51,4 +112,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add img fonts
-          git diff --cached --quiet && echo "nothing new" || (git commit -m "Fetch course photos and Newsreader font into the repo" && git push)
+          git diff --cached --quiet && echo "nothing new" || (git commit -m "Fetch course photos (and the photo pool) and Newsreader font into the repo" && git push)
