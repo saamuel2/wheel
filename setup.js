@@ -232,10 +232,10 @@
         <div><span class="num">2</span><span class="grow"><b>open chrome’s extensions page:</b> paste <b>chrome://extensions</b> into a new tab.</span><button class="b2 small" data-go="hx-copy">${S.hxCopied ? 'copied' : 'copy address'}</button></div>
         <div><span class="num">3</span><span class="grow"><b>turn on developer mode</b>, top right.</span></div>
         <div><span class="num">4</span><span class="grow"><b>click load unpacked</b> and choose the <b>assignments-helper</b> folder.</span></div></div>
-      <p class="hint" style="margin:12px 0 0 34px">come back to this tab afterwards; it notices the helper by itself. (it reads moodle and canvas only, and never changes them.)</p>
+      <p class="hint" style="margin:12px 0 0 34px">come back to this tab afterwards; it notices the helper by itself. (it only reads your integrations, and never changes them.)</p>
       <img class="hxgif" src="helper-steps.gif" alt="the four steps: download and unzip the helper, open chrome://extensions, turn on developer mode, load unpacked and choose the assignments-helper folder" loading="lazy">`;
-    return `${bar()}${kick()}<h1>moodle and canvas</h1>
-      <p>${has ? 'the helper is in. it’s reading moodle and canvas with the sign-ins you already have.' : 'add the assignments helper to chrome, and your moodle and canvas assignments, scores and announcements come in by themselves.'}</p>
+    return `${bar()}${kick()}<h1>integrations</h1>
+      <p>${has ? 'the helper is in. it’s reading your integrations with the sign-ins you already have.' : 'add the assignments helper to chrome, and assignments, scores and announcements from your integrations come in by themselves.'}</p>
       ${body}
       ${H && !S.mdManual && !has ? `<p class="hint" style="margin-top:14px"><button class="lk" data-go="hx-manual">no chrome? connect moodle with a key instead</button></p>` : ''}
       <div class="btns" style="margin-top:30px"><button class="b2" data-go="courses">back</button><span class="grow"></span>${on ? '' : '<button class="lk" data-go="finish">skip for now</button>'}<button class="b" data-go="finish"${on ? '' : ' style="display:none"'}>finish</button></div>`;

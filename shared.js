@@ -154,7 +154,7 @@ const lmsSay = done => { const n = k => done.filter(x => x.kind === k).length, p
   return [p('grade', 'score filled in', 'scores filled in'), p('due', 'due date moved', 'due dates moved'), p('add', 'assignment added', 'assignments added'), p('link', 'assignment linked', 'assignments linked')].filter(Boolean).join(', '); };
 
 // what to call the moodle widget: whichever of moodle and canvas has something in it
-const lmsName = rows => { const r = rows || [], cv = r.some(x => ((x.data || {}).src) === 'canvas'), md = r.some(x => ((x.data || {}).src || 'moodle') === 'moodle'); return cv && md ? 'moodle and canvas' : cv ? 'canvas' : 'moodle'; };
+const lmsName = () => 'integrations';   // the widget's name, whatever it brings in (sam, 12/14)
 
 // ---------- accessibility (settings › appearance › accessibility): separate switches, saved on this device, both apps.
 // higher contrast starts from the device's own "increase contrast"; text size scales the type tokens (tokens.css). ----------

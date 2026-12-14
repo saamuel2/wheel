@@ -1060,7 +1060,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm8.4 (12/14 12pm)';
+    const BUILD = 'm8.5 (12/14 12pm)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if (DEMO) setTimeout(() => demoBar(true), 0);
     const helpPref = () => { try { const v = localStorage.getItem('wheel-help'); return v == null ? null : v === '1'; } catch (e) { return null; } };
@@ -1567,7 +1567,7 @@
     // ---------- course settings: name + credits (Config) and the course's block on the grades tab; save writes it all at once ----------
     // ———— phone widget grid: 4 wide × 3 tall. hold a widget to arrange; swipe a stack to flip it; tap to open ————
     const PGW = 4, PGH = 3, PSZ = { B: [2, 2], M: [2, 1], S: [1, 1] }, PSZN = { B: 'big', M: 'medium', S: 'small' };
-    const PDEF = { wheel: ['week wheel', 'B'], next: ['next up', 'BMS'], ann: ['announcements', 'BM'], moodle: ['moodle', 'BM'], completion: ['completion', 'BM'],
+    const PDEF = { wheel: ['week wheel', 'B'], next: ['next up', 'BMS'], ann: ['announcements', 'BM'], moodle: ['integrations', 'BM'], completion: ['completion', 'BM'],
       budget: ['food budget', 'MS'], weather: ['weather', 'BMS'], countdown: ['countdown', 'BMS'] };
     const PORDER = ['wheel', 'next', 'ann', 'moodle', 'completion', 'countdown', 'weather', 'budget'].filter(k => k !== 'budget' || !!TOKEN);   // the food budget is sam's own
     let PG = (() => { try { const g = JSON.parse(localStorage.getItem('wheel-grid') || 'null'); if (g && g.v === 1 && Array.isArray(g.tiles)) return g; } catch (e) {} return { v: 1, n: 4, tiles: [{ id: 't1', x: 0, y: 0, s: 'B', ws: [{ w: 'wheel' }], at: 0 }, { id: 't2', x: 2, y: 0, s: 'M', ws: [{ w: 'next' }], at: 0 }, { id: 't3', x: 2, y: 1, s: 'M', ws: [{ w: 'completion' }], at: 0 }] }; })();   // a new phone: the week, next up and how far along each class is
@@ -1969,7 +1969,7 @@
       about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
       semesters: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
       moodle: '<path d="M4 13.5L6.6 6h10.8l2.6 7.5V18H4z"/><path d="M4 13.5h4.6l1.2 2.2h4.4l1.2-2.2H20"/>' };
-    const SPAGES_ALL = [[['account', 'account', '#4E9BD1']], [['appearance', 'appearance', '#7C83E8'], ['widgets', 'widgets', '#2FB9A4']], [['semesters', 'semesters', '#3AA7C8'], ['moodle', 'moodle', '#9A78D8'], ['courses', 'courses', '#4FAE5B']], [['feedback', 'feedback', '#E06B8B'], ['about', 'about', '#C98557']]];
+    const SPAGES_ALL = [[['account', 'account', '#4E9BD1']], [['appearance', 'appearance', '#7C83E8'], ['widgets', 'widgets', '#2FB9A4']], [['semesters', 'semesters', '#3AA7C8'], ['moodle', 'integrations', '#9A78D8'], ['courses', 'courses', '#4FAE5B']], [['feedback', 'feedback', '#E06B8B'], ['about', 'about', '#C98557']]];
     const SPAGESf = () => SPAGES_ALL;
     const stile = (k, c) => `<span class="stile" style="background:${c}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SI[k]}</svg></span>`;
     const CHART_COLS = { default: ['#0A84FF', '#D9714A', '#9A62D8'], light: ['#007AFF', '#D9714A', '#8A5AC8'], elegant: ['#2E7D52', '#5A62B8', '#B8608F'], moody: ['#78A04A', '#CC5C7C', '#6C8BDA'] };

@@ -4,6 +4,7 @@ window.CHANGES = [
   //   for: 'all' (everyone sees it) or 'sam' (only sam sees it)    from: 'sam' (sam asked), 'friends' (friends' feedback) or 'audit'
   // plain-string lines (older) count as { for: 'sam', from: 'sam' }: friends weren't using the app yet.
   ['12/14', [
+    { t: 'moodle and canvas are now called “integrations” everywhere: the widget, settings, setup and the tour', for: 'all', from: 'sam' },
     { t: 'moodle and canvas widget: full titles that wrap, the row it would link to (with its date), and no moodle/canvas label; the link pop-up says what you’re linking', for: 'all', from: 'sam' },
     { t: 'every course gets its own photo, matched to its subject', for: 'all', from: 'sam' },
     { t: 'attendance: “graded” instead of “counts toward grade”; the tour’s moodle and canvas stop reworded', for: 'all', from: 'sam' },
