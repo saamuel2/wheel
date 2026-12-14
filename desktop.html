@@ -759,7 +759,7 @@
 <script>
 'use strict';
 const IC = { more: '<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>', plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd9.2 (12/14 11am)';
+const BUILD = 'd9.3 (12/14 12pm)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -2887,8 +2887,38 @@ const NC_TPL = [
 // bch351 pipette, bio240 heart model, bsc494 chalkboard, gn427 blue dna render, gn521 glowing dna, pb421 lavender buds, phi325 gold statue, e115 code
 const COURSE_PHOTOS = { bch351: '1748261348213-62f4c399bb72', bio240: '1460672985063-6764ac8b9c74', bsc494: '1758685848204-a170e78f1507', gn427: '1681911046053-1d2fdce39ea0',
   gn521: '1641903202531-bfa6bf0c6419', pb421: '1665105649738-66da1f93c2ad', phi325: '1676208563682-634bf0875649', e115: '1584949091598-c31daaaa4aa9' };
-const SUBJ_PHOTOS = { bch: 'bch351', ch: 'bch351', bio: 'bio240', zo: 'bio240', bsc: 'bsc494', gn: 'gn521', pb: 'pb421', phi: 'phi325', e: 'e115', csc: 'e115', ma: 'e115', eng: 'phi325', mus: 'bsc494' };
-function coursePhoto(code) { const k = String(code || '').toLowerCase(), id = COURSE_PHOTOS[k] || COURSE_PHOTOS[SUBJ_PHOTOS[(/^[a-z]+/.exec(k) || [''])[0]]]; const key = COURSE_PHOTOS[k] ? k : SUBJ_PHOTOS[(/^[a-z]+/.exec(k) || [''])[0]]; return id && key ? `img/courses/${key}.webp` : ''; }
+// friends' courses: a photo by subject theme (img/courses/pool, fetched by .github/workflows/fetch-assets.yml). the name's words
+// win over the subject letters; no two courses in a semester share a photo (the theme's next one, then a near theme, then any).
+const POOL = { dna: ['gn427', 'gn521', 'p:dna-1', 'p:dna-2'], chem: ['bch351', 'p:chem-1', 'p:chem-2'], lab: ['p:lab-1', 'p:lab-2', 'bch351'], bio: ['bio240', 'p:bio-1', 'p:bio-2', 'p:micro-1'], micro: ['p:micro-1', 'p:bio-2', 'p:bio-1'],
+  plant: ['pb421', 'p:plant-1', 'p:env-1'], math: ['p:math-1', 'p:math-2'], stats: ['p:stats-1', 'p:stats-2'], physics: ['p:physics-1', 'p:physics-2'], code: ['e115', 'p:code-1', 'p:code-2'], eng: ['p:eng-1', 'p:eng-2'],
+  books: ['p:books-1', 'p:books-2', 'p:books-3'], phil: ['phi325', 'p:books-2'], psych: ['p:psych-1', 'p:psych-2'], history: ['p:history-1', 'p:history-2'], econ: ['p:econ-1', 'p:econ-2'], music: ['p:music-1', 'p:music-2'],
+  art: ['p:art-1', 'p:art-2'], env: ['p:env-1', 'p:env-2', 'p:plant-1'], animal: ['p:animal-1', 'p:animal-2'], food: ['p:food-1', 'p:food-2'], comm: ['p:comm-1'], astro: ['p:astro-1', 'p:astro-2'], geo: ['p:geo-1', 'p:geo-2'],
+  arch: ['p:arch-2'], health: ['p:health-1', 'p:health-2'], sport: ['p:sport-1', 'p:sport-2'], edu: ['p:edu-1', 'p:edu-2', 'bsc494'] };
+const NEAR = { dna: ['bio', 'lab'], chem: ['lab'], lab: ['chem', 'bio'], bio: ['micro', 'lab'], micro: ['bio', 'lab'], plant: ['env'], math: ['stats', 'physics'], stats: ['math', 'code'], physics: ['math', 'eng'], code: ['eng', 'stats'], eng: ['code', 'physics'],
+  books: ['phil', 'history', 'edu'], phil: ['books'], psych: ['health'], history: ['books'], econ: ['stats'], music: ['art'], art: ['arch', 'music'], env: ['plant', 'geo'], animal: ['bio'], food: ['health'], comm: ['books'], astro: ['physics'], geo: ['env'], arch: ['art'], health: ['bio', 'food'], sport: ['health'], edu: ['books'] };
+const PHOTO_WORDS = [[/genet|genom|dna|heredit/, 'dna'], [/biochem|molecular|biotech/, 'lab'], [/chem/, 'chem'], [/microb|bacter|virol|immun/, 'micro'], [/plant|botan|horticult|crop|soil/, 'plant'], [/statist|data analy/, 'stats'],
+  [/calcul|algebra|math|geometr|differential/, 'math'], [/physic|mechanics/, 'physics'], [/program|comput|software|bioinform|coding|data struct/, 'code'], [/engineer|circuit|electr|robot/, 'eng'], [/psycho|cognit|neuro/, 'psych'],
+  [/ethic|philos|logic|religio/, 'phil'], [/histor/, 'history'], [/econ|business|financ|account|market|manag/, 'econ'], [/music|band|choir|orchestra/, 'music'], [/art\b|design|drawing|paint|sculpt/, 'art'],
+  [/forest|environ|ecolog|natural resour|climate|ocean|marine/, 'env'], [/animal|zoolog|poultry|veterin|wildlife/, 'animal'], [/nutrit|food/, 'food'], [/communic|speech|media|journal/, 'comm'], [/astro|space/, 'astro'], [/geolog|earth/, 'geo'],
+  [/architect/, 'arch'], [/health|nurs|anatom|physiol|medic|pharm/, 'health'], [/fitness|exercise|sport|running|swim|yoga|wellness/, 'sport'], [/educat|teach/, 'edu'], [/writ|engl|literat|composit|rhetor|spanish|french|german|japanese|chinese|latin|language/, 'books'],
+  [/biolog|cell|organism|life sci/, 'bio']];
+const PHOTO_SUBJ = { gn: 'dna', bch: 'lab', bit: 'lab', bte: 'lab', ch: 'chem', cbe: 'chem', bio: 'bio', zo: 'animal', bsc: 'bio', lsc: 'bio', mb: 'micro', pb: 'plant', hs: 'plant', cs: 'plant', ss: 'plant', ma: 'math', st: 'stats', py: 'physics', csc: 'code', e: 'eng', ece: 'eng', mae: 'eng', ce: 'eng', ise: 'eng', bme: 'eng', ie: 'eng',
+  eng: 'books', fl: 'books', spa: 'books', fre: 'books', ger: 'books', jpn: 'books', chi: 'books', phi: 'phil', rel: 'phil', psy: 'psych', hi: 'history', ec: 'econ', bus: 'econ', acc: 'econ', mus: 'music', ads: 'art', ad: 'art', art: 'art', arc: 'arch',
+  for: 'env', nr: 'env', es: 'env', mea: 'geo', ms: 'env', ans: 'animal', pou: 'animal', nts: 'food', fs: 'food', com: 'comm', hesf: 'sport', hesr: 'sport', hesm: 'sport', hesa: 'sport', ed: 'edu', eci: 'edu', elm: 'edu', nur: 'health', pa: 'health', soc: 'books', pol: 'history', hon: 'books', usc: 'edu', wv: 'edu' };
+const photoTheme = (code, name) => { const n = String(name || '').toLowerCase(), hit = PHOTO_WORDS.find(([re]) => re.test(n)); if (hit) return hit[1]; return PHOTO_SUBJ[(/^[a-z]+/.exec(String(code || '').toLowerCase()) || [''])[0]] || 'books'; };
+const photoSrc = k => k.startsWith('p:') ? `img/courses/pool/${k.slice(2)}.webp` : `img/courses/${k}.webp`;
+let PHOTOS = null;   // { key: course list, at: { code: photo } }
+function coursePhoto(code) {
+  const list = ((data && data.setup) || []).map(x => ({ code: x.code, name: (x.cfg && x.cfg.name) || '' })), sig = list.map(c => c.code + ':' + c.name).join('|');
+  if (!PHOTOS || PHOTOS.key !== sig) {
+    const used = new Set(), at = {};
+    list.forEach(c => { if (COURSE_PHOTOS[c.code]) { at[c.code] = c.code; used.add(c.code); } });   // sam's own courses keep the photos picked for them
+    list.forEach(c => { if (at[c.code]) return; const th = photoTheme(c.code, c.name), tries = [th].concat(NEAR[th] || []).concat(Object.keys(POOL));
+      for (const t of tries) { const k = (POOL[t] || []).find(x => !used.has(x)); if (k) { at[c.code] = k; used.add(k); break; } } });
+    PHOTOS = { key: sig, at };
+  }
+  const k = PHOTOS.at[String(code || '').toLowerCase()]; return k ? photoSrc(k) : '';
+}
 const CSTYLE = 'c';   // photo across the card, the card color washing over it from the left
 const PIC_WORDS = [[/teach/, '🍎'], [/anat|phys(iol)?\b/, '🫀'], [/plant|bot/, '🌱'], [/bioinf|comput|program|cod/, '💻'], [/ethic|phil/, '⚖️'], [/gene|molgen/, '🧬'], [/biochem/, '🧪'], [/micro/, '🦠'], [/stat/, '📊'], [/calc|math/, '📐'], [/writ|engl|essay/, '✍️'], [/music|band/, '🎵'], [/chem/, '⚗️'], [/lab/, '🔬'], [/well|resil/, '🧘'], [/honor|forum/, '🎓'], [/wolf|village|ra\b/, '🏠'], [/neuro|psych/, '🧠'], [/eco|enviro/, '🌍'], [/hist/, '🏛️']];
 const PIC_SUBJ = { bch: '🧪', ch: '⚗️', bio: '🧫', gn: '🧬', pb: '🌱', phi: '⚖️', e: '💻', csc: '💻', ma: '📐', st: '📊', eng: '✍️', mus: '🎵', hon: '🎓', psy: '🧠', mb: '🦠', bsc: '🍎', lsc: '🔬', hesf: '🧘', wv: '🏠' };
