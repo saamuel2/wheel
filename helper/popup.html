@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>assignments helper</title>
+<style>
+  :root { --paper: #ECE9E3; --card: #F7F5F1; --ink: #1F2A24; --mute: #6B716C; --line: #D9D5CD; --green: #2F6B4A; --warn: #B4552D;
+    --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif; --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+  @media (prefers-color-scheme: dark) { :root { --paper: #1C1D1B; --card: #262825; --ink: #ECE9E3; --mute: #9EA39E; --line: #363834; --green: #8DB89A; --warn: #E09A72; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 300px; padding: 16px; background: var(--paper); color: var(--ink); font: 13px/1.4 var(--sans); }
+  h1 { font: 600 19px/1.2 var(--serif); margin: 0 0 2px; display: flex; align-items: center; gap: 8px; }
+  .who { color: var(--mute); margin-bottom: 12px; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 11px 12px; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--mute); flex: none; }
+  .ok .dot { background: var(--green); } .need .dot { background: var(--warn); }
+  .row b { font-weight: 600; } .row .s { color: var(--mute); font-size: 12px; }
+  .grow { flex: 1; min-width: 0; }
+  a.go { color: var(--green); font-weight: 600; text-decoration: none; white-space: nowrap; } a.go:hover { text-decoration: underline; }
+  .need a.go { color: var(--warn); }
+  .btns { display: flex; gap: 8px; margin-top: 12px; }
+  button, .btn { flex: 1; font: 600 13px var(--sans); border: 0; border-radius: 9px; padding: 9px 10px; cursor: pointer; text-align: center; text-decoration: none; }
+  .b1 { background: var(--green); color: #fff; } .b2 { background: var(--line); color: var(--ink); }
+  @media (prefers-color-scheme: dark) { .b1 { color: #1C1D1B; } }
+  button:disabled { opacity: .55; cursor: default; }
+  .foot { color: var(--mute); font-size: 11.5px; margin-top: 10px; }
+</style>
+</head>
+<body>
+  <h1><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="25" fill="none" stroke="#2F6B4A" stroke-opacity=".18" stroke-width="13"/><path d="M32 7a25 25 0 1 1-25 25" fill="none" stroke="#2F6B4A" stroke-width="13"/><circle cx="32" cy="32" r="6.5" fill="#2F6B4A"/></svg>assignments helper</h1>
+  <div class="who" id="who">–</div>
+  <div class="box" id="list"></div>
+  <div class="btns"><button class="b1" id="check">check now</button><a class="btn b2" id="open" href="https://saamuel2.github.io/wheel/desktop.html" target="_blank">open the app</a></div>
+  <div class="foot">only reads moodle and canvas; it never changes anything there.</div>
+<script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "assignments helper",
+  "short_name": "assignments",
+  "version": "0.1.0",
+  "description": "Brings your NC State Moodle and Canvas assignments, scores and announcements into the assignments app, using the sign-ins you already have. Read-only.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAorZTL+j+qGr/f5CTR0/Slg1KDG8OUgE3FygXua7DID9VwSGJhl0znDiYjmY+LTsiKON1JXHjoKBro9iysdCAuKPcpnjW12Qz4pXhB2yo2+Pe/fGWPA97knuZGfVAdPQNNgQwZrKhpALw91E3tbItlN+yu2QlH7wuyqjz6a0XGtMOIQyI2rGTluT+C+EzEQO7q9IRsEqOo4bap9s3V9GqkF4ghHpkrH85bXBDzHbD5Ic7FS7Zr7TAEPwqEXSLtt9Bz4ZwCKW2v9c1QBP/UTvU3ntnmmbFdqEfISla56SfQ+jQndE496/cz1tTARy9MT9RD3yk6YpHU0VtBAonkefTIwIDAQAB",
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage",
+    "alarms",
+    "identity",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://*.wolfware.ncsu.edu/*",
+    "https://ncsu.instructure.com/*",
+    "https://saamuel2.github.io/wheel/*",
+    "https://www.googleapis.com/*",
+    "https://script.google.com/*",
+    "https://script.googleusercontent.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://saamuel2.github.io/wheel/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_title": "assignments helper",
+    "default_popup": "popup.html"
+  },
+  "minimum_chrome_version": "116"
+}

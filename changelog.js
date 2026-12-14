@@ -4,6 +4,9 @@ window.CHANGES = [
   //   for: 'all' (everyone sees it) or 'sam' (only sam sees it)    from: 'sam' (sam asked), 'friends' (friends' feedback) or 'audit'
   // plain-string lines (older) count as { for: 'sam', from: 'sam' }: friends weren't using the app yet.
   ['12/14', [
+    { t: 'the chrome helper: brings in moodle and canvas with the sign-ins already in chrome (no keys to paste), every hour while chrome is open. it replaces the moodle step in setup; pasting a moodle key still works without chrome', for: 'all', from: 'sam' },
+    { t: 'moodle and canvas now apply themselves: a posted score fills an empty grade, a changed due date moves the row, clear matches link, and assignments posted later are added', for: 'all', from: 'sam' },
+    { t: 'canvas items show in the moodle and announcements widgets, marked canvas, on the computer and the phone', for: 'all', from: 'sam' },
     { t: 'settings › appearance › accessibility: text size, higher contrast, focus rings and underlines, and patterns on the completion bars and gpa chart. each is separate and starts from your device’s settings', for: 'all', from: 'sam' },
     { t: 'new front page: tick the sample assignments and both screens fill, plus why the app exists', for: 'all', from: 'sam' },
     { t: 'people can ask for an invite from the front page; requests show in settings › account to invite or dismiss', for: 'sam', from: 'sam' },

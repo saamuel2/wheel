@@ -745,6 +745,7 @@
 <script src="sheetrules.js"></script>
 <script src="demo.js"></script>
 <script src="import.js"></script>
+<script src="lms.js"></script>
 <script src="shared.js"></script>
 <script src="cloud.js"></script>
 <script src="setup.js"></script>
@@ -756,7 +757,7 @@
 <script>
 'use strict';
 const IC = { more: '<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>', plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd9.0 (12/13 11pm)';
+const BUILD = 'd9.1 (12/14 11am)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -1230,6 +1231,8 @@ function newTerm() {
 }
 function termBar() { const b = $('termbar'); if (!b) return; const on = viewingPast(); b.hidden = !on; if (on) b.innerHTML = `<span>viewing <b>${esc(termNow().name)}</b></span><button class="btn sm" data-act="term-back">back to ${esc(termCur().name)}</button>`; }
 function renderAll() {
+  if (MD && data && !DEMO) setTimeout(lmsRun, 0);
+  if (data && Helper && Helper.has()) setTimeout(helperHello, 0);
   if (!DEMO && !authed()) { document.body.classList.add('signedout'); $('v-' + VIEW).innerHTML = signinHtml(); return; }
   document.body.classList.remove('signedout');
   if (CLOUD() && data && Setup.needed(data)) Setup.open(setupOpts());   // a new account: the welcome walkthrough (setup.js)
@@ -1332,6 +1335,7 @@ const setupOpts = () => ({ phone: false, post, data: () => data, user: () => (wi
   color: code => ink(colorFor(code)), tour: true, onDone: o => { go('dash'); renderAll(); if (o && o.tour) setTimeout(() => Tour.start(tourOpts()), 350); },   // go(), not just VIEW: the page itself has to switch
   extras: CLOUD() ? {
     moodle: { has: () => !!(MD && MD.pulled), launch: () => window.open(mdLaunchUrl(MD_SITE), '_blank'), connect: key => moodlePull(key) },
+    helper: Helper && { has: () => Helper.has(), status: () => HST, on: f => Helper.on(f) },
     cal: { has: () => Cloud.has('cal'), on: () => Cloud.grant('cal', 'cal-on') },
     past: { has: () => termList().some(t => t.past), open: cb => { PAST_CB = cb; openPop('past'); const w = $('popw'); if (w) w.style.zIndex = 2100; } }
   } : null });
@@ -1508,6 +1512,7 @@ function mdSync(auto) {
   if (MDSYNC) return; MDSYNC = true; MDSYNCAT = Date.now(); renderAll();
   const done = () => { MDSYNC = false; renderAll(); };
   if (DEMO) { setTimeout(() => { if (MD) MD.pulled = Date.now(); done(); }, 1200); return; }
+  if (Helper && Helper.has()) { Helper.sync(courseList().map(c => c.code)); setTimeout(() => { if (MDSYNC) done(); }, 90e3); return; }   // the helper checks moodle and canvas and hands both back (onData)
   post({ action: 'moodle_pull' }).then(r => { if (r && r.error) throw new Error(r.error); return apiGet({ part: 'moodle' }); })
     .then(j => { if (j.error) throw new Error(j.error); mdTake(j); })
     .catch(e => { if (MD) MD.err = String(e && e.message || e); if (!auto) toast('couldn’t check moodle'); }).finally(done);
@@ -1516,7 +1521,7 @@ function mdStale() { if (MD && !MDSYNC && authed() && Date.now() - (MD.pulled ||
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(mdStale, 1500); });
 function mdRefresh() {   // quietly swap in a newer snapshot if the hourly check has made one
   if (DEMO || !authed() || MDLOAD || !MD || document.visibilityState !== 'visible') return;
-  apiGet({ part: 'moodle' }).then(j => { if (j.error || !j.pulled || j.pulled === MD.pulled) return; mdTake(j); renderAll(); }).catch(() => {});
+  apiGet({ part: 'moodle' }).then(j => { const cp = x => (x && x.canvas && x.canvas.pulled) || 0; if (j.error || ((!j.pulled || j.pulled === MD.pulled) && cp(j) === cp(MD))) return; mdTake(j); renderAll(); }).catch(() => {});
 }
 setInterval(mdRefresh, 10 * 60000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') mdRefresh(); });
 // once: announcements more than a week old start out read (Sam asked on 12/7); new ones arrive unread
@@ -1533,8 +1538,8 @@ function mdData() {
   (MD.rows || []).forEach(r => {
     if (r.kind === 'course') C[r.key] = { id: r.key, code: r.code, title: r.title, mapped: !!(r.data && r.data.mapped) };
     else if (r.kind === 'forum') F.push({ id: r.key, course: r.course, code: r.code, title: r.title, type: r.who });
-    else if (r.kind === 'post') P.push({ id: r.key, forum: r.parent, course: r.course, code: r.code, title: r.title, who: r.who, time: num(r.time), url: r.url, msg: (r.data && r.data.msg) || '', replies: (r.data && r.data.replies) || [], n: (r.data && r.data.n) || 0 });
-    else if (r.kind === 'item') I.push({ key: r.key, course: r.course, code: r.code, title: r.title, mod: r.who, gtime: num(r.time), due: num(r.due), grade: num(r.grade), max: num(r.max), pct: num(r.pct), url: r.url, fb: (r.data && r.data.fb) || '', sub: (r.data && r.data.sub) || '', subAt: num(r.data && r.data.subAt) });
+    else if (r.kind === 'post') P.push({ src: (r.data && r.data.src) || 'moodle', id: r.key, forum: r.parent, course: r.course, code: r.code, title: r.title, who: r.who, time: num(r.time), url: r.url, msg: (r.data && r.data.msg) || '', replies: (r.data && r.data.replies) || [], n: (r.data && r.data.n) || 0 });
+    else if (r.kind === 'item') I.push({ src: (r.data && r.data.src) || 'moodle', key: r.key, course: r.course, code: r.code, title: r.title, mod: r.who, gtime: num(r.time), due: num(r.due), grade: num(r.grade), max: num(r.max), pct: num(r.pct), url: r.url, fb: (r.data && r.data.fb) || '', sub: (r.data && r.data.sub) || '', subAt: num(r.data && r.data.subAt) });
   });
   return (MD._b = { courses: C, forums: F, posts: P, items: I });
 }
@@ -1591,7 +1596,7 @@ function upSlotHtml() {
   if (!MD && !MDLOAD && !MDERR) setTimeout(loadMoodle, 0);
   const body = MDERR ? `<div class="muted">${esc(MDERR)}</div>` : !MD ? '<div class="muted">–</div>' : UPSLOT === 'ann' ? annList() : mdList();
   const n = !MD ? 0 : UPSLOT === 'ann' ? annPosts().filter(p => !mdSt('p:' + p.id).r).length : mdQueue().filter(q => !q.st.r).length;
-  return `<div class="card mdw"><div class="ct">${UPSLOT === 'ann' ? 'announcements' : 'moodle'}${n ? `<span class="mdn">${n} new</span>` : ''}${pen}</div><div class="mdl">${body}</div></div>`;
+  return `<div class="card mdw"><div class="ct">${UPSLOT === 'ann' ? 'announcements' : lmsName(MD && MD.rows)}${n ? `<span class="mdn">${n} new</span>` : ''}${pen}</div><div class="mdl">${body}</div></div>`;
 }
 const annPosts = () => { const d = mdData(); if (!d) return []; const rd = p => !!mdSt('p:' + p.id).r; /* an open card stays put until it's closed */ const on = new Set(d.forums.filter(forumOn).map(f => f.id)); return d.posts.filter(p => on.has(p.forum)).sort((a, b) => (rd(a) - rd(b)) || (b.time || 0) - (a.time || 0)); };   // unread first, then read; newest first in each
 function annList() {
@@ -1599,7 +1604,7 @@ function annList() {
   return ps.map(p => { const r = !!mdSt('p:' + p.id).r, open = false;
     return `<div class="mdi ann${r ? '' : ' unread'}${open ? ' open' : ''}" data-p="${esc(p.id)}"><div class="mhit" data-act="md-exp"><div class="mh">${mdCode(p.code)}<span>${esc(p.who)}</span><span>${p.time ? dayLabel(D0(p.time)) : ''}</span></div>
       <div class="mt">${esc(p.title)}</div></div><div class="ma">${mdBtn('md-read', r ? MI.read : MI.unread, r ? 'mark unread' : 'mark read')}</div>
-      ${open ? `<div class="mdbody"><div class="mdmsg">${cleanHtml(p.msg)}</div>${p.replies.length ? `<div class="mdreps">${p.replies.map(x => `<div class="mdrep"><div class="mh"><span>${esc(x.who)}</span><span>${x.time ? dayLabel(D0(x.time)) : ''}</span></div><div class="mdmsg">${cleanHtml(x.msg)}</div></div>`).join('')}</div>` : ''}${p.url ? `<a class="mdlink" href="${esc(p.url)}" target="_blank" rel="noopener">${MI.ext}<span>open in moodle</span></a>` : ''}</div>` : ''}</div>`; }).join('');
+      ${open ? `<div class="mdbody"><div class="mdmsg">${cleanHtml(p.msg)}</div>${p.replies.length ? `<div class="mdreps">${p.replies.map(x => `<div class="mdrep"><div class="mh"><span>${esc(x.who)}</span><span>${x.time ? dayLabel(D0(x.time)) : ''}</span></div><div class="mdmsg">${cleanHtml(x.msg)}</div></div>`).join('')}</div>` : ''}${p.url ? `<a class="mdlink" href="${esc(p.url)}" target="_blank" rel="noopener">${MI.ext}<span>open in ${p.src}</span></a>` : ''}</div>` : ''}</div>`; }).join('');
 }
 const CK2 = '<svg viewBox="0 0 28 24" width="20" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12.5l4.5 4.5L14 8.5M11 15.5l1.5 1.5L22 7.5"/></svg>';
 function mdList() {   // option A1: one line of facts; pencil, then the green check (or double check) on the far right. ctrl+click or right-click a row to open it in moodle
@@ -1607,12 +1612,12 @@ function mdList() {   // option A1: one line of facts; pencil, then the green ch
   const b = (act, icon, label, cls, extra) => `<button class="mib2${cls ? ' ' + cls : ''}" data-act="${act}" title="${esc(label)}" aria-label="${esc(label)}"${extra || ''}>${icon}</button>`;
   return q.map(({ it, kind, guess, row }) => { const g = mdGradeTxt(it), col = colorFor(it.code), code = `<b style="color:${ink(col)}">${esc(it.code)}</b>`;
     let name, facts, acts;
-    if (kind === 'turned') { name = row.n; facts = gapj(code, `<b class="mgv">turned in on moodle</b>`, it.subAt ? dayLabel(D0(it.subAt)) + ', ' + fmtT(it.subAt) : '', 'mark it done?');
+    if (kind === 'turned') { name = row.n; facts = gapj(code, `<b class="mgv">turned in on ${it.src}</b>`, it.subAt ? dayLabel(D0(it.subAt)) + ', ' + fmtT(it.subAt) : '', 'mark it done?');
       acts = b('md-tno', IC.x, 'not yet: keep it open', 'soft') + b('md-tyes', TICK, 'yes, mark it done', 'ok'); }
-    else if (kind === 'grade') { name = row.n; facts = gapj(code, `moodle <b class="mgv">${esc(g)}</b>`, 'yours ' + (row.g === '' || row.g == null ? '–' : esc(fmtG(row.g)) + (row.o ? '/' + esc(String(row.o)) : '')));
-      acts = b('md-mine', PENCIL, 'edit it — the cursor starts in the grade') + b('md-approve', TICK, 'take moodle’s grade', 'ok'); }
+    else if (kind === 'grade') { name = row.n; facts = gapj(code, `${it.src} <b class="mgv">${esc(g)}</b>`, 'yours ' + (row.g === '' || row.g == null ? '–' : esc(fmtG(row.g)) + (row.o ? '/' + esc(String(row.o)) : '')));
+      acts = b('md-mine', PENCIL, 'edit it — the cursor starts in the grade') + b('md-approve', TICK, 'take ' + it.src + '’s grade', 'ok'); }
     else { name = it.title; const gi = guess ? ` data-i="${data.assignments.indexOf(guess)}"` : '';
-      facts = gapj(code, g ? `moodle <b class="mgv">${esc(g)}</b>` : 'no grade', guess ? `<span class="msg">→ ${esc(guess.n)}</span>` : 'no match');
+      facts = gapj(code, g ? `${it.src} <b class="mgv">${esc(g)}</b>` : 'no grade', guess ? `<span class="msg">→ ${esc(guess.n)}</span>` : 'no match');
       acts = b('md-pick', PENCIL, 'choose the row') + (g && guess ? b('md-accept', TICK, 'link it (then take the grade here)', 'soft', gi) + b('md-both', CK2, 'link it and take the grade', 'ok wide', gi)
         : b('md-accept', TICK, guess ? 'link it' : 'no suggestion — use the pencil', 'ok' + (guess ? '' : ' off'), gi + (guess ? '' : ' disabled'))); }
     return `<div class="mdr" data-k="${esc(it.key)}" data-url="${esc(it.url || '')}" style="--c:${col}"><div class="mdrm"><div class="mdrn">${esc(name)}</div><div class="mdrs">${facts}</div></div><div class="mdra">${acts}</div></div>`; }).join('');
@@ -1634,9 +1639,9 @@ function mdDrawer(id, keep) {
   dr.dataset.md = id;
   dr.innerHTML = `<div class="dhd"><h2>${esc(p.title)}</h2><button class="iconbtn x" data-act="close" aria-label="close">${IC.x}</button></div>
     <div class="mdd"><div class="mh">${mdCode(p.code)}<span>${esc(f ? f.title : '')}</span></div><div class="mh"><span>${esc(p.who)}</span><span>${p.time ? dayLabel(D0(p.time)) + ' ' + fmtT(p.time) : ''}</span><span class="grow"></span>
-      <span data-p="${esc(p.id)}">${mdBtn('md-read', r ? MI.read : MI.unread, r ? 'mark unread' : 'mark read')}</span>${mdExt(p.url, 'open on moodle')}</div>
+      <span data-p="${esc(p.id)}">${mdBtn('md-read', r ? MI.read : MI.unread, r ? 'mark unread' : 'mark read')}</span>${mdExt(p.url, 'open on ' + p.src)}</div>
       <div class="mdmsg">${cleanHtml(p.msg)}</div>
-      ${p.replies.length ? `<div class="mdreps">${p.replies.map(x => `<div class="mdrep"><div class="mh"><span>${esc(x.who)}</span><span>${x.time ? dayLabel(D0(x.time)) : ''}</span></div><div class="mdmsg">${cleanHtml(x.msg)}</div></div>`).join('')}</div>` : ''}${p.url ? `<a class="mdlink" href="${esc(p.url)}" target="_blank" rel="noopener">${MI.ext}<span>open in moodle</span></a>` : ''}</div>`;
+      ${p.replies.length ? `<div class="mdreps">${p.replies.map(x => `<div class="mdrep"><div class="mh"><span>${esc(x.who)}</span><span>${x.time ? dayLabel(D0(x.time)) : ''}</span></div><div class="mdmsg">${cleanHtml(x.msg)}</div></div>`).join('')}</div>` : ''}${p.url ? `<a class="mdlink" href="${esc(p.url)}" target="_blank" rel="noopener">${MI.ext}<span>open in ${p.src}</span></a>` : ''}</div>`;
   $('scrim').classList.add('on'); dr.classList.add('on'); dr.scrollTop = st;
   if (!r && !keep) mdSet('p:' + p.id, { r: 1 });   // opening it reads it
 }
@@ -1654,7 +1659,7 @@ function mdPicker(key, keep) {
 }
 
 // ———— the pull: run from the browser with Sam's own Moodle key, saved to the home sheet ————
-async function moodlePull(key) {   // moodleFetch: shared.js
+async function moodlePull(key) {   // moodleFetch: lms.js
   const say = t => { MDPULL = t; if (VIEW === 'course') renderAll(); };
   const rows = await moodleFetch(MD_SITE, key, courseList().map(c => c.code), say);
   say('saving');
@@ -1790,12 +1795,12 @@ function nextDayHtml() {   // big: day by day like the ios calendar widget — t
   return `<div class="card up wday" data-act="upcoming"><div class="ct">next up</div><div class="nlist">${html || '<div class="muted nnone">nothing coming up</div>'}</div></div>`;   // ends at the last day that fits; no count
 }
 // a friend who hasn't connected moodle yet: the widget says what it does and connects in one click
-const mdNone = () => !DEMO && !KEY && CLOUD() && !MDLOAD && !(MD && MD.pulled);
-const mdNudge = k => `<div class="mdnudge"><p class="muted">${k === 'ann' ? 'your courses’ moodle announcements show up here.' : 'new grades from moodle show up here, ready to approve, and it notices what you’ve turned in.'}</p><button class="btn tint" data-act="md-setup">connect moodle</button></div>`;
+const mdNone = () => !DEMO && !KEY && CLOUD() && !MDLOAD && !(MD && (MD.pulled || (MD.canvas || {}).pulled));
+const mdNudge = k => `<div class="mdnudge"><p class="muted">${k === 'ann' ? 'your courses’ moodle and canvas announcements show up here.' : 'new grades from moodle and canvas show up here, and it notices what you’ve turned in.'}</p><button class="btn tint" data-act="md-setup">connect moodle and canvas</button></div>`;
 function mdBigHtml(k, s) {
   const body = mdNone() ? mdNudge(k) : MDERR ? `<div class="muted">${esc(MDERR)}</div>` : !MD ? '<div class="muted">–</div>' : k === 'ann' ? annList() : mdList();
   const n = !MD ? 0 : k === 'ann' ? annPosts().filter(p => !mdSt('p:' + p.id).r).length : mdQueue().filter(q => !q.st.r).length;
-  return `<div class="card mdw${s === 'M' ? ' wmed' : ''}"><div class="ct mdh"><span>${k === 'ann' ? 'announcements' : 'moodle'}</span>${mdNone() ? '' : `<span class="mdt">${MDSYNC ? 'checking…' : mdWhen()}</span><button class="mdsync${MDSYNC ? ' spin' : ''}" data-act="md-sync" aria-label="check moodle now" title="${MD && MD.err ? 'last check failed — click to try again' : 'check moodle now'}">${CLOCK}</button>`}</div><div class="mdl">${body}</div></div>`;
+  return `<div class="card mdw${s === 'M' ? ' wmed' : ''}"><div class="ct mdh"><span>${k === 'ann' ? 'announcements' : lmsName(MD && MD.rows)}</span>${mdNone() ? '' : `<span class="mdt">${MDSYNC ? 'checking…' : mdWhen()}</span><button class="mdsync${MDSYNC ? ' spin' : ''}" data-act="md-sync" aria-label="check now" title="${MD && MD.err ? 'last check failed — click to try again' : 'check now'}">${CLOCK}</button>`}</div><div class="mdl">${body}</div></div>`;
 }
 function mdMedHtml(k) {   // medium: the newest two, one line each; tap for the full thing
   const n = !MD ? 0 : k === 'ann' ? annPosts().filter(p => !mdSt('p:' + p.id).r).length : mdQueue().filter(q => !q.st.r).length;
@@ -1804,7 +1809,7 @@ function mdMedHtml(k) {   // medium: the newest two, one line each; tap for the 
   else if (MDERR) rows = `<div class="muted">${esc(MDERR)}</div>`;
   else if (MD && k === 'ann') { const ps = annPosts().slice(0, 2); rows = ps.length ? ps.map(p => `<button class="mdc${mdSt('p:' + p.id).r ? '' : ' unread'}" data-act="md-exp" data-p="${esc(p.id)}">${mdCode(p.code)}<span class="t">${esc(p.title)}</span></button>`).join('') : '<div class="muted">no announcements</div>'; }
   else if (MD) { const q = mdQueue().slice(0, 2); rows = q.length ? q.map(x => `<button class="mdc${x.st.r ? '' : ' unread'}" data-act="md-all">${mdCode(x.it.code)}<span class="t">${esc(x.it.title)}</span><span class="k">${x.kind === 'turned' ? 'turned in' : x.kind === 'grade' ? 'grade' : 'link'}</span></button>`).join('') : '<div class="muted">all caught up</div>'; }
-  return `<div class="card mdw wmed"><div class="ct">${k === 'ann' ? 'announcements' : 'moodle'}${n ? `<span class="mdn">${n} new</span>` : ''}</div><div class="mdcs">${rows}</div></div>`;
+  return `<div class="card mdw wmed"><div class="ct">${k === 'ann' ? 'announcements' : lmsName(MD && MD.rows)}${n ? `<span class="mdn">${n} new</span>` : ''}</div><div class="mdcs">${rows}</div></div>`;
 }
 function completionMed() {
   const A = data.assignments || [], codes = courseList().map(c => c.code).filter(c => !isExtra(c));
@@ -2171,7 +2176,7 @@ document.addEventListener('contextmenu', e => {
     m.style.left = Math.min(e.clientX, innerWidth - r.width - 8) + 'px'; m.style.top = Math.min(e.clientY, innerHeight - r.height - 8) + 'px'; return; }
   const mr = e.target.closest && e.target.closest('.mdr[data-k]');
   if (mr) { ctxClose(); e.preventDefault(); const m = document.createElement('div'); m.id = 'ctxm'; m.className = 'ctxm';
-    m.innerHTML = (mr.dataset.url ? `<button data-u="${esc(mr.dataset.url)}">${MI.ext}<span>open in moodle</span></button>` : '') + `<button data-march="${esc(mr.dataset.k)}">${MI.arch}<span>archive</span></button>`;
+    m.innerHTML = (mr.dataset.url ? `<button data-u="${esc(mr.dataset.url)}">${MI.ext}<span>open in ${p.src}</span></button>` : '') + `<button data-march="${esc(mr.dataset.k)}">${MI.arch}<span>archive</span></button>`;
     document.body.appendChild(m); const r = m.getBoundingClientRect(); m.style.left = Math.min(e.clientX, innerWidth - r.width - 8) + 'px'; m.style.top = Math.min(e.clientY, innerHeight - r.height - 8) + 'px'; return; }
   const u = VIEW === 'sheet' ? rowUrl(e.target) : ''; ctxClose(); if (!u) return;
   e.preventDefault(); const m = document.createElement('div'); m.id = 'ctxm'; m.className = 'ctxm';
@@ -2223,7 +2228,7 @@ function renderSheet(v) {
     rows += `<tr class="row${a.d ? ' done' : ''}${late ? ' late' : ''}${bigType(a.y) ? ' xp' : ''}" style="--c:${col};--ci:${ink(col)}" data-i="${i}">
       <td class="w36"><button class="ins" data-act="insert" data-i="${i}" aria-label="add a row below">${IC.plus}</button><button class="chk${a.d ? ' on' : ''}" data-act="done">${CHECK}</button></td>
       <td>${dateCell(a.t, `data-f="t" data-k="${k}t"`)}</td>
-      <td class="nmtd">${(u => u ? `<span class="mmk" title="linked to moodle · ctrl+click or right-click to open">Ⓜ</span>` : '')(mdUrlOf(a))}<input class="cell nm" data-f="n" data-k="${k}n" value="${esc(a.n)}" title="${esc(a.n)}" autocomplete="off"></td>
+      <td class="nmtd">${(u => u ? `<span class="mmk" title="linked to ${/instructure|canvas/.test(u) ? 'canvas' : 'moodle'} · ctrl+click or right-click to open">${/instructure|canvas/.test(u) ? 'Ⓒ' : 'Ⓜ'}</span>` : '')(mdUrlOf(a))}<input class="cell nm" data-f="n" data-k="${k}n" value="${esc(a.n)}" title="${esc(a.n)}" autocomplete="off"></td>
       <td><select class="cell cl" data-f="c" data-k="${k}c">${classOptions(a.c)}</select></td>
       <td><input class="cell ty" data-f="y" data-k="${k}y" value="${esc(a.y)}" autocomplete="off" spellcheck="false"></td>
       <td class="gtd">${(() => { const tg = tst ? TEST[kOf(a)] : null, none = a.g == null || a.g === '', full = !none && Number(a.g) === fullOf(a);
@@ -2564,7 +2569,7 @@ const SI = {   // section icons, same line style as the rest
   account: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.3 3.8-5 7-5s5.8 1.7 7 5"/>'
 };
 const SECS = [['account', 'account', '#a9cfe8'], ['appearance', 'appearance', '#c2c7f8'], ['widgets', 'widgets', '#91e3d6'],
-  ['semesters', 'semesters', '#bfe6ef'], ['moodle', 'moodle', '#e2d5f8'], ['courses', 'courses', '#b2e2b6'], ['feedback', 'feedback', '#f6b8c9'], ['about', 'about', '#e4b39b']];   // same order as the phone   // course colors, toned per theme like the courses are
+  ['semesters', 'semesters', '#bfe6ef'], ['moodle', 'moodle and canvas', '#e2d5f8'], ['courses', 'courses', '#b2e2b6'], ['feedback', 'feedback', '#f6b8c9'], ['about', 'about', '#e4b39b']];   // same order as the phone   // course colors, toned per theme like the courses are
 const themed = c => (TMAP[THEME] && TMAP[THEME][c]) || c;
 const inkOn = c => { const n = parseInt(c.slice(1), 16), l = (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; return l > .62 ? 'rgba(0,0,0,.72)' : '#fff'; };
 const sicon = (k, sz) => `<svg viewBox="0 0 24 24" width="${sz || 15}" height="${sz || 15}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SI[k]}</svg>`;
@@ -2634,7 +2639,16 @@ function setPaneHtml() {
     if (!MD && !MDLOAD && !MDERR) setTimeout(loadMoodle, 0);
     const d = mdData(), byC = {};
     if (d) d.forums.forEach(f => (byC[f.code] = byC[f.code] || []).push(f));
-    const conn = grp('connection', `<div class="row"><span>last pulled</span><span class="muted">${MD && MD.pulled ? dayLabel(D0(MD.pulled)) + ' ' + fmtT(MD.pulled) : MDERR ? esc(MDERR) : 'not connected yet'}</span></div><div class="row"><span>checks</span><span class="muted">${MD && MD.err && !/isn.t connected|not connected/i.test(MD.err) ? 'last check failed: ' + esc(MD.err) : !(MD && MD.pulled) ? 'once you’re connected' : (CLOUD() || DEMO ? 'whenever the app is open' : 'every hour, 6am to midnight')}</span></div>` +
+    const hs = HST, hrow = (name, x, url) => { const ok = x && (x.ok || x.server) && !x.err, need = x && x.err === 'signin';
+        return `<div class="row"><span>${name}</span><span class="muted">${ok ? (x.server ? 'checked by your sheet every hour' : (x.n ? x.n + (x.n === 1 ? ' assignment · ' : ' assignments · ') : '') + 'checked ' + (x.at ? (D0(x.at) === today() ? '' : dayLabel(D0(x.at)) + ' ') + fmtT(x.at) : '–')) : need ? `<a class="link" href="${esc(url)}" target="_blank" rel="noopener">sign in to ${name} ↗</a> once; the helper picks it up` : hs && hs.busy ? 'checking…' : x && x.err ? 'couldn’t check: ' + esc(x.err) : '–'}</span></div>`; };
+    const helperG = DEMO ? '' : Helper && Helper.has() ? grp('chrome helper', hrow('moodle', hs && hs.moodle, hs && hs.moodleUrl) + hrow('canvas', hs && hs.canvas, hs && hs.canvasUrl) + `<div class="row"><span>checks</span><span class="muted">every hour while chrome is open, and when the app opens</span></div><div class="row"><span>check now</span><button class="btn sm tint" data-act="md-sync"${hs && hs.busy ? ' disabled' : ''}>${hs && hs.busy ? 'checking…' : 'check'}</button></div>`)
+      : grp('chrome helper', `<div class="row mdhelp"><div class="mdsteps"><b>add the helper to bring in moodle and canvas by themselves</b>${HELPER_STORE ? `<ol><li><a class="link" href="${esc(HELPER_STORE)}" target="_blank" rel="noopener">add it from the chrome web store ↗</a>, then come back here.</li></ol>` : `<ol>
+        <li><a class="link" href="${HELPER_ZIP}" download>download the helper</a>, then open the file so it unzips into a folder.</li>
+        <li>paste <b>chrome://extensions</b> into a new tab. <button class="link" data-act="hx-copy">copy it</button></li>
+        <li>turn on <b>developer mode</b>, top right, then click <b>load unpacked</b> and choose the <b>assignments-helper</b> folder.</li></ol>`}
+        <span class="muted">it uses the moodle and canvas sign-ins already in chrome, and only reads them.</span></div></div>`);
+    const conn = Helper && Helper.has() && !KEY && !DEMO ? (MD && (MD.pulled || (MD.canvas || {}).pulled) ? grp('last saved', `<div class="row"><span>moodle</span><span class="muted">${MD.pulled ? dayLabel(D0(MD.pulled)) + ' ' + fmtT(MD.pulled) : '–'}</span></div><div class="row"><span>canvas</span><span class="muted">${(MD.canvas || {}).pulled ? dayLabel(D0(MD.canvas.pulled)) + ' ' + fmtT(MD.canvas.pulled) : '–'}</span></div>`) : '')   // with the helper, no key to paste
+      : grp('connection', `<div class="row"><span>last pulled</span><span class="muted">${MD && MD.pulled ? dayLabel(D0(MD.pulled)) + ' ' + fmtT(MD.pulled) : MDERR ? esc(MDERR) : 'not connected yet'}</span></div><div class="row"><span>checks</span><span class="muted">${MD && MD.err && !/isn.t connected|not connected/i.test(MD.err) ? 'last check failed: ' + esc(MD.err) : !(MD && MD.pulled) ? 'once you’re connected' : (CLOUD() || DEMO ? 'whenever the app is open' : 'every hour, 6am to midnight')}</span></div>` +
       (MDPULL ? `<div class="row"><span>pulling</span><span class="muted">${esc(MDPULL)}</span></div>` : `<div class="row"><span>moodle link</span><span class="mdkey"><input class="txt" type="password" id="md-key" data-k="md-key" autocomplete="off" spellcheck="false" placeholder="paste the link" aria-label="moodle link or key"><button class="btn sm tint" data-act="md-pull">connect</button></span></div><div class="row mdhelp"><div class="mdsteps"><b>connecting moodle</b><ol>
         <li><b>sign in to moodle:</b> <button class="link" data-act="md-launch">open moodle ↗</button>. it ends on a page that says <b>click here if the app does not open</b>.</li>
         <li><b>copy that link:</b> right-click it, then copy link address. (if your browser asks to open an app, press cancel.)</li>
@@ -2647,7 +2661,7 @@ function setPaneHtml() {
     const linked = !d ? [] : d.items.filter(it => mdSt('i:' + it.key).link && !mdSt('i:' + it.key).arch).sort((a, b) => a.code.localeCompare(b.code) || a.title.localeCompare(b.title));
     const lrows = linked.length ? linked.map(it => { const l = mdSt('i:' + it.key).link, row = findRow(l);
       return `<div class="row mdlk"><span class="mdlkt">${mdCode(it.code)} <span>${esc(it.title)}</span><span class="muted">→ ${row ? esc(row.n) : esc(l.n) + ' (row not found)'}</span></span><span class="mdlkb"><button class="btn sm" data-act="md-repick" data-key="${esc(it.key)}">change</button><button class="btn sm" data-act="md-unlink" data-key="${esc(it.key)}">unlink</button><button class="btn sm" data-act="md-arch2" data-key="${esc(it.key)}">archive</button></span></div>`; }).join('') : '<div class="row"><span class="muted">–</span></div>';
-    h = !(MD && MD.pulled) ? conn : conn + grp('linked assignments <span class="muted">' + linked.length + '</span>', lrows) + rw('1fr 1fr', grp('forums in announcements', forums), grp('archived', arch.length ? arch.map(it => `<div class="row"><span>${mdCode(it.code)} ${esc(it.title)}</span><button class="btn sm" data-act="md-unarch" data-key="${esc(it.key)}">restore</button></div>`).join('') : '<div class="row"><span class="muted">–</span></div>'));
+    h = helperG + (!(MD && (MD.pulled || (MD.canvas || {}).pulled)) ? conn : conn + grp('linked assignments <span class="muted">' + linked.length + '</span>', lrows) + rw('1fr 1fr', grp('forums in announcements', forums), grp('archived', arch.length ? arch.map(it => `<div class="row"><span>${mdCode(it.code)} ${esc(it.title)}</span><button class="btn sm" data-act="md-unarch" data-key="${esc(it.key)}">restore</button></div>`).join('') : '<div class="row"><span class="muted">–</span></div>')));
   } else if (SSEC === 'courses') {
     if (NEWC) return newCourseHtml();
     h = data && data.setup ? `<div class="scards sc-${CSTYLE}">${data.setup.map(x => { const col = colorFor(x.code), cats = (x.cats || []).filter(c => !/^extra/i.test(String(c.combine || ''))), cr = x.cfg && x.cfg.credits !== '' ? x.cfg.credits : '';
@@ -3070,11 +3084,50 @@ function mdAdd(it) {   // the add-assignment row, filled in from moodle; the typ
   if (VIEW !== 'sheet') go('sheet'); else renderAll(); $('main').scrollTop = 0;
   setTimeout(() => { const n = document.querySelector(`[data-draft="${d.id}"][data-df="y"]`) || document.querySelector(`[data-draft="${d.id}"][data-df="n"]`); if (n) n.focus(); }, 60);
 }
-function mdApprove(a, it) {   // the moodle grade, written the way that category counts
+function mdApprove(a, it, quiet) {   // the moodle grade, written the way that category counts (quiet: filled in on its own, said all at once)
   const pts = mdPoints(a) && it.max != null;
   if (pts) { if (String(a.o == null ? '' : a.o) !== String(it.max)) saveCell(a, 'o', String(it.max), document.createElement('input')); saveCell(a, 'g', String(it.grade), document.createElement('input')); }
-  else { const p = mdPct(it); if (p == null) { toast('moodle has no percent for this'); return; } saveCell(a, 'g', String(Math.round(p * 100) / 100), document.createElement('input')); }
-  mdSet('i:' + it.key, Object.assign({}, mdSt('i:' + it.key), { seen: it.grade, r: 1 })); toast('grade added to ' + a.n);
+  else { const p = mdPct(it); if (p == null) { if (!quiet) toast('moodle has no percent for this'); return false; } saveCell(a, 'g', String(Math.round(p * 100) / 100), document.createElement('input')); }
+  if (quiet) return true;
+  mdSet('i:' + it.key, Object.assign({}, mdSt('i:' + it.key), { seen: it.grade, r: 1 })); toast('grade added to ' + a.n); return true;
+}
+// the chrome helper (shared.js Helper; helper/): told who's signed in and the course codes; what it finds is saved here,
+// through the same requests as everything else, so the phone sees it on its next open
+let HST = null, HHELLO = '';
+function helperHello() { if (!Helper || !Helper.has() || DEMO || !authed() || !data) return; const codes = courseList().map(c => c.code), k = codes.join(',') + '|' + (KEY ? 's' : 'f'); if (k === HHELLO) return; HHELLO = k; Helper.hello(codes); }
+if (Helper) {
+  Helper.on(s => { const was = HST; HST = s; if (was && was.busy && !s.busy) { MDSYNC = false; } if (VIEW === 'settings' || (was && was.busy) !== s.busy) renderAll(); });
+  Helper.onData(async p => {
+    if (DEMO || !authed()) return false;
+    if (p.moodle && p.moodle.rows.length) { if (p.moodle.key && !KEY) await post({ action: 'moodle_key', key: p.moodle.key, site: p.moodle.site }); const r = await post({ action: 'moodle_save', rows: p.moodle.rows, pulled: p.pulled }); if (r && r.ok === false) return false; }
+    if (p.canvas) { const r = await post({ action: 'canvas_save', rows: p.canvas.rows, pulled: p.pulled, site: p.canvas.site }); if (r && r.ok === false) return false; }
+    MD = null; MDSYNC = false; loadMoodle(); return true;
+  });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { HHELLO = ''; helperHello(); } });
+}
+// moodle and canvas, applied on their own (lmsAuto: shared.js); runs once per new snapshot or sheet change
+let LMSRUN = '';
+function lmsRun() {
+  if (DEMO || !MD || !data || !Array.isArray(data.assignments) || data.historyOnly || DRAFTS.length || editing()) return;
+  const sig = (MD.pulled || 0) + '|' + ((MD.canvas || {}).pulled || 0) + '|' + (MD.rows || []).length + '|' + data.assignments.length + '|' + (data.term || ''); if (sig === LMSRUN) return; LMSRUN = sig;
+  const cats = code => { const g = data.grades && data.grades.courses && data.grades.courses.find(c => c.code === code); return g && g.rule ? (g.rule.categories || []).map(c => ({ abbr: c.abbr, name: c.name || '' })) : []; };
+  const todo = lmsAuto(MD, data.assignments, courseList().map(c => c.code), mdGuess, cats); if (!todo.length) return;
+  const done = [], items = [], put = (k, v) => { MD.state[k] = v; const i = items.findIndex(x => x.key === k); if (i >= 0) items[i].value = v; else items.push({ key: k, value: v }); };
+  let added = 0;
+  todo.forEach(x => { const id = x.it ? 'i:' + x.it.key : '', was = () => Object.assign({}, MD.state[id] || {});
+    if (x.kind === 'base') put('m:base:' + x.src, x.value);
+    else if (x.kind === 'seen-due') put(id, Object.assign(was(), { due: x.it.due }));
+    else if (x.kind === 'link') { put(id, Object.assign(was(), { link: { c: x.row.c, n: x.row.n }, due: x.it.due || null })); done.push(x); }
+    else if (x.kind === 'due') { saveCell(x.row, 't', ymd(D0(x.it.due)), document.createElement('input')); put(id, Object.assign(was(), { due: x.it.due })); done.push(x); }
+    else if (x.kind === 'grade') { if (mdApprove(x.row, x.it, true)) { put(id, Object.assign(was(), { seen: x.it.grade })); done.push(x); } }
+    else if (x.kind === 'add') { const fields = { name: x.it.title, due: ymd(D0(x.it.due)), className: x.it.code, type: x.type || '', grade: x.it.grade == null ? '' : String(x.it.grade), outOf: x.it.max == null ? '' : String(x.it.max) };
+      data.assignments.push({ r: 0, n: fields.name, c: fields.className, y: fields.type, t: D0(x.it.due), d: false, g: fields.grade === '' ? '' : Number(fields.grade), o: x.it.max });
+      put(id, Object.assign(was(), { link: { c: fields.className, n: fields.name }, due: x.it.due, seen: x.it.grade == null ? undefined : x.it.grade }));
+      added++; done.push(x); post({ action: 'add', fields, retry: true }).catch(() => {}); } });
+  LMSRUN = (MD.pulled || 0) + '|' + ((MD.canvas || {}).pulled || 0) + '|' + (MD.rows || []).length + '|' + data.assignments.length + '|' + (data.term || '');
+  if (items.length) post({ action: 'moodle_states', items }).catch(() => {});
+  if (added) setTimeout(() => load(true), 2500);
+  const said = lmsSay(done); if (said) toast(said); renderAll();
 }
 function startAdd(after) {
   const d = newDraft(after);
@@ -3105,6 +3158,7 @@ document.addEventListener('click', e => {
     case 'md-arch2': { const id = 'i:' + t.dataset.key, old = mdSt(id); mdSet(id, Object.assign({}, old, { arch: 1 })); toast('archived', () => mdSet(id, old)); return; }
     case 'md-all': return mdDrawer('all');
     case 'md-sync': return mdSync(false);
+    case 'hx-copy': { (navigator.clipboard ? navigator.clipboard.writeText('chrome://extensions') : Promise.reject()).then(() => toast('copied: paste it into a new tab'), () => toast('type chrome://extensions into a new tab')); return; }
     case 'ad-save': return addSave();
     case 'ad-cancel': return closePop();
     case 'gpa': showGpa = !showGpa; return renderAll();

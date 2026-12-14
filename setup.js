@@ -70,7 +70,8 @@
 #su .xc .act { grid-row: 1 / span 2; grid-column: 3; } #su .xc .more { grid-column: 2 / span 2; margin-top: 8px; } #su .xc .more input { width: 100%; box-sizing: border-box; }
 #su .xc .b, #su .xc .b2 { min-height: 38px; padding: 0 16px; font-size: 15px; border-radius: 10px; } #su .xc .on { color: var(--tint); font-weight: 600; font-size: 14px; white-space: nowrap; }
 #su .row.sem { flex-wrap: nowrap; } #su .row.sem > span.t { flex: 1; width: auto; min-width: 0; } #su .row.sem .lk { flex: none; } #su .sem .t b { display: block; color: var(--text); font-weight: 600; } #su .sem .t span { color: var(--sub); font-size: 14px; }
-#su .steps3.one > div { align-items: center; min-height: 30px; } #su .steps3.one .grow { flex: 1; min-width: 0; } #su .b2.small, #su .b.small { min-height: 34px; padding: 0 14px; font-size: 14px; border-radius: 10px; flex: none; }
+#su .steps3.one { width: 100%; grid-template-columns: minmax(0, 1fr); }   /* long steps wrap instead of pushing their button out of view */
+.steps3.one > div { align-items: center; min-height: 30px; gap: 10px; } #su .steps3.one .grow { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; } #su .b2.small, #su .b.small { min-height: 34px; padding: 0 14px; font-size: 14px; border-radius: 10px; flex: none; }
 #su .aib { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
 #su .ex { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0 6px; } #su .ex .hide { grid-column: 3; justify-self: end; font-size: 13px; color: var(--sub); padding: 0; margin-top: -2px; }
 #su .ex figure { margin: 0; } #su .ex figcaption { font-size: 12px; color: var(--sub); margin-top: 6px; line-height: 1.35; }
@@ -197,21 +198,47 @@
     phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/></svg>'
   };
   function xc(ic, col, title, d, act, more) { return `<div class="xc"><span class="ic" style="background:${col}">${XI[ic]}</span><h3>${title}</h3><div class="d">${d}</div><div class="act">${act}</div>${more ? `<div class="more">${more}</div>` : ''}</div>`; }
-  // the one extra in setup, on the computer: moodle (calendar and earlier semesters wait in settings)
+  // the one extra in setup, on the computer: moodle and canvas through the chrome helper (helper/), with the moodle key
+  // steps kept as the way in without chrome. calendar and earlier semesters wait in settings.
+  const chromey = () => { const b = (navigator.userAgentData && navigator.userAgentData.brands) || []; return b.some(x => /chromium|chrome/i.test(x.brand)) || (/Chrome\//.test(navigator.userAgent) && !/Firefox|FxiOS/.test(navigator.userAgent)); };
+  let hpoll = 0;
+  function lmsRow(name, x, busy, url) {
+    const ok = x && (x.ok || x.server) && !x.err, need = x && x.err === 'signin';
+    const right = ok ? '<span class="ok">✓</span>' : need ? `<a class="b2 small" href="${esc(url)}" target="_blank" rel="noopener">sign in to ${name}</a>` : `<span class="hint">${busy || !x || !x.at ? 'checking…' : x.err ? 'couldn’t check' : '–'}</span>`;
+    const what = ok ? (x.server ? 'checked by your sheet' : x.n ? x.n + (x.n === 1 ? ' assignment' : ' assignments') + ' found' : 'connected') : need ? 'sign in once; the helper takes it from there' : '';
+    return `<div class="row"><span class="grow" style="width:auto"><b>${name}</b>${what ? ` <span class="hint">${esc(what)}</span>` : ''}</span>${right}</div>`;
+  }
   function extras() {
-    const md = (O.extras || {}).moodle, on = md && md.has();
-    if (!md) return done();
-    return `${bar()}${kick()}<h1>moodle</h1>
-      <p>connect moodle for linked assignments and announcements.</p>
-      ${on ? `<div class="card"><div class="row"><span class="grow" style="width:auto"><b>connected</b></span><span class="ok">✓</span></div></div>` : `<div class="steps3 one">
+    const md = (O.extras || {}).moodle, H = (O.extras || {}).helper; if (!md) return done();
+    const has = H && H.has(), hs = has ? H.status() : null, mdOn = md.has(), on = mdOn || !!(hs && ((hs.moodle && hs.moodle.ok) || (hs.canvas && hs.canvas.ok)));
+    if (H && !has) extrasPoll();   // after "load unpacked" the helper marks this page: notice it without a reload
+    const keySteps = `<div class="steps3 one">
         <div><span class="num">1</span><span class="grow"><b>open moodle</b> in a new tab.</span><button class="b2 small" data-go="md-launch">open moodle</button></div>
         <div><span class="num">2</span><span class="grow"><b>sign in</b> with your unity id if it asks.</span></div>
         <div><span class="num">3</span><span class="grow"><b>right-click “click here if the app does not open”</b>, then copy link address.</span></div>
         <div><span class="num">4</span><span class="grow"><b>paste it here.</b></span></div></div>
       <div class="aib" style="margin:0 0 0 34px"><input data-su="mdkey" value="${esc(S.mdkey || '')}" placeholder="paste the link" autocapitalize="off" spellcheck="false" style="flex:1;min-width:180px"><button class="b" data-go="md-connect"${S.busy || !(S.mdkey || '').trim() ? ' disabled' : ''}>${S.busy ? 'connecting…' : 'connect'}</button></div>
-      ${S.mdErr ? `<div class="err" style="margin-left:34px">${esc(S.mdErr)}</div>` : ''}`}
+      ${S.mdErr ? `<div class="err" style="margin-left:34px">${esc(S.mdErr)}</div>` : ''}`;
+    let body;
+    if (S.mdManual || !H) body = (mdOn ? `<div class="card"><div class="row"><span class="grow" style="width:auto"><b>moodle connected</b></span><span class="ok">✓</span></div></div>` : keySteps) + (H ? `<p class="hint" style="margin-top:14px"><button class="lk" data-go="hx-back">use the chrome helper instead</button></p>` : '');
+    else if (has) body = `<div class="card">${lmsRow('moodle', hs && hs.moodle, hs && hs.busy, (hs && hs.moodleUrl) || '')}${lmsRow('canvas', hs && hs.canvas, hs && hs.busy, (hs && hs.canvasUrl) || '')}</div>
+      <p class="hint" style="margin-top:10px">the helper checks every hour while chrome is open. a course with nothing on moodle or canvas just stays empty.</p>`;
+    else if (!chromey()) body = `<p>the helper works in chrome (and edge, brave or arc). in this browser, connect moodle with a key instead; canvas needs the helper.</p>${keySteps}`;
+    else if (HELPER_STORE) body = `<div class="steps3 one"><div><span class="num">1</span><span class="grow"><b>add the helper</b> from the chrome web store.</span><a class="b small" href="${esc(HELPER_STORE)}" target="_blank" rel="noopener">add to chrome</a></div>
+        <div><span class="num">2</span><span class="grow"><b>come back here.</b> this page notices it by itself.</span></div></div>`;
+    else body = `<div class="steps3 one">
+        <div><span class="num">1</span><span class="grow"><b>download the helper</b>, then open the file so it unzips into a folder.</span><a class="b2 small" href="${esc(HELPER_ZIP)}" download>download</a></div>
+        <div><span class="num">2</span><span class="grow"><b>open chrome’s extensions page:</b> paste <b>chrome://extensions</b> into a new tab.</span><button class="b2 small" data-go="hx-copy">${S.hxCopied ? 'copied' : 'copy address'}</button></div>
+        <div><span class="num">3</span><span class="grow"><b>turn on developer mode</b>, top right.</span></div>
+        <div><span class="num">4</span><span class="grow"><b>click load unpacked</b> and choose the <b>assignments-helper</b> folder.</span></div></div>
+      <p class="hint" style="margin:12px 0 0 34px">come back to this tab afterwards; it notices the helper by itself. (it reads moodle and canvas only, and never changes them.)</p>`;
+    return `${bar()}${kick()}<h1>moodle and canvas</h1>
+      <p>${has ? 'the helper is in. it’s reading moodle and canvas with the sign-ins you already have.' : 'add the assignments helper to chrome, and your moodle and canvas assignments, scores and announcements come in by themselves.'}</p>
+      ${body}
+      ${H && !S.mdManual && !has ? `<p class="hint" style="margin-top:14px"><button class="lk" data-go="hx-manual">no chrome? connect moodle with a key instead</button></p>` : ''}
       <div class="btns" style="margin-top:30px"><button class="b2" data-go="courses">back</button><span class="grow"></span>${on ? '' : '<button class="lk" data-go="finish">skip for now</button>'}<button class="b" data-go="finish"${on ? '' : ' style="display:none"'}>finish</button></div>`;
   }
+  function extrasPoll() { clearTimeout(hpoll); hpoll = setTimeout(() => { const H = (O.extras || {}).helper; if (S.step !== 'extras' || !el) return; if (H && H.has()) draw(); else extrasPoll(); }, 1500); }
   function done() {
     const cs = courses(), by = counts(), n = (D().assignments || []).length, tour = !!O.tour;
     return `<div class="kick">all set</div><h1>you’re ready${S.name ? ', ' + esc(S.name) : ''}.</h1>
@@ -283,6 +310,9 @@
     if (k === 'close' || k === 'tour') { close(); return O.onDone && O.onDone({ tour: k === 'tour' }); }
     const X = O.extras || {};
     if (k === 'md-open') { S.mdOpen = true; return draw(); }
+    if (k === 'hx-manual') { S.mdManual = true; return draw(); }
+    if (k === 'hx-back') { S.mdManual = false; return draw(); }
+    if (k === 'hx-copy') { try { await navigator.clipboard.writeText('chrome://extensions'); } catch (e) {} S.hxCopied = true; return draw(); }
     if (k === 'md-launch') { X.moodle && X.moodle.launch(); return; }
     if (k === 'md-connect') { const key = Import && root.mdKeyFrom ? root.mdKeyFrom(S.mdkey || '') : '';
       if (!key) { S.mdErr = 'that isn’t the link or the key yet. copy the “click here” link from the moodle page and paste it.'; return draw(); }
@@ -298,6 +328,7 @@
   function close() { if (el) el.remove(); el = null; document.documentElement.style.overflow = ''; }
   function open(opts) {
     O = opts; const saved = ls.get(); css();
+    const H = O.extras && O.extras.helper; if (H && H.on && !H._setup) { H._setup = 1; H.on(() => { if (el && S.step === 'extras' && document.activeElement && document.activeElement.dataset.su !== 'mdkey') draw(); }); }
     if (opts.only) S = null;
     S = S || { step: saved.step && STEPS.includes(saved.step) ? saved.step : 'welcome', done: !!saved.done, name: null, answer: '', parsed: null, busy: false, err: '' };
     try { S.noex = S.noex || localStorage.getItem('wheel-su-noex') === '1'; } catch (e) {}

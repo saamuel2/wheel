@@ -200,6 +200,7 @@ function write_(parse) {
     if (b.action === 'claude_ask') return out_(claudeAsk_(homeSS_(), b));
     // moodle lives on the home sheet too
     if (b.action === 'moodle_save') return out_(moodleSave_(b));
+    if (b.action === 'canvas_save') return out_(moodleSave_({ rows: b.rows, pulled: b.pulled, site: b.site, src: 'canvas' }));   // from the chrome helper or the open app
     if (b.action === 'moodle_state') return out_(moodleState_(b));
     if (b.action === 'moodle_states') return out_(moodleStates_(b));
     if (b.action === 'moodle_key') return out_(moodleKey_(b));

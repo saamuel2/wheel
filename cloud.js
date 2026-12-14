@@ -6,7 +6,7 @@
 // moodle_save, …), so both apps work unchanged: it changes the copy in this browser at once, keeps a list of the changes,
 // and sends the whole file to Drive a moment later. If the phone and the computer both changed things, the changes not
 // sent yet are played again on top of the newer file. Moodle is read straight from the browser with the person's own key.
-// Needs engine.js, sheetrules.js and shared.js (moodleFetch) first.
+// Needs engine.js, sheetrules.js and lms.js (moodleFetch) first.
 (function (root) {
   const CLIENT_ID = '574487352148-1ea865tc37so0davdahq9k3qldg8bkb9.apps.googleusercontent.com';   // Google Cloud → APIs & Services → Credentials → OAuth client ID (web). Public, not a secret.
   const BACKEND = 'https://script.google.com/macros/s/AKfycbyE5xal4egIeVobrupwSZYgtbmTQL781t3pHox0GeEMQCsSQe7T65qXm1P4pBzDonN5/exec';   // only asked whether an email is invited, and given feedback notes
@@ -150,7 +150,8 @@
   function read(q) {
     const doc = DOC, u = user() || {};
     if (q.part === 'events') return { v: 3, events: [], calendars: [] };
-    if (q.part === 'moodle') { const m = doc.moodle || {}; return { pulled: m.pulled || 0, err: m.err || '', site: m.site || '', connected: !!m.key, rows: (m.rows || []).map(r => { const o = {}; MCOLS.forEach((c, i) => o[c] = r[i] == null ? '' : r[i]); if (typeof o.data === 'string') { try { o.data = JSON.parse(o.data); } catch (e) { o.data = {}; } } o.data = o.data || {}; return o; }), state: m.state || {} }; }
+    if (q.part === 'moodle') { const m = doc.moodle || {}, cv = doc.canvas || {};   // canvas rows (from the chrome helper) sit beside moodle's and show in the same widgets
+      return { pulled: m.pulled || 0, err: m.err || '', site: m.site || '', connected: !!m.key, canvas: { pulled: cv.pulled || 0, site: cv.site || '', err: cv.err || '' }, rows: (m.rows || []).concat(cv.rows || []).map(r => { const o = {}; MCOLS.forEach((c, i) => o[c] = r[i] == null ? '' : r[i]); if (typeof o.data === 'string') { try { o.data = JSON.parse(o.data); } catch (e) { o.data = {}; } } o.data = o.data || {}; return o; }), state: m.state || {} }; }
     const list = terms(doc), t = list.find(x => x.id === q.term) || list.find(x => x.status === 'current') || list[list.length - 1];
     const base = { v: 3, terms: list, history: doc.history || [], notes: (doc.notes || []).filter(n => !n.done), profile: { name: (doc.profile && doc.profile.name) || '', photo: u.picture || '' }, account: { email: u.email || '', name: (doc.profile && doc.profile.name) || '' }, errors: {} };
     if (!t) return Object.assign(base, { term: '', assignments: [], courses: [], setup: [], attendance: [], weeks: [], needsTerm: true });
@@ -207,6 +208,7 @@
       case 'note_done': { const n = d.notes.find(y => !y.done && y.x === String(b.text || '').trim() && (!b.ts || Math.abs(y.t - Number(b.ts)) < 2000)) || d.notes.find(y => !y.done && y.x === String(b.text || '').trim()); if (n) n.done = true; return { ok: true }; }
       case 'moodle_save': { if (!Array.isArray(b.rows)) return { ok: false, error: 'no moodle rows' }; d.moodle = d.moodle || {}; d.moodle.rows = b.rows; d.moodle.pulled = Number(b.pulled) || Date.now(); d.moodle.err = ''; return { ok: true, rows: b.rows.length }; }
       case 'moodle_key': { d.moodle = d.moodle || {}; d.moodle.key = String(b.key || ''); d.moodle.site = String(b.site || '').replace(/\/+$/, ''); return { ok: true }; }
+      case 'canvas_save': { if (!Array.isArray(b.rows)) return { ok: false, error: 'no canvas rows' }; d.canvas = { rows: b.rows, pulled: Number(b.pulled) || Date.now(), site: String(b.site || '').replace(/\/+$/, ''), err: '' }; return { ok: true, rows: b.rows.length }; }
       case 'moodle_forget': { d.moodle = { pulled: 0, err: '', site: '', key: '', rows: [], state: {} }; return { ok: true }; }
       case 'moodle_err': { d.moodle = d.moodle || {}; d.moodle.err = String(b.err || ''); return { ok: true }; }
       case 'moodle_state': { d.moodle.state = d.moodle.state || {}; if (b.value == null) delete d.moodle.state[b.key]; else d.moodle.state[b.key] = b.value; return { ok: true }; }
@@ -262,7 +264,7 @@
     if (res && res.ok !== false && !WRITE_ONLY_LOCAL.has(body.action)) { OPS.push(body); persist(); soon(); }
     return res;
   }
-  // moodle, straight from this browser with their own key (moodleFetch: shared.js)
+  // moodle, straight from this browser with their own key (moodleFetch: lms.js)
   let pulling = null;
   function pullMoodle() {
     if (pulling) return pulling;

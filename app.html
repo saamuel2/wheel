@@ -772,6 +772,7 @@
   <script src="sheetrules.js"></script>
   <script src="demo.js"></script>
   <script src="import.js"></script>
+  <script src="lms.js"></script>
   <script src="shared.js"></script>
   <script src="cloud.js"></script>
   <script src="setup.js"></script>
@@ -1059,7 +1060,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm8.1 (12/14 1am)';
+    const BUILD = 'm8.2 (12/14 11am)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if (DEMO) setTimeout(() => demoBar(true), 0);
     const helpPref = () => { try { const v = localStorage.getItem('wheel-help'); return v == null ? null : v === '1'; } catch (e) { return null; } };
@@ -1134,7 +1135,7 @@
       const col = colorFor(a.c), parts = [a.y ? esc(a.y) : '', fmtG(a.g), sub || ''].filter(Boolean);
       return `<div class="task${a.d ? ' done' : ''}${bigType(a.y) ? ' xp' : ''}" data-r="${a.r}" data-n="${esc(a.n)}" data-c="${esc(a.c)}">` +
         `<button class="chk" style="--c:${col};--ci:${ink(col)}"><i>${CHECK}</i></button>` +
-        `<div class="tmain"><div class="tname">${esc(a.n)}</div><div class="tsub"><b style="color:${ink(col)}">${esc(a.c)}</b>${parts.map(x => '<span class="gp">' + x + '</span>').join('')}${mdUrlOf(a) ? '<span class="gp mmk" title="linked to moodle">Ⓜ</span>' : ''}</div></div></div>`;
+        `<div class="tmain"><div class="tname">${esc(a.n)}</div><div class="tsub"><b style="color:${ink(col)}">${esc(a.c)}</b>${parts.map(x => '<span class="gp">' + x + '</span>').join('')}${(u => u ? `<span class="gp mmk" title="linked to ${/instructure|canvas/.test(u) ? 'canvas' : 'moodle'}">${/instructure|canvas/.test(u) ? 'Ⓒ' : 'Ⓜ'}</span>` : '')(mdUrlOf(a))}</div></div></div>`;
     }
     function listHtml(list, flat) {
       const T = new Date().setHours(0,0,0,0); let html = '', last = null;
@@ -1598,7 +1599,7 @@
     function loadMoodle() {
       if (MDLOAD) return; MDLOAD = true; MDERR = '';
       if (DEMO) { MD = demoMoodleP(); MDLOAD = false; renderPG(); try { renderTasks(); } catch (e) {} return; }
-      apiGet({ part: 'moodle' }).then(j => { if (j.error) throw new Error(j.error); MD = j; MD.state = MD.state || {}; })
+      apiGet({ part: 'moodle' }).then(j => { if (j.error) throw new Error(j.error); MD = j; MD.state = MD.state || {}; setTimeout(lmsRunP, 300); })
         .catch(e => { MDERR = 'couldn’t load moodle'; console.error(e); }).finally(() => { MDLOAD = false; renderPG(); if (WPOP && WPOP[0] === 'p') renderWpop(); try { renderTasks(); } catch (e) {} setTimeout(mdStale, 800); });
     }
     let MDSYNC = false, MDSYNCAT = 0;
@@ -1615,7 +1616,7 @@
     function mdStale() { if (MD && !MDSYNC && Date.now() - (MD.pulled || 0) > 15 * 60000 && Date.now() - MDSYNCAT > 10 * 60000) mdSync(true); }   // opening the app with old moodle data checks right away
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(mdStale, 1500); });
     function mdRefresh() { if (DEMO || !authed() || MDLOAD || !MD || document.visibilityState !== 'visible') return;
-      apiGet({ part: 'moodle' }).then(j => { if (j.error || !j.pulled || j.pulled === MD.pulled) return; MD = j; MD.state = MD.state || {}; renderPG(); }).catch(() => {}); }
+      apiGet({ part: 'moodle' }).then(j => { const cp = x => (x && x.canvas && x.canvas.pulled) || 0; if (j.error || ((!j.pulled || j.pulled === MD.pulled) && cp(j) === cp(MD))) return; MD = j; MD.state = MD.state || {}; renderPG(); setTimeout(lmsRunP, 300); }).catch(() => {}); }
     setInterval(mdRefresh, 10 * 60000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') mdRefresh(); });
     function mdData() {
       if (!MD) return null; if (MD._b) return MD._b;
@@ -1623,8 +1624,8 @@
       (MD.rows || []).forEach(r => {
         if (r.kind === 'course') C[r.key] = { id: r.key, code: r.code, title: r.title };
         else if (r.kind === 'forum') F.push({ id: r.key, course: r.course, code: r.code, title: r.title, type: r.who });
-        else if (r.kind === 'post') P.push({ id: r.key, forum: r.parent, code: r.code, title: r.title, who: r.who, time: num(r.time), url: r.url, msg: (r.data && r.data.msg) || '', replies: (r.data && r.data.replies) || [] });
-        else if (r.kind === 'item') I.push({ key: r.key, code: r.code, title: r.title, mod: r.who, gtime: num(r.time), due: num(r.due), grade: num(r.grade), max: num(r.max), pct: num(r.pct), url: r.url, sub: (r.data && r.data.sub) || '', subAt: num(r.data && r.data.subAt) });
+        else if (r.kind === 'post') P.push({ src: (r.data && r.data.src) || 'moodle', id: r.key, forum: r.parent, code: r.code, title: r.title, who: r.who, time: num(r.time), url: r.url, msg: (r.data && r.data.msg) || '', replies: (r.data && r.data.replies) || [] });
+        else if (r.kind === 'item') I.push({ src: (r.data && r.data.src) || 'moodle', key: r.key, code: r.code, title: r.title, mod: r.who, gtime: num(r.time), due: num(r.due), grade: num(r.grade), max: num(r.max), pct: num(r.pct), url: r.url, sub: (r.data && r.data.sub) || '', subAt: num(r.data && r.data.subAt) });
       });
       return (MD._b = { courses: C, forums: F, posts: P, items: I });
     }
@@ -1683,6 +1684,27 @@
       post({ token: TOKEN, term: termQ(), action: 'edit', row: a.r, match: { n: a.n, c: a.c }, fields: { grade: g, outOf: o == null ? '' : o } })
         .catch(() => { a.g = prev.g; a.o = prev.o; setOv(k, snapOf(a), prev); localGrades(appData); saveCache(); renderGrades(); showFail('couldn’t save the grade', () => mdApprove(a, it)); });
     }
+    // moodle and canvas, applied on their own (lmsAuto: shared.js). the phone does links, scores and moved dates;
+    // new assignments are added on the computer, so two devices never add the same one
+    let LMSRUN = '';
+    function lmsRunP() {
+      if (DEMO || !MD || !appData || !Array.isArray(appData.assignments)) return;
+      const sig = (MD.pulled || 0) + '|' + ((MD.canvas || {}).pulled || 0) + '|' + (MD.rows || []).length + '|' + PA().length; if (sig === LMSRUN) return; LMSRUN = sig;
+      const todo = lmsAuto(MD, PA(), pCodes(), mdGuess, () => []).filter(x => x.kind !== 'add' && x.kind !== 'base'); if (!todo.length) return;
+      const done = [], items = [], put = (k, v) => { MD.state[k] = v; const i = items.findIndex(x => x.key === k); if (i >= 0) items[i].value = v; else items.push({ key: k, value: v }); };
+      const ymdP = ms => { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+      todo.forEach(x => { const id = 'i:' + x.it.key, was = () => Object.assign({}, MD.state[id] || {});
+        if (x.kind === 'seen-due') put(id, Object.assign(was(), { due: x.it.due }));
+        else if (x.kind === 'link') { put(id, Object.assign(was(), { link: { c: x.row.c, n: x.row.n }, due: x.it.due || null })); done.push(x); }
+        else if (x.kind === 'due') { const a = x.row; a.t = D0(x.it.due); put(id, Object.assign(was(), { due: x.it.due })); done.push(x);
+          post({ token: TOKEN, term: termQ(), action: 'edit', row: a.r, match: { n: a.n, c: a.c }, fields: { due: ymdP(x.it.due) } }).catch(() => {}); }
+        else if (x.kind === 'grade') { const pts = mdPoints(x.row) && x.it.max != null, p = mdPct(x.it); if (!pts && p == null) return; const a = x.row, g = pts ? x.it.grade : Math.round(p * 100) / 100, o = pts ? x.it.max : (a.o == null || a.o === '' ? null : a.o);
+          a.g = g; a.o = o; put(id, Object.assign(was(), { seen: x.it.grade })); done.push(x);
+          post({ token: TOKEN, term: termQ(), action: 'edit', row: a.r, match: { n: a.n, c: a.c }, fields: { grade: g, outOf: o == null ? '' : o } }).catch(() => {}); } });
+      if (items.length) post({ token: TOKEN, action: 'moodle_states', items }).catch(() => {});
+      if (done.length) { try { localGrades(appData); saveCache(); renderGrades(); renderTasks(); renderDash(); } catch (e) {} ptoast(lmsSay(done)); }
+      renderPG();
+    }
     function demoMoodleP() {
       const T = Date.now(), d = n => T - n * 864e5, rows = [], R = o => rows.push(Object.assign({ course: '', code: '', parent: '', title: '', who: '', time: '', due: '', grade: '', max: '', pct: '', url: '', data: {} }, o));
       const cs = pCodes().slice(0, 4), A = PA(), st = {};
@@ -1738,7 +1760,7 @@
           : (mdQueue().slice(0, cap).map(q => { const g = q.it.grade == null ? '' : mdGradeTxt(q.it), nm = q.kind === 'grade' || q.kind === 'turned' ? q.row.n : q.it.title;   // option 1: the grade on the right; under it at big, yours or the suggestion
               const sub = q.kind === 'turned' ? 'turned in · mark done?' : q.kind === 'grade' ? 'yours ' + (q.row.g === '' || q.row.g == null ? '–' : esc(fmtG(q.row.g))) : q.guess ? `<span class="sg">→ ${esc(q.guess.n)}</span>` : 'no match';
               return `<div class="pr2 md${q.kind === 'grade' ? ' u' : ''}" style="--c:${colorFor(q.it.code)}"><div class="top"><div class="n">${esc(nm)}</div><span class="g">${g ? esc(g) : '–'}</span></div>${s === 'B' ? `<div class="m">${sub}</div>` : ''}</div>`; }).join('') || '<div class="pm">all caught up</div>');
-        return title(k === 'ann' ? 'announcements' : 'moodle') + `<div class="pmrs${s === 'B' ? ' fill' : ''}">${rows}</div>`;   // last synced and the check button live in the opened sheet
+        return title(k === 'ann' ? 'announcements' : lmsName(MD && MD.rows)) + `<div class="pmrs${s === 'B' ? ' fill' : ''}">${rows}</div>`;   // last synced and the check button live in the opened sheet
       }
       if (k === 'completion') { const rows = completionRows();
         return title('completion') + `<div class="pbars p4">${rows.map(r => { const col = colorFor(r.c), code = s === 'B' ? String(r.c) : String(r.c).replace(/\d+$/, '');   // option 4: a full-height track; bold percent at the top, the code at the bottom
@@ -1877,18 +1899,18 @@
         const ps = annPosts(), op = ps.findIndex(p => 'p:' + p.id === PPOST); if (op > 0) ps.unshift(ps.splice(op, 1)[0]);   // the one you tapped comes first
         body.innerHTML = syncRow + (!MD ? `<div class="group">${row(`<span class="tg">${MDERR ? esc(MDERR) : 'loading…'}</span>`, '')}</div>` : ps.length ? ps.map(p => { const r = !!mdSt('p:' + p.id).r, open = PPOST === 'p:' + p.id;
           return `<div class="pcard${r ? '' : ' u'}" data-pp="${esc(p.id)}" style="--c:${colorFor(p.code)};--ci:${ink(colorFor(p.code))}"><div class="h"><span class="cl">${esc(p.code || '')}</span><span>${esc(p.who)}${p.time ? ' · ' + dayLabel(p.time) : ''}</span><button class="penv" data-pread="${esc(p.id)}" aria-label="${r ? 'mark unread' : 'mark read'}">${r ? MI.read : MI.unread}</button></div>
-            <div class="x">${esc(p.title)}</div>${open ? `<div class="b">${cleanHtml(p.msg)}</div>${p.replies.map(x => `<div class="rep"><div class="h"><span>${esc(x.who)}${x.time ? ' · ' + dayLabel(x.time) : ''}</span></div><div class="b">${cleanHtml(x.msg)}</div></div>`).join('')}${p.url ? `<a class="plink" href="${esc(p.url)}" target="_blank" rel="noopener">${MI.ext}<span>open in moodle</span></a>` : ''}` : ''}</div>`; }).join('') : `<div class="group">${row('<span class="tg">no announcements</span>', '')}</div>`);
+            <div class="x">${esc(p.title)}</div>${open ? `<div class="b">${cleanHtml(p.msg)}</div>${p.replies.map(x => `<div class="rep"><div class="h"><span>${esc(x.who)}${x.time ? ' · ' + dayLabel(x.time) : ''}</span></div><div class="b">${cleanHtml(x.msg)}</div></div>`).join('')}${p.url ? `<a class="plink" href="${esc(p.url)}" target="_blank" rel="noopener">${MI.ext}<span>open in ${p.src}</span></a>` : ''}` : ''}</div>`; }).join('') : `<div class="group">${row('<span class="tg">no announcements</span>', '')}</div>`);
         return true; }
-      if (WPOP === 'pmd') { $('w-title').textContent = 'moodle';
+      if (WPOP === 'pmd') { $('w-title').textContent = lmsName(MD && MD.rows);
         const syncRow = `<div class="psync"><span>${MDSYNC ? 'checking moodle…' : 'updated ' + mdWhen()}</span><button class="psyncb${MDSYNC ? ' spin' : ''}" data-psync="1" aria-label="check moodle now">${CLOCK}</button></div>`;
         const q = mdQueue(); body.innerHTML = syncRow + (!MD ? `<div class="group">${row(`<span class="tg">${MDERR ? esc(MDERR) : 'loading…'}</span>`, '')}</div>` : q.length ? q.map(({ it, st, kind, guess, row: rw }) => { const r = !!st.r, g = mdGradeTxt(it), rows = PA().filter(a => a.c === it.code);
           return `<div class="pcard" data-pk="${esc(it.key)}" style="--c:${colorFor(it.code)};--ci:${ink(colorFor(it.code))}"><div class="h"><span class="cl">${esc(it.code || '')}</span><span>${esc(({ manual: 'gradebook', assign: 'assignment', quiz: 'quiz', forum: 'forum', lesson: 'lesson', workshop: 'workshop', lti: 'online tool', h5pactivity: 'activity' })[it.mod] || it.mod || '')}</span></div>
             <div class="x">${esc(kind === 'turned' ? rw.n : it.title)}</div>` + (kind === 'turned'
-              ? `<div class="pm2"><b>turned in on moodle</b>${it.subAt ? ' · ' + esc(dayLabel(it.subAt)) + ', ' + esc(fmtT(it.subAt)) : ''}. mark it done?</div><div class="pbtns"><button class="pb1" data-ptyes="${esc(it.key)}">✓ mark done</button><button class="pb2" data-ptno="${esc(it.key)}">not yet</button></div>`
+              ? `<div class="pm2"><b>turned in on ${it.src}</b>${it.subAt ? ' · ' + esc(dayLabel(it.subAt)) + ', ' + esc(fmtT(it.subAt)) : ''}. mark it done?</div><div class="pbtns"><button class="pb1" data-ptyes="${esc(it.key)}">✓ mark done</button><button class="pb2" data-ptno="${esc(it.key)}">not yet</button></div>`
               : kind === 'grade'
-              ? `<div class="pm2">moodle <b>${esc(g)}</b> · yours <b>${rw.g === '' || rw.g == null ? '–' : esc(fmtG(rw.g)) + (rw.o ? '/' + esc(String(rw.o)) : '')}</b></div><div class="pbtns"><button class="pb1 ico" data-papp="${esc(it.key)}" aria-label="use moodle’s ${esc(g)}">✓</button><button class="ico" data-pmine="${esc(it.key)}" aria-label="enter my own grade">✎</button></div>`
-              : `<div class="pm2">${g ? `moodle <b>${esc(g)}</b> · ` : ''}${guess ? 'looks like <b>' + esc(guess.n) + '</b>' : 'no match yet'}</div><div class="pbtns">${guess ? `<button class="pb1" data-pacc="${esc(it.key)}" data-pn="${esc(guess.n)}">✓ link</button>` : ''}<select class="sel ppick" data-ppk="${esc(it.key)}"><option value="">pick a row…</option>${rows.map(a => `<option value="${esc(a.n)}">${esc(a.n)}</option>`).join('')}</select><button data-parch="${esc(it.key)}">archive</button></div>`) +
-            (it.url ? `<a class="plink" href="${esc(it.url)}" target="_blank" rel="noopener">${MI.ext}<span>open in moodle</span></a>` : '') + '</div>'; }).join('') : `<div class="group">${row('<span class="tg">all caught up</span>', '')}</div>`);
+              ? `<div class="pm2">${it.src} <b>${esc(g)}</b> · yours <b>${rw.g === '' || rw.g == null ? '–' : esc(fmtG(rw.g)) + (rw.o ? '/' + esc(String(rw.o)) : '')}</b></div><div class="pbtns"><button class="pb1 ico" data-papp="${esc(it.key)}" aria-label="use moodle’s ${esc(g)}">✓</button><button class="ico" data-pmine="${esc(it.key)}" aria-label="enter my own grade">✎</button></div>`
+              : `<div class="pm2">${g ? `${it.src} <b>${esc(g)}</b> · ` : ''}${guess ? 'looks like <b>' + esc(guess.n) + '</b>' : 'no match yet'}</div><div class="pbtns">${guess ? `<button class="pb1" data-pacc="${esc(it.key)}" data-pn="${esc(guess.n)}">✓ link</button>` : ''}<select class="sel ppick" data-ppk="${esc(it.key)}"><option value="">pick a row…</option>${rows.map(a => `<option value="${esc(a.n)}">${esc(a.n)}</option>`).join('')}</select><button data-parch="${esc(it.key)}">archive</button></div>`) +
+            (it.url ? `<a class="plink" href="${esc(it.url)}" target="_blank" rel="noopener">${MI.ext}<span>open in ${it.src}</span></a>` : '') + '</div>'; }).join('') : `<div class="group">${row('<span class="tg">all caught up</span>', '')}</div>`);
         return true; }
       return false;
     }
@@ -2358,7 +2380,7 @@
       $('sh-title').textContent = a ? 'edit assignment' : 'new assignment'; $('sh-save').textContent = a ? 'save' : 'add';
       $('f-name').value = a ? a.n : ''; $('f-class').value = a ? a.c : ''; $('f-type').value = a ? (a.y || '') : '';
       $('f-delg').hidden = !a; $('f-impg').hidden = !!a; $('f-due').value = a ? toStr(a.t) : ''; updDue(); $('f-grade').value = a && a.g != null && a.g !== '' ? fmtG(a.g) : ''; $('f-done').checked = a ? !!a.d : false;
-      { const u = a ? mdUrlOf(a) : ''; $('f-mdg').hidden = !u; if (u) $('f-md').href = u; }
+      { const u = a ? mdUrlOf(a) : ''; $('f-mdg').hidden = !u; if (u) { $('f-md').href = u; $('f-md').textContent = 'open in ' + (/instructure|canvas/.test(u) ? 'canvas' : 'moodle'); } }
       formOk(); clearTimeout(shT);
       $('scrim').style.display = 'block'; $('sheet').style.display = 'flex'; void $('sheet').offsetHeight;
       $('scrim').classList.add('show'); $('sheet').classList.add('show');

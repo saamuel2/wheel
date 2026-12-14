@@ -4,7 +4,7 @@
 //   "Moodle state" tab  Sam's own choices, one row per key: read/unread, links to tracker rows, archive, which forums show
 // The tracker sheet stays the source of truth for grades: a Moodle grade only lands in the tracker when Sam approves it in the app.
 
-var MOODLE_TAB_ = 'Moodle', MOODLE_STATE_TAB_ = 'Moodle state';
+var MOODLE_TAB_ = 'Moodle', MOODLE_STATE_TAB_ = 'Moodle state', CANVAS_TAB_ = 'Canvas';   // Canvas: the same columns, sent by the Chrome helper (b.src = 'canvas')
 var MOODLE_COLS_ = ['kind', 'key', 'course', 'code', 'parent', 'title', 'who', 'time', 'due', 'grade', 'max', 'pct', 'url', 'data'];
 
 function moodleTab_(ss, name, head) {
@@ -25,16 +25,17 @@ function moodleKey_(b) {
 // a snapshot pulled elsewhere (for now, from Sam's browser) replaces the Moodle tab
 function moodleSave_(b) {
   var rows = b.rows;
-  if (!Array.isArray(rows) || !rows.length) return { ok: false, error: 'no moodle rows' };
+  if (!Array.isArray(rows) || (!rows.length && b.src !== 'canvas')) return { ok: false, error: 'no moodle rows' };   // canvas may have none this semester
   var w = MOODLE_COLS_.length, out = [];
   for (var i = 0; i < rows.length; i++) {
     var r = rows[i]; if (!Array.isArray(r) || r.length !== w) return { ok: false, error: 'bad moodle row ' + i };
     out.push(r.map(function (x) { x = x == null ? '' : x; if (typeof x === 'object') x = JSON.stringify(x); if (typeof x === 'string' && x.length > 49000) x = x.slice(0, 49000); return x; }));
   }
-  var sh = moodleTab_(homeSS_(), MOODLE_TAB_, MOODLE_COLS_);
+  var cv = b.src === 'canvas', sh = moodleTab_(homeSS_(), cv ? CANVAS_TAB_ : MOODLE_TAB_, MOODLE_COLS_);
   var last = sh.getLastRow(); if (last > 1) sh.getRange(2, 1, last - 1, w).clearContent();
-  sh.getRange(2, 1, out.length, w).setNumberFormat('@').setValues(out);   // plain text: dates and ids stay exactly as sent
-  PropertiesService.getScriptProperties().setProperty('MOODLE_PULLED', String(b.pulled || Date.now()));
+  if (out.length) sh.getRange(2, 1, out.length, w).setNumberFormat('@').setValues(out);   // plain text: dates and ids stay exactly as sent
+  PropertiesService.getScriptProperties().setProperty(cv ? 'CANVAS_PULLED' : 'MOODLE_PULLED', String(b.pulled || Date.now()));
+  if (cv && b.site) PropertiesService.getScriptProperties().setProperty('CANVAS_SITE', String(b.site).replace(/\/+$/, ''));
   return { ok: true, rows: out.length };
 }
 
@@ -65,11 +66,10 @@ function moodleStates_(b) {
 
 function readMoodle_() {
   var P = PropertiesService.getScriptProperties(), ss = homeSS_(), res = { pulled: Number(P.getProperty('MOODLE_PULLED')) || 0, err: P.getProperty('MOODLE_ERR') || '', site: P.getProperty('MOODLE_SITE') || '', connected: !!P.getProperty('MOODLE_TOKEN'), rows: [], state: {} };
-  var sh = ss.getSheetByName(MOODLE_TAB_);
-  if (sh && sh.getLastRow() > 1) {
+  [MOODLE_TAB_, CANVAS_TAB_].forEach(function (name) { var sh = ss.getSheetByName(name); if (!sh || sh.getLastRow() < 2) return;
     var v = sh.getRange(2, 1, sh.getLastRow() - 1, MOODLE_COLS_.length).getDisplayValues();
-    res.rows = v.filter(function (r) { return r[0]; }).map(function (r) { var o = {}; MOODLE_COLS_.forEach(function (c, i) { o[c] = r[i]; }); if (o.data) { try { o.data = JSON.parse(o.data); } catch (e) { o.data = {}; } } else o.data = {}; return o; });
-  }
+    res.rows = res.rows.concat(v.filter(function (r) { return r[0]; }).map(function (r) { var o = {}; MOODLE_COLS_.forEach(function (c, i) { o[c] = r[i]; }); if (o.data) { try { o.data = JSON.parse(o.data); } catch (e) { o.data = {}; } } else o.data = {}; return o; })); });
+  var cp = Number(P.getProperty('CANVAS_PULLED')) || 0; res.canvas = { pulled: cp, site: P.getProperty('CANVAS_SITE') || '', err: '' };
   var st = ss.getSheetByName(MOODLE_STATE_TAB_);
   if (st && st.getLastRow() > 1) st.getRange(2, 1, st.getLastRow() - 1, 2).getDisplayValues().forEach(function (r) { if (!r[0]) return; try { res.state[r[0]] = JSON.parse(r[1]); } catch (e) {} });
   return res;

@@ -97,53 +97,64 @@ function mdQueue() {
   return turned.concat(grades, fresh);
 }
 
-// ---------- moodle, read from the browser with someone's own key (read-only web service calls) ----------
-// → rows for the Moodle tab: [kind, key, course, code, parent, title, who, time, due, grade, max, pct, url, data]
-async function moodleFetch(site, key, codes, say) {
-  site = String(site || '').replace(/\/+$/, ''); say = say || (() => {});
-  const W = (fn, p) => fetch(site + '/webservice/rest/server.php', { method: 'POST', body: new URLSearchParams(Object.assign({ moodlewsrestformat: 'json', wsfunction: fn, wstoken: key }, p || {})) })
-    .then(r => r.json()).then(j => { if (j && j.exception) throw new Error(j.message || j.errorcode); return j; });
-  const pool = async (list, fn, n) => { const out = new Array(list.length); let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < list.length) { const k = i++; out[k] = await fn(list[k], k); } })); return out; };
-  say('signing in');
-  const me = await W('core_webservice_get_site_info'), uid = me.userid;
-  const cs = (await W('core_enrol_get_users_courses', { userid: uid })).filter(c => c.visible !== 0);
-  const cid = {}; codes = codes || []; cs.forEach((c, i) => cid['courseids[' + i + ']'] = c.id);
-  const codeOf = c => { const m = String(c.shortname || c.fullname).match(/^([A-Za-z]{1,4})\s*(\d{3}(?:\s*[_\/]\s*\d{3})*)/); if (!m) return { code: String(c.shortname).toLowerCase().replace(/\s+/g, ''), mapped: false };
-    const cand = m[2].split(/[_\/]/).map(n => m[1].toLowerCase() + n.trim()), hit = cand.find(x => codes.includes(x)); return { code: hit || cand[0], mapped: !!hit }; };
-  const rows = [], R = o => { const r = ['kind', 'key', 'course', 'code', 'parent', 'title', 'who', 'time', 'due', 'grade', 'max', 'pct', 'url', 'data'].map(k => o[k] == null ? '' : o[k]); rows.push(r); return r; };
-  const CODE = {}, SUBQ = []; cs.forEach(c => { const m = codeOf(c); CODE[c.id] = m.code; R({ kind: 'course', key: c.id, course: c.id, code: m.code, title: c.fullname, url: site + '/course/view.php?id=' + c.id, data: { mapped: m.mapped, short: c.shortname } }); });
-  say('reading forums');
-  const forums = await W('mod_forum_get_forums_by_courses', cid);
-  forums.forEach(f => R({ kind: 'forum', key: f.id, course: f.course, code: CODE[f.course], title: f.name, who: f.type, url: site + '/mod/forum/view.php?f=' + f.id }));
-  const strip = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  await pool(forums, async (f, k) => { say('reading forums ' + (k + 1) + ' of ' + forums.length);
-    const ds = (await W('mod_forum_get_forum_discussions', { forumid: f.id, page: 0, perpage: 100 })).discussions || [];
-    await pool(ds, async ds1 => { let reps = [];
-      if (ds1.numreplies > 0) { try { const ps = (await W('mod_forum_get_discussion_posts', { discussionid: ds1.discussion })).posts || []; reps = ps.filter(p => p.hasparent).sort((a, b) => a.timecreated - b.timecreated).map(p => ({ who: p.author && p.author.fullname, time: p.timecreated * 1000, msg: p.message })); } catch (e) {} }
-      R({ kind: 'post', key: ds1.discussion, course: f.course, code: CODE[f.course], parent: f.id, title: ds1.subject || ds1.name, who: ds1.userfullname, time: ds1.created * 1000, url: site + '/mod/forum/discuss.php?d=' + ds1.discussion, data: { msg: ds1.message, replies: reps, n: ds1.numreplies } }); }, 4); }, 3);
-  say('reading assignments');
-  const asg = await W('mod_assign_get_assignments', cid), qz = await W('mod_quiz_get_quizzes_by_courses', cid), INFO = {};
-  (asg.courses || []).forEach(c => (c.assignments || []).forEach(a => INFO['assign' + a.id] = { due: a.duedate ? a.duedate * 1000 : null, max: a.grade > 0 ? a.grade : null }));
-  (qz.quizzes || []).forEach(q => INFO['quiz' + q.id] = { due: q.timeclose ? q.timeclose * 1000 : null, max: q.grade > 0 ? q.grade : null });
-  await pool(cs, async (c, k) => { say('reading gradebooks ' + (k + 1) + ' of ' + cs.length);
-    const g = await W('gradereport_user_get_grade_items', { courseid: c.id, userid: uid }), items = ((g.usergrades || [])[0] || {}).gradeitems || [];
-    items.filter(x => x.itemtype !== 'course' && x.itemtype !== 'category').forEach(x => { const inf = INFO[(x.itemmodule || '') + x.iteminstance] || {}, pct = parseFloat(String(x.percentageformatted || '').replace(/[^\d.\-]/g, ''));
-      const raw = x.graderaw == null ? null : Number(x.graderaw), max = inf.max || (raw != null && pct > 0 ? Math.round(raw / pct * 10000) / 100 : null);
-      const due = inf.due, nearby = due && due > Date.now() - 21 * 864e5 && due < Date.now() + 14 * 864e5;   // only these get a "turned in?" check
-      const row = R({ kind: 'item', key: 'g' + x.id, course: c.id, code: CODE[c.id], title: x.itemname || '–', who: x.itemmodule || 'manual', time: x.gradedategraded ? x.gradedategraded * 1000 : '', due: inf.due, grade: raw, max, pct: isNaN(pct) || raw == null ? null : pct,
-        url: x.cmid ? site + '/mod/' + x.itemmodule + '/view.php?id=' + x.cmid : site + '/grade/report/user/index.php?id=' + c.id, data: { fb: strip(x.feedback).slice(0, 2000) } });
-      if (nearby && (x.itemmodule === 'assign' || x.itemmodule === 'quiz')) SUBQ.push({ row, mod: x.itemmodule, id: x.iteminstance }); }); }, 3);
-  // turned in? moodle answers one assignment at a time, so only the ones due around now are asked
-  await pool(SUBQ, async (q, k) => { say('checking what’s turned in ' + (k + 1) + ' of ' + SUBQ.length);
-    try {
-      const d = q.row[13] || (q.row[13] = {});
-      if (q.mod === 'assign') { const s = await W('mod_assign_get_submission_status', { assignid: q.id }), sub = (s.lastattempt && (s.lastattempt.submission || s.lastattempt.teamsubmission)) || null;
-        if (sub) { d.sub = sub.status || ''; d.subAt = sub.timemodified ? sub.timemodified * 1000 : ''; } }
-      else { const a = ((await W('mod_quiz_get_user_attempts', { quizid: q.id, status: 'finished' })).attempts || []).sort((x, y) => (y.timefinish || 0) - (x.timefinish || 0));
-        if (a.length) { d.sub = 'submitted'; d.subAt = a[0].timefinish ? a[0].timefinish * 1000 : ''; } else d.sub = 'new'; }
-    } catch (e) {} }, 3);
-  return rows;
+// ---------- the chrome helper (helper/): its content script marks the page and carries messages both ways ----------
+// Helper.has(): installed in this chrome. Helper.status(): how moodle and canvas stand (no keys). Helper.hello(codes) tells it
+// who's signed in and the course codes; Helper.sync() asks for a check now. Helper.onData(fn): fn(payload) saves what it found
+// and resolves true once saved. HELPER_STORE: the chrome web store page, once it's listed ('' until then: install by hand).
+const HELPER_STORE = '', HELPER_ZIP = 'helper.zip';
+const Helper = (function () {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return null;
+  let st = null, fn = null; const subs = [];
+  const has = () => document.documentElement.hasAttribute('data-helper');
+  const say = m => window.postMessage(Object.assign({ to: 'wheel-helper' }, m), location.origin);
+  window.addEventListener('message', async e => {
+    if (e.source !== window || e.origin !== location.origin || !e.data || e.data.from !== 'wheel-helper') return; const m = e.data;
+    if (m.type === 'status') { st = m.status; subs.forEach(f => { try { f(st); } catch (x) {} }); }
+    if (m.type === 'lms') { let ok = false; try { ok = fn ? !!(await fn(m.payload || {})) : false; } catch (x) { console.error(x); } say({ type: 'lms-ack', id: m.id, ok }); }
+  });
+  return { has, status: () => st, on: f => subs.push(f), onData: f => { fn = f; }, hello: codes => { if (has()) say({ type: 'hello', codes: codes || [] }); }, sync: codes => { if (has()) say({ type: 'sync', codes: codes || [] }); } };
+})();
+// ---------- moodle and canvas, applied on their own (Sam, 12/14): on linked rows a posted score fills an empty grade and a
+// changed due date moves the row; an unlinked item that clearly matches a row gets linked; an assignment that appears after
+// the first check, with no row like it, gets added. Everything else waits in the widget as before.
+// md: the snapshot ({rows, state}); A: this semester's assignments ({n, c, t, g, o, y}); codes: its course codes;
+// guess(it, taken): the app's best row for an item, or null; cats(code): [{abbr, name}]. → a list of things to do.
+function lmsAuto(md, A, codes, guess, cats) {
+  if (!md || !Array.isArray(md.rows)) return [];
+  const st = md.state || {}, out = [], day = ms => { const d = new Date(Number(ms)); return d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate(); };
+  const num = x => x === '' || x == null || isNaN(Number(x)) ? null : Number(x), norm = s => String(s || '').toLowerCase().replace(/&amp;/g, '&').replace(/[^a-z0-9]+/g, '');
+  const items = md.rows.filter(r => r.kind === 'item' && codes.includes(r.code)).map(r => ({ key: String(r.key), code: r.code, title: r.title, mod: r.who, due: num(r.due), grade: num(r.grade), max: num(r.max), pct: num(r.pct), src: (r.data && r.data.src) || 'moodle' }));
+  const taken = new Set(); Object.entries(st).forEach(([k, v]) => { if (k.startsWith('i:') && v && v.link) taken.add(v.link.c + '|' + v.link.n); });
+  const rowOf = l => l && A.find(a => a.c === l.c && a.n === l.n);
+  // the first check of each course (per source) only sets the starting point, so a semester of items isn't added at once
+  const base = {}; ['moodle', 'canvas'].forEach(src => { const b = st['m:base:' + src] || { keys: [], codes: [] }, mine = items.filter(i => i.src === src), newC = [...new Set(mine.map(i => i.code))].filter(c => !(b.codes || []).includes(c));
+    base[src] = b; if (newC.length) out.push({ kind: 'base', src, value: { keys: [...new Set((b.keys || []).concat(mine.filter(i => newC.includes(i.code)).map(i => i.key)))], codes: (b.codes || []).concat(newC) } }); });
+  const typeFor = it => { const w = norm(it.title + ' ' + (it.mod === 'quiz' ? 'quiz' : '')), stem = s => norm(s).replace(/(zes|es|s)$/, '');
+    const c = (cats(it.code) || []).find(x => { const s = stem(x.name); return s.length > 2 && w.includes(s); }); return c ? String(c.abbr || '') : ''; };
+  items.forEach(it => { const s = st['i:' + it.key] || {}; if (s.arch) return;
+    const row = s.link ? rowOf(s.link) : null;
+    if (row) {
+      // a date only moves when moodle or canvas changes it; links made before this (s.due unknown) just remember today's
+      if (it.due && s.due != null && s.due !== it.due && (!row.t || day(row.t) !== day(it.due))) out.push({ kind: 'due', it, row });
+      else if (it.due && s.due !== it.due) out.push({ kind: 'seen-due', it });
+      if (it.grade != null && (row.g === '' || row.g == null) && s.seen !== it.grade) out.push({ kind: 'grade', it, row });
+      return; }
+    if (s.link) return;   // linked to a row that's gone: leave it to sam
+    const g = guess(it, taken);
+    if (g && (norm(g.n) === norm(it.title) || (it.due && g.t && Math.abs(day(g.t) - day(it.due)) <= 1))) { taken.add(g.c + '|' + g.n); out.push({ kind: 'link', it, row: g });
+      if (it.due && (!g.t || day(g.t) !== day(it.due))) out.push({ kind: 'due', it, row: g });   // a new link takes the posted date
+      if (it.grade != null && (g.g === '' || g.g == null)) out.push({ kind: 'grade', it, row: g });
+      return; }
+    const b = base[it.src]; if (!(b.codes || []).includes(it.code) || (b.keys || []).includes(it.key) || g || !it.due) return;
+    if (A.some(a => a.c === it.code && norm(a.n) === norm(it.title))) return;
+    out.push({ kind: 'add', it, type: typeFor(it) }); });
+  return out;
 }
+const lmsSay = done => { const n = k => done.filter(x => x.kind === k).length, p = (k, one, many) => n(k) ? n(k) + ' ' + (n(k) === 1 ? one : many) : '';
+  return [p('grade', 'score filled in', 'scores filled in'), p('due', 'due date moved', 'due dates moved'), p('add', 'assignment added', 'assignments added'), p('link', 'assignment linked', 'assignments linked')].filter(Boolean).join(', '); };
+
+// what to call the moodle widget: whichever of moodle and canvas has something in it
+const lmsName = rows => { const r = rows || [], cv = r.some(x => ((x.data || {}).src) === 'canvas'), md = r.some(x => ((x.data || {}).src || 'moodle') === 'moodle'); return cv && md ? 'moodle and canvas' : cv ? 'canvas' : 'moodle'; };
 
 // ---------- accessibility (settings › appearance › accessibility): separate switches, saved on this device, both apps.
 // higher contrast starts from the device's own "increase contrast"; text size scales the type tokens (tokens.css). ----------
@@ -303,19 +314,6 @@ function onFill(hex) {
   const start = () => { run(); new MutationObserver(later).observe(document.body, { childList: true, subtree: true }); };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
-
-// Moodle key help (friends): newer Moodle only shows a web-service key once, so the way in is Moodle's own
-// "open in the app" sign-in, which ends at moodlemobile://token=<base64 of site:::key:::private>.
-// mdLaunchUrl(site) is that sign-in page; mdKeyFrom(text) takes a pasted key or that whole link and returns the 32-letter key (or '').
-function mdLaunchUrl(site) {
-  const s = String(site || '').trim().replace(/\/+$/, ''); if (!/^https:\/\//.test(s)) return '';
-  return s + '/admin/tool/mobile/launch.php?service=moodle_mobile_app&urlscheme=moodlemobile&confirmed=1&passport=' + Math.random().toString(36).slice(2, 12);   // confirmed=1: moodle shows a page with the link instead of jumping to an app
-}
-function mdKeyFrom(text) {
-  const t = String(text || '').trim(); if (/^[a-f0-9]{32}$/i.test(t)) return t.toLowerCase();
-  const m = /token=([A-Za-z0-9+/=%_-]+)/.exec(t); if (!m) return '';
-  try { const raw = atob(decodeURIComponent(m[1]).replace(/-/g, '+').replace(/_/g, '/')), parts = raw.split(':::'); const k = (parts[1] || '').trim(); return /^[a-f0-9]{32}$/i.test(k) ? k.toLowerCase() : ''; } catch (e) { return ''; }
-}
 
 // "in plain words": one or two sentences that say how a course is graded, from its rules
 // R = { head: { 'grade by', 'drop lowest across', 'pass at' }, cats: [{ name, weight, drop, combine, opt|other }] }
