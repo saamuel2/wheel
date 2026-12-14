@@ -145,6 +145,14 @@ async function moodleFetch(site, key, codes, say) {
   return rows;
 }
 
+// ---------- start over: forget every setting on this device too (layout, theme, walkthrough progress, calendar…),
+// keeping only the google sign-in and the local copy of the (now empty) drive file, then reload fresh ----------
+function wipeLocal() {
+  const keep = new Set(['wheel-gtoken', 'wheel-guser', 'wheel-gstate', 'wheel-ginv', 'wheel-token', 'wheel-local-doc', 'wheel-local-meta', 'wheel-local-ops']);
+  try { Object.keys(localStorage).filter(k => !keep.has(k)).forEach(k => localStorage.removeItem(k)); sessionStorage.clear(); } catch (e) {}
+  setTimeout(() => location.replace(location.pathname), 150);
+}
+
 // ---------- a light tap you can feel: android vibrates; iphone safari (18+) gives one when a switch input flips ----------
 const haptic = (() => { let lb = null; return () => { try {
   if (navigator.vibrate) { navigator.vibrate(8); return; }

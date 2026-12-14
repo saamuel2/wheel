@@ -101,7 +101,7 @@
       'grade by | weights        (or "grade by | points" if the final grade is total points earned out of total possible)',
       'category | <name, like exams> | <2–3 letter type code, like EX> | <percent of the final grade, or total points if graded by points> | drop <how many lowest are dropped, or leave blank>',
       '(one category line for every graded part of the course; the percents should add up to 100)',
-      '(if a category is graded from attendance, its last column is: attendance, <absences allowed with no penalty> free, <points off that category per extra absence, out of 100> per absence)',
+      '(attendance: if the syllabus grades attendance by counting absences, give attendance its own category, and its last column is: attendance, <F> free, <P> per absence. F = absences allowed with no penalty. P = how much of the ATTENDANCE grade each absence after those takes away, as a percent of that category: "each absence after 3 lowers your attendance grade by 20%" → attendance, 3 free, 20 per absence; "you lose 1 point of a 5-point attendance grade per absence" → 20 per absence. If instead each absence takes points off the FINAL course grade, convert it: P = (final-grade points per absence ÷ the category’s percent) × 100. Read these numbers from the syllabus: never reuse the example’s.)',
       'item | <assignment name> | <its category’s type code> | <due date as YYYY-MM-DD, or none> | <points it’s out of, if known>',
       '(one item line for every graded assignment, quiz, exam, project or paper; list repeating ones once per date. If the syllabus gives no date, write none.)',
       '(a category with no separate assignments, like participation, gets one item named after it with the date none; an attendance category needs no items)',
@@ -109,19 +109,19 @@
       term && term.start ? 'My semester runs ' + term.start + (term.ldoc ? ' to ' + term.ldoc : '') + ', so use those years.' : '',
       taken && taken.length ? 'Courses I’ve already added (use a different code): ' + taken.join(', ') + '.' : '',
       '',
-      'Example:',
+      'Example (made-up numbers, only to show the format):',
       'course | ch201 | organic chemistry i | organic chem | 4',
       'grade by | weights',
       'category | exams | EX | 40 | drop 1',
       'category | problem sets | HW | 20 |',
       'category | final exam | FI | 25 |',
       'category | participation | PA | 5 |',
-      'category | attendance | AT | 10 | attendance, 3 free, 10 per absence',
+      'category | attendance | AT | 10 | attendance, 2 free, 25 per absence',
       'item | Problem Set 1 | HW | 2027-01-15 | 20',
       'item | Exam 1 | EX | 2027-02-10 | 100',
       'item | Final Exam | FI | none | 100',
       'item | Participation | PA | none |'
-    ].filter(x => x !== '').join('\n').replace('Example:', '\nExample:');
+    ].filter(x => x !== '').join('\n').replace('Example (', '\nExample (');
   }
   // → { course: { code, name, credits }, head, cats: [{ name, type, weight, items, combine, drop }], items: [rows like parse()], problems: [] }
   function parseSyllabus(text, term) {

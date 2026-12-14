@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="icon" type="image/png" href="favicon-desktop.png?v=4">
+<link rel="icon" type="image/png" href="favicon-desktop.png?v=5">
 <link rel="manifest" href="app.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="assignments">
@@ -389,6 +389,15 @@
     background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02)), rgba(28,28,30,.8); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%);
     border-radius: var(--r-sheet) var(--r-sheet) 0 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0px -10px 40px var(--sh-4); transform: translateY(105%); transition: transform var(--dur-slow) var(--spring); }
   .sheet.show { transform: none; }
+  /* iPhone speed: Safari redraws every blur under anything that moves or scrolls, and the cost grows with the radius.
+     lighter blurs (the glass looks the same), none on the top bar while it's invisible, and moving layers get their own layer */
+  @supports (-webkit-touch-callout: none) {
+    .nav-bar, .fab, .undo, .sheet, .fmenu, .termpill, html[data-theme] .nav-bar, html[data-theme] .fab, html[data-theme] .undo, html[data-theme] .sheet { -webkit-backdrop-filter: blur(16px) saturate(150%) !important; backdrop-filter: blur(16px) saturate(150%) !important; }
+    .topbar#topbar::before, html[data-theme] .topbar#topbar::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    .topbar.show#topbar::before, html[data-theme] .topbar.show#topbar::before { -webkit-backdrop-filter: blur(16px) saturate(150%) !important; backdrop-filter: blur(16px) saturate(150%) !important; }
+    .sheet { will-change: transform; } .nav-bar, .fab { transform: translateZ(0); }
+    .task { contain: layout paint; }
+  }
   /* a real spring (a touch of overshoot, like iOS sheets and pages) where the browser can draw one */
   @supports (transition-timing-function: linear(0, 1)) {
     :root { --ios-spring: linear(0, .006, .025 2.8%, .101 6.1%, .539 18.9%, .721 25.3%, .849 31.5%, .937 38.1%, .968 41.8%, .991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001 85.9%, 1); }
@@ -1049,7 +1058,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm7.7 (12/14 12am)';
+    const BUILD = 'm7.8 (12/13 11pm)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if (DEMO) setTimeout(() => demoBar(true), 0);
     const helpPref = () => { try { const v = localStorage.getItem('wheel-help'); return v == null ? null : v === '1'; } catch (e) { return null; } };
@@ -1361,7 +1370,7 @@
     let CALS = {}; try { CALS = JSON.parse(localStorage.getItem('wheel-cals') || '{}'); } catch (e) {}
     const saveCals = () => { try { localStorage.setItem('wheel-cals', JSON.stringify(CALS)); } catch (e) {} };
     function calList() {
-      if (DEMO) return [{ name: 'personal', col: '#4F8EF7', sel: true }, { name: 'RA', col: '#34A853', sel: true }, { name: 'classes', col: '#9B6BD3', sel: true }, { name: 'US holidays', col: '#E67C73', sel: false }];
+      if (DEMO) return [{ name: 'personal', col: '#4F8EF7', sel: true }, { name: 'work', col: '#34A853', sel: true }, { name: 'classes', col: '#9B6BD3', sel: true }, { name: 'US holidays', col: '#E67C73', sel: false }];
       const a = appData && appData.calendars; if (a && a.length) return a;
       const m = {}, out = []; (EV || []).forEach(e => { if (e.cal && !m[e.cal]) { m[e.cal] = 1; out.push({ name: e.cal, col: e.col, sel: true }); } }); return out;
     }
@@ -1760,8 +1769,8 @@
       box.classList.toggle('edit', PEDIT); box.classList.toggle('picking', !!PPICK);
       $('pgbar').hidden = !PEDIT; $('pg-plus').classList.toggle('on', !!PPICK);
       const lc = lcolNode(); if (lc && box.contains(lc)) document.querySelector('.hero').prepend(lc);   // park the wheel while the grid redraws
-      const badges = PEDIT ? '' : PG.tiles.map(t => { const n = un[(t.ws[t.at || 0] || t.ws[0]).w] || 0;   // X8: the count belongs to the widget on top; a dot means more further in the stack
-        return n ? `<i class="pbadge" style="${pos(t.x, t.y, t.s)}">${n > 9 ? '9+' : n}</i>` : t.ws.some(x => un[x.w]) ? `<i class="pbadge dot" style="${pos(t.x, t.y, t.s)}"></i>` : ''; }).join('');
+      const badges = PEDIT ? '' : PG.tiles.map(t => { const n = t.ws.reduce((a, x) => a + (un[x.w] || 0), 0);   // the count for the whole stack, whichever widget is on top
+        return n ? `<i class="pbadge" style="${pos(t.x, t.y, t.s)}">${n > 9 ? '9+' : n}</i>` : ''; }).join('');
       box.innerHTML = cells + tiles + badges;
       const slot = box.querySelector('.pw-wheel'); if (slot && lc) slot.appendChild(lc);
       const cw = (box.clientWidth - 10 * (PGW - 1)) / PGW; if (cw > 0) box.style.setProperty('--cell', cw + 'px');
@@ -1894,7 +1903,7 @@
       if (d.pmine) { const q = mdQueue().find(x => x.it.key === d.pmine); if (q && q.row) { mdSet('i:' + q.it.key, Object.assign({}, q.st, { seen: q.it.grade, r: 1 })); closeWpop(); setTimeout(() => openSheet(q.row), 480); } return; }
       if (d.pacc) { const k = 'i:' + d.pacc, it = mdData().items.find(x => x.key === d.pacc); mdSet(k, Object.assign({}, mdSt(k), { link: { n: d.pn, c: it.code }, r: 1 })); ptoast('linked to ' + d.pn); return; }
       if (d.parch) { const k = 'i:' + d.parch; mdSet(k, Object.assign({}, mdSt(k), { arch: 1 })); ptoast('archived'); return; }
-      if (d.pp && !e.target.closest('a, button')) { const k = 'p:' + d.pp; PPOST = PPOST === k ? null : k; if (PPOST && !mdSt(k).r) mdSet(k, { r: 1 }); else renderWpop(); return; }
+      if (d.pp && !e.target.closest('a, button')) { const k = 'p:' + d.pp; PPOST = PPOST === k ? null : k; if (PPOST && !mdSt(k).r) mdSet(k, { r: 1 }); renderWpop(); return; }   // open it on the first tap, read or not
     });
     $('w-body').addEventListener('change', e => {
       if (!WPOP || WPOP[0] !== 'p') return; const t = e.target, d = t.dataset || {};
@@ -1974,7 +1983,7 @@
     function mdPage() {
       if (!MD && !MDLOAD && !MDERR) setTimeout(loadMoodle, 0);
       const d = mdData(), r = (k, v) => `<div class="task srow"><span>${k}</span><span class="tg">${v}</span></div>`;
-      let h = '<div class="grp" style="margin-top:0">connection</div><div class="group">' + r('last check', MD && MD.pulled ? dayLabel(MD.pulled) + ' ' + fmtT(MD.pulled) : MDERR ? esc(MDERR) : '–') + r('checks', MD && MD.err ? 'last check failed' : CLOUD() ? 'whenever the app is open' : 'hourly, 6am–midnight') + '</div>';
+      let h = '<div class="grp" style="margin-top:0">connection</div><div class="group">' + r('last check', MD && MD.pulled ? dayLabel(MD.pulled) + ' ' + fmtT(MD.pulled) : MDERR ? esc(MDERR) : '–') + r('checks', MD && MD.err ? 'last check failed' : CLOUD() || DEMO ? 'whenever the app is open' : 'hourly, 6am–midnight') + '</div>';
       if (MD && !MD.connected && !(MD.rows || []).length) return h + '<div class="foot">moodle isn’t connected. connect it on the computer, in settings › moodle, with your school’s moodle address and key. nothing here ever changes moodle.</div>';
       if (!d) return h;
       const byC = {}; d.forums.forEach(f => (byC[f.code] = byC[f.code] || []).push(f));
@@ -2144,6 +2153,7 @@
       });
     }
     function gpaHow(g) {
+      return '';   // the gpa's working is left out on the phone too, like the computer (course grades keep theirs)
       if (!gpaShown) return '';
       const lg = g.courses.filter(c => c.gp != null && c.credits > 0), pf = g.courses.filter(c => c.passFail); if (!lg.length) return '';
       const pts = lg.reduce((s, c) => s + c.gp * c.credits, 0), cr = lg.reduce((s, c) => s + c.credits, 0);
@@ -2638,7 +2648,7 @@
       if (b.id === 'c-add') Setup.open({ phone: true, only: 'courses', post, data: () => appData, user: () => (window.Cloud && Cloud.user()) || {}, reload: () => fetchData(false, true), onDone: () => renderSettings() });
       else if (b.id === 'g-recon') Cloud.connect(false);
       else if (b.id === 'acct-out') acctSignout();
-      else if (b.id === 'acct-wipe') { if (!ACCT.wipe) { ACCT.wipe = true; renderSettings(); setTimeout(() => { ACCT.wipe = false; if (SPAGE === 'account') renderSettings(); }, 5000); return; } ACCT.wipe = false; post({ action: 'start_over' }).then(() => { try { localStorage.removeItem('wheel-setup'); localStorage.setItem('wheel-term', ''); } catch (x) {} if (window.Setup) Setup.reset(); TERM = ''; fetchData(false, true); }).catch(() => ptoast('couldn’t start over')); }
+      else if (b.id === 'acct-wipe') { if (!ACCT.wipe) { ACCT.wipe = true; renderSettings(); setTimeout(() => { ACCT.wipe = false; if (SPAGE === 'account') renderSettings(); }, 5000); return; } ACCT.wipe = false; post({ action: 'start_over' }).then(() => (window.Cloud && CLOUD() ? Cloud.sync().catch(() => {}) : null)).then(() => { if (window.Setup) Setup.reset(); wipeLocal(); }).catch(() => ptoast('couldn’t start over')); }
       else if (b.dataset.exp) exportAll(b.dataset.exp);
       else if (b.id === 'p-cal') { if (Cloud.has('cal')) { Cloud.revoke('cal'); Cloud.clearCal(); EVT = null; try { localStorage.removeItem('wheel-ev'); } catch (x) {} if (appData) { appData.events = []; appData.calendars = []; } ptoast('calendar disconnected'); renderSettings(); renderDash(); } else Cloud.grant('cal', 'cal-on'); }
       else if (b.id === 'inv-go') { const em = ($('inv-email').value || '').trim().toLowerCase(); if (!em) return; ACCT.busy = true; ACCT.err = ''; renderSettings();

@@ -212,7 +212,7 @@
       case 'moodle_state': { d.moodle.state = d.moodle.state || {}; if (b.value == null) delete d.moodle.state[b.key]; else d.moodle.state[b.key] = b.value; return { ok: true }; }
       case 'moodle_states': { d.moodle.state = d.moodle.state || {}; (b.items || []).forEach(it => { if (it && it.key && it.value != null) d.moodle.state[it.key] = it.value; }); return { ok: true, n: (b.items || []).length }; }
       case 'sheet_sort': return { ok: true };
-      case 'start_over': { const keep = d.moodle && d.moodle.key ? { key: d.moodle.key, site: d.moodle.site } : null; Object.keys(d).forEach(k => delete d[k]); Object.assign(d, fresh()); if (keep) Object.assign(d.moodle, keep); return { ok: true }; }
+      case 'start_over': { Object.keys(d).forEach(k => delete d[k]); Object.assign(d, fresh()); return { ok: true }; }   // truly from scratch: the moodle key goes too
     }
     const B = bag(d, b.term);
     switch (b.action) {

@@ -4,6 +4,16 @@ window.CHANGES = [
   //   for: 'all' (everyone sees it) or 'sam' (only sam sees it)    from: 'sam' (sam asked), 'friends' (friends' feedback) or 'audit'
   // plain-string lines (older) count as { for: 'sam', from: 'sam' }: friends weren't using the app yet.
   ['12/14', [
+    { t: 'setup: you type your own name, “edit” for the semester dates, and the last exam day marked with an asterisk', for: 'all', from: 'sam' },
+    { t: 'setup: edit a course you’ve already added (name, credit hours, weights) right in step 2', for: 'all', from: 'sam' },
+    { t: 'setup: moodle in four short steps; finish goes straight to the tour on the dashboard', for: 'all', from: 'sam' },
+    { t: 'the ai reads attendance rules more carefully (like 3 free absences, then 20% off each)', for: 'all', from: 'sam' },
+    { t: 'start over now clears absolutely everything, on this device too', for: 'all', from: 'sam' },
+    { t: 'phone: announcements open on the first tap; a stack shows its count (up to 9+) whichever widget is on top', for: 'all', from: 'sam' },
+    { t: 'phone: lighter, faster glass and motion; no gpa working on the grades tab', for: 'all', from: 'sam' },
+    { t: 'the logo is now the app icon and favicon; the home page moves as you scroll', for: 'all', from: 'sam' },
+    { t: 'demo shows what friends get: no google tasks, notes or hourly moodle checks', for: 'sam', from: 'sam' },
+    { t: 'invite email: your new wording, with an optional first name', for: 'sam', from: 'sam' },
     { t: 'setup: your name and semester on one screen, nc state’s dates already in', for: 'all', from: 'sam' },
     { t: 'setup: a small picture of the ai step, shorter steps, and course cards you can fix right there', for: 'all', from: 'sam' },
     { t: 'setup: moodle is the only extra; google calendar and earlier semesters live in settings', for: 'all', from: 'sam' },

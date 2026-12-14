@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-src https://docs.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#000000">
-<link rel="icon" id="fav" type="image/png" href="favicon-desktop.png?v=4">
+<link rel="icon" id="fav" type="image/png" href="favicon-desktop.png?v=5">
 <script>try{var f=localStorage.getItem('desk-fav');if(f==null&&(localStorage.getItem('wheel-token')||localStorage.getItem('wheel-key')))f='"sheets"';if(f&&f.indexOf('sheets')>-1)document.getElementById('fav').href='https://ssl.gstatic.com/docs/spreadsheets/spreadsheets-2026-v3.ico'}catch(e){}</script>
 <link rel="apple-touch-icon" href="icon-ipad.png">
 <link rel="manifest" href="desktop.webmanifest">
@@ -756,7 +756,7 @@
 <script>
 'use strict';
 const IC = { more: '<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>', plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd8.7 (12/14 12am)';
+const BUILD = 'd8.8 (12/13 11pm)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -802,7 +802,7 @@ const f2 = n => n == null || n === '' || isNaN(n) ? '–' : (Math.round(n * 100)
 const fmtG = g => g == null || g === '' ? '' : (typeof g === 'number' ? f2(g) : String(g));
 let CALS = store.get('wheel-cals', {});
 function calList() {
-  if (DEMO) return [{ name: 'personal', col: '#4F8EF7', sel: true }, { name: 'RA', col: '#34A853', sel: true }, { name: 'Classes', col: '#9B6BD3', sel: true }, { name: 'US holidays', col: '#E67C73', sel: false }];
+  if (DEMO) return [{ name: 'personal', col: '#4F8EF7', sel: true }, { name: 'work', col: '#34A853', sel: true }, { name: 'Classes', col: '#9B6BD3', sel: true }, { name: 'US holidays', col: '#E67C73', sel: false }];
   const a = data && data.calendars; if (a && a.length) return a;
   const m = {}, out = []; ((data && data.events) || []).forEach(e => { if (e.cal && !m[e.cal]) { m[e.cal] = 1; out.push({ name: e.cal, col: e.col, sel: true }); } }); return out;
 }
@@ -1309,7 +1309,7 @@ if (window.Cloud) { Cloud.on((k, x) => { if (k === 'status') cloudStatus(x); if 
 function tourOpts() {
   const app = location.origin + location.pathname.replace(/[^/]*$/, '') + 'app.html', back = VIEW;
   let qr = ''; try { qr = QR.svg(app, { fg: '#16302b', label: 'a code that opens the app on your phone' }); } catch (e) {}
-  return { go: v => { if (VIEW !== v) go(v); },
+  return { go: v => { if (VIEW !== v || !document.querySelector('#v-' + v + '.on')) go(v); },
     onEnd: () => { if (VIEW !== 'dash') go('dash'); },
     steps: [
       { view: 'dash', sel: '.gt[data-w=wheel]', title: 'your week', text: 'the wheel fills in as you finish this week’s work, one ring per course. the arrows show other weeks.' },
@@ -1324,7 +1324,7 @@ function tourOpts() {
 }
 let PAST_CB = null;   // the walkthrough's "earlier semesters" card waits for the import to finish
 const setupOpts = () => ({ phone: false, post, data: () => data, user: () => (window.Cloud && Cloud.user()) || {}, reload: () => { LIVE = null; return load(true); },
-  color: code => ink(colorFor(code)), tour: true, onDone: o => { VIEW = 'dash'; renderAll(); if (o && o.tour) setTimeout(() => Tour.start(tourOpts()), 350); },
+  color: code => ink(colorFor(code)), tour: true, onDone: o => { go('dash'); renderAll(); if (o && o.tour) setTimeout(() => Tour.start(tourOpts()), 350); },   // go(), not just VIEW: the page itself has to switch
   extras: CLOUD() ? {
     moodle: { has: () => !!(MD && MD.pulled), launch: () => window.open(mdLaunchUrl(MD_SITE), '_blank'), connect: key => moodlePull(key) },
     cal: { has: () => Cloud.has('cal'), on: () => Cloud.grant('cal', 'cal-on') },
@@ -1347,16 +1347,16 @@ function accountHtml(grp, rw) {
       <div class="row"><span>first name</span><input class="txt" data-acct="name" maxlength="40" autocomplete="off" value="${esc((data && data.account && data.account.name) || '')}"></div>
       ${Cloud.state() === 'reconnect' ? '<div class="row"><span>google</span><button class="btn sm tint" data-act="gsignin">reconnect google to save</button></div>' : ''}
       <div class="row"><span>this computer</span><button class="btn sm" data-act="acct-signout">sign out</button></div>
-      <div class="row"><span class="grow" style="display:flex;flex-direction:column;gap:2px">start over<span class="muted" style="font-size:var(--fs-sub)">erase everything you’ve added and run the welcome again</span></span><button class="btn sm${A.wipe ? ' danger' : ''}" data-act="acct-wipe">${A.wipe ? 'erase everything?' : 'start over'}</button></div>`);
+      <div class="row"><span class="grow" style="display:flex;flex-direction:column;gap:2px">start over</span><button class="btn sm${A.wipe ? ' danger' : ''}" data-act="acct-wipe">${A.wipe ? 'erase everything?' : 'start over'}</button></div>`);
   const dis = DEMO || !data ? ' disabled' : '';
   const ex = grp('your data', (CLOUD() ? `<div class="row"><span>google sheets</span><button class="btn sm" data-act="export" data-f="gsheet"${dis}>make a copy</button></div>` : '') +
     `<div class="row"><span>excel</span><button class="btn sm" data-act="export" data-f="xlsx"${dis}>download .xlsx</button></div><div class="row"><span>csv</span><button class="btn sm" data-act="export" data-f="csv"${dis}>download .csv</button></div>`);
   let fr = '';
   if (isOwner()) {
     if (!A.users && !A.loading && !DEMO) { A.loading = true; post({ action: 'users' }).then(j => { A.users = j.users || []; }).catch(e => { A.err = String(e.message || e); A.users = []; }).finally(() => { A.loading = false; if (VIEW === 'settings' && SSEC === 'account') renderAll(); }); }
-    const inv = A.invite ? `<div class="row ainv"><span class="grow">${esc(A.invite.email)} ${A.invite.already ? 'was already invited' : 'is invited'}. send them the how-to:</span><a class="btn sm tint" href="${Invite.gmail(A.invite.email)}" target="_blank" rel="noopener">write the email in gmail</a><a class="btn sm" href="${Invite.mailto(A.invite.email)}">other mail app</a><button class="btn sm" data-act="inv-copy" data-e="${esc(A.invite.email)}">copy the email</button></div>` : '';
+    const inv = A.invite ? `<div class="row ainv"><span class="grow">${esc(A.invite.email)} ${A.invite.already ? 'was already invited' : 'is invited'}. send them the how-to:</span><a class="btn sm tint" href="${Invite.gmail(A.invite.email, A.invite.name)}" target="_blank" rel="noopener">write the email in gmail</a><a class="btn sm" href="${Invite.mailto(A.invite.email, A.invite.name)}">other mail app</a><button class="btn sm" data-act="inv-copy" data-e="${esc(A.invite.email)}" data-n="${esc(A.invite.name || '')}">copy the email</button></div>` : '';
     const list = (A.users || []).map(u => `<div class="row"><span class="grow">${esc(u.email)}</span><span class="muted">${u.seen ? 'seen ' + dayLabel(D0(u.seen)) + ', ' + fmtT(u.seen) : 'not signed in yet'}</span><a class="btn sm" href="${Invite.gmail(u.email)}" target="_blank" rel="noopener">email</a><button class="btn sm${A.del === u.email ? ' danger' : ''}" data-act="acct-del" data-e="${esc(u.email)}">${A.del === u.email ? 'remove?' : 'remove'}</button></div>`).join('');
-    fr = grp('friends', `<div class="row"><span>invite</span><input class="grow txt" id="inv-email" type="email" placeholder="friend@ncsu.edu" autocomplete="off" spellcheck="false"><button class="btn tint" data-act="invite"${A.busy ? ' disabled' : ''}>invite</button></div>${A.err ? `<div class="loaderr">${esc(A.err)}</div>` : ''}${inv}` +
+    fr = grp('friends', `<div class="row"><span>invite</span><input class="txt" id="inv-name" placeholder="first name" autocomplete="off" spellcheck="false" style="max-width:130px"><input class="grow txt" id="inv-email" type="email" placeholder="friend@ncsu.edu" autocomplete="off" spellcheck="false"><button class="btn tint" data-act="invite"${A.busy ? ' disabled' : ''}>invite</button></div>${A.err ? `<div class="loaderr">${esc(A.err)}</div>` : ''}${inv}` +
       (A.loading ? '<div class="row"><span class="muted">–</span></div>' : list || '<div class="row"><span class="muted">no one yet. invite someone by the email of their google account.</span></div>'));
   }
   return rw('1fr 1fr', you, ex) + fr;
@@ -1441,7 +1441,7 @@ function renderDash(v) {
     <div class="weekbar"><span class="t">${wn < 1 ? 'before the semester' : 'week ' + wn}</span>${weekOff ? '<button class="btn sm" data-act="wk0">this week</button>' : ''}
       <span class="r">${wk.length - done} to do<button class="iconbtn" data-act="wk-" aria-label="previous week">${IC.l}</button><button class="iconbtn" data-act="wk+" aria-label="next week">${IC.r}</button></span></div>
     <div class="days">${days}</div>
-    <div class="pair">${Array.isArray(data.ra) ? safe(raHtml, raAll ? 0 : 8) : ''}${isOwner() || DEMO ? safe(todoHtml, tdAll ? 0 : 8) : ''}</div>`;   // ra tasks only for a sheet with an RA tab
+    <div class="pair">${Array.isArray(data.ra) ? safe(raHtml, raAll ? 0 : 8) : ''}${isOwner() ? safe(todoHtml, tdAll ? 0 : 8) : ''}</div>`;   // ra tasks only for a sheet with an RA tab
 }
 function wheelCourses(wk) { const seen = []; wk.forEach(a => { if (!seen.includes(a.c) && a.c && !blankCls(a.c)) seen.push(a.c); }); return seen.sort(); }
 // week wheel. When the same week's rings re-render with a different count (e.g. 4/6 → 5/6), only the changed ring moves, from where it was.
@@ -1731,7 +1731,7 @@ function gridHtml(ctx) {
     if (o.y > t.y) { tall[t.id] = 'gd'; tall[o.id] = 'sd'; } else { tall[t.id] = 'gu'; tall[o.id] = 'su'; } });
   const tiles = GRID.tiles.map(t => { const w = gCur(t), many = t.ws.length > 1;
     const rz = GEDIT && !GPLACE && gSizes(t).length > 1 ? ['tl', 'tr', 'bl', 'br'].map(c => `<i class="grz ${c}" data-c="${c}"></i>`).join('') : '';
-    return `<div class="gt sz-${t.s}${many ? ' stack' : ''}${tall[t.id] ? ' ' + tall[t.id] : ''}${GSEL === t.id && POP === 'gtile' ? ' sel' : ''}${GPLACE ? (gCan(GPLACE, t) ? ' can' : ' cant') : ''}" data-t="${t.id}" data-w="${esc(w.w)}" style="${pos(t.x, t.y, t.s)}">${safe(wHtml, w, t.s, ctx)}${(n => n ? `<i class="gbadge" title="${n} waiting">${n > 9 ? '9+' : n}</i>` : t.ws.some(x => un[x.w]) ? '<i class="gbadge dot" title="something new further in this stack"></i>' : '')(un[(t.ws[t.at || 0] || t.ws[0]).w] || 0)}` +
+    return `<div class="gt sz-${t.s}${many ? ' stack' : ''}${tall[t.id] ? ' ' + tall[t.id] : ''}${GSEL === t.id && POP === 'gtile' ? ' sel' : ''}${GPLACE ? (gCan(GPLACE, t) ? ' can' : ' cant') : ''}" data-t="${t.id}" data-w="${esc(w.w)}" style="${pos(t.x, t.y, t.s)}">${safe(wHtml, w, t.s, ctx)}${(n => n ? `<i class="gbadge" title="${n} waiting">${n > 9 ? '9+' : n}</i>` : '')(t.ws.reduce((a, x) => a + (un[x.w] || 0), 0))}`   /* the count for the whole stack, whichever widget is on top */ +
       (many ? `<button class="gar l" data-act="gprev" data-t="${t.id}" aria-label="previous widget"></button><button class="gar r" data-act="gnext" data-t="${t.id}" aria-label="next widget"></button>` : '') + rz + '</div>'; }).join('');
   return `<div class="wgrid${GEDIT ? ' edit' : ''}" id="wgrid">${cells}${tiles}</div>`;
 }
@@ -2619,7 +2619,7 @@ function setPaneHtml() {
     if (!MD && !MDLOAD && !MDERR) setTimeout(loadMoodle, 0);
     const d = mdData(), byC = {};
     if (d) d.forums.forEach(f => (byC[f.code] = byC[f.code] || []).push(f));
-    const conn = grp('connection', `<div class="row"><span>last pulled</span><span class="muted">${MD && MD.pulled ? dayLabel(D0(MD.pulled)) + ' ' + fmtT(MD.pulled) : MDERR ? esc(MDERR) : 'not connected yet'}</span></div><div class="row"><span>checks</span><span class="muted">${MD && MD.err && !/isn.t connected|not connected/i.test(MD.err) ? 'last check failed: ' + esc(MD.err) : !(MD && MD.pulled) ? 'once you’re connected' : (CLOUD() ? 'whenever the app is open' : 'every hour, 6am to midnight')}</span></div>` +
+    const conn = grp('connection', `<div class="row"><span>last pulled</span><span class="muted">${MD && MD.pulled ? dayLabel(D0(MD.pulled)) + ' ' + fmtT(MD.pulled) : MDERR ? esc(MDERR) : 'not connected yet'}</span></div><div class="row"><span>checks</span><span class="muted">${MD && MD.err && !/isn.t connected|not connected/i.test(MD.err) ? 'last check failed: ' + esc(MD.err) : !(MD && MD.pulled) ? 'once you’re connected' : (CLOUD() || DEMO ? 'whenever the app is open' : 'every hour, 6am to midnight')}</span></div>` +
       (MDPULL ? `<div class="row"><span>pulling</span><span class="muted">${esc(MDPULL)}</span></div>` : `<div class="row"><span>moodle link</span><span class="mdkey"><input class="txt" type="password" id="md-key" data-k="md-key" autocomplete="off" spellcheck="false" placeholder="paste the link" aria-label="moodle link or key"><button class="btn sm tint" data-act="md-pull">connect</button></span></div><div class="row mdhelp"><div class="mdsteps"><b>connecting moodle</b><ol>
         <li><b>sign in to moodle:</b> <button class="link" data-act="md-launch">open moodle ↗</button>. it ends on a page that says <b>click here if the app does not open</b>.</li>
         <li><b>copy that link:</b> right-click it, then copy link address. (if your browser asks to open an app, press cancel.)</li>
@@ -2751,7 +2751,7 @@ function semCards() {
       const cr = t.id === on ? ((data && data.setup) || []).reduce((a, x) => a + (x.cfg && +x.cfg.credits || 0), 0) : termReport(t).total;
       return `<button class="card semcard${t.id === sel ? ' on' : ''}" data-act="term" data-id="${esc(t.id)}"><span class="smn">${esc(t.name)}</span><span class="sms">${t.start && st === 'upcoming' ? 'starts ' + md2(t.start) : st}</span>
         <span class="smg"><b>${g ? g.term.toFixed(2) : '–'}</b><i>${cr ? cr + ' hours' : ''}</i></span></button>`; }).join('')}
-    ${data ? `<button class="card semcard semnew" data-act="nt-open"><span class="stile">${IC.plus}</span><span class="smn">new semester</span></button>` : ''}${data && CLOUD() ? `<button class="card semcard semnew" data-act="past-open"><span class="stile">${IC.plus}</span><span class="smn">earlier semesters</span></button>` : ''}</div>`;
+    ${data ? `<button class="card semcard semnew" data-act="nt-open"><span class="stile">${IC.plus}</span><span class="smn">new semester</span></button>` : ''}${data && (CLOUD() || DEMO) ? `<button class="card semcard semnew" data-act="past-open"><span class="stile">${IC.plus}</span><span class="smn">earlier semesters</span></button>` : ''}</div>`;
 }
 // ---------- earlier semesters: from an nc state unofficial transcript, or just the totals ----------
 let PAST = { mode: 'tr', text: '', hours: '', points: '', gpa: '', res: null, busy: false, err: '' };
@@ -3127,11 +3127,11 @@ document.addEventListener('click', e => {
     case 'gsignin': return Cloud.connect(false);
     case 'export': return exportAll(t.dataset.f || 'xlsx');
     case 'acct-wipe': if (!ACCT.wipe) { ACCT.wipe = true; renderAll(); setTimeout(() => { if (ACCT.wipe) { ACCT.wipe = false; renderAll(); } }, 5000); return; }
-      ACCT.wipe = false; post({ action: 'start_over' }).then(() => { try { localStorage.removeItem('wheel-setup'); } catch (x) {} if (window.Setup) Setup.reset(); TERM = ''; store.set('desk-term', ''); VIEW = 'dash'; LIVE = null; return load(); }).catch(x => toast('couldn’t: ' + (x.message || x))); return;
+      ACCT.wipe = false; post({ action: 'start_over' }).then(() => (window.Cloud && CLOUD() ? Cloud.sync().catch(() => {}) : null)).then(() => { if (window.Setup) Setup.reset(); wipeLocal(); }).catch(x => toast('couldn’t: ' + (x.message || x))); return;
     case 'acct-signout': Cloud.signOut(); INVITED = false; store.set('desk-cache', null); data = null; LIVE = null; SIGNERR = ''; renderAll(); return;
-    case 'invite': { const i = $('inv-email'), e = i && i.value.trim().toLowerCase(); if (!e) return; ACCT.busy = true; ACCT.err = ''; renderAll();
-      post({ action: 'invite', email: e }).then(j => { ACCT.invite = j; ACCT.users = null; }).catch(x => { ACCT.err = String(x.message || x); }).finally(() => { ACCT.busy = false; renderAll(); }); return; }
-    case 'inv-copy': Invite.copy(t.dataset.e).then(ok => { t.textContent = ok ? 'copied · paste into any email' : 'couldn’t copy'; setTimeout(() => { if (t.isConnected) t.textContent = 'copy the email'; }, 2500); }); return;
+    case 'invite': { const i = $('inv-email'), e = i && i.value.trim().toLowerCase(), nm = (($('inv-name') || {}).value || '').trim().toLowerCase(); if (!e) return; ACCT.busy = true; ACCT.err = ''; renderAll();
+      post({ action: 'invite', email: e }).then(j => { ACCT.invite = Object.assign({}, j, { name: nm }); ACCT.users = null; }).catch(x => { ACCT.err = String(x.message || x); }).finally(() => { ACCT.busy = false; renderAll(); }); return; }
+    case 'inv-copy': Invite.copy(t.dataset.e, t.dataset.n).then(ok => { t.textContent = ok ? 'copied · paste into any email' : 'couldn’t copy'; setTimeout(() => { if (t.isConnected) t.textContent = 'copy the email'; }, 2500); }); return;
     case 'acct-del': { const e = t.dataset.e; if (ACCT.del !== e) { ACCT.del = e; renderAll(); setTimeout(() => { if (ACCT.del === e) { ACCT.del = null; renderAll(); } }, 5000); return; }
       ACCT.del = null; post({ action: 'user_remove', email: e }).then(() => { toast('removed ' + e); ACCT.users = null; renderAll(); }).catch(x => toast('couldn’t: ' + (x.message || x))); return; }
     case 'add-course': SSEC = 'courses'; store.set('desk-setsec', SSEC); SQ = ''; REPORT = null; NEWT = null; FIN = null;
@@ -3286,7 +3286,7 @@ document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'acc-any') { ACC = t.value; store.set('desk-accent', ACC); applyAccent(); renderAll(); return; }
   if (t.dataset && t.dataset.helpq) { store.set('wheel-help', t.checked); helpOn(t.checked); return; }
-  if (t.dataset && t.dataset.fav) { FAV = t.checked ? 'sheets' : 'app'; store.set('desk-fav', FAV); $('fav').href = FAV === 'sheets' ? 'https://ssl.gstatic.com/docs/spreadsheets/spreadsheets-2026-v3.ico' : 'favicon-desktop.png?v=4'; return; }
+  if (t.dataset && t.dataset.fav) { FAV = t.checked ? 'sheets' : 'app'; store.set('desk-fav', FAV); $('fav').href = FAV === 'sheets' ? 'https://ssl.gstatic.com/docs/spreadsheets/spreadsheets-2026-v3.ico' : 'favicon-desktop.png?v=5'; return; }
   if (t.dataset && t.dataset.mo) { MO[t.dataset.mo] = t.checked; store.set('desk-motion', MO); applyMotion(); if (t.dataset.mo === 'all') renderAll(); return; }
   if (t.dataset && t.dataset.dtin !== undefined) {
     const dp = t.parentNode.querySelector('input[type=date]'), y = parseDateText(t.value);

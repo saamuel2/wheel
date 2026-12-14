@@ -41,7 +41,7 @@
 #su .row > span:first-child { flex: none; width: 170px; color: var(--text); } #su .row > span.grow:first-child { flex: 1; min-width: 0; } #su .row .hint { color: var(--sub); font-size: 13px; }
 #su input:not([type=checkbox]), #su select, #su textarea { flex: 1; min-width: 0; font: inherit; font-size: 16px; color: var(--text); background: var(--fill, rgba(128,128,128,.12)); border: 0; border-radius: 10px; padding: 9px 11px; }
 #su ::placeholder { color: var(--sub); opacity: .6; }
-#su textarea { width: 100%; box-sizing: border-box; min-height: 130px; font-size: 13px; line-height: 1.45; font-family: ui-monospace, Menlo, monospace; }
+#su textarea { width: 100%; box-sizing: border-box; resize: vertical; min-height: 130px; font-size: 13px; line-height: 1.45; font-family: ui-monospace, Menlo, monospace; }
 #su .btns { display: flex; gap: 10px; align-items: center; margin-top: 22px; flex-wrap: wrap; } #su .grow { flex: 1; }
 #su button { font: inherit; cursor: pointer; }
 #su .b, #su .b2 { min-height: 44px; padding: 0 20px; border-radius: 12px; border: 0; font-weight: 600; font-size: 16px; display: inline-grid; place-items: center; text-decoration: none; }
@@ -70,6 +70,7 @@
 #su .xc .act { grid-row: 1 / span 2; grid-column: 3; } #su .xc .more { grid-column: 2 / span 2; margin-top: 8px; } #su .xc .more input { width: 100%; box-sizing: border-box; }
 #su .xc .b, #su .xc .b2 { min-height: 38px; padding: 0 16px; font-size: 15px; border-radius: 10px; } #su .xc .on { color: var(--tint); font-weight: 600; font-size: 14px; white-space: nowrap; }
 #su .row.sem { flex-wrap: nowrap; } #su .row.sem > span.t { flex: 1; width: auto; min-width: 0; } #su .row.sem .lk { flex: none; } #su .sem .t b { display: block; color: var(--text); font-weight: 600; } #su .sem .t span { color: var(--sub); font-size: 14px; }
+#su .steps3.one > div { align-items: center; min-height: 30px; } #su .steps3.one .grow { flex: 1; min-width: 0; } #su .b2.small, #su .b.small { min-height: 34px; padding: 0 14px; font-size: 14px; border-radius: 10px; flex: none; }
 #su .aib { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
 #su .ex { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0 6px; } #su .ex .hide { grid-column: 3; justify-self: end; font-size: 13px; color: var(--sub); padding: 0; margin-top: -2px; }
 #su .ex figure { margin: 0; } #su .ex figcaption { font-size: 12px; color: var(--sub); margin-top: 6px; line-height: 1.35; }
@@ -94,15 +95,15 @@
 
   // one screen: what to call you, and the semester (nc state's dates already in; "change dates" opens them)
   function welcome() {
-    const u = O.user() || {}, first = (S.name == null ? (u.given || '') : S.name).toLowerCase(), t = term();
+    const u = O.user() || {}, first = (S.name || '').toLowerCase(), hi = (u.given || '').toLowerCase(), t = term();
     if (!t && !S.term) { const n = nextName(), k = NCSU[n]; S.term = Object.assign({ name: n, start: '', ldoc: '', exams: '' }, k || {}); S.term.pre = !!k; if (!k) S.dates = true; }
     const T = t || S.term, f = (k, l, ty, hint) => `<div class="row"><span>${l}${hint ? `<br><span class="hint">${hint}</span>` : ''}</span><input ${ty ? `type="${ty}"` : ''} data-sut="${k}" value="${esc(S.term[k])}"></div>`;
     const sem = t ? `<div class="row sem"><span class="t"><b>${esc(t.name)}</b><span>classes ${esc(fmt(t.start))} to ${esc(fmt(t.ldoc))}</span></span></div>`
-      : S.dates ? `${f('name', 'semester', '', '')}${f('start', 'first day of classes', 'date')}${f('ldoc', 'last day of classes', 'date')}${f('exams', 'last exam day', 'date', 'optional')}`
-      : `<div class="row sem"><span class="t"><b>${esc(T.name)}</b><span>classes ${esc(fmt(T.start))} to ${esc(fmt(T.ldoc))}, exams end ${esc(fmt(T.exams))}</span></span><button class="lk" data-go="dates">change</button></div>`;
-    return `${bar()}<div class="av">${u.picture ? `<img src="${esc(u.picture)}" alt="" data-i="${esc((first || '?')[0])}" referrerpolicy="no-referrer">` : esc((first || '?')[0])}</div>
-      ${kick()}<h1>hi${first ? ' ' + esc(first) : ''}. let’s set up your semester.</h1>
-      <p>it takes about ten minutes. have your <b>syllabi</b> handy, as pdfs or photos.</p>
+      : S.dates ? `${f('name', 'semester', '', '')}${f('start', 'first day of classes', 'date')}${f('ldoc', 'last day of classes', 'date')}${f('exams', 'last exam day *', 'date')}<div class="row"><span class="hint" style="width:auto">* optional</span></div>`
+      : `<div class="row sem"><span class="t"><b>${esc(T.name)}</b><span>classes ${esc(fmt(T.start))} to ${esc(fmt(T.ldoc))}, exams end ${esc(fmt(T.exams))}</span></span><button class="lk" data-go="dates">edit</button></div>`;
+    return `${bar()}<div class="av">${u.picture ? `<img src="${esc(u.picture)}" alt="" data-i="${esc((first || hi || '?')[0])}" referrerpolicy="no-referrer">` : esc((first || hi || '?')[0])}</div>
+      ${kick()}<h1>hi${hi ? ' ' + esc(hi) : ''}. let’s set up your semester.</h1>
+      <p>it takes about ten minutes. have your <b>syllabi</b> handy.</p>
       <div class="card"><div class="row"><span>what should we call you?</span><input data-su="name" value="${esc(first)}" placeholder="first name" autocomplete="given-name"></div></div>
       <h2>your semester</h2>
       <div class="card">${sem}</div>
@@ -130,7 +131,7 @@
       <figure><div class="m chat"><div class="msg">read every syllabus i’ve attached…</div><div class="att">${pdf('ch201')}${pdf('ma241')}${pdf('eng210')}</div></div><figcaption>1 · attach your syllabi</figcaption></figure>
       <figure><div class="m code"><div>course | ch201 | organic chem… | 4</div><div>category | exams | EX | 45</div><div>item | Exam 1 | EX | 2027-02-10</div><div class="cp">copy</div></div><figcaption>2 · copy its answer</figcaption></figure>
       <figure><div class="m cards"><div class="mc"><i></i>ch201</div><div class="mc"><i></i>ma241</div><div class="mc"><i></i>eng210</div></div><figcaption>3 · paste, check, add</figcaption></figure>
-      <button class="lk hide" data-go="noex">hide</button></div>`;
+</div>`;
   }
   function card(P, i) {
     const c = P.course || {}, sum = P.cats.reduce((a, x) => a + (Number(x.weight) || 0), 0), pts = P.head['grade by'] === 'points';
@@ -149,9 +150,20 @@
       <div class="sm">${P.merge ? `already added: <b>${P.fresh}</b> new assignment${P.fresh === 1 ? '' : 's'} go in, grading stays` : `<b>${P.fresh}</b> assignment${P.fresh === 1 ? '' : 's'}`}${dups && !P.merge ? ` · ${dups} already on your sheet, skipped` : ''}${nod ? ` · ${nod} with no date go on the last day` : ''}</div>
       ${P.bad ? `<div class="err">${esc(P.bad)}${P.problems.length && !P.edit ? ' <button class="lk" style="font-size:13px;padding:0" data-go="pedit" data-i="' + i + '">fix it</button>' : ''}</div>` : ''}</div>`;
   }
+  // editing a course that's already in: name, credit hours and each part's weight (the same fields as a new card)
+  function ceditH() {
+    const E = S.ce, pts = E.head['grade by'] === 'points', sum = E.cats.reduce((a, x) => a + (Number(x.weight) || 0), 0), off = !pts && Math.abs(sum - 100) > .5;
+    return `<div class="cc on" style="margin:0 0 10px"><div class="ed" style="padding:12px 0 6px">
+      <label><span>name</span><input data-ce="name" value="${esc(E.name)}"></label>
+      <label><span>credit hours</span><input data-ce="credits" value="${esc(E.credits)}" inputmode="decimal"></label>
+      ${E.cats.map((x, j) => `<label><span>${esc(x.name)}</span><input data-ce="w${j}" value="${esc(x.weight)}" inputmode="decimal"><em>${pts ? 'pts' : '%'}</em></label>`).join('')}
+      ${!pts ? `<div class="tot${off ? ' off' : ''}">total ${Math.round(sum * 10) / 10}%</div>` : ''}
+      ${E.err ? `<div class="err" style="margin:0">${esc(E.err)}</div>` : ''}
+      <div style="display:flex;gap:10px;margin-top:4px"><button class="b small" data-go="csave"${off || E.busy ? ' disabled' : ''}>${E.busy ? 'saving…' : 'save'}</button><button class="b2 small" data-go="cedit" data-c="${esc(E.code)}">cancel</button></div></div></div>`;
+  }
   function coursesStep() {
     const cs = courses(), by = counts(), L = S.parsed || [];
-    const list = cs.length ? `<div class="card">${cs.map((c, i) => `<div class="row"><i class="dot" style="background:${dotCol(c.code, i)}"></i><span style="width:auto" class="grow"><b>${esc(c.code)}</b> ${esc(c.name)}</span><span class="hint">${by[c.code] || 0} assignments</span></div>`).join('')}</div>` : '';
+    const list = cs.length ? `<div class="card">${cs.map((c, i) => `<div class="row"><i class="dot" style="background:${dotCol(c.code, i)}"></i><span style="width:auto" class="grow"><b>${esc(c.code)}</b> ${esc(c.name)}</span><span class="hint">${by[c.code] || 0} assignment${(by[c.code] || 0) === 1 ? '' : 's'}</span><button class="lk" style="font-size:14px;padding:0" data-go="cedit" data-c="${esc(c.code)}">${S.ce && S.ce.code === c.code ? 'cancel' : 'edit'}</button></div>${S.ce && S.ce.code === c.code ? ceditH() : ''}`).join('')}</div>` : '';
     if (L.length) check(L);
     const pick = L.filter(P => P.on && !P.bad), f = flow(), last = f[f.length - 1] === 'courses';
     const manual = S.manual ? `<h2>add a course by hand</h2><div class="card">
@@ -163,10 +175,10 @@
         <div class="btns"><button class="b2" data-go="nomanual">cancel</button><span class="grow"></span><button class="b" data-go="addmanual"${S.busy ? ' disabled' : ''}>${S.busy ? 'adding…' : 'add this course'}</button></div>` : '';
     const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
     return `${O.only ? '' : bar() + kick()}<h1>${O.only ? 'add courses' : cs.length ? 'any more courses?' : 'now, your courses'}</h1>
-      <p>${cs.length ? 'add more the same way, or continue.' : 'an ai reads your syllabi and writes them out for the app.'}</p>${list}
-      ${S.manual ? manual : `${!cs.length && !S.noex && !L.length ? example() : ''}<div class="steps3">
+      ${cs.length ? '<p>add more the same way, or continue.</p>' : ''}${list}
+      ${S.manual ? manual : `${!cs.length && !L.length ? example() : ''}<div class="steps3">
         <div><span class="num">1</span><span style="flex:1;min-width:0"><b>open an ai</b> with the instructions ready.
-          <span class="aib"><a class="b" data-go="ai" href="${aiUrl()}" target="_blank" rel="noopener">open chatgpt</a><a class="b2" data-go="ai" data-ai="gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">open gemini</a><button class="lk" data-go="copy">${S.copied && !S.gem ? 'copied ✓' : 'copy the instructions'}</button></span>
+          <span class="aib"><a class="b" data-go="ai" href="${aiUrl()}" target="_blank" rel="noopener">open chatgpt</a><a class="b2" data-go="ai" data-ai="gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">open gemini</a><button class="lk" data-go="copy">${S.copied && !S.gem ? 'copied ✓' : 'copy instructions'}</button></span>
           ${S.gem ? `<span class="note" style="display:block">the instructions are copied. in gemini, paste them (${mac ? '⌘V' : 'ctrl+V'}) before attaching.</span>` : ''}</span></div>
         <div><span class="num">2</span><span><b>attach all your syllabi</b> and send.</span></div>
         <div><span class="num">3</span><span style="flex:1;min-width:0"><b>paste its whole answer</b> here.</span></div></div>
@@ -190,35 +202,35 @@
     const md = (O.extras || {}).moodle, on = md && md.has();
     if (!md) return done();
     return `${bar()}${kick()}<h1>moodle</h1>
-      <p>connect moodle and new grades and announcements come in on their own. the app also notices when you turn something in. it only ever reads moodle.</p>
-      ${on ? `<div class="card"><div class="row"><span class="grow" style="width:auto"><b>connected</b></span><span class="ok">✓</span></div></div>` : `<div class="steps3">
-        <div><span class="num">1</span><span style="flex:1;min-width:0"><b>sign in to moodle.</b> it opens in a new tab and ends on a page that says <b>click here if the app does not open</b>.
-          <span class="aib"><button class="b2" data-go="md-launch">open moodle</button></span></span></div>
-        <div><span class="num">2</span><span><b>copy that link</b>: right-click it, then copy link address.</span></div>
-        <div><span class="num">3</span><span style="flex:1;min-width:0"><b>paste it here.</b>
-          <span class="aib"><input data-su="mdkey" value="${esc(S.mdkey || '')}" placeholder="paste the link" autocapitalize="off" spellcheck="false" style="flex:1;min-width:180px"><button class="b" data-go="md-connect"${S.busy || !(S.mdkey || '').trim() ? ' disabled' : ''}>${S.busy ? 'connecting…' : 'connect'}</button></span>
-          ${S.mdErr ? `<span class="err" style="display:block">${esc(S.mdErr)}</span>` : ''}</span></div></div>`}
+      <p>connect moodle for linked assignments and announcements.</p>
+      ${on ? `<div class="card"><div class="row"><span class="grow" style="width:auto"><b>connected</b></span><span class="ok">✓</span></div></div>` : `<div class="steps3 one">
+        <div><span class="num">1</span><span class="grow"><b>open moodle</b> in a new tab.</span><button class="b2 small" data-go="md-launch">open moodle</button></div>
+        <div><span class="num">2</span><span class="grow"><b>sign in</b> with your unity id if it asks.</span></div>
+        <div><span class="num">3</span><span class="grow"><b>right-click “click here if the app does not open”</b>, then copy link address.</span></div>
+        <div><span class="num">4</span><span class="grow"><b>paste it here.</b></span></div></div>
+      <div class="aib" style="margin:0 0 0 34px"><input data-su="mdkey" value="${esc(S.mdkey || '')}" placeholder="paste the link" autocapitalize="off" spellcheck="false" style="flex:1;min-width:180px"><button class="b" data-go="md-connect"${S.busy || !(S.mdkey || '').trim() ? ' disabled' : ''}>${S.busy ? 'connecting…' : 'connect'}</button></div>
+      ${S.mdErr ? `<div class="err" style="margin-left:34px">${esc(S.mdErr)}</div>` : ''}`}
       <div class="btns" style="margin-top:30px"><button class="b2" data-go="courses">back</button><span class="grow"></span>${on ? '' : '<button class="lk" data-go="finish">skip for now</button>'}<button class="b" data-go="finish"${on ? '' : ' style="display:none"'}>finish</button></div>`;
   }
   function done() {
     const cs = courses(), by = counts(), n = (D().assignments || []).length, tour = !!O.tour;
     return `<div class="kick">all set</div><h1>you’re ready${S.name ? ', ' + esc(S.name) : ''}.</h1>
       <p>${cs.length} course${cs.length === 1 ? '' : 's'} and ${n} assignment${n === 1 ? '' : 's'} are in.</p>
-      <div class="card">${cs.map((c, i) => `<div class="row"><i class="dot" style="background:${dotCol(c.code, i)}"></i><span style="width:auto" class="grow"><b>${esc(c.code)}</b> ${esc(c.name)}</span><span class="hint">${by[c.code] || 0} assignments</span></div>`).join('')}</div>
+      <div class="card">${cs.map((c, i) => `<div class="row"><i class="dot" style="background:${dotCol(c.code, i)}"></i><span style="width:auto" class="grow"><b>${esc(c.code)}</b> ${esc(c.name)}</span><span class="hint">${by[c.code] || 0} assignment${(by[c.code] || 0) === 1 ? '' : 's'}</span></div>`).join('')}</div>
       <p style="margin-top:18px">${tour ? 'next, a one-minute tour of the app. it ends with putting it on your phone.' : O.phone ? 'your week is on the dashboard. on your computer, open the same link and sign in with the same google account: it’s all there.' : 'your week is on the dashboard; the sheet lists everything; grades update as you go.'}</p>
       <div class="btns">${tour ? '<button class="b" data-go="tour">take the tour</button><button class="lk" data-go="close">skip to my dashboard</button>' : '<button class="b" data-go="close">open my dashboard</button>'}</div>`;
   }
   function draw() {
     if (!el) return;
     const v = { welcome, semester, courses: coursesStep, extras, done }[S.step] || welcome;
-    const a = document.activeElement, keep = a && el.contains(a) && (a.dataset.su || a.dataset.sut || a.dataset.sum || a.dataset.pe) ? { k: a.dataset.su ? 'su' : a.dataset.sut ? 'sut' : a.dataset.sum ? 'sum' : 'pe', v: a.dataset.su || a.dataset.sut || a.dataset.sum || a.dataset.pe, p: a.selectionStart } : null;
+    const a = document.activeElement, keep = a && el.contains(a) && (a.dataset.su || a.dataset.sut || a.dataset.sum || a.dataset.pe || a.dataset.ce) ? { k: a.dataset.su ? 'su' : a.dataset.sut ? 'sut' : a.dataset.sum ? 'sum' : a.dataset.pe ? 'pe' : 'ce', v: a.dataset.su || a.dataset.sut || a.dataset.sum || a.dataset.pe || a.dataset.ce, p: a.selectionStart } : null;
     el.innerHTML = `<div class="w">${v()}</div>`;
     if (keep) { const x = el.querySelector(`[data-${keep.k}="${keep.v}"]`); if (x) { x.focus(); try { x.setSelectionRange(keep.p, keep.p); } catch (e) {} } }
   }
   async function act(k, t) {
     const post = O.post;
     if (k === 'dates') { S.dates = true; return draw(); }
-    if (k === 'name' || k === 'term') { const n = String(S.name == null ? ((O.user() || {}).given || '') : S.name).trim().toLowerCase(); S.name = n; if (n) post({ action: 'name_set', name: n }).catch(() => {});
+    if (k === 'name' || k === 'term') { const n = String(S.name || '').trim().toLowerCase(); if (!n) { S.err = 'add what we should call you'; return draw(); } S.name = n; post({ action: 'name_set', name: n }).catch(() => {});
       if (term()) return go('courses');
       const T = S.term; S.err = '';
       if (!T.name.trim()) S.err = 'give it a name, like spring 2027'; else if (!T.start || !T.ldoc) S.err = 'add the first and last day of classes'; else if (T.ldoc <= T.start) S.err = 'the last day of classes comes after the first'; else if (T.exams && T.exams < T.ldoc) S.err = 'the last exam day comes after classes end';
@@ -231,6 +243,13 @@
     if (k === 'ai') { if (t && t.dataset.ai === 'gemini') S.gem = true; try { await navigator.clipboard.writeText(promptText()); S.copied = true; } catch (e) { S.show = true; } setTimeout(draw, 50); return; }
     if (k === 'show') { S.show = !S.show; return draw(); }
     if (k === 'noex') { S.noex = true; try { localStorage.setItem('wheel-su-noex', '1'); } catch (e) {} return draw(); }
+    if (k === 'cedit') { const code = t.dataset.c; if (S.ce && S.ce.code === code) { S.ce = null; return draw(); }
+      const x = (D().setup || []).find(y => y.code === code); if (!x) return;
+      S.ce = { code, name: (x.cfg && x.cfg.name) || '', credits: x.cfg && x.cfg.credits != null ? x.cfg.credits : '', head: Object.assign({}, x.head || { 'grade by': 'weights' }), cats: (x.cats || []).map(c => Object.assign({}, c)) }; return draw(); }
+    if (k === 'csave') { const E = S.ce; if (!E) return; E.busy = true; E.err = ''; draw();
+      try { const j = await post({ action: 'course_save', code: E.code, cfg: { name: E.name.trim().toLowerCase(), credits: E.credits }, head: E.head, cats: E.cats });
+        if (j && j.ok === false) throw new Error(j.error || 'not saved'); await O.reload(); S.ce = null; draw(); }
+      catch (e) { E.busy = false; E.err = 'couldn’t save: ' + (e.message || e); draw(); } return; }
     if (k === 'pedit') { const P = (S.parsed || [])[+t.dataset.i]; if (P) { P.edit = !P.edit; draw(); } return; }
     if (k === 'manual') { S.manual = { code: '', name: '', credits: '3', preset: 'exams' }; return draw(); }
     if (k === 'nomanual') { S.manual = null; return draw(); }
@@ -260,7 +279,7 @@
       catch (e) { S.busy = false; S.err = 'couldn’t add it: ' + (e.message || e); draw(); }
       return;
     }
-    if (k === 'finish') { S.done = true; return go('done'); }
+    if (k === 'finish') { S.done = true; save(); close(); return O.onDone && O.onDone({ tour: !!O.tour }); }
     if (k === 'close' || k === 'tour') { close(); return O.onDone && O.onDone({ tour: k === 'tour' }); }
     const X = O.extras || {};
     if (k === 'md-open') { S.mdOpen = true; return draw(); }
@@ -296,6 +315,8 @@
         if (t.dataset.sut === 'name') { const k = NCSU[t.value.trim().toLowerCase()]; if (k && (T.pre || (!T.start && !T.ldoc))) { Object.assign(T, k); T.pre = true; clearTimeout(S.tm); S.tm = setTimeout(draw, 300); } }
         else T.pre = false; }
       else if (t.dataset.sum) S.manual[t.dataset.sum] = t.value;
+      else if (t.dataset.ce && S.ce) { const f = t.dataset.ce, v = t.value; if (f === 'name') S.ce.name = v; else if (f === 'credits') S.ce.credits = v.trim() === '' ? '' : Number(v);
+        else if (f[0] === 'w') { const x = S.ce.cats[+f.slice(1)]; if (x) x.weight = v.trim() === '' ? '' : Number(v); } clearTimeout(S.tm); S.tm = setTimeout(draw, 250); }
       else if (t.dataset.pe) { const [i, f] = t.dataset.pe.split(':'), P = (S.parsed || [])[+i]; if (!P) return; const c = P.course = P.course || {}, v = t.value;
         if (f === 'code') { c.raw = v; c.code = Import.codeFix(v) || v.trim().toLowerCase(); P.items.forEach(x => x.c = c.code); }
         else if (f === 'name') c.name = v.trim().toLowerCase(); else if (f === 'credits') c.credits = v.trim() === '' ? '' : Number(v);
