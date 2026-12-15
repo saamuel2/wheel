@@ -488,3 +488,48 @@ const HELP = {
 
 // a profile photo that won't load (offline, expired link) shows the first initial instead of an empty circle
 if (typeof document !== 'undefined') document.addEventListener('error', e => { const im = e.target; if (im && im.tagName === 'IMG' && im.hasAttribute('data-i')) im.replaceWith(document.createTextNode(im.dataset.i || '•')); }, true);
+
+// the little mark on a row linked to canvas or moodle: one drawn badge (a ring with a c or an m), the same size for both, in the text's colour
+function lmsMark(kind) { const c = kind === 'canvas';
+  return `<svg class="lmk" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5.25" fill="none" stroke="currentColor" stroke-width="1.1"/>` +
+    (c ? '<path d="M7.9 4.4A2.3 2.3 0 1 0 7.9 7.6" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>'
+       : '<path d="M3.3 8.1V5.3M3.3 5.9c0-.9.5-1.4 1.2-1.4s1.2.5 1.2 1.4v2.2M5.7 5.9c0-.9.5-1.4 1.2-1.4s1.2.5 1.2 1.4v2.2" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"/>') + '</svg>'; }
+
+// ---------- your own background: a picture behind the whole app (from a link or an upload), an optional blur, and how see-through cards are ("glass") ----------
+// kept on this device only: the settings in localStorage, an uploaded picture (shrunk) in IndexedDB. Bg.apply() runs on load and whenever the theme changes.
+const Bg = (() => {
+  const KEY = 'wheel-bg', get = () => { try { return Object.assign({ url: '', up: false, blur: 0, glass: 0 }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { url: '', up: false, blur: 0, glass: 0 }; } };
+  const put = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
+  const db = () => new Promise((ok, no) => { const r = indexedDB.open('wheel-bg', 1); r.onupgradeneeded = () => r.result.createObjectStore('img'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  const idb = (mode, fn) => db().then(d => new Promise((ok, no) => { const tx = d.transaction('img', mode), q = fn(tx.objectStore('img')); tx.oncomplete = () => ok(q && q.result); tx.onerror = () => no(tx.error); }));
+  let objUrl = '';
+  // a picture from this device: shrunk to at most 2400px on its long side, as a jpeg
+  function upload(file) { return new Promise((ok, no) => { if (!file || !/^image\//.test(file.type)) return no(new Error('that isn’t a picture'));
+    const img = new Image(), u = URL.createObjectURL(file); img.onload = () => { const k = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      c.toBlob(b => { if (!b) return no(new Error('couldn’t read that picture')); idb('readwrite', s => s.put(b, 'bg')).then(() => { const o = get(); o.up = true; o.url = ''; put(o); return apply(); }).then(ok, no); }, 'image/jpeg', .86); };
+    img.onerror = () => { URL.revokeObjectURL(u); no(new Error('couldn’t read that picture')); }; img.src = u; }); }
+  function fromUrl(url) { url = String(url || '').trim(); if (!/^https:\/\/\S+$/i.test(url)) return Promise.reject(new Error('paste a link that starts with https://'));
+    return new Promise((ok, no) => { const im = new Image(); im.onload = () => { const o = get(); o.url = url; o.up = false; put(o); idb('readwrite', s => s.delete('bg')).catch(() => {}); apply().then(ok); }; im.onerror = () => no(new Error('that link didn’t open as a picture')); im.src = url; }); }
+  function clear() { const o = get(); o.url = ''; o.up = false; put(o); idb('readwrite', s => s.delete('bg')).catch(() => {}); return apply(); }
+  function set(k, v) { const o = get(); o[k] = v; put(o); return apply(); }
+  const rgb = s => { const m = /rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)/.exec(s || ''); if (m) return [+m[1], +m[2], +m[3]]; const h = /#([0-9a-f]{6})/i.exec(s || ''); return h ? [1, 3, 5].map(i => parseInt(h[1].slice(i - 1, i + 1), 16)) : null; };
+  let busy = false;
+  async function apply() { if (busy) return; busy = true; try {
+    const o = get(), h = document.documentElement, st = h.style;
+    let src = o.url; if (o.up) { try { const b = await idb('readonly', s => s.get('bg')); if (b) { if (objUrl) URL.revokeObjectURL(objUrl); objUrl = URL.createObjectURL(b); src = objUrl; } } catch (e) {} }
+    let el = document.getElementById('bgimg'); if (src && !el && document.body) { el = document.createElement('div'); el.id = 'bgimg'; el.setAttribute('aria-hidden', 'true'); document.body.append(el); }
+    ['--bg', '--bgo', '--card', '--card2', '--glassb'].forEach(k => st.removeProperty(k));   // the theme's own colours first, then see-through versions of them
+    const cs = getComputedStyle(h), bg = rgb(cs.getPropertyValue('--bg')), card = rgb(cs.getPropertyValue('--card')), card2 = rgb(cs.getPropertyValue('--card2'));
+    const g = src ? Math.max(0, Math.min(100, +o.glass || 0)) / 100 : 0;
+    h.classList.toggle('hasbg', !!src); h.classList.toggle('glass', g > 0);
+    if (el) { el.style.backgroundImage = src ? `url("${src.replace(/"/g, '%22')}")` : ''; el.style.filter = src && o.blur ? `blur(${o.blur > 1 ? 18 : 7}px)` : ''; }
+    if (src && bg) { st.setProperty('--bg', `rgba(${bg.join(',')},.4)`); st.setProperty('--bgo', `rgb(${bg.join(',')})`); }   // --bgo: the solid colour, for text that sits on the accent   // a light veil over the picture keeps page text readable
+    if (g && card) st.setProperty('--card', `rgba(${card.join(',')},${(1 - .66 * g).toFixed(3)})`);
+    if (g && card2) st.setProperty('--card2', `rgba(${card2.join(',')},${(1 - .55 * g).toFixed(3)})`);
+    if (g) st.setProperty('--glassb', `blur(${Math.round(10 + 18 * g)}px) saturate(${(1 + .7 * g).toFixed(2)})`);
+  } finally { busy = false; } }
+  new MutationObserver(() => apply()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  return { get, set, upload, fromUrl, clear, apply };
+})();
+if (document.body) Bg.apply(); else document.addEventListener('DOMContentLoaded', () => Bg.apply());

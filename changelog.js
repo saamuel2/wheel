@@ -4,6 +4,10 @@ window.CHANGES = [
   //   for: 'all' (everyone sees it) or 'sam' (only sam sees it)    from: 'sam' (sam asked), 'friends' (friends' feedback) or 'audit'
   // plain-string lines (older) count as { for: 'sam', from: 'sam' }: friends weren't using the app yet.
   ['12/14', [
+    { t: 'two new sidebars: a frog that eats a fly whenever you turn something in and burps up a butterfly in that course’s colour, and pebbles that stack into a cairn', for: 'all', from: 'sam' },
+    { t: 'your own background: a picture from a link or your device, an optional blur, and a glass slider from solid to see-through (settings › appearance)', for: 'all', from: 'sam' },
+    { t: 'a chosen accent colour now reaches the switches, the logo and the gpa chart too', for: 'all', from: 'sam' },
+    { t: 'the canvas and moodle marks on the sheet are drawn to match, the same size', for: 'all', from: 'sam' },
     { t: 'settings › account › friends shows each person’s name, email, school and when they were last here', for: 'sam', from: 'sam' },
     { t: 'invites: “other mail app” is gone; send the email (once sending is switched on) or write it in gmail, or copy it', for: 'sam', from: 'sam' },
     { t: 'semesters from a transcript show their courses and letters in the report card', for: 'all', from: 'sam' },

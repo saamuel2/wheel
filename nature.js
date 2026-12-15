@@ -1,4 +1,4 @@
-// nature scenes for the sidebar window: fireflies, pond, tree. this week's graded assignments, no text; grey or closed until submitted, the course colour once done.
+// nature scenes for the sidebar window: fireflies, pond, tree, frog, pebbles. this week's graded assignments, no text; grey or closed until submitted, the course colour once done.
 // Nature.create(canvas, kind) → { setWeek([{ c, n, d, color }], fresh, seed), setTheme(t), setStill(bool), setCalm(bool), kick(amount) }
 // drawn from the drafts page; the app's own invisible corner buttons step the week.
 (function () {
@@ -240,6 +240,210 @@ tree: {
   } },
 
 
+// ================= frog =================
+// a frog on a lily pad in the bottom right. one fly buzzes in the sky for each assignment not yet submitted; when one is submitted the frog's tongue
+// flicks out, it eats that fly, and burps up a butterfly in the course colour that flutters about the window. click the frog to hear it croak,
+// click the sky and it snaps at that spot; hold and the butterflies gather to you.
+frog: {
+  flies: [], bugs: [], queue: [], act: null, puffs: [], blink: 0, nextBlink: 3, croak: 0,
+  reset() { this.flies = []; this.bugs = []; this.queue = []; this.act = null; this.puffs = []; },
+  geo() { const { W, H } = this.S, s = Math.max(.75, Math.min(1.25, Math.min(W / 190, H / 300))); const fx = W * .72, fy = H * .885;
+    return { s, fx, fy, mx: fx - 29 * s, my: fy - 29 * s, ex: fx - 15 * s, ey: fy - 41 * s, reach: Math.min(W * .78, 120 * s), water: H * .8 }; },
+  newFly(it) { const { W, H } = this.S; return { key: it.c + '#' + it.i, c: it.c, x: rnd(12, W - 12), y: rnd(H * .08, H * .55), vx: rnd(-20, 20), vy: rnd(-20, 20), hx: rnd(.1, .9), hy: rnd(.1, .6), ph: rnd(0, 6.28) }; },
+  newBug(it, x, y) { const { W, H } = this.S; return { key: it.c + '#' + it.i, c: it.c, x: x == null ? rnd(16, W - 16) : x, y: y == null ? rnd(H * .1, H * .7) : y, vx: 0, vy: x == null ? 0 : -40, ph: rnd(0, 6.28), wa: rnd(0, 6.28), sz: rnd(.85, 1.15) }; },
+  set(list) {
+    const keys = new Set(list.map(it => it.c + '#' + it.i));
+    this.flies = this.flies.filter(f => keys.has(f.key)); this.bugs = this.bugs.filter(b => keys.has(b.key)); this.queue = this.queue.filter(k => keys.has(k));
+    list.forEach(it => { const key = it.c + '#' + it.i, f = this.flies.find(x => x.key === key), b = this.bugs.find(x => x.key === key);
+      if (!it.done) { if (b) this.bugs.splice(this.bugs.indexOf(b), 1); if (!f) this.flies.push(this.newFly(it)); this.queue = this.queue.filter(k => k !== key); return; }
+      if (b) return;
+      if (f) { if (!this.queue.includes(key) && !(this.act && this.act.key === key)) this.queue.push(key); f.it = it; return; }   // a fly that was buzzing: the frog eats it
+      this.bugs.push(this.newBug(it)); });   // already done when the week was drawn: just a butterfly
+  },
+  click(x, y) { const g = this.geo();
+    if (Math.hypot(x - (g.fx - 8 * g.s), y - (g.fy - 22 * g.s)) < 34 * g.s) { this.croak = 1; return; }   // the frog: a croak
+    this.flies.forEach(f => { const d = Math.hypot(f.x - x, f.y - y) || 1; if (d < 70) { f.vx += (f.x - x) / d * 140; f.vy += (f.y - y) / d * 140; } });
+    if (!this.act && Math.hypot(x - g.mx, y - g.my) < g.reach * 1.25) this.act = { key: '', ph: 'tongue', t: 0, tx: x, ty: y }; },   // a snap at nothing
+  grab(x, y) { this.gather = { x, y }; }, drag(x, y) { if (this.gather) { this.gather.x = x; this.gather.y = y; } },
+  release() { this.gather = null; this.bugs.forEach(b => { const a = rnd(0, 6.28); b.vx += Math.cos(a) * 90; b.vy += Math.sin(a) * 90; }); },
+  step(dt, t) { const { W, H, M } = this.S, g = this.geo(), warm = 1 + ENERGY * 2;
+    // the next fly to eat, then the tongue, the gulp and the burp
+    if (!this.act && this.queue.length) { const key = this.queue.shift(); if (this.flies.some(f => f.key === key)) this.act = { key, ph: 'lure', t: 0 }; }
+    const A = this.act; if (A) { A.t += dt; const fly = A.key ? this.flies.find(f => f.key === A.key) : null;
+      if (A.key && !fly && A.ph !== 'gulp' && A.ph !== 'burp') this.act = null;
+      else if (A.ph === 'lure') { const tx = g.mx - g.reach * .62, ty = g.my - g.reach * .5, dx = tx - fly.x, dy = ty - fly.y, d = Math.hypot(dx, dy) || 1;   // the fly wanders over to the frog
+        const sp = Math.min(220, (40 + A.t * 60) * (1 + Math.min(2, this.queue.length * .5)));   // a backlog: they come quicker fly.vx += (dx / d * sp - fly.vx) * Math.min(1, dt * 3); fly.vy += (dy / d * sp - fly.vy) * Math.min(1, dt * 3);
+        if (Math.hypot(fly.x - g.mx, fly.y - g.my) < g.reach * .85 || A.t > (this.queue.length > 2 ? 1.6 : 3.5)) { A.ph = 'tongue'; A.t = 0; A.tx = fly.x; A.ty = fly.y; } }
+      else if (A.ph === 'tongue') { if (fly) { if (A.t < .13) { A.tx = fly.x; A.ty = fly.y; } else { const u = Math.max(0, 1 - (A.t - .13) / .17); fly.x = g.mx + (A.tx - g.mx) * u; fly.y = g.my + (A.ty - g.my) * u; fly.vx = fly.vy = 0; } }
+        if (A.t >= .3) { if (fly) { this.flies.splice(this.flies.indexOf(fly), 1); A.it = fly.it; A.ph = 'gulp'; A.t = 0; } else this.act = null; } }
+      else if (A.ph === 'gulp' && A.t >= (this.queue.length > 2 ? .3 : .5)) { A.ph = 'burp'; A.t = 0; }
+      else if (A.ph === 'burp' && A.t >= .55) { const it = A.it || { c: A.key.split('#')[0], i: +A.key.split('#')[1] };   // pop: a butterfly out of the mouth
+        if (!this.bugs.some(b => b.key === A.key)) { const b = this.newBug(it, g.mx - 4 * g.s, g.my - 2 * g.s); b.vx = -50; b.vy = -70; this.bugs.push(b); }
+        for (let i = 0; i < 7; i++) { const a = -2.4 + i * .28; this.puffs.push({ x: g.mx - 2, y: g.my, vx: Math.cos(a) * 34, vy: Math.sin(a) * 34, t: 0 }); }
+        this.act = null; } }
+    // flies: quick, jittery, each around a spot of its own that drifts
+    this.flies.forEach(f => { if (A && A.key === f.key && (A.ph === 'lure' || A.ph === 'tongue')) { if (A.ph === 'lure') { f.x += f.vx * dt; f.y += f.vy * dt; } return; }
+      f.ph += dt; f.hx += Math.sin(t * .3 + f.ph * .1) * .02 * dt; f.hy += Math.cos(t * .27 + f.ph * .13) * .02 * dt; f.hx = Math.max(.06, Math.min(.94, f.hx)); f.hy = Math.max(.06, Math.min(.62, f.hy));
+      const tx = W * f.hx, ty = H * f.hy; f.vx += ((tx - f.x) * 1.4 + rnd(-260, 260) * warm) * dt; f.vy += ((ty - f.y) * 1.4 + rnd(-260, 260) * warm) * dt;
+      if (M.in) { const dx = f.x - M.x, dy = f.y - M.y, d = Math.hypot(dx, dy) || 1; if (d < 46) { f.vx += dx / d * 300 * dt; f.vy += dy / d * 300 * dt; } }
+      const sp = Math.hypot(f.vx, f.vy), mx = 75 * warm; if (sp > mx) { f.vx *= mx / sp; f.vy *= mx / sp; }
+      f.vx *= Math.pow(.6, dt); f.vy *= Math.pow(.6, dt); f.x += f.vx * dt; f.y += f.vy * dt;
+      f.x = Math.max(4, Math.min(W - 4, f.x)); f.y = Math.max(4, Math.min(g.water - 6, f.y)); });
+    // butterflies: slow loops, a little lift with every wingbeat
+    this.bugs.forEach(b => { b.ph += dt; b.wa += (Math.sin(t * .7 + b.ph) * 1.6 + Math.sin(t * 1.9 + b.ph * 2) * .8) * dt;
+      let ax = Math.cos(b.wa) * 26, ay = Math.sin(b.wa) * 18 - Math.max(0, Math.sin(b.ph * 9)) * 10;
+      if (this.gather) { const dx = this.gather.x - b.x, dy = this.gather.y - b.y, d = Math.hypot(dx, dy) || 1; ax += dx / d * Math.min(120, d * 2.5); ay += dy / d * Math.min(120, d * 2.5); }
+      const m = 14; if (b.x < m) ax += (m - b.x) * 6; if (b.x > W - m) ax -= (b.x - W + m) * 6; if (b.y < m) ay += (m - b.y) * 6; if (b.y > H * .78) ay -= (b.y - H * .78) * 6;
+      b.vx += ax * dt; b.vy += ay * dt; b.vx *= Math.pow(.4, dt); b.vy *= Math.pow(.4, dt); b.x += b.vx * dt; b.y += b.vy * dt; });
+    this.puffs.forEach(p => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.pow(.2, dt); p.vy *= Math.pow(.2, dt); }); this.puffs = this.puffs.filter(p => p.t < .7);
+    this.blink -= dt; this.nextBlink -= dt; if (this.nextBlink < 0) { this.blink = .16; this.nextBlink = rnd(2.5, 6); }
+    this.croak = Math.max(0, this.croak - dt * 1.4); },
+  draw(t) { const { ctx, W, H, M } = this.S, g = this.geo(), s = g.s, sky = skyNow(), A = this.act;
+    const sg = ctx.createLinearGradient(0, 0, 0, g.water); sg.addColorStop(0, css(sky.top)); sg.addColorStop(1, css(sky.bot)); ctx.fillStyle = sg; ctx.fillRect(0, 0, W, g.water + 1);
+    // far shore: a soft line of trees
+    const shore = DARK() ? [28, 40, 34] : { light: [128, 160, 124], elegant: [140, 156, 132], dark: [40, 56, 44], moody: [34, 44, 36] }[THEME] || [128, 160, 124];
+    ctx.fillStyle = css(mix(shore, sky.bot, .35)); ctx.beginPath(); ctx.moveTo(0, g.water); for (let x = 0; x <= W; x += 6) ctx.lineTo(x, g.water - 10 - Math.sin(x * .07) * 3 - Math.sin(x * .19 + 1) * 2.5 - (Math.sin(x * .031) + 1) * 4); ctx.lineTo(W, g.water); ctx.fill();
+    // water
+    const water = { light: ['#9FC2C4', '#7FA7AA'], dark: ['#10222A', '#0A161B'], elegant: ['#AFC0B8', '#94A89E'], moody: ['#121B19', '#0B110F'] }[THEME];
+    const wg = ctx.createLinearGradient(0, g.water, 0, H); wg.addColorStop(0, water[0]); wg.addColorStop(1, water[1]); ctx.fillStyle = wg; ctx.fillRect(0, g.water, W, H - g.water);
+    ctx.strokeStyle = DARK() ? 'rgba(170,210,210,.12)' : 'rgba(255,255,255,.35)'; ctx.lineWidth = 1;
+    for (let i = 0; i < 7; i++) { const y = g.water + 5 + i * (H - g.water) / 7, x0 = ((t * (6 + i) + i * 53) % (W + 60)) - 30; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + 18 + i * 3, y); ctx.stroke(); }
+    // cattails on the left, swaying
+    const reed = DARK() ? [52, 70, 48] : [96, 120, 78];
+    for (let i = 0; i < 5; i++) { const bx = 6 + i * 9, top = H * (.5 + (i % 3) * .07), sw = Math.sin(t * .8 + i) * 4 + (M.in && M.x < 60 ? (M.x - bx) * .05 : 0);
+      ctx.strokeStyle = css(reed); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(bx, H); ctx.quadraticCurveTo(bx + sw * .3, (H + top) / 2, bx + sw, top); ctx.stroke();
+      if (i % 2 === 0) { ctx.fillStyle = DARK() ? '#4A3424' : '#7A5236'; ctx.beginPath(); ctx.ellipse(bx + sw, top + 9, 2.6, 8, 0, 0, 6.283); ctx.fill(); }
+      else { ctx.strokeStyle = css(mix(reed, [255, 255, 255], .1)); ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(bx + sw * .6, top + 30); ctx.quadraticCurveTo(bx + sw + 10, top + 10, bx + sw + 14, top + 24); ctx.stroke(); } }
+    // the lily pad, seen from the side
+    const pad = { light: [86, 140, 98], dark: [44, 82, 58], elegant: [92, 124, 96], moody: [52, 74, 56] }[THEME], prx = 46 * s, pry = 11 * s, bob = Math.sin(t * 1.1) * 1.2;
+    ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.beginPath(); ctx.ellipse(g.fx + 2, g.fy + 3 + bob, prx, pry, 0, 0, 6.283); ctx.fill();
+    ctx.fillStyle = css(pad); ctx.beginPath(); ctx.ellipse(g.fx, g.fy + bob, prx, pry, 0, -1.25, 4.6); ctx.lineTo(g.fx, g.fy + bob); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = css(mix(pad, [255, 255, 255], .2), .6); ctx.lineWidth = .7; for (let v = 0; v < 6; v++) { const a = -1 + v * .95; ctx.beginPath(); ctx.moveTo(g.fx, g.fy + bob); ctx.lineTo(g.fx + Math.cos(a) * prx * .9, g.fy + bob + Math.sin(a) * pry * .9); ctx.stroke(); }
+    // the frog
+    this.drawFrog(ctx, g, t, bob);
+    // the tongue
+    if (A && A.ph === 'tongue') { const u = A.t < .13 ? A.t / .13 : Math.max(0, 1 - (A.t - .13) / .17), ex = g.mx + (A.tx - g.mx) * u, ey = g.my + (A.ty - g.my) * u;
+      ctx.strokeStyle = '#D9667A'; ctx.lineCap = 'round'; ctx.lineWidth = 2.6 * s; ctx.beginPath(); ctx.moveTo(g.mx, g.my); ctx.quadraticCurveTo((g.mx + ex) / 2, (g.my + ey) / 2 + 6 * u, ex, ey); ctx.stroke();
+      ctx.fillStyle = '#E27A8C'; ctx.beginPath(); ctx.arc(ex, ey, 3.2 * s, 0, 6.283); ctx.fill(); ctx.lineCap = 'butt'; }
+    // flies, then butterflies in front
+    this.flies.forEach(f => { const fl = Math.sin(t * 60 + f.ph * 10) * .5 + .5;
+      ctx.fillStyle = DARK() ? 'rgba(230,236,240,.55)' : 'rgba(255,255,255,.75)'; ctx.beginPath(); ctx.ellipse(f.x - 1.2, f.y - 1.6, 2.4, 1.2 + fl, -.5, 0, 6.283); ctx.ellipse(f.x + 1.2, f.y - 1.6, 2.4, 1.2 + (1 - fl), .5, 0, 6.283); ctx.fill();
+      ctx.fillStyle = DARK() ? '#0E0E10' : '#26282A'; ctx.beginPath(); ctx.ellipse(f.x, f.y, 2.1, 1.6, 0, 0, 6.283); ctx.fill(); ctx.beginPath(); ctx.arc(f.x + (f.vx > 0 ? 1.8 : -1.8), f.y - .2, 1.1, 0, 6.283); ctx.fill(); });
+    this.bugs.forEach(b => this.drawBug(ctx, b, t, s));
+    this.puffs.forEach(p => { ctx.fillStyle = `rgba(255,255,255,${.55 * (1 - p.t / .7)})`; ctx.beginPath(); ctx.arc(p.x, p.y, 2 + p.t * 6, 0, 6.283); ctx.fill(); });
+  },
+  drawFrog(ctx, g, t, bob) { const s = g.s, A = this.act, body = { light: [104, 158, 84], dark: [74, 120, 64], elegant: [110, 140, 92], moody: [76, 102, 66] }[THEME];
+    const dk = mix(body, [20, 40, 20], .35), belly = mix([232, 226, 186], body, DARK() ? .45 : .2), gulp = A && A.ph === 'gulp' ? Math.sin(A.t / .5 * Math.PI) : 0;
+    const sac = Math.max(this.croak > 0 ? Math.sin((1 - this.croak) * Math.PI * 3) * .5 + .5 : 0, A && A.ph === 'burp' ? Math.sin(Math.min(1, A.t / .5) * Math.PI) : 0, gulp * .3);
+    const breathe = 1 + Math.sin(t * 2.2) * .015;
+    ctx.save(); ctx.translate(g.fx, g.fy + bob); ctx.scale(s, s * breathe);
+    ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.beginPath(); ctx.ellipse(-2, 0, 26, 4, 0, 0, 6.283); ctx.fill();
+    ctx.fillStyle = css(dk); ctx.beginPath(); ctx.ellipse(10, -9, 15, 9, -.35, 0, 6.283); ctx.fill();   // the far back leg
+    ctx.fillStyle = css(body); ctx.beginPath(); ctx.ellipse(2, -19, 21, 16, .3, 0, 6.283); ctx.fill();   // body
+    ctx.fillStyle = css(mix(body, [255, 255, 255], .12)); ctx.beginPath(); ctx.ellipse(12, -8, 14, 8.5, -.25, 0, 6.283); ctx.fill();   // near back leg, folded
+    ctx.fillStyle = css(dk); [[2, -27, 3.2], [9, -21, 2.4], [-2, -18, 2]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.ellipse(x, y, r, r * .7, .3, 0, 6.283); ctx.fill(); });
+    ctx.fillStyle = css(belly); ctx.beginPath(); ctx.ellipse(-8, -11, 11, 8, .2, 0, 6.283); ctx.fill();
+    if (sac > .02) { ctx.fillStyle = `rgba(${belly[0] + 10},${belly[1] + 8},${belly[2] - 10},.92)`; ctx.beginPath(); ctx.arc(-20, -19 + sac * 2, 3 + sac * 9, 0, 6.283); ctx.fill(); }   // the throat sac
+    ctx.fillStyle = css(body); ctx.beginPath(); ctx.ellipse(-14, -30, 15.5, 10.5 - gulp * 1.5, -.12, 0, 6.283); ctx.fill();   // head
+    ctx.strokeStyle = css(dk); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-29, -29); ctx.quadraticCurveTo(-18, -24.5, -5, -27); ctx.stroke();   // the mouth
+    ctx.fillStyle = css(mix(body, [255, 255, 255], .1)); ctx.beginPath(); ctx.moveTo(-15, -20); ctx.quadraticCurveTo(-19, -10, -21, -1.5); ctx.lineTo(-15, -1.5); ctx.quadraticCurveTo(-12, -10, -9, -18); ctx.fill();   // front leg
+    ctx.fillStyle = css(dk); [-25, -21, -17].forEach((x, i) => { ctx.beginPath(); ctx.ellipse(x, -1, 2.3, 1.3, (i - 1) * .4, 0, 6.283); ctx.fill(); });
+    // eyes: the far one, then the near one; they follow the fly being chased, or the nearest one, or you
+    let lx = -1, ly = -.4; const tgt = A && A.key ? this.flies.find(f => f.key === A.key) : this.flies.reduce((b, f) => !b || Math.hypot(f.x - g.ex, f.y - g.ey) < Math.hypot(b.x - g.ex, b.y - g.ey) ? f : b, null);
+    const M = this.S.M, P = M.in ? { x: M.x, y: M.y } : tgt; if (P) { const dx = P.x - g.ex, dy = P.y - g.ey, d = Math.hypot(dx, dy) || 1; lx = dx / d; ly = dy / d; }
+    const shut = this.blink > 0 || gulp > .2 ? 1 : 0;
+    [[-3, -41, 6, .85], [-15, -41, 7.2, 1]].forEach(([x, y, r, k]) => { ctx.fillStyle = css(k < 1 ? dk : body); ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
+      ctx.fillStyle = k < 1 ? '#B89A3A' : '#E2C24E'; ctx.beginPath(); ctx.arc(x, y, r * .72, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.ellipse(x + lx * r * .25, y + ly * r * .2, r * .42, r * .26, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(x - r * .25, y - r * .3, r * .14, 0, 6.283); ctx.fill();
+      if (shut) { ctx.fillStyle = css(k < 1 ? dk : body); ctx.beginPath(); ctx.arc(x, y, r * .78, 0, 6.283); ctx.fill(); ctx.strokeStyle = css(dk); ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(x - r * .6, y + .5); ctx.quadraticCurveTo(x, y + r * .35, x + r * .6, y + .5); ctx.stroke(); } });
+    ctx.restore(); },
+  drawBug(ctx, b, t, s) { const c = own(b.c, DARK() ? .74 : .7, .14), lite = mix(c, [255, 255, 255], .35), f = Math.abs(Math.sin(t * 11 + b.ph * 3)), k = (5.5 + b.sz) * Math.min(1.15, s) * b.sz;
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(Math.max(-.5, Math.min(.5, b.vx * .006)));
+    const wx = .25 + .75 * f;
+    [-1, 1].forEach(side => { ctx.save(); ctx.scale(side * wx, 1);
+      ctx.fillStyle = css(c, .95); ctx.beginPath(); ctx.ellipse(k * .55, -k * .35, k * .62, k * .5, -.5, 0, 6.283); ctx.fill();   // forewing
+      ctx.fillStyle = css(mix(c, [0, 0, 0], .12), .95); ctx.beginPath(); ctx.ellipse(k * .42, k * .32, k * .4, k * .34, .5, 0, 6.283); ctx.fill();   // hindwing
+      ctx.fillStyle = css(lite, .9); ctx.beginPath(); ctx.arc(k * .72, -k * .45, k * .12, 0, 6.283); ctx.fill(); ctx.restore(); });
+    ctx.fillStyle = DARK() ? '#1A1A1A' : '#2E2A26'; ctx.beginPath(); ctx.ellipse(0, 0, k * .1, k * .5, 0, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = .6; ctx.beginPath(); ctx.moveTo(0, -k * .45); ctx.lineTo(-k * .2, -k * .8); ctx.moveTo(0, -k * .45); ctx.lineTo(k * .2, -k * .8); ctx.stroke();
+    ctx.restore(); } },
+
+// ================= pebbles =================
+// a cairn on raked sand. each assignment is a pebble: grey on the sand until it's submitted, then it lifts onto the stack in its course colour.
+// the shape of the stack is picked by the week: one tall cairn, two side by side, or legs bridged by a flat slab that carries the stack higher (and can branch again).
+// click to give it a nudge (it sways and settles).
+pebbles: {
+  stones: [], slots: [], order: [], sway: 0, sv: 0,
+  reset() { this.stones = []; this.order = []; },
+  shape(n, seed) { const R = rng(seed * 7 + n), out = [];
+    const sizeAt = (s0, i) => s0 * Math.max(.5, 1 - i * .075);
+    const tower = (x0, y0, cnt, s0) => { let top = y0; for (let i = 0; i < cnt; i++) { const sz = sizeAt(s0, i), rx = sz * (1.05 + R() * .3), ry = sz * (.5 + R() * .1);
+        out.push({ x: x0 + (R() - .5) * sz * .3, y: top - ry, rx, ry, rot: (R() - .5) * .16 }); top -= ry * 1.86; } return top; };
+    const legs = (x0, y0, cnt, s0) => { let top = y0; const sp = s0 * 1.45;   // two matching legs: the same stones, mirrored, so the slab sits level
+      for (let i = 0; i < cnt; i++) { const sz = sizeAt(s0 * .82, i), rx = sz * (1 + R() * .2), ry = sz * (.52 + R() * .08), j = (R() - .5) * sz * .2, r = (R() - .5) * .12;
+        out.push({ x: x0 - sp + j, y: top - ry, rx, ry, rot: r }, { x: x0 + sp - j, y: top - ry, rx, ry, rot: -r }); top -= ry * 1.86; }
+      out.push({ x: x0, y: top - s0 * .26, rx: sp + s0 * .85, ry: s0 * .26, rot: (R() - .5) * .03, slab: 1 }); return top - s0 * .5; };
+    const build = (x0, y0, cnt, s0, depth) => { if (cnt <= 0) return; if (cnt < 7 || depth > 1) { tower(x0, y0, cnt, s0); return; }
+      const leg = Math.max(1, Math.min(3, Math.floor(cnt * .18))), top = legs(x0, y0, leg, s0); build(x0, top, cnt - leg * 2 - 1, s0 * .78, depth + 1); };
+    let pick = n < 5 ? 'tower' : ['tower', 'branch', 'twin', 'branch'][Math.floor(R() * 4)]; if (pick === 'tower' && n > 13) pick = R() < .6 ? 'branch' : 'twin';   // a big week never makes one thin spire
+    const s0 = 30;
+    if (pick === 'tower') tower(0, 0, n, s0);
+    else if (pick === 'twin') { const a = Math.ceil(n * .58); tower(-s0 * 1.1, 0, a, s0 * .92); tower(s0 * 1.15, 0, n - a, s0 * .8); }
+    else build(0, 0, n, s0, 0);
+    out.sort((a, b) => (b.y + b.ry) - (a.y + a.ry));   // fill from the ground up
+    this.kind = pick; return out; },
+  layout(n, seed) { const { W, H } = this.S, raw = this.shape(n, seed); this.ground = H * .82;
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9; raw.forEach(p => { x0 = Math.min(x0, p.x - p.rx); x1 = Math.max(x1, p.x + p.rx); y0 = Math.min(y0, p.y - p.ry); });
+    const k = Math.min(1, (W * .86) / (x1 - x0 || 1), (this.ground - H * .1) / (-y0 || 1)), cx = W / 2 - (x0 + x1) / 2 * k;
+    this.slots = raw.map(p => ({ x: cx + p.x * k, y: this.ground + p.y * k, rx: p.rx * k, ry: p.ry * k, rot: p.rot, slab: p.slab }));
+    this.k = k; this.cx = W / 2; },
+  home(i, n, sz) { const { W, H } = this.S, R = rng(i * 31 + 7), cols = Math.max(4, Math.ceil(n / 2)), row = i % 2, col = Math.floor(i / 2);   // where a pebble waits on the sand
+    return { x: W * (.08 + (col + .5) / cols * .84) + (R() - .5) * 10, y: H * (.885 + row * .06) + (R() - .5) * 4, rx: sz * (.75 + R() * .3), ry: sz * (.38 + R() * .1), rot: (R() - .5) * .5 }; },
+  set(list, seed) { const n = list.length; if (seed !== this.seed || n !== this.n) { this.seed = seed; this.n = n; this.layout(n, seed || 1); }
+    const keys = list.map(it => it.c + '#' + it.i), done = new Set(list.filter(it => it.done).map(it => it.c + '#' + it.i));
+    this.order = this.order.filter(k => done.has(k)); list.forEach(it => { const k = it.c + '#' + it.i; if (it.done && !this.order.includes(k)) this.order.push(k); });   // the stack keeps its order: new ones go on top
+    const sz = Math.max(8, Math.min(16, (this.slots[0] ? this.slots[0].ry * 1.3 : 12)));
+    const old = this.stones; let wait = 0;
+    this.stones = list.map((it, idx) => { const key = keys[idx], o = old.find(s => s.key === key), R = rng(idx * 97 + 13);
+      const s = o || { key, c: it.c, shape: Array.from({ length: 4 }, () => R() * 6.28), bump: .05 + R() * .05, fly: 0 }; s.c = it.c;
+      const at = this.order.indexOf(key), h = this.home(idx, n, sz);
+      s.target = at > -1 && this.slots[at] ? this.slots[at] : h; s.up = at > -1;
+      if (!o) { Object.assign(s, { x: s.target.x, y: s.target.y, rx: s.target.rx, ry: s.target.ry, rot: s.target.rot, wob: 0, wv: 0 }); }
+      else if (o.up !== undefined && s.up && !o.was) { s.from = { x: s.x, y: s.y, rx: s.rx, ry: s.ry, rot: s.rot }; s.fly = -wait * .35; wait++; }   // just submitted: lift it onto the stack
+      s.was = s.up; return s; });
+    this.stones.forEach(s => { s.was = s.up; }); },
+  click(x, y) { this.sv += (x < this.S.W / 2 ? 1 : -1) * .9; this.stones.forEach(s => { if (Math.hypot(s.x - x, s.y - y) < 60) s.wv += (Math.random() - .5) * 6; }); },
+  step(dt, t) { this.sv += (-this.sway * 28 - this.sv * 3.2) * dt; this.sway += this.sv * dt;
+    this.stones.forEach(s => { const T0 = s.target;
+      if (s.from && s.fly < 1) { s.fly += dt / .8; const u = Math.max(0, Math.min(1, s.fly)), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        s.x = s.from.x + (T0.x - s.from.x) * e; s.y = s.from.y + (T0.y - s.from.y) * e - Math.sin(u * Math.PI) * 46; s.rx = s.from.rx + (T0.rx - s.from.rx) * e; s.ry = s.from.ry + (T0.ry - s.from.ry) * e; s.rot = s.from.rot + (T0.rot - s.from.rot) * e + Math.sin(u * Math.PI) * .6;
+        if (s.fly >= 1) { s.from = null; s.wv += 5; this.sv += (Math.random() - .5) * .6; } return; }
+      const f = Math.min(1, dt * 6); s.x += (T0.x - s.x) * f; s.y += (T0.y - s.y) * f; s.rx += (T0.rx - s.rx) * f; s.ry += (T0.ry - s.ry) * f; s.rot += (T0.rot - s.rot) * f;
+      s.wv += (-s.wob * 60 - s.wv * 5) * dt; s.wob += s.wv * dt; }); },
+  pebble(ctx, s, base, t) { const { x, y, rx, ry } = s, h = this.ground - y, sw = s.up ? this.sway * Math.max(0, h) * .004 : 0;
+    ctx.save(); ctx.translate(x + sw * h * .5, y); ctx.rotate(s.rot + s.wob * .05 + sw);
+    ctx.beginPath(); for (let i = 0; i <= 28; i++) { const a = i / 28 * 6.283, r = 1 + s.bump * Math.sin(3 * a + s.shape[0]) + s.bump * .7 * Math.sin(5 * a + s.shape[1]); const px = Math.cos(a) * rx * r, py = Math.sin(a) * ry * r * (a > Math.PI ? 1.06 : .94); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.closePath();
+    const g = ctx.createRadialGradient(-rx * .35, -ry * .55, 1, 0, 0, Math.max(rx, ry) * 1.25); g.addColorStop(0, css(mix(base, [255, 255, 255], DARK() ? .22 : .34))); g.addColorStop(.6, css(base)); g.addColorStop(1, css(mix(base, [0, 0, 0], .32)));
+    ctx.fillStyle = g; ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.08)'; for (let i = 0; i < 5; i++) { const a = s.shape[i % 4] + i, r = .3 + (i % 3) * .2; ctx.beginPath(); ctx.arc(Math.cos(a) * rx * r, Math.sin(a) * ry * r, .7, 0, 6.283); ctx.fill(); }   // a few specks
+    ctx.restore(); },
+  draw(t) { const { ctx, W, H } = this.S, sky = skyNow(), G = this.ground || H * .82;
+    const sg = ctx.createLinearGradient(0, 0, 0, G); sg.addColorStop(0, css(sky.top)); sg.addColorStop(1, css(sky.bot)); ctx.fillStyle = sg; ctx.fillRect(0, 0, W, G);
+    const hill = { light: [150, 164, 178], dark: [34, 40, 54], elegant: [160, 164, 160], moody: [30, 32, 34] }[THEME];   // two far ridges
+    [[.62, .5], [.72, .25]].forEach(([yy, a], j) => { ctx.fillStyle = css(mix(hill, sky.bot, a)); ctx.beginPath(); ctx.moveTo(0, G); for (let x = 0; x <= W; x += 5) ctx.lineTo(x, H * yy + Math.sin(x * .021 + j * 2) * 14 + Math.sin(x * .053 + j) * 6 + (G - H * yy) * .25); ctx.lineTo(W, G); ctx.fill(); });
+    const sand = { light: [226, 218, 200], dark: [52, 50, 46], elegant: [216, 208, 192], moody: [38, 36, 33] }[THEME], gg = ctx.createLinearGradient(0, G, 0, H);
+    gg.addColorStop(0, css(mix(sand, [0, 0, 0], .06))); gg.addColorStop(1, css(sand)); ctx.fillStyle = gg; ctx.fillRect(0, G - 1, W, H - G + 1);
+    ctx.strokeStyle = css(mix(sand, [0, 0, 0], DARK() ? .25 : .1)); ctx.lineWidth = .8;   // raked sand: lines that ring the cairn
+    for (let i = 1; i < 7; i++) { ctx.beginPath(); ctx.ellipse(this.cx || W / 2, G + 2, 26 + i * 15, 5 + i * 3.4, 0, 0, Math.PI); ctx.stroke(); }
+    for (let y = G + 30; y < H; y += 7) { ctx.beginPath(); for (let x = 0; x <= W; x += 6) { const yy = y + Math.sin(x * .09 + y) * 1; x ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); } ctx.stroke(); }
+    ctx.fillStyle = 'rgba(0,0,0,.16)'; const b0 = this.slots[0]; if (b0 && this.order.length) { ctx.beginPath(); ctx.ellipse(this.cx, G + 1, (b0.rx + (this.kind !== 'tower' ? W * .2 : 0)) * 1.05, 4, 0, 0, 6.283); ctx.fill(); }
+    const grey = DARK() ? [96, 94, 90] : [176, 170, 160];
+    const S = this.stones.slice().sort((a, b) => (a.up === b.up ? 0 : a.up ? -1 : 1) || (b.y + b.ry) - (a.y + a.ry));   // the stack, ground up, then the sand pebbles in front
+    S.forEach(s => { if (!s.up) { ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.beginPath(); ctx.ellipse(s.x + 1.5, s.y + s.ry * .8, s.rx * .95, s.ry * .4, 0, 0, 6.283); ctx.fill(); }
+      const c = own(s.c, DARK() ? .66 : .7, .1), base = s.up || (s.from && s.fly > 0) ? mix(c, grey, .3) : grey; this.pebble(ctx, s, base, t); });
+  } },
+
   };
   const scene = host(cv, defs[kind]);
   let last = performance.now(), WEEK = [];
@@ -255,7 +459,7 @@ tree: {
     HUE = H0; };
   return {
     setWeek(list, fresh, seed) { list = (list || []).filter(x => x && x.c && x.n > 0); paint(list); WEEK = list;
-      if (fresh) { if (scene.flies) scene.flies = []; if (scene.pads) scene.pads = []; if (scene.leaves) scene.leaves = []; }
+      if (fresh) { if (scene.reset) scene.reset(); else { if (scene.flies) scene.flies = []; if (scene.pads) scene.pads = []; if (scene.leaves) scene.leaves = []; } }
       const L = items(list); if (!scene.S.W) { scene.pending = [L, seed]; return; } scene.set(L, seed); scene.started = true; if (STILL) { for (let i = 0; i < 30; i++) draw1(); } },
     setTheme(t) { THEME = t === 'default' ? 'dark' : t; if (STILL) draw1(); },
     setStill(v) { STILL = !!v; if (STILL) draw1(); },

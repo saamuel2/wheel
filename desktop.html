@@ -64,7 +64,7 @@
   .sync i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
   .sync.off i { background: var(--red); } .sync.busy i { background: var(--yellow); }
   .addbtn { margin: 4px 0 12px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px; border-radius: var(--r-ctl); border: 0; background: var(--tint); color: #fff; font-weight: 600; }
-  html[data-theme=elegant] .addbtn, html[data-theme=moody] .addbtn, html[data-theme=elegant] .btn.tint, html[data-theme=moody] .btn.tint { color: var(--bg); }
+  html[data-theme=elegant] .addbtn, html[data-theme=moody] .addbtn, html[data-theme=elegant] .btn.tint, html[data-theme=moody] .btn.tint { color: var(--bgo, var(--bg)); }
 
   /* main */
   /* scrollbars in the theme's colors instead of the browser's default */
@@ -252,7 +252,7 @@
   .ndh { display: flex; align-items: baseline; gap: 6px; } .ndw { font-weight: 700; color: var(--tint); font-size: var(--fs-footnote); } .ndn { color: var(--sub); font-size: var(--fs-footnote); }
   .nev { padding-left: 8px; box-shadow: inset 2.5px 0 0 var(--c); min-width: 0; } .nev .n { font-size: var(--fs-footnote); font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .nev .w { font-size: var(--fs-caption, 11px); color: var(--sub); }
   .mdall { overflow: visible; margin: 0; padding: 0; }
-  .nmtd { position: relative; } .mmk { position: absolute; left: -15px; top: 50%; transform: translateY(-50%); font-size: 12px; line-height: 1; color: var(--ci, var(--tint)); opacity: .85; pointer-events: none; }
+  .nmtd { position: relative; } .mmk { position: absolute; left: -16px; top: 50%; transform: translateY(-50%); display: flex; line-height: 0; color: var(--ci, var(--tint)); opacity: .85; pointer-events: none; }
   .ctxm { position: fixed; z-index: 200; min-width: 150px; padding: 5px; border-radius: 10px; background: var(--card); box-shadow: var(--e2, 0 8px 30px rgba(0,0,0,.25)), inset 0 0 0 .5px var(--sep); }
   .ctxm button { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: none; color: var(--text); font: inherit; font-size: var(--fs-footnote); padding: 7px 10px; border-radius: 7px; cursor: pointer; text-align: left; } .ctxm button:hover { background: var(--tint); color: #fff; }
   .mdlk { gap: 10px; } .mdlkt { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; min-width: 0; } .mdlkt .muted { font-size: var(--fs-footnote); } .mdlkb { display: flex; gap: 4px; flex: none; }
@@ -363,10 +363,10 @@
   .toolbar .seg { height: 41px; align-items: stretch; } .toolbar .seg button { padding: 0 12px; }
   .grid tr.draft td { background: var(--fill); }
   .grid td.w36 { position: relative; }
-  .addok { border: 0; background: var(--tint); color: #fff; width: 22px; height: 22px; border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center; } html[data-theme=elegant] .addok, html[data-theme=moody] .addok { color: var(--bg); }
+  .addok { border: 0; background: var(--tint); color: #fff; width: 22px; height: 22px; border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center; } html[data-theme=elegant] .addok, html[data-theme=moody] .addok { color: var(--bgo, var(--bg)); }
   .delbtn { border: 0; background: none; color: var(--ph); font-size: var(--fs-headline); line-height: 1; width: 28px; height: 28px; border-radius: var(--r-ctl); padding: 0; } .delbtn:hover, .delbtn:active { color: var(--red); background: var(--fill); }
   .ins { position: absolute; left: -9px; bottom: -9px; z-index: 2; width: 18px; height: 18px; border-radius: 50%; border: 0; background: var(--tint); color: #fff; font-size: var(--fs-callout); line-height: 18px; padding: 0; opacity: 0; transition: opacity var(--dur-fast); }
-  html[data-theme=elegant] .ins, html[data-theme=moody] .ins { color: var(--bg); }
+  html[data-theme=elegant] .ins, html[data-theme=moody] .ins { color: var(--bgo, var(--bg)); }
   .grid tr.row:hover .ins, .ins:focus { opacity: 1; }
   .grid.b { overflow: visible; } .grid.b tr:last-child td:first-child { border-bottom-left-radius: 14px; } .grid.b tr:last-child td:last-child { border-bottom-right-radius: 14px; }
   table.grid { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
@@ -430,6 +430,7 @@
   .sw i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: var(--e1); transition: transform var(--dur) var(--spring); }
   .sw input:checked + i { background: var(--green); } .sw input:checked + i::after { transform: translateX(18px); }
   html[data-theme=elegant] .sw input:checked + i { background: #426345; } html[data-theme=moody] .sw input:checked + i { background: #6B7F52; }
+  html.hasacc .sw input:checked + i { background: var(--tint); }   /* a chosen accent reaches the switches too */
   table.cats { width: 100%; border-collapse: collapse; font-size: var(--fs-sub); }
   .cats th { text-align: left; color: var(--sub); font-weight: 700; font-size: var(--fs-footnote); padding: 8px 4px; border-bottom: .5px solid var(--sep); }
   .cats td { padding: 8px 4px; border-bottom: .5px solid var(--sep); vertical-align: top; } .cats .n { text-align: right; font-variant-numeric: tabular-nums; }
@@ -454,7 +455,7 @@
   .slamp { position: relative; height: clamp(240px, 42vh, 368px); margin: 0 0 18px; flex: none; border-radius: 20px; overflow: hidden; background: var(--well); box-shadow: inset 0 2px 5px rgba(0,0,0,.16), inset 0 0 0 .5px var(--sep); }
   .slamp::before { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 55% at 50% 108%, var(--bulb), transparent 70%); pointer-events: none; }   /* an opening into the lamp behind the page, lit warm from below */
   :root { --well: color-mix(in srgb, var(--bg) 92%, #000); --bulb: rgba(255, 176, 92, .10); } html[data-theme=moody] { --well: #0A0A0A; --bulb: rgba(255, 176, 92, .07); } html:not([data-theme]) { --well: #0C0C0E; --bulb: rgba(255, 176, 92, .08); } .slamp[hidden], .swheel[hidden], .swwrap[hidden] { display: none; }
-  .sdts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; padding: 4px 0; } .sdt { border: 0; background: none; padding: 0; display: grid; justify-items: center; gap: 6px; cursor: pointer; color: var(--sub); }
+  .sdts { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; padding: 4px 0; } .sdt { border: 0; background: none; padding: 0; display: grid; justify-items: center; gap: 6px; cursor: pointer; color: var(--sub); }
   .sdv { display: block; width: 100%; max-width: 64px; border-radius: 10px; box-shadow: 0 0 0 .5px var(--sep); transition: box-shadow var(--dur-fast); } .sdv svg { display: block; width: 100%; height: auto; }
   .sdt.on .sdv { box-shadow: 0 0 0 2px var(--tint); } .sdt.on .thl { color: var(--text); font-weight: 600; } .sdt:focus-visible { outline: none; } .sdt:focus-visible .sdv { box-shadow: 0 0 0 2px var(--tint), 0 0 0 4px var(--sep); }
   .swwrap { position: relative; flex: none; } .swwrap, .slamp { transition: opacity .18s var(--ease); } .swwrap.fade, .slamp.fade { opacity: 0; }
@@ -503,7 +504,7 @@
   .sxme .who { display: grid; gap: 2px; min-width: 0; } .sxme .who b { font-size: var(--fs-body); } .sxme .who span { font-size: var(--fs-footnote); color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sxnav { padding: 6px; display: grid; gap: 1px; }
   .sxnav button { display: flex; align-items: center; gap: 10px; border: 0; background: none; color: inherit; font: inherit; font-size: var(--fs-callout); padding: 6px 8px; border-radius: var(--r-sm); cursor: pointer; text-align: left; }
-  .sxnav button:hover { background: var(--fill); } .sxnav button.on { background: var(--tint); color: #fff; } html[data-theme=elegant] .sxnav button.on, html[data-theme=moody] .sxnav button.on { color: var(--bg); }
+  .sxnav button:hover { background: var(--fill); } .sxnav button.on { background: var(--tint); color: #fff; } html[data-theme=elegant] .sxnav button.on, html[data-theme=moody] .sxnav button.on { color: var(--bgo, var(--bg)); }
   .sxnav .badge { margin-left: auto; font-size: var(--fs-caption); font-weight: 700; min-width: 18px; height: 18px; padding: 0 6px; border-radius: var(--r-ctl); background: var(--fill); display: flex; align-items: center; justify-content: center; }
   .sxnav button.on .badge { background: rgba(255,255,255,.25); }
   .set .row > span.stile:first-child, .sxh .stile { flex: none; }
@@ -712,6 +713,15 @@
   .popset .prow { width: 100%; background: none; text-align: left; color: var(--text); cursor: pointer; } .popset .prow:hover { background: var(--fill); }
   .popset .prow .tick { margin-left: auto; }
   @keyframes popin { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+
+  /* your own background (shared.js Bg): the picture sits behind everything; a light veil of the theme's colour keeps page text readable; glass makes cards see-through */
+  #bgimg { position: fixed; inset: -30px; z-index: -1; background: center / cover no-repeat; pointer-events: none; display: none; }
+  #bgimg::after { content: ''; position: absolute; inset: 0; background: var(--bg); }
+  html.hasbg #bgimg { display: block; } html.hasbg :is(.sgl, h1, .crumb, .wkh, .dl) { text-shadow: 0 0 8px var(--bgo), 0 0 2px var(--bgo); } html.hasbg body { background: transparent; }
+  html.hasbg .stick, html.hasbg .refoot { -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  html.glass :is(.card, .day, .ctxm, .cc, .ask, .grid.h, .grid.b, .pophd, .slamp) { -webkit-backdrop-filter: var(--glassb); backdrop-filter: var(--glassb); }
+  .bgrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .bgthumb { width: 64px; height: 40px; border-radius: 8px; background: var(--fill) center / cover; box-shadow: inset 0 0 0 .5px var(--sep); flex: none; }
+  .bgrange { width: 160px; accent-color: var(--tint); }
 </style>
 <script src="changelog.js"></script>
 </head>
@@ -763,9 +773,11 @@
 <script>
 'use strict';
 const IC = { more: '<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>', plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd9.6 (12/14 10pm)';
+const BUILD = 'd9.7 (12/14 11pm)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
+  frog: '<svg viewBox="0 0 40 64"><defs><linearGradient id="sdfg" x2="0" y2="1"><stop offset="0" stop-color="#9DBAD8"/><stop offset="1" stop-color="#E6ECEA"/></linearGradient></defs><rect width="40" height="64" rx="7" fill="url(#sdfg)"/><path d="M0 51h40v6a7 7 0 0 1-7 7H7a7 7 0 0 1-7-7z" fill="#8FB0B0"/><path d="M3 64C3 52 4 40 5 33M8 64c0-10 1-20 2-26" stroke="#6A7E58" stroke-width="1.2" fill="none"/><ellipse cx="5" cy="36" rx="1.6" ry="4" fill="#7A5236"/><ellipse cx="28" cy="57" rx="11" ry="2.6" fill="#5C8C62"/><ellipse cx="29" cy="52" rx="7" ry="5" fill="#6A9E54"/><ellipse cx="25" cy="49" rx="5" ry="3.4" fill="#6A9E54"/><circle cx="25" cy="45.6" r="2.1" fill="#6A9E54"/><circle cx="25" cy="45.6" r="1.4" fill="#E2C24E"/><circle cx="24.7" cy="45.7" r=".6" fill="#111"/><g fill="#2A2A2A"><circle cx="11" cy="14" r=".9"/><circle cx="20" cy="9" r=".9"/><circle cx="31" cy="20" r=".9"/></g><g transform="translate(17 27)"><ellipse cx="-2.4" cy="-1" rx="2.6" ry="2" fill="#D2587E"/><ellipse cx="2.4" cy="-1" rx="2.6" ry="2" fill="#D2587E"/><ellipse cx="-1.8" cy="1.6" rx="1.6" ry="1.3" fill="#B84A6C"/><ellipse cx="1.8" cy="1.6" rx="1.6" ry="1.3" fill="#B84A6C"/></g></svg>',
+  pebbles: '<svg viewBox="0 0 40 64"><defs><linearGradient id="sdpb" x2="0" y2="1"><stop offset="0" stop-color="#A9C0D8"/><stop offset="1" stop-color="#E8E4DA"/></linearGradient></defs><rect width="40" height="64" rx="7" fill="url(#sdpb)"/><path d="M0 40c8-4 14-3 20-5s14-2 20 1v9H0z" fill="#BCC3C6"/><path d="M0 52h40v5a7 7 0 0 1-7 7H7a7 7 0 0 1-7-7z" fill="#E2DACB"/><ellipse cx="20" cy="49" rx="9" ry="3.6" fill="#7FA38A"/><ellipse cx="20.6" cy="42.6" rx="7.4" ry="3.2" fill="#8B6FD6" opacity=".8"/><ellipse cx="19.6" cy="36.8" rx="6" ry="2.8" fill="#E08A3C" opacity=".85"/><ellipse cx="20.4" cy="31.6" rx="4.6" ry="2.3" fill="#7FA38A"/><ellipse cx="20" cy="27.4" rx="3.4" ry="1.8" fill="#D2587E" opacity=".85"/><ellipse cx="8" cy="58" rx="3" ry="1.4" fill="#ABA59B"/><ellipse cx="32" cy="59" rx="3.4" ry="1.5" fill="#ABA59B"/></svg>',
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
   lamp: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--well)"/><path d="M8 58c-3-6 2-12 8-12s6-6 11-5 8 7 6 12-6 7-13 7-10 2-12-2z" fill="#8FA8C8"/><path d="M14 47c2-4 8-4 9 0s-3 5-6 5-4-2-3-5z" fill="#C49A7A"/><circle cx="25" cy="22" r="6" fill="#9DB48A"/><circle cx="16" cy="12" r="3" fill="#B4A4C8"/></svg>',
   fireflies: '<svg viewBox="0 0 40 64"><defs><radialGradient id="sdf"><stop offset="0" stop-color="#FFE9A8"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient><linearGradient id="sdfs" x2="0" y2="1"><stop offset="0" stop-color="#18282B"/><stop offset="1" stop-color="#2A4236"/></linearGradient></defs><rect width="40" height="64" rx="7" fill="url(#sdfs)"/><circle cx="12" cy="26" r="6" fill="url(#sdf)"/><circle cx="27" cy="34" r="5" fill="url(#sdf)" opacity=".8"/><circle cx="20" cy="44" r="4" fill="url(#sdf)" opacity=".7"/><circle cx="30" cy="18" r="3" fill="url(#sdf)" opacity=".6"/><clipPath id="sdfc"><rect width="40" height="64" rx="7"/></clipPath><path clip-path="url(#sdfc)" d="M0 64V58l3-6 2 6 3-8 2 8 3-5 2 5 4-9 2 9 3-6 2 6 3-7 2 7 3-5 2 5 4-6v12z" fill="#122019"/></svg>',
@@ -2178,7 +2190,7 @@ function fitGs() {
   w.style.height = Math.max(240, innerHeight - w.getBoundingClientRect().top - 20) + 'px';
 }
 addEventListener('resize', () => { if (VIEW === 'sheet' && SF.gs) fitGs(); });
-// moodle links on tracker rows: Ⓜ by the name; ctrl/cmd+click or right-click › open link opens it in moodle
+// moodle and canvas links on tracker rows: a small drawn mark (lmsMark) by the name; ctrl/cmd+click or right-click › open link opens it in moodle
 let MDURL = null, MDURLAT = null;
 function mdUrlOf(a) {
   if (!MD) { if (!MDLOAD && !MDERR) setTimeout(loadMoodle, 0); return ''; }
@@ -2246,7 +2258,7 @@ function renderSheet(v) {
     rows += `<tr class="row${a.d ? ' done' : ''}${late ? ' late' : ''}${bigType(a.y) ? ' xp' : ''}" style="--c:${col};--ci:${ink(col)}" data-i="${i}">
       <td class="w36"><button class="ins" data-act="insert" data-i="${i}" aria-label="add a row below">${IC.plus}</button><button class="chk${a.d ? ' on' : ''}" data-act="done">${CHECK}</button></td>
       <td>${dateCell(a.t, `data-f="t" data-k="${k}t"`)}</td>
-      <td class="nmtd">${(u => u ? `<span class="mmk" title="linked to ${/instructure|canvas/.test(u) ? 'canvas' : 'moodle'} · ctrl+click or right-click to open">${/instructure|canvas/.test(u) ? 'Ⓒ' : 'Ⓜ'}</span>` : '')(mdUrlOf(a))}<input class="cell nm" data-f="n" data-k="${k}n" value="${esc(a.n)}" title="${esc(a.n)}" autocomplete="off"></td>
+      <td class="nmtd">${(u => u ? `<span class="mmk" title="linked to ${/instructure|canvas/.test(u) ? 'canvas' : 'moodle'} · ctrl+click or right-click to open">${lmsMark(/instructure|canvas/.test(u) ? 'canvas' : 'moodle')}</span>` : '')(mdUrlOf(a))}<input class="cell nm" data-f="n" data-k="${k}n" value="${esc(a.n)}" title="${esc(a.n)}" autocomplete="off"></td>
       <td><select class="cell cl" data-f="c" data-k="${k}c">${classOptions(a.c)}</select></td>
       <td><input class="cell ty" data-f="y" data-k="${k}y" value="${esc(a.y)}" autocomplete="off" spellcheck="false"></td>
       <td class="gtd">${(() => { const tg = tst ? TEST[kOf(a)] : null, none = a.g == null || a.g === '', full = !none && Number(a.g) === fullOf(a);
@@ -2466,7 +2478,7 @@ function saveRules() {
 // wheel2 (sidebar): always this week's rings, no numbers or labels; rings grow when something is checked off and spin when you scroll or change pages
 let SIDE = store.get('desk-side', 'wheel'),   // the plain wheel unless you pick another; a fresh start gets it too
     LAMP = null, NAT = null, NATK = '', SIDEOFF = 0, SIDEFRESH = false;
-const SIDES = [['wheel', 'wheel'], ['lamp', 'lamp'], ['fireflies', 'fireflies'], ['pond', 'pond'], ['tree', 'tree']];
+const SIDES = [['wheel', 'wheel'], ['lamp', 'lamp'], ['fireflies', 'fireflies'], ['pond', 'pond'], ['tree', 'tree'], ['frog', 'frog'], ['pebbles', 'pebbles']];
 if (!SIDES.some(x => x[0] === SIDE)) SIDE = 'wheel';   // what sits under the logo: the wheel or the lamp; SIDEOFF: which week it shows (0 = this one), set by its invisible corners
 function sideWheel() {
   const el = $('swheel'); if (!el) return;
@@ -2544,7 +2556,7 @@ function spinWheel2(kick) {
   document.addEventListener('pointermove', e => { if (!d) return; const dx = e.clientX - d.lx; d.lx = e.clientX; if (Math.abs(e.clientX - d.x) > 4) d.moved = true; if (d.moved) spinWheel2(dx * .12); });
   document.addEventListener('pointerup', () => { if (!d) return; if (!d.moved) spinWheel2(7); d = null; const w = $('swheel'); if (w) w.style.cursor = ''; });
 })();
-function brandColor() { const l = $('logo'); if (l) l.style.color = colorFor('gn427'); }   // the tab icon stays the google sheets one
+function brandColor() { const l = $('logo'); if (l) l.style.color = ACC || colorFor('gn427'); }   // the tab icon stays the google sheets one
 // completion bars grow from where they were, like the wheel's rings
 function growBars() {
   const bars = document.querySelectorAll('.cbt i[data-c]'), go = [];
@@ -2600,7 +2612,10 @@ if (SSEC === 'motion') SSEC = 'appearance'; if (SSEC === 'shortcuts') SSEC = 'ab
 // accent: the tint color, on top of whichever theme is on
 const ACCENTS = [['#3B82F6', 'blue'], ['#3FA66B', 'green'], ['#E08A3C', 'orange'], ['#D2587E', 'pink'], ['#8B6FD6', 'purple']];
 let ACC = store.get('desk-accent', '');
-function applyAccent() { const h = document.documentElement; if (ACC) h.style.setProperty('--tint', ACC); else h.style.removeProperty('--tint'); }
+function applyAccent() { const h = document.documentElement; if (ACC) h.style.setProperty('--tint', ACC); else h.style.removeProperty('--tint'); h.classList.toggle('hasacc', !!ACC); if (typeof brandColor === 'function') brandColor(); }
+// the gpa chart's first line takes the accent, unless it would look like one of the other two lines
+function chartCols(C) { if (!ACC) return C; const hue = x => { const [r, g, b] = [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16) / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return -99; const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; };
+  const near = (a, b) => { const d = Math.abs(hue(a) - hue(b)); return Math.min(d, 360 - d) < 35; }; return near(ACC, C[1]) || near(ACC, C[2]) ? C : [ACC, C[1], C[2]]; }
 applyAccent();
 const THEMES = [['light', 'light', '#F2F2F7', '#fff', '#007AFF'], ['default', 'dark', '#000', '#1C1C1E', '#0A84FF'], ['elegant', 'elegant', '#E5E3DF', '#F4F3F0', '#2F6B4A'], ['moody', 'moody', '#111', '#1B1B1B', '#9DB27F']];
 const semLabel = () => { const t = termNow(); if (t) return t.name; return semLabel0(); };
@@ -2635,7 +2650,7 @@ function setPaneHtml() {
   if (SSEC === 'appearance') {
     h = rw('minmax(0,2fr) minmax(0,1fr)', grp('theme', `<div class="thms">${THEMES.map(([k, l, bg, card, tint]) => `<button class="thm${THEME === k ? ' on' : ''}" data-act="theme" data-t="${k}" aria-label="${l}">
         <span class="thv" style="background:${bg}"><i class="ts" style="background:${card}"></i><i class="tc" style="background:${card}"><b style="background:${ACC || tint}"></b></i><i class="tc t2" style="background:${card}"></i></span><span class="thl">${l}</span></button>`).join('')}</div>`), grp('accent and motion', `<div class="row"><span>accent</span><div class="accs"><button class="acc${!ACC ? ' on' : ''}" data-act="accent" data-c="" title="theme" aria-label="theme color" style="background:${THEMES.find(x => x[0] === THEME)[4]}"></button><i class="accsep"></i>${ACCENTS.map(([c, l]) => `<button class="acc${ACC === c ? ' on' : ''}" data-act="accent" data-c="${c}" title="${l}" aria-label="${l}" style="background:${c}"></button>`).join('')}
-        <label class="acc any${ACC && !ACCENTS.some(x => x[0] === ACC) ? ' on' : ''}" title="any color" style="${ACC && !ACCENTS.some(x => x[0] === ACC) ? '--acc:' + ACC : ''}"><input type="color" id="acc-any" value="${ACC || '#3B82F6'}" aria-label="any color"></label></div></div><div class="row"><span>motion</span>${sw('data-mo="all"', MO.all)}</div><div class="row"><span>help bubbles (?)</span>${sw('data-helpq="1"', document.documentElement.classList.contains('helpon'))}</div>${isOwner() ? `<div class="row"><span>google sheets tab icon</span>${sw('data-fav="1"', FAV === 'sheets')}</div>` : ''}`)) + rw('1fr', grp('sidebar', `<div class="sdts">${SIDES.map(([k, l]) => `<button class="sdt${SIDE === k ? ' on' : ''}" data-act="side" data-s="${k}" aria-pressed="${SIDE === k}" aria-label="${l}"><span class="sdv">${SIDE_PIC[k]}</span><span class="thl">${l}</span></button>`).join('')}</div>`)) + motionHtml() + a11yHtml();
+        <label class="acc any${ACC && !ACCENTS.some(x => x[0] === ACC) ? ' on' : ''}" title="any color" style="${ACC && !ACCENTS.some(x => x[0] === ACC) ? '--acc:' + ACC : ''}"><input type="color" id="acc-any" value="${ACC || '#3B82F6'}" aria-label="any color"></label></div></div><div class="row"><span>motion</span>${sw('data-mo="all"', MO.all)}</div><div class="row"><span>help bubbles (?)</span>${sw('data-helpq="1"', document.documentElement.classList.contains('helpon'))}</div>${isOwner() ? `<div class="row"><span>google sheets tab icon</span>${sw('data-fav="1"', FAV === 'sheets')}</div>` : ''}`)) + rw('1fr', grp('sidebar', `<div class="sdts">${SIDES.map(([k, l]) => `<button class="sdt${SIDE === k ? ' on' : ''}" data-act="side" data-s="${k}" aria-pressed="${SIDE === k}" aria-label="${l}"><span class="sdv">${SIDE_PIC[k]}</span><span class="thl">${l}</span></button>`).join('')}</div>`)) + bgHtml() + motionHtml() + a11yHtml();
   }
   function a11yHtml() { const a = a11yGet();
     return rw('1fr', grp('accessibility', `<div class="egrid">
@@ -2643,6 +2658,10 @@ function setPaneHtml() {
       <div class="row"><span class="fx">higher contrast</span>${sw('data-a11y="contrast"', a.contrast)}</div>
       <div class="row"><span class="fx">focus rings and underlines</span>${sw('data-a11y="focus"', a.focus)}</div>
       <div class="row"><span class="fx">patterns on charts</span>${sw('data-a11y="pat"', a.pat)}</div></div>`)); }
+  function bgHtml() { const b = Bg.get(), has = !!(b.url || b.up); setTimeout(() => { const t = $('bgthumb'), i = $('bgimg'); if (t && i) t.style.backgroundImage = i.style.backgroundImage; }, 0);
+    return rw('1fr', grp('background', `<div class="row"><span class="grow">picture<span class="muted" style="display:block;font-size:var(--fs-sub)">behind the whole app, on this computer only.</span></span><span class="bgrow">${has ? `<span class="bgthumb" id="bgthumb"></span>` : ''}<input class="txt" id="bg-url" placeholder="paste an image link" value="${esc(b.url || '')}" autocomplete="off" spellcheck="false" style="width:200px"><label class="btn sm">upload<input type="file" id="bg-file" accept="image/*" hidden></label>${has ? '<button class="btn sm" data-act="bg-clear">remove</button>' : ''}</span></div>
+      <div class="row${has ? '' : ' mo-sub'}"><span class="grow">blur</span><span class="seg">${[[0, 'off'], [1, 'gentle'], [2, 'more']].map(([v, l]) => `<button class="${(b.blur || 0) === v ? 'on' : ''}" data-act="bg-blur" data-v="${v}" aria-pressed="${(b.blur || 0) === v}"${has ? '' : ' disabled'}>${l}</button>`).join('')}</span></div>
+      <div class="row${has ? '' : ' mo-sub'}"><span class="grow">glass<span class="muted" style="display:block;font-size:var(--fs-sub)">widgets, cards and the sheet, from solid to see-through.</span></span><span class="muted" style="font-size:var(--fs-sub)">solid</span><input type="range" class="bgrange" id="bg-glass" min="0" max="100" step="5" value="${b.glass || 0}"${has ? '' : ' disabled'} aria-label="glass"><span class="muted" style="font-size:var(--fs-sub)">glass</span></div>`)); }
   function motionHtml() { return rw('1fr', grp('effects', `<div class="egrid">${MOTION_LIST.map(([k, l]) => `<div class="row${MO.all ? '' : ' mo-sub'}"><span class="fx">${l}</span>${sw(`data-mo="${k}"`, MO[k])}</div>`).join('')}</div>`)); }
   if (SSEC === 'appearance') { /* built above */ } else if (SSEC === 'widgets') {
     const cl = calList();
@@ -2764,7 +2783,7 @@ function gpaSeries() {
 }
 const CHART_COLS = { default: ['#0A84FF', '#D9714A', '#9A62D8'], light: ['#007AFF', '#D9714A', '#8A5AC8'], elegant: ['#2E7D52', '#5A62B8', '#B8608F'], moody: ['#78A04A', '#CC5C7C', '#6C8BDA'] };   // checked for colorblind separation per theme
 function gpaWidget() {
-  const S = gpaSeries(), C = CHART_COLS[THEME] || CHART_COLS.default;
+  const S = gpaSeries(), C = chartCols(CHART_COLS[THEME] || CHART_COLS.default);
   const ser = [['term', 'term gpa', C[0], gpaDash('term')], ['overall', 'overall gpa', C[1], gpaDash('overall')], ['unw', 'unweighted', C[2], gpaDash('unw')]].filter(x => x[0] !== 'unw' || SCHOOL().aplus);   // no a+ (unc): "unweighted" would be the same line   // patterns on: own dash + marker each
   const head = `<div class="sgl">gpa</div>`;
   if (S.length < 1) return head + '<div class="card sgrp wcard"><div class="row"><span class="muted">–</span></div></div>';
@@ -3057,6 +3076,7 @@ function addBody() {
     <div class="row grm"><button class="btn sm" data-act="ad-cancel">cancel</button><button class="btn sm tint" data-act="ad-save">add</button></div>`;
 }
 function addSave() { if (!ADDD) return; if (!String(ADDD.f.n).trim()) { const n = document.querySelector('#pop [data-ad="n"]'); if (n) n.focus(); return; } const id = ADDD.id; ADDD = null; POP = null; const w = $('popw'); if (w) w.classList.remove('on'); saveDraft(id); }
+document.addEventListener('input', e => { if (e.target.id === 'bg-glass') Bg.set('glass', +e.target.value); });   // glass changes as you drag
 document.addEventListener('input', e => { const id = e.target.id;
   if (id === 'past-pdf') { const f = e.target.files && e.target.files[0]; if (!f) return; PAST.busy = true; PAST.err = ''; PAST.res = null; renderPop();
     f.arrayBuffer().then(b => Import.uncTranscriptPdf(b)).then(r => { PAST.res = r; }).catch(x => { PAST.err = 'couldn’t read that pdf: ' + String(x && x.message || x); }).finally(() => { PAST.busy = false; renderPop(); }); return; }
@@ -3271,6 +3291,8 @@ document.addEventListener('click', e => {
       post({ action: 'invite', email: who, school: sc, note: sc === 'unc' ? e : '', name: String(t.dataset.n || '').trim().toLowerCase() }).then(j => { ACCT.invite = Object.assign({}, j, { name: nm, school: sc }); ACCT.users = null; ACCT.reqs = (ACCT.reqs || []).filter(q => q.email !== e); }).catch(x => { ACCT.err = String(x.message || x); }).finally(() => { ACCT.busy = false; renderAll(); }); return; }
     case 'rq-no': { const e = t.dataset.e; ACCT.reqs = (ACCT.reqs || []).filter(q => q.email !== e); renderAll(); post({ action: 'request_dismiss', email: e }).catch(() => toast('couldn’t dismiss that')); return; }
     case 'bud-set': SSEC = 'widgets'; go('settings'); renderAll(); setTimeout(() => { const i = $('bud-amt'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); } }, 50); return;
+    case 'bg-clear': Bg.clear().then(renderAll); return;
+    case 'bg-blur': Bg.set('blur', +t.dataset.v || 0).then(renderAll); return;
     case 'inv-send': { const e = t.dataset.e, x = Invite.text(e, t.dataset.n, t.dataset.s); ACCT.sent = Object.assign({}, ACCT.sent, { [e]: 'busy' }); renderAll();
       post({ action: 'invite_send', to: e, subject: x.subject, text: x.body, html: Invite.html(e, t.dataset.n, t.dataset.s) })
         .then(j => { if (!j.ok) throw new Error(j.error); ACCT.sent[e] = 'ok'; const u = (ACCT.users || []).find(y => y.email === e); if (u) u.emailed = j.emailed || Date.now(); })
@@ -3446,6 +3468,9 @@ document.addEventListener('change', e => {
   if (t.dataset.draft && t.dataset.df) { const d = DRAFTS.find(x => x.id === +t.dataset.draft); if (d) d.f[t.dataset.df] = t.value; if (t.dataset.df === 't') { const s = t.parentNode.querySelector('.dtxt'); if (s) s.value = t.value ? dayLabel(fromYmd(t.value)) : ''; } if (t.dataset.df === 'c') t.style.setProperty('--c', colorFor(t.value)); return; }
   if (t.dataset.rc != null) { const tm = termList().find(x => x.id === t.value); if (tm) { RCSEL = tm.id === (data && data.term) ? null : tm.id; loadReport(tm); renderAll(); } return; }
   if (t.dataset.fin && FIN) { const [i, k] = t.dataset.fin.split('.'); FIN.rows[+i][k] = t.value; return renderAll(); }
+  if (t.id === 'bg-file') { const f = t.files && t.files[0]; if (f) Bg.upload(f).then(renderAll, e => toast(String(e.message || e))); return; }
+  if (t.id === 'bg-url') { const v = t.value.trim(); (v ? Bg.fromUrl(v) : Bg.clear()).then(renderAll, e => toast(String(e.message || e))); return; }
+  if (t.id === 'bg-glass') { Bg.set('glass', +t.value); return; }
   if (t.dataset.bud && data) { const v = t.value.trim(); post({ action: 'budget_set', amount: v || 0 }).then(j => { if (!j.ok) throw new Error(j.error); return load(); }).catch(e => toast(String(e.message || e))); }
   if (t.dataset.acct === 'name' && data && data.account) { const n = t.value.trim().slice(0, 40); data.account.name = n; if (data.profile) data.profile.name = n; GP.key = ''; post({ action: 'name_set', name: n }).then(() => toast('saved')).catch(() => toast('couldn’t save your name')); return; }
   if (t.dataset.pv === 'cls' && PASTE) { PASTE.cls = t.value; PASTE.rows.forEach(r => { if (r.dup) r.on = true; }); Import.dedupe(PASTE.rows, data.assignments, PASTE.cls); return pasteRefresh(true); }
