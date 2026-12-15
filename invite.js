@@ -6,7 +6,23 @@
   const SUBJECT = 'you’re invited to test my assignments app';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   // Each paragraph is a list of pieces; {link} marks the hyperlink.
-  function parts(email, name) {
+  // school 'unc': the unc version (Claude's draft from Sam's, 12/14; Sam edits): sign in with the gmail they were invited with,
+  // canvas through the chrome helper, and a link that tells the app they're at unc (?s=unc)
+  function parts(email, name, school) {
+    if (school === 'unc') { const g = email && /@/.test(email) ? email : '[their gmail]';
+      return [
+        [name ? 'hey ' + name + '!' : 'hey!'],
+        ['i’ve been building an app that keeps track of everything for my classes: due dates, grades, and gpa, on desktop and mobile. it started at nc state, and i’d love for you to be one of the first at unc to try it this spring and tell me what you think.'],
+        ['getting started takes 10 minutes:'],
+        { list: [
+          ['on a computer, open ', { link: SITE + '?s=unc' }, ', choose “sign in”, then “sign in with google” using your gmail (' + g + '). it has to be that account, since your unc account doesn’t use google.'],
+          ['the app walks you through adding a semester, classes, and assignments. with its small chrome add-on it can even bring in your canvas assignments and grades automatically.'],
+          ['on your phone, open the same link in safari, sign in with the same gmail, then tap share › add to home screen so it’s an app.']
+        ] },
+        ['your data stays in your own google drive (a hidden folder only the app can open) and i don’t see it.'],
+        ['this is a test, so things will be rough. if something is confusing, broken, or missing, please add a note in settings › feedback.'],
+        ['thanks for helping!', { br: 1 }, 'sam']
+      ]; }
     const who = email && /@/.test(email) ? email : '[unityid]@ncsu.edu';
     return [
       [name ? 'hey ' + name + '!' : 'hey!'],
@@ -24,18 +40,18 @@
   }
   const plainBit = b => typeof b === 'string' ? b : b.link ? b.link : '\n';
   const htmlBit = b => typeof b === 'string' ? esc(b) : b.link ? `<a href="${esc(b.link)}">${esc(b.link)}</a>` : '<br>';
-  function text(email, name) {
-    const body = parts(email, name).map(p => p.list ? p.list.map((li, i) => (i + 1) + '. ' + li.map(plainBit).join('')).join('\n') : p.map(plainBit).join('')).join('\n\n');
+  function text(email, name, school) {
+    const body = parts(email, name, school).map(p => p.list ? p.list.map((li, i) => (i + 1) + '. ' + li.map(plainBit).join('')).join('\n') : p.map(plainBit).join('')).join('\n\n');
     return { subject: SUBJECT, body };
   }
-  function html(email, name) {
-    return parts(email, name).map(p => p.list ? '<ol>' + p.list.map(li => '<li>' + li.map(htmlBit).join('') + '</li>').join('') + '</ol>' : '<p>' + p.map(htmlBit).join('') + '</p>').join('');
+  function html(email, name, school) {
+    return parts(email, name, school).map(p => p.list ? '<ol>' + p.list.map(li => '<li>' + li.map(htmlBit).join('') + '</li>').join('') + '</ol>' : '<p>' + p.map(htmlBit).join('') + '</p>').join('');
   }
-  const gmail = (email, name) => { const t = text(email, name); return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(email) + '&su=' + encodeURIComponent(t.subject) + '&body=' + encodeURIComponent(t.body); };
-  const mailto = (email, name) => { const t = text(email, name); return 'mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent(t.subject) + '&body=' + encodeURIComponent(t.body); };
+  const gmail = (email, name, school) => { const t = text(email, name, school); return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(email) + '&su=' + encodeURIComponent(t.subject) + '&body=' + encodeURIComponent(t.body); };
+  const mailto = (email, name, school) => { const t = text(email, name, school); return 'mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent(t.subject) + '&body=' + encodeURIComponent(t.body); };
   // Rich copy: the link stays a hyperlink when pasted into Gmail, Outlook or Apple Mail.
-  async function copy(email, name) {
-    const t = text(email, name), h = html(email, name);
+  async function copy(email, name, school) {
+    const t = text(email, name, school), h = html(email, name, school);
     try {
       if (root.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
         await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([h], { type: 'text/html' }), 'text/plain': new Blob([t.body], { type: 'text/plain' }) })]);

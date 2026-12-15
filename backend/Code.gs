@@ -184,7 +184,9 @@ function write_(parse) {
     if (b.action === 'invited') return out_(invited_(b));     // friends (Accounts.gs): their data stays in their own Drive
     if (b.action === 'feedback') return out_(feedback_(b));
     if (b.action === 'invite_request') return out_(inviteRequest_(b));   // the landing page's "ask for an invite" form
+    if (b.action === 'schools') return out_(schools_());                  // which schools can ask (unc is off until sam turns it on)
     if (!who_(b)) return out_({ ok: false, error: 'bad token' });
+    if (b.action === 'schools_set') return out_(schoolsSet_(b));
     if (b.action === 'requests') return out_(requestsList_());
     if (b.action === 'request_dismiss') return out_(requestDismiss_(b));
     if (b.action === 'invite') return out_(invite_(b));

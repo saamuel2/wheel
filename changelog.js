@@ -4,6 +4,12 @@ window.CHANGES = [
   //   for: 'all' (everyone sees it) or 'sam' (only sam sees it)    from: 'sam' (sam asked), 'friends' (friends' feedback) or 'audit'
   // plain-string lines (older) count as { for: 'sam', from: 'sam' }: friends weren't using the app yet.
   ['12/14', [
+    { t: 'unc students can use the app: their own sign-in (a personal gmail), unc’s semester dates and gpa scale, canvas.unc.edu through the helper, and their connectcarolina transcript for earlier semesters', for: 'sam', from: 'sam' },
+    { t: 'invites and invite requests carry a school: nc state or unc. @ncsu.edu emails are always nc state, and unc requests ask for the gmail they’ll sign in with', for: 'sam', from: 'sam' },
+    { t: 'settings › account › schools: a switch that adds unc to the front page’s invite form and the sign-in screen (off until you turn it on)', for: 'sam', from: 'sam' },
+    { t: 'the demo’s integrations show canvas courses next to moodle ones', for: 'all', from: 'sam' },
+    { t: 'the helper’s pop-up no longer gets stuck on “checking…” if you open it mid-check', for: 'all', from: 'audit' },
+    { t: 'the setup video now says “integrations”, and unc students see a canvas-only version', for: 'all', from: 'audit' },
     { t: 'moodle and canvas are now called “integrations” everywhere: the widget, settings, setup and the tour', for: 'all', from: 'sam' },
     { t: 'moodle and canvas widget: full titles that wrap, the row it would link to (with its date), and no moodle/canvas label; the link pop-up says what you’re linking', for: 'all', from: 'sam' },
     { t: 'every course gets its own photo, matched to its subject', for: 'all', from: 'sam' },

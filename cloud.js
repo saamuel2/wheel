@@ -8,7 +8,10 @@
 // sent yet are played again on top of the newer file. Moodle is read straight from the browser with the person's own key.
 // Needs engine.js, sheetrules.js and lms.js (moodleFetch) first.
 (function (root) {
-  const CLIENT_ID = '574487352148-1ea865tc37so0davdahq9k3qldg8bkb9.apps.googleusercontent.com';   // Google Cloud → APIs & Services → Credentials → OAuth client ID (web). Public, not a secret.
+  // the Google sign-in client: nc state's own project (Internal), or for unc the "assignments app schools" project (shared.js SCHOOLS).
+  // Each project has its own hidden Drive folder, so a person's file lives with their school's project. Public ids, not secrets.
+  const NCSU_CLIENT = '574487352148-1ea865tc37so0davdahq9k3qldg8bkb9.apps.googleusercontent.com';
+  const clientId = () => (typeof SCHOOL === 'function' && SCHOOL().client) || NCSU_CLIENT;
   const BACKEND = 'https://script.google.com/macros/s/AKfycbyE5xal4egIeVobrupwSZYgtbmTQL781t3pHox0GeEMQCsSQe7T65qXm1P4pBzDonN5/exec';   // only asked whether an email is invited, and given feedback notes
   const SCOPE = 'openid email profile https://www.googleapis.com/auth/drive.appdata', FILE = 'assignments.json';
   // extra permissions, asked for only when a feature needs them: a google sheets copy of your data, and reading your calendar
@@ -21,7 +24,7 @@
   // ---------- who ----------
   const user = () => ls.get('wheel-guser', null), tok = () => ls.get('wheel-gtoken', null);
   const tokenOk = () => { const t = tok(); return !!(t && t.token && t.exp - Date.now() > 60e3); };
-  const configured = () => !!CLIENT_ID;
+  const configured = () => !!clientId();
   // off to Google and back (auth.html); silent = no screens if they've said yes before
   // has(k): did google grant that extra permission? grant(k, after): ask for it (a redirect), then run `after` on the way back
   const has = k => { const t = tok(); return !!(t && t.scopes && t.scopes.indexOf(EXTRA[k]) > -1 && t.exp > Date.now() + 6e4); };
@@ -53,11 +56,11 @@
     if (!r.ok) throw new Error('google drive said ' + r.status); return r.json();
   }
   function connect(silent, after) {
-    if (!CLIENT_ID) return false;
+    if (!clientId()) return false;
     const n = Math.random().toString(36).slice(2) + Date.now().toString(36); try { sessionStorage.setItem('wheel-gstate', n); } catch (e) {}
     const here = location.pathname.split('/').pop() || 'desktop.html', u = user();
     const want = ls.get('wheel-gextra', []).filter(k => EXTRA[k]).map(k => EXTRA[k]).join(' ');
-    const p = { client_id: CLIENT_ID, redirect_uri: location.origin + location.pathname.replace(/[^/]*$/, '') + 'auth.html', response_type: 'token', scope: SCOPE + (want ? ' ' + want : ''), include_granted_scopes: 'true',
+    const p = { client_id: clientId(), redirect_uri: location.origin + location.pathname.replace(/[^/]*$/, '') + 'auth.html', response_type: 'token', scope: SCOPE + (want ? ' ' + want : ''), include_granted_scopes: 'true',
       state: JSON.stringify({ n, to: here, silent: !!silent, after: after || '' }), prompt: silent ? 'none' : u && u.email && after ? 'consent' : 'select_account' };
     if (u && u.email) p.login_hint = u.email;
     location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams(p));
@@ -73,7 +76,12 @@
       if (c.ok && Date.now() - (c.hi || c.t) > 30 * 6e4) { c.hi = Date.now(); ls.set('wheel-ginv', c); fetch(BACKEND, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ action: 'invited', email: u.email }) }).catch(() => {}); }
       return Promise.resolve(c.ok); }
     return fetch(BACKEND, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ action: 'invited', email: u.email }) }).then(r => r.json())
-      .then(j => { const ok = !!(j && j.invited); ls.set('wheel-ginv', { email: u.email, ok, t: Date.now() }); return ok; })
+      .then(j => { const ok = !!(j && j.invited), sc = (j && j.school) || '';
+        ls.set('wheel-ginv', { email: u.email, ok, t: Date.now(), school: sc });
+        // invited for another school than the sign-in used (say an nc state friend who opened a unc link): switch, then sign in again
+        // with that school's google project; nothing was saved under the wrong one
+        if (ok && sc && typeof schoolId === 'function' && sc !== schoolId()) { schoolSet(sc); ['wheel-gtoken', 'wheel-ginv', 'wheel-local-doc', 'wheel-local-ops', 'wheel-local-meta'].forEach(ls.del); DOC = null; OPS = []; META = {}; connect(false); return new Promise(() => {}); }
+        return ok; })
       .catch(() => !!(c && c.email === u.email && c.ok));
   }
 
@@ -160,7 +168,7 @@
     return Object.assign(base, { term: t.id,
       assignments: b.assignments.map(a => ({ r: a.r, n: a.n, c: a.c, y: a.y || '', t: msOf(a.due), d: !!a.d, g: a.g == null ? '' : a.g, o: a.o == null ? null : a.o })),
       courses: b.setup.map(x => x.code + ' ' + ((x.cfg && x.cfg.name) || '')), setup, colors: Object.assign({}, b.colors),
-      grades: { engine: true, gpa: null, courses: b.setup.filter(x => x.cats && x.cats.length).map(x => { const r = ruleOf(x); return r && { code: x.code, name: (x.cfg && x.cfg.name) || '', credits: Number(x.cfg && x.cfg.credits) || 0, passFail: !!(r.cutoffs && r.cutoffs.S != null), rule: safe(r) }; }).filter(Boolean) },
+      grades: { engine: true, gpa: null, courses: b.setup.filter(x => x.cats && x.cats.length).map(x => { const r = typeof schoolRule === 'function' ? schoolRule(ruleOf(x)) : ruleOf(x); return r && { code: x.code, name: (x.cfg && x.cfg.name) || '', credits: Number(x.cfg && x.cfg.credits) || 0, passFail: !!(r.cutoffs && r.cutoffs.S != null), rule: safe(r) }; }).filter(Boolean) },
       attendance: b.setup.map(x => { const a = (b.attendance || []).find(y => y.code === x.code) || {}; return { code: x.code, rule: a.rule || attRule(x), dates: (a.dates || []).map(msOf) }; }),
       weeks: [] });
   }
@@ -171,7 +179,8 @@
   const frac = f => { if (f && f.grade != null) { const m = String(f.grade).trim().match(/^(-?\d*\.?\d+)\s*\/\s*(\d*\.?\d+)$/); if (m && Number(m[2]) > 0) { f.grade = Number(m[1]); f.outOf = Number(m[2]); } } return f; };
   const find = (b, row, m) => { let a = b.assignments.find(x => x.r === Number(row)); if (m && a && (a.n !== m.n || a.c !== m.c)) a = null; if (!a && m) a = b.assignments.find(x => x.n === m.n && x.c === m.c); return a; };
   const idFor = (name, taken) => { const m = /^(fall|spring|summer|winter)\s*(\d?)\s+(\d{4})$/i.exec(name.trim()); let base = m ? m[1][0].toLowerCase() + (m[2] || '') + m[3].slice(2) : name.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 12) || 'term', id = base, n = 2; while (taken.includes(id)) id = base + '-' + n++; return id; };
-  const GP = { 'A+': 4.333, A: 4, 'A-': 3.667, 'B+': 3.333, B: 3, 'B-': 2.667, 'C+': 2.333, C: 2, 'C-': 1.667, 'D+': 1.333, D: 1, 'D-': .667, F: 0 };
+  const GPN = { 'A+': 4.333, A: 4, 'A-': 3.667, 'B+': 3.333, B: 3, 'B-': 2.667, 'C+': 2.333, C: 2, 'C-': 1.667, 'D+': 1.333, D: 1, 'D-': .667, F: 0 };
+  const gpOf = L => typeof schoolGP === 'function' ? schoolGP(L) : GPN[L];   // the person's school's grade points (shared.js)
   function apply(d, b) {
     switch (b.action) {
       case 'name_set': d.profile = d.profile || {}; d.profile.name = String(b.name || '').trim().slice(0, 40); return { ok: true, name: d.profile.name };
@@ -199,7 +208,7 @@
       case 'term_finish': {
         const t = d.terms.find(x => x.id === b.term); if (!t) return { ok: false, error: 'unknown semester' };
         const term = t.gpaTerm || t.id.toUpperCase(), norm = c => String(c).replace(/\s+/g, '').toLowerCase();
-        (b.rows || []).forEach(r => { const L = String(r.letter || '').toUpperCase(), gp = GP[L], hrs = r.hours === '' || r.hours == null ? '' : Number(r.hours);
+        (b.rows || []).forEach(r => { const L = String(r.letter || '').toUpperCase(), gp = gpOf(L), hrs = r.hours === '' || r.hours == null ? '' : Number(r.hours);
           const row = { code: String(r.code).replace(/^([a-z]+)\s*(\d+[a-z]?)$/i, (m, a, n) => a.toUpperCase() + ' ' + n.toUpperCase()), name: r.name || '', term, hours: hrs === '' ? null : hrs, grade: r.grade === '' || r.grade == null ? null : Number(r.grade), letter: L, gp: gp == null ? null : gp };
           const i = d.history.findIndex(h => norm(h.code) === norm(r.code) && h.term === term); if (i >= 0) d.history[i] = row; else d.history.push(row); });
         t.status = 'finished'; return { ok: true, history: d.history, terms: terms(d) };

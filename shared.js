@@ -97,6 +97,43 @@ function mdQueue() {
   return turned.concat(grades, fresh);
 }
 
+// ---------- schools (12/14): everything that differs between nc state and unc lives here. nc state's entry is exactly what
+// the app did before. a person's school comes from their invite (backend Invited tab), and before sign-in from the invite link
+// (?s=unc) or the sign-in screen; it's kept on this device as wheel-school. sam (connection key) is always nc state. ----------
+const SCHOOLS = {
+  ncsu: { id: 'ncsu', name: 'nc state', client: '574487352148-1ea865tc37so0davdahq9k3qldg8bkb9.apps.googleusercontent.com',
+    google: 'your ncsu google account', login: 'unity id', example: 'unityid@ncsu.edu', domain: 'ncsu.edu',
+    moodle: 'https://moodle-courses2527.wolfware.ncsu.edu', canvas: 'https://ncsu.instructure.com',
+    terms: { 'spring 2027': { start: '2027-01-11', ldoc: '2027-04-27', exams: '2027-05-05' } },   // studentservices.ncsu.edu academic calendar
+    cal: { name: 'nc state’s academic calendar', url: 'https://studentservices.ncsu.edu/calendars/academic-calendar' },
+    aplus: true, scale: null, portal: { name: 'mypack', url: 'https://mypack.ncsu.edu' }, transcript: 'mypack' },
+  unc: { id: 'unc', name: 'unc', client: '876778802103-cu47m1s4snp06j708vck6c6h680gvnfr.apps.googleusercontent.com',   // google project "assignments app schools"
+    google: 'the gmail you were invited with', login: 'onyen', example: 'onyen@unc.edu', domain: 'unc.edu',
+    moodle: '', canvas: 'https://canvas.unc.edu',
+    terms: { 'fall 2026': { start: '2026-08-17', ldoc: '2026-12-02', exams: '2026-12-11' }, 'spring 2027': { start: '2027-01-06', ldoc: '2027-04-26', exams: '2027-05-06' } },   // catalog.unc.edu/academic-calendar
+    cal: { name: 'unc’s academic calendar', url: 'https://catalog.unc.edu/academic-calendar/' },
+    aplus: false,   // registrar.unc.edu, explanation of grading system: no A+, A- 3.7, B+ 3.3 …
+    scale: { A: 4, 'A-': 3.7, 'B+': 3.3, B: 3, 'B-': 2.7, 'C+': 2.3, C: 2, 'C-': 1.7, 'D+': 1.3, D: 1, F: 0 },
+    portal: { name: 'connectcarolina', url: 'https://connectcarolina.unc.edu' }, transcript: 'connectcarolina' }   // read from the pdf itself (import.js uncTranscriptPdf)
+};
+function schoolId() {
+  try { if (localStorage.getItem('wheel-token') || localStorage.getItem('wheel-key')) return 'ncsu'; const s = localStorage.getItem('wheel-school'); return SCHOOLS[s] ? s : 'ncsu'; } catch (e) { return 'ncsu'; }
+}
+const SCHOOL = () => SCHOOLS[schoolId()];
+function schoolSet(id) { try { if (SCHOOLS[id]) localStorage.setItem('wheel-school', id); } catch (e) {} }
+// grade points for a letter at this school (nc state: the engine's own scale, A+ 4.333)
+const ENGINE_GP = { 'A+': 4.333, A: 4, 'A-': 3.667, 'B+': 3.333, B: 3, 'B-': 2.667, 'C+': 2.333, C: 2, 'C-': 1.667, 'D+': 1.333, D: 1, 'D-': .667, F: 0 };
+const schoolGP = (L, sc) => { const s = sc || SCHOOL(), k = String(L || '').toUpperCase(); return s.scale ? (k === 'A+' ? s.scale.A : k === 'D-' ? s.scale.D : s.scale[k]) : ENGINE_GP[k]; };
+// a course's rule for this school: unc has no A+ or D- (an A+ cutoff becomes A; D- folds into D) and its own grade points
+function schoolRule(r, sc) {
+  const s = sc || SCHOOL(); if (!r || !s.scale || (r.cutoffs && 'S' in r.cutoffs)) return r;   // pass/fail courses stay as they are
+  const c = Object.assign({}, r.cutoffs || (typeof Engine !== 'undefined' ? Engine.STD_CUTOFFS : {})); if ('D-' in c) { if (c.D == null || c['D-'] < c.D) c.D = c['D-']; delete c['D-']; } if ('A+' in c) { if (c.A == null) c.A = c['A+']; delete c['A+']; }
+  return Object.assign({}, r, { cutoffs: c, scale: Object.assign({}, s.scale) });
+}
+(function () {   // ?s=unc on an invite link: remember the school before sign-in
+  if (typeof location === 'undefined') return; try { const s = new URLSearchParams(location.search).get('s'); if (SCHOOLS[s]) schoolSet(s); } catch (e) {}
+})();
+
 // ---------- the chrome helper (helper/): its content script marks the page and carries messages both ways ----------
 // Helper.has(): installed in this chrome. Helper.status(): how moodle and canvas stand (no keys). Helper.hello(codes) tells it
 // who's signed in and the course codes; Helper.sync() asks for a check now. Helper.onData(fn): fn(payload) saves what it found

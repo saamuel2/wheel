@@ -421,6 +421,7 @@
   .how div { display: grid; grid-template-columns: minmax(0, 1fr) 48px 44px; gap: 8px; padding: 4px 0; border-top: .5px solid var(--sep); }
   .how .k { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--sub); } .how .w, .how .s { text-align: right; font-variant-numeric: tabular-nums; } .how .s { font-weight: 600; }
   .cc .more { font-size: var(--fs-footnote); color: var(--tint); font-weight: 600; margin-top: 4px; }
+  .sctag { font-size: var(--fs-caption); font-weight: 600; color: var(--sub); background: var(--fill); border-radius: 6px; padding: 1px 6px; margin-left: 4px; }   /* unc next to an invite */
   .sw { position: relative; width: 44px; height: 26px; flex: none; } .sw input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
   .sw i { position: absolute; inset: 0; border-radius: var(--r-card); background: var(--fill); transition: background var(--dur); }
   .sw i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: var(--e1); transition: transform var(--dur) var(--spring); }
@@ -759,7 +760,7 @@
 <script>
 'use strict';
 const IC = { more: '<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>', plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd9.4 (12/14 12pm)';
+const BUILD = 'd9.5 (12/14 9pm)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   wheel: '<svg viewBox="0 0 40 64"><rect width="40" height="64" rx="7" fill="var(--card2)"/><g fill="none" stroke-width="3.2" transform="rotate(-90 20 32)"><circle cx="20" cy="32" r="14" stroke="var(--track)"/><circle cx="20" cy="32" r="14" stroke="#7FB38A" stroke-dasharray="60 100"/><circle cx="20" cy="32" r="9.5" stroke="var(--track)"/><circle cx="20" cy="32" r="9.5" stroke="#7FA3D8" stroke-dasharray="34 100"/><circle cx="20" cy="32" r="5" stroke="var(--track)"/><circle cx="20" cy="32" r="5" stroke="#D49A7A" stroke-dasharray="22 100"/></g></svg>',
@@ -1283,9 +1284,12 @@ function skeletonHtml() {
 }
 // ---------- accounts: friends sign in with google (cloud.js keeps their data in their own drive); Sam keeps an invite list ----------
 let SIGNERR = '', INVITED = false;
+let SIUNC = null;   // is unc on (public "schools" answer)? asked once, on the sign-in screen
 function signinHtml() {
   const e = window.Cloud && Cloud.lastError(), err = SIGNERR || (e && !e.silent ? (e.e === 'access_denied' ? 'google sign-in was cancelled' : 'google sign-in didn’t finish: ' + e.e) : '');
-  return `<div class="signin"><div class="card"><h1>sign in</h1><p class="muted">sign in with your ncsu google account. your assignments and grades are kept in your own google drive, where only this app can see them.</p><p class="muted sihint">google will ask you to pick your account and to let the app keep its file in your drive. that’s all it asks for.</p>
+  if (SIUNC == null) { SIUNC = false; fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ action: 'schools' }) }).then(r => r.json()).then(j => { if (j && j.unc) { SIUNC = true; renderAll(); } }).catch(() => {}); }
+  const sc = SCHOOL(), pick = SIUNC || sc.id !== 'ncsu';   // the school line shows once unc is on, or for anyone who came from a unc invite link
+  return `<div class="signin"><div class="card"><h1>sign in</h1>${pick ? `<p class="muted sischool">signing in for <b>${esc(sc.name)}</b> · <button class="link" data-act="si-school">${sc.id === 'ncsu' ? 'unc instead' : 'nc state instead'}</button></p>` : ''}<p class="muted">sign in with ${esc(sc.google)}. your assignments and grades are kept in your own google drive, where only this app can see them.</p><p class="muted sihint">google will ask you to pick your account and to let the app keep its file in your drive. that’s all it asks for.</p>
     ${err ? `<div class="loaderr">${esc(err)}</div>` : ''}
     ${window.Cloud && Cloud.configured() ? '<button class="btn tint gbtn" data-act="gsignin">sign in with google</button>' : '<span class="muted">google sign-in is almost ready</span>'}
     <div class="aeft"><a class="link" href="?demo=1">try the demo instead</a></div>
@@ -1365,13 +1369,14 @@ function accountHtml(grp, rw) {
   let fr = '';
   if (isOwner()) {
     if (!A.reqs && !A.rqLoading && !DEMO) { A.rqLoading = true; post({ action: 'requests' }).then(j => { A.reqs = j.requests || []; }).catch(() => { A.reqs = []; }).finally(() => { A.rqLoading = false; if (VIEW === 'settings' && SSEC === 'account') renderAll(); }); }
-    if (!A.users && !A.loading && !DEMO) { A.loading = true; post({ action: 'users' }).then(j => { A.users = j.users || []; }).catch(e => { A.err = String(e.message || e); A.users = []; }).finally(() => { A.loading = false; if (VIEW === 'settings' && SSEC === 'account') renderAll(); }); }
-    const inv = A.invite ? `<div class="row ainv"><span class="grow">${esc(A.invite.email)} ${A.invite.already ? 'was already invited' : 'is invited'}. send them the how-to:</span><a class="btn sm tint" href="${Invite.gmail(A.invite.email, A.invite.name)}" target="_blank" rel="noopener">write the email in gmail</a><a class="btn sm" href="${Invite.mailto(A.invite.email, A.invite.name)}">other mail app</a><button class="btn sm" data-act="inv-copy" data-e="${esc(A.invite.email)}" data-n="${esc(A.invite.name || '')}">copy the email</button></div>` : '';
-    const list = (A.users || []).map(u => `<div class="row"><span class="grow">${esc(u.email)}</span><span class="muted">${u.seen ? 'seen ' + dayLabel(D0(u.seen)) + ', ' + fmtT(u.seen) : 'not signed in yet'}</span><a class="btn sm" href="${Invite.gmail(u.email)}" target="_blank" rel="noopener">email</a><button class="btn sm${A.del === u.email ? ' danger' : ''}" data-act="acct-del" data-e="${esc(u.email)}">${A.del === u.email ? 'remove?' : 'remove'}</button></div>`).join('');
-    fr = grp('friends', `<div class="row"><span>invite</span><input class="txt" id="inv-name" placeholder="first name" autocomplete="off" spellcheck="false" style="max-width:130px"><input class="grow txt" id="inv-email" type="email" placeholder="friend@ncsu.edu" autocomplete="off" spellcheck="false"><button class="btn tint" data-act="invite"${A.busy ? ' disabled' : ''}>invite</button></div>${A.err ? `<div class="loaderr">${esc(A.err)}</div>` : ''}${inv}` +
-      (A.loading ? '<div class="row"><span class="muted">–</span></div>' : list || '<div class="row"><span class="muted">no one yet. invite someone by the email of their google account.</span></div>'));
+    if (!A.users && !A.loading && !DEMO) { A.loading = true; post({ action: 'users' }).then(j => { A.users = j.users || []; A.unc = !!j.unc; }).catch(e => { A.err = String(e.message || e); A.users = []; }).finally(() => { A.loading = false; if (VIEW === 'settings' && SSEC === 'account') renderAll(); }); }
+    const inv = A.invite ? `<div class="row ainv"><span class="grow">${esc(A.invite.email)} ${A.invite.already ? 'was already invited' : 'is invited'}. send them the how-to:</span><a class="btn sm tint" href="${Invite.gmail(A.invite.email, A.invite.name, A.invite.school)}" target="_blank" rel="noopener">write the email in gmail</a><a class="btn sm" href="${Invite.mailto(A.invite.email, A.invite.name, A.invite.school)}">other mail app</a><button class="btn sm" data-act="inv-copy" data-e="${esc(A.invite.email)}" data-s="${esc(A.invite.school || '')}" data-n="${esc(A.invite.name || '')}">copy the email</button></div>` : '';
+    const list = (A.users || []).map(u => `<div class="row"><span class="grow">${esc(u.email)}${u.school === 'unc' ? ` <span class="sctag">unc${u.note ? ' · ' + esc(u.note) : ''}</span>` : ''}</span><span class="muted">${u.seen ? 'seen ' + dayLabel(D0(u.seen)) + ', ' + fmtT(u.seen) : 'not signed in yet'}</span><a class="btn sm" href="${Invite.gmail(u.email, '', u.school)}" target="_blank" rel="noopener">email</a><button class="btn sm${A.del === u.email ? ' danger' : ''}" data-act="acct-del" data-e="${esc(u.email)}">${A.del === u.email ? 'remove?' : 'remove'}</button></div>`).join('');
+    fr = grp('friends', `<div class="row"><span>invite</span><input class="txt" id="inv-name" placeholder="first name" autocomplete="off" spellcheck="false" style="max-width:130px"><input class="grow txt" id="inv-email" type="email" placeholder="${A.school === 'unc' ? 'the gmail they’ll sign in with' : 'friend@ncsu.edu'}" autocomplete="off" spellcheck="false"><select class="txt" id="inv-school" data-k="inv-school" aria-label="school" style="max-width:110px">${Object.values(SCHOOLS).map(x => `<option value="${x.id}"${(A.school || 'ncsu') === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select><button class="btn tint" data-act="invite"${A.busy ? ' disabled' : ''}>invite</button></div>${A.school === 'unc' ? '<div class="row"><span class="muted">unc students sign in with a personal gmail, so invite that address.</span></div>' : ''}${A.err ? `<div class="loaderr">${esc(A.err)}</div>` : ''}${inv}` +
+      (A.loading ? '<div class="row"><span class="muted">–</span></div>' : list || '<div class="row"><span class="muted">no one yet. invite someone by the email of their google account.</span></div>')) +
+      grp('schools', `<div class="row"><span class="grow">unc can ask for an invite on the front page</span><label class="sw"><input type="checkbox" data-unc="1"${A.unc ? ' checked' : ''}${A.unc == null ? ' disabled' : ''}><i></i></label></div><div class="row"><span class="muted">you can invite unc students any time; this only adds unc to the front page’s form and the sign-in screen.</span></div>`);
     // asked from the home page's "ask for an invite" form
-    if ((A.reqs || []).length) fr = grp('asked for an invite', A.reqs.map(q => `<div class="row"><span class="grow"><b>${esc(q.name)}</b> <span class="muted">${esc(q.email)}</span></span><span class="muted">${q.t ? dayLabel(D0(q.t)) : ''}</span><button class="btn sm tint" data-act="rq-yes" data-e="${esc(q.email)}" data-n="${esc(q.name)}"${A.busy ? ' disabled' : ''}>invite</button><button class="btn sm" data-act="rq-no" data-e="${esc(q.email)}">dismiss</button></div>`).join('')) + fr;
+    if ((A.reqs || []).length) fr = grp('asked for an invite', A.reqs.map(q => `<div class="row"><span class="grow"><b>${esc(q.name)}</b> <span class="muted">${esc(q.email)}${q.school === 'unc' ? ' · gmail ' + esc(q.gmail) : ''}</span>${q.school === 'unc' ? ' <span class="sctag">unc</span>' : ''}</span><span class="muted">${q.t ? dayLabel(D0(q.t)) : ''}</span><button class="btn sm tint" data-act="rq-yes" data-e="${esc(q.email)}" data-g="${esc(q.gmail || '')}" data-s="${esc(q.school || 'ncsu')}" data-n="${esc(q.name)}"${A.busy ? ' disabled' : ''}>invite</button><button class="btn sm" data-act="rq-no" data-e="${esc(q.email)}">dismiss</button></div>`).join('')) + fr;
   }
   return rw('1fr 1fr', you, ex) + fr;
 }
@@ -1680,6 +1685,7 @@ function demoMoodle() {
     const mine = A.filter(a => a.c === c && !a.d).concat(A.filter(a => a.c === c && a.d));   // upcoming first, so the demo's linked rows show on the sheet
     if (mine[0]) R({ kind: 'item', key: 'g' + i + 'a', course: 'c' + i, code: c, title: mine[0].n, who: 'assign', time: d(1), due: mine[0].t, grade: 18, max: 20, pct: 90, url: 'https://example.com/moodle-demo/assign/' + i });
     R({ kind: 'item', key: 'g' + i + 'b', course: 'c' + i, code: c, title: 'reading check ' + (i + 3), who: 'quiz', due: d(-3 - i) }); });
+  const cvc = new Set([cs[1], cs[3]].filter(Boolean)); rows.forEach(r => { if (cvc.has(r.code)) { r.data = Object.assign({}, r.data, { src: 'canvas' }); if (r.url) r.url = String(r.url).replace('moodle-demo', 'canvas-demo'); } });   // the demo shows canvas courses beside moodle ones
   const st = {}; cs.forEach((c, i) => { const m = A.filter(a => a.c === c && !a.d).concat(A.filter(a => a.c === c && a.d))[0]; if (m) st['i:g' + i + 'a'] = { link: { n: m.n, c: m.c } }; });
   return { pulled: T, rows, state: st };
 }
@@ -2644,13 +2650,14 @@ function setPaneHtml() {
     if (d) d.forums.forEach(f => (byC[f.code] = byC[f.code] || []).push(f));
     const hs = HST, hrow = (name, x, url) => { const ok = x && (x.ok || x.server) && !x.err, need = x && x.err === 'signin';
         return `<div class="row"><span>${name}</span><span class="muted">${ok ? (x.server ? 'checked by your sheet every hour' : (x.n ? x.n + (x.n === 1 ? ' assignment · ' : ' assignments · ') : '') + 'checked ' + (x.at ? (D0(x.at) === today() ? '' : dayLabel(D0(x.at)) + ' ') + fmtT(x.at) : '–')) : need ? `<a class="link" href="${esc(url)}" target="_blank" rel="noopener">sign in to ${name} ↗</a> once; the helper picks it up` : hs && hs.busy ? 'checking…' : x && x.err ? 'couldn’t check: ' + esc(x.err) : '–'}</span></div>`; };
-    const helperG = DEMO ? '' : Helper && Helper.has() ? grp('chrome helper', hrow('moodle', hs && hs.moodle, hs && hs.moodleUrl) + hrow('canvas', hs && hs.canvas, hs && hs.canvasUrl) + `<div class="row"><span>checks</span><span class="muted">every hour while chrome is open, and when the app opens</span></div><div class="row"><span>check now</span><button class="btn sm tint" data-act="md-sync"${hs && hs.busy ? ' disabled' : ''}>${hs && hs.busy ? 'checking…' : 'check'}</button></div>`)
+    const noMd = !CLOUD() ? false : !SCHOOL().moodle;   // unc: canvas only
+    const helperG = DEMO ? '' : Helper && Helper.has() ? grp('chrome helper', (noMd ? '' : hrow('moodle', hs && hs.moodle, hs && hs.moodleUrl)) + hrow('canvas', hs && hs.canvas, hs && hs.canvasUrl) + `<div class="row"><span>checks</span><span class="muted">every hour while chrome is open, and when the app opens</span></div><div class="row"><span>check now</span><button class="btn sm tint" data-act="md-sync"${hs && hs.busy ? ' disabled' : ''}>${hs && hs.busy ? 'checking…' : 'check'}</button></div>`)
       : grp('chrome helper', `<div class="row mdhelp"><div class="mdsteps"><b>add the helper to bring in your integrations by themselves</b>${HELPER_STORE ? `<ol><li><a class="link" href="${esc(HELPER_STORE)}" target="_blank" rel="noopener">add it from the chrome web store ↗</a>, then come back here.</li></ol>` : `<ol>
         <li><a class="link" href="${HELPER_ZIP}" download>download the helper</a>, then open the file so it unzips into a folder.</li>
         <li>paste <b>chrome://extensions</b> into a new tab. <button class="link" data-act="hx-copy">copy it</button></li>
         <li>turn on <b>developer mode</b>, top right, then click <b>load unpacked</b> and choose the <b>assignments-helper</b> folder.</li></ol>`}
         <span class="muted">it uses the sign-ins already in chrome, and only reads them.</span></div></div>`);
-    const conn = Helper && Helper.has() && !KEY && !DEMO ? (MD && (MD.pulled || (MD.canvas || {}).pulled) ? grp('last saved', `<div class="row"><span>moodle</span><span class="muted">${MD.pulled ? dayLabel(D0(MD.pulled)) + ' ' + fmtT(MD.pulled) : '–'}</span></div><div class="row"><span>canvas</span><span class="muted">${(MD.canvas || {}).pulled ? dayLabel(D0(MD.canvas.pulled)) + ' ' + fmtT(MD.canvas.pulled) : '–'}</span></div>`) : '')   // with the helper, no key to paste
+    const conn = noMd ? '' : Helper && Helper.has() && !KEY && !DEMO ? (MD && (MD.pulled || (MD.canvas || {}).pulled) ? grp('last saved', `<div class="row"><span>moodle</span><span class="muted">${MD.pulled ? dayLabel(D0(MD.pulled)) + ' ' + fmtT(MD.pulled) : '–'}</span></div><div class="row"><span>canvas</span><span class="muted">${(MD.canvas || {}).pulled ? dayLabel(D0(MD.canvas.pulled)) + ' ' + fmtT(MD.canvas.pulled) : '–'}</span></div>`) : '')   // with the helper, no key to paste
       : grp('connection', `<div class="row"><span>last pulled</span><span class="muted">${MD && MD.pulled ? dayLabel(D0(MD.pulled)) + ' ' + fmtT(MD.pulled) : MDERR ? esc(MDERR) : 'not connected yet'}</span></div><div class="row"><span>checks</span><span class="muted">${MD && MD.err && !/isn.t connected|not connected/i.test(MD.err) ? 'last check failed: ' + esc(MD.err) : !(MD && MD.pulled) ? 'once you’re connected' : (CLOUD() || DEMO ? 'whenever the app is open' : 'every hour, 6am to midnight')}</span></div>` +
       (MDPULL ? `<div class="row"><span>pulling</span><span class="muted">${esc(MDPULL)}</span></div>` : `<div class="row"><span>moodle link</span><span class="mdkey"><input class="txt" type="password" id="md-key" data-k="md-key" autocomplete="off" spellcheck="false" placeholder="paste the link" aria-label="moodle link or key"><button class="btn sm tint" data-act="md-pull">connect</button></span></div><div class="row mdhelp"><div class="mdsteps"><b>connecting moodle</b><ol>
         <li><b>sign in to moodle:</b> <button class="link" data-act="md-launch">open moodle ↗</button>. it ends on a page that says <b>click here if the app does not open</b>.</li>
@@ -2749,7 +2756,7 @@ function gpaSeries() {
 const CHART_COLS = { default: ['#0A84FF', '#D9714A', '#9A62D8'], light: ['#007AFF', '#D9714A', '#8A5AC8'], elegant: ['#2E7D52', '#5A62B8', '#B8608F'], moody: ['#78A04A', '#CC5C7C', '#6C8BDA'] };   // checked for colorblind separation per theme
 function gpaWidget() {
   const S = gpaSeries(), C = CHART_COLS[THEME] || CHART_COLS.default;
-  const ser = [['term', 'term gpa', C[0], gpaDash('term')], ['overall', 'overall gpa', C[1], gpaDash('overall')], ['unw', 'unweighted', C[2], gpaDash('unw')]];   // patterns on: own dash + marker each
+  const ser = [['term', 'term gpa', C[0], gpaDash('term')], ['overall', 'overall gpa', C[1], gpaDash('overall')], ['unw', 'unweighted', C[2], gpaDash('unw')]].filter(x => x[0] !== 'unw' || SCHOOL().aplus);   // no a+ (unc): "unweighted" would be the same line   // patterns on: own dash + marker each
   const head = `<div class="sgl">gpa</div>`;
   if (S.length < 1) return head + '<div class="card sgrp wcard"><div class="row"><span class="muted">–</span></div></div>';
   const W = 500, Hh = 290, l = 34, r = 52, top = 14, bot = 30, vals = S.flatMap(x => [x.term, x.overall, x.unw]);
@@ -2767,7 +2774,7 @@ function gpaWidget() {
       <line class="tcross" x1="0" x2="0" y1="${top}" y2="${Hh - bot}"/>${lines}
       ${labs.map(o => `<text x="${W - r + 10}" y="${o.y + 4}" class="tval">${o.v.toFixed(2)}</text>`).join('')}${hits}</svg>
       <div class="ttip"></div></div>
-    <div class="gkeys">${[['overall', last.overall.toFixed(3)], ['unweighted', last.unw.toFixed(3)], ['hours', String(last.hours)], [last.live ? 'this term' : last.name, last.term.toFixed(3)]].map(([k, v]) => `<div><span>${esc(k)}</span><b>${v}</b></div>`).join('')}</div></div>`;
+    <div class="gkeys">${[['overall', last.overall.toFixed(3)]].concat(SCHOOL().aplus ? [['unweighted', last.unw.toFixed(3)]] : []).concat([['hours', String(last.hours)], [last.live ? 'this term' : last.name, last.term.toFixed(3)]]).map(([k, v]) => `<div><span>${esc(k)}</span><b>${v}</b></div>`).join('')}</div></div>`;
 }
 function reportWidget() {
   const T = termList(), on = data && data.term, t = T.find(x => x.id === (RCSEL || on)) || T.find(x => x.id === on);
@@ -2794,6 +2801,20 @@ function pastPrev() {
     (R.cum ? `<p class="muted">transcript total: ${R.cum.hours} gpa hours, ${R.cum.gpa.toFixed(3)} gpa</p>` : '') + R.problems.map(p => `<p class="reerr">${esc(p)}</p>`).join('');
 }
 function pastBody() {
+  const sc = SCHOOL();
+  if (sc.transcript === 'connectcarolina') {   // unc: the transcript pdf itself (two columns don't survive copy and paste), or the totals
+    const tabs = `<div class="seg" style="margin-bottom:12px">${[['tr', 'your transcript (pdf)'], ['tot', 'just the totals']].map(([k, l]) => `<button class="${PAST.mode === k ? 'on' : ''}" data-act="past-mode" data-m="${k}">${l}</button>`).join('')}</div>`;
+    const howto = `<p class="pasth">already partway through college? your overall gpa needs your earlier semesters. in <a href="${esc(sc.portal.url)}" target="_blank" rel="noopener">connectcarolina</a>, open your <b>unofficial transcript</b> and save it as a pdf.</p>`;
+    const body = PAST.mode === 'tr'
+      ? `${howto}<p class="pasth">choose that pdf. the app reads each semester’s courses, hours and grades on this computer (it isn’t uploaded anywhere), and checks them against the transcript’s own totals.</p>
+         <label class="btn sm tint pastpick">${PAST.busy ? 'reading…' : PAST.res ? 'choose a different pdf' : 'choose the pdf'}<input type="file" id="past-pdf" accept="application/pdf,.pdf" hidden></label><div id="past-prev">${pastPrev()}</div>`
+      : `${howto}<p class="pasth">near the end it lists your cumulative totals: gpa hours and quality points (or your cumulative gpa). enter them here. use this <i>or</i> the pdf, not both, or those semesters count twice.</p>
+         <div class="row"><span>gpa hours</span><input class="txt" id="past-hours" inputmode="decimal" value="${esc(PAST.hours)}" placeholder="like 64"></div>
+         <div class="row"><span>quality points</span><input class="txt" id="past-points" inputmode="decimal" value="${esc(PAST.points)}" placeholder="like 236.5"></div>
+         <div class="row"><span>or cum gpa</span><input class="txt" id="past-gpa" inputmode="decimal" value="${esc(PAST.gpa)}" placeholder="like 3.695"></div>`;
+    const ok = PAST.mode === 'tr' ? PAST.res && PAST.res.terms.length : +PAST.hours > 0 && (+PAST.points > 0 || +PAST.gpa > 0);
+    return tabs + body + `<div class="sxact">${PAST.err ? `<span class="reerr" style="margin-right:auto">${esc(PAST.err)}</span>` : ''}<button class="btn tint" data-act="past-go"${ok && !PAST.busy ? '' : ' disabled'}>${PAST.busy && PAST.res ? 'adding…' : PAST.mode === 'tr' && PAST.res && PAST.res.terms.length ? 'add ' + PAST.res.terms.length + ' semester' + (PAST.res.terms.length === 1 ? '' : 's') : 'add'}</button></div>`;
+  }
   const tabs = `<div class="seg" style="margin-bottom:12px">${[['tr', 'paste your transcript'], ['tot', 'just the totals']].map(([k, l]) => `<button class="${PAST.mode === k ? 'on' : ''}" data-act="past-mode" data-m="${k}">${l}</button>`).join('')}</div>`;
   const howto = `<p class="pasth">already partway through college? your overall gpa needs your earlier semesters. in <a href="https://mypack.ncsu.edu" target="_blank" rel="noopener">mypack</a>, open <b>academic records › view unofficial transcript</b>. it opens as a pdf.</p>`;
   const body = PAST.mode === 'tr'
@@ -2866,7 +2887,7 @@ document.addEventListener('mouseover', e => {
   const p = h.dataset.tt.split('|'), svg = wrap.querySelector('svg'), k = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width, x = +h.dataset.x;
   wrap.querySelectorAll('.tdot').forEach(d => d.classList.toggle('on', d.dataset.i === h.dataset.i));
   cross.style.transform = `translateX(${x}px)`; wrap.classList.add('hov');
-  tip.innerHTML = `<b>${p[0]}</b><span>term gpa <em>${p[1]}</em></span><span>overall gpa <em>${p[2]}</em></span><span>unweighted <em>${p[3]}</em></span>`;
+  tip.innerHTML = `<b>${p[0]}</b><span>term gpa <em>${p[1]}</em></span><span>overall gpa <em>${p[2]}</em></span>${SCHOOL().aplus ? `<span>unweighted <em>${p[3]}</em></span>` : ''}`;
   tip.style.left = Math.min(Math.max(x * k - tip.offsetWidth / 2, 0), svg.getBoundingClientRect().width - tip.offsetWidth) + 'px';
 });
 document.addEventListener('mouseout', e => { const wrap = e.target.closest && e.target.closest('.twrap'); if (!wrap || wrap.contains(e.relatedTarget)) return; wrap.classList.remove('hov'); wrap.querySelectorAll('.tdot.on').forEach(d => d.classList.remove('on')); });
@@ -3028,6 +3049,8 @@ function addBody() {
 }
 function addSave() { if (!ADDD) return; if (!String(ADDD.f.n).trim()) { const n = document.querySelector('#pop [data-ad="n"]'); if (n) n.focus(); return; } const id = ADDD.id; ADDD = null; POP = null; const w = $('popw'); if (w) w.classList.remove('on'); saveDraft(id); }
 document.addEventListener('input', e => { const id = e.target.id;
+  if (id === 'past-pdf') { const f = e.target.files && e.target.files[0]; if (!f) return; PAST.busy = true; PAST.err = ''; PAST.res = null; renderPop();
+    f.arrayBuffer().then(b => Import.uncTranscriptPdf(b)).then(r => { PAST.res = r; }).catch(x => { PAST.err = 'couldn’t read that pdf: ' + String(x && x.message || x); }).finally(() => { PAST.busy = false; renderPop(); }); return; }
   if (id === 'past-text') { PAST.text = e.target.value; PAST.res = PAST.text.trim() ? Import.transcript(PAST.text) : null; const p = $('past-prev'); if (p) p.innerHTML = pastPrev(); const b = document.querySelector('#pop [data-act=past-go]'); if (b) { const n = PAST.res ? PAST.res.terms.length : 0; b.disabled = !n; b.textContent = n ? 'add ' + n + ' semester' + (n === 1 ? '' : 's') : 'add'; } }
   if (id === 'past-hours' || id === 'past-points' || id === 'past-gpa') { PAST[id.slice(5)] = e.target.value; const b = document.querySelector('#pop [data-act=past-go]'); if (b) b.disabled = !(+PAST.hours > 0 && (+PAST.points > 0 || +PAST.gpa > 0)); } });
 document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.ad; if (k && ADDD) ADDD.f[k] = e.target.value; });
@@ -3227,17 +3250,18 @@ document.addEventListener('click', e => {
     case 'fin-x': FIN = null; return renderAll();
     case 'fin-go': return finGo();
     case 'gsignin': return Cloud.connect(false);
+    case 'si-school': schoolSet(SCHOOL().id === 'ncsu' ? 'unc' : 'ncsu'); return renderAll();
     case 'export': return exportAll(t.dataset.f || 'xlsx');
     case 'acct-wipe': if (!ACCT.wipe) { ACCT.wipe = true; renderAll(); setTimeout(() => { if (ACCT.wipe) { ACCT.wipe = false; renderAll(); } }, 5000); return; }
       ACCT.wipe = false; post({ action: 'start_over' }).then(() => (window.Cloud && CLOUD() ? Cloud.sync().catch(() => {}) : null)).then(() => { if (window.Setup) Setup.reset(); wipeLocal(); }).catch(x => toast('couldn’t: ' + (x.message || x))); return;
     case 'acct-signout': Cloud.signOut(); INVITED = false; store.set('desk-cache', null); data = null; LIVE = null; SIGNERR = ''; renderAll(); return;
-    case 'invite': { const i = $('inv-email'), e = i && i.value.trim().toLowerCase(), nm = (($('inv-name') || {}).value || '').trim().toLowerCase(); if (!e) return; ACCT.busy = true; ACCT.err = ''; renderAll();
-      post({ action: 'invite', email: e }).then(j => { ACCT.invite = Object.assign({}, j, { name: nm }); ACCT.users = null; }).catch(x => { ACCT.err = String(x.message || x); }).finally(() => { ACCT.busy = false; renderAll(); }); return; }
+    case 'invite': { const i = $('inv-email'), e = i && i.value.trim().toLowerCase(), nm = (($('inv-name') || {}).value || '').trim().toLowerCase(), sc = (($('inv-school') || {}).value) || 'ncsu'; if (!e) return; ACCT.busy = true; ACCT.err = ''; renderAll();
+      post({ action: 'invite', email: e, school: sc }).then(j => { ACCT.invite = Object.assign({}, j, { name: nm, school: j.school || sc }); ACCT.users = null; }).catch(x => { ACCT.err = String(x.message || x); }).finally(() => { ACCT.busy = false; renderAll(); }); return; }
     case 'a11y-ts': a11ySet('text', Number(t.dataset.v) || 1); renderAll(); return;
-    case 'rq-yes': { const e = t.dataset.e, nm = String(t.dataset.n || '').trim().split(/\s+/)[0].toLowerCase(); ACCT.busy = true; ACCT.err = ''; renderAll();
-      post({ action: 'invite', email: e }).then(j => { ACCT.invite = Object.assign({}, j, { name: nm }); ACCT.users = null; ACCT.reqs = (ACCT.reqs || []).filter(q => q.email !== e); }).catch(x => { ACCT.err = String(x.message || x); }).finally(() => { ACCT.busy = false; renderAll(); }); return; }
+    case 'rq-yes': { const e = t.dataset.e, sc = t.dataset.s || 'ncsu', who = sc === 'unc' ? t.dataset.g : e, nm = String(t.dataset.n || '').trim().split(/\s+/)[0].toLowerCase(); ACCT.busy = true; ACCT.err = ''; renderAll();   // unc: the gmail they'll sign in with, their unc.edu kept as a note
+      post({ action: 'invite', email: who, school: sc, note: sc === 'unc' ? e : '' }).then(j => { ACCT.invite = Object.assign({}, j, { name: nm, school: sc }); ACCT.users = null; ACCT.reqs = (ACCT.reqs || []).filter(q => q.email !== e); }).catch(x => { ACCT.err = String(x.message || x); }).finally(() => { ACCT.busy = false; renderAll(); }); return; }
     case 'rq-no': { const e = t.dataset.e; ACCT.reqs = (ACCT.reqs || []).filter(q => q.email !== e); renderAll(); post({ action: 'request_dismiss', email: e }).catch(() => toast('couldn’t dismiss that')); return; }
-    case 'inv-copy': Invite.copy(t.dataset.e, t.dataset.n).then(ok => { t.textContent = ok ? 'copied · paste into any email' : 'couldn’t copy'; setTimeout(() => { if (t.isConnected) t.textContent = 'copy the email'; }, 2500); }); return;
+    case 'inv-copy': Invite.copy(t.dataset.e, t.dataset.n, t.dataset.s).then(ok => { t.textContent = ok ? 'copied · paste into any email' : 'couldn’t copy'; setTimeout(() => { if (t.isConnected) t.textContent = 'copy the email'; }, 2500); }); return;
     case 'acct-del': { const e = t.dataset.e; if (ACCT.del !== e) { ACCT.del = e; renderAll(); setTimeout(() => { if (ACCT.del === e) { ACCT.del = null; renderAll(); } }, 5000); return; }
       ACCT.del = null; post({ action: 'user_remove', email: e }).then(() => { toast('removed ' + e); ACCT.users = null; renderAll(); }).catch(x => toast('couldn’t: ' + (x.message || x))); return; }
     case 'add-course': SSEC = 'courses'; store.set('desk-setsec', SSEC); SQ = ''; REPORT = null; NEWT = null; FIN = null;
@@ -3394,6 +3418,8 @@ document.addEventListener('change', e => {
   if (t.dataset && t.dataset.helpq) { store.set('wheel-help', t.checked); helpOn(t.checked); return; }
   if (t.dataset && t.dataset.fav) { FAV = t.checked ? 'sheets' : 'app'; store.set('desk-fav', FAV); $('fav').href = FAV === 'sheets' ? 'https://ssl.gstatic.com/docs/spreadsheets/spreadsheets-2026-v3.ico' : 'favicon-desktop.png?v=5'; return; }
   if (t.dataset && t.dataset.a11y) { a11ySet(t.dataset.a11y, t.checked); renderAll(); return; }
+  if (t.id === 'inv-school') { const nm = ($('inv-name') || {}).value || '', em = ($('inv-email') || {}).value || ''; ACCT.school = t.value; renderAll(); const a = $('inv-name'), b = $('inv-email'); if (a) a.value = nm; if (b) b.value = em; return; }   // keeps what's typed
+  if (t.dataset && t.dataset.unc) { const on = t.checked; ACCT.unc = on; post({ action: 'schools_set', unc: on }).then(j => { ACCT.unc = !!j.unc; renderAll(); toast(j.unc ? 'unc can ask for invites now' : 'unc requests are off'); }).catch(() => { ACCT.unc = !on; renderAll(); toast('couldn’t change that'); }); return; }
   if (t.dataset && t.dataset.mo) { MO[t.dataset.mo] = t.checked; store.set('desk-motion', MO); applyMotion(); if (t.dataset.mo === 'all') renderAll(); return; }
   if (t.dataset && t.dataset.dtin !== undefined) {
     const dp = t.parentNode.querySelector('input[type=date]'), y = parseDateText(t.value);

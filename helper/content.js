@@ -7,7 +7,7 @@
   function creds() {
     const samKey = ls('wheel-token') || ls('wheel-key') || '', u = ls('wheel-guser'), meta = ls('wheel-local-meta') || {};
     if (samKey) return { mode: 'sam', samKey: String(samKey), msite: ls('wheel-md-site') || '' };
-    if (u && u.email) return { mode: 'drive', email: u.email, gtoken: ls('wheel-gtoken'), fileId: meta.id || '', msite: '' };
+    if (u && u.email) return { mode: 'drive', school: ls('wheel-school') || 'ncsu', email: u.email, gtoken: ls('wheel-gtoken'), fileId: meta.id || '', msite: '' };
     return { mode: '' };
   }
   const toPage = m => window.postMessage(Object.assign({ from: 'wheel-helper' }, m), location.origin);

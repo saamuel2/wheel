@@ -12,7 +12,8 @@
   const flow = () => (O && O.extras && O.extras.moodle) ? ['welcome', 'courses', 'extras'] : ['welcome', 'courses'];
   const fmt = iso => { if (!iso) return '–'; const d = new Date(iso + 'T12:00'); return d.toLocaleDateString('en-US', { weekday: 'short', month: 'numeric', day: 'numeric' }).toLowerCase().replace(',', ''); };
   // nc state's own academic calendar (studentservices.ncsu.edu/calendars/academic-calendar): filled in, still editable
-  const NCSU = { 'spring 2027': { start: '2027-01-11', ldoc: '2027-04-27', exams: '2027-05-05' } };
+  const SC = () => (typeof SCHOOL === 'function' ? SCHOOL() : { id: 'ncsu', name: 'nc state', login: 'unity id', moodle: 'x', terms: { 'spring 2027': { start: '2027-01-11', ldoc: '2027-04-27', exams: '2027-05-05' } }, cal: { name: 'nc state’s academic calendar', url: 'https://studentservices.ncsu.edu/calendars/academic-calendar/' } });   // shared.js SCHOOLS (a global const, not on window)
+  const TERMS = () => SC().terms || {};   // the person's school's semester dates (shared.js SCHOOLS), filled in and still editable
   // chatgpt opens with ?q= filled in; gemini has no such link, so its button copies the prompt for pasting
   const promptText = () => Import.syllabusPrompt(term(), courses().map(c => c.code), true);
   const aiUrl = () => 'https://chatgpt.com/?q=' + encodeURIComponent(promptText());
@@ -98,7 +99,7 @@
   // one screen: what to call you, and the semester (nc state's dates already in; "change dates" opens them)
   function welcome() {
     const u = O.user() || {}, first = (S.name || '').toLowerCase(), hi = (u.given || '').toLowerCase(), t = term();
-    if (!t && !S.term) { const n = nextName(), k = NCSU[n]; S.term = Object.assign({ name: n, start: '', ldoc: '', exams: '' }, k || {}); S.term.pre = !!k; if (!k) S.dates = true; }
+    if (!t && !S.term) { const n = nextName(), k = TERMS()[n]; S.term = Object.assign({ name: n, start: '', ldoc: '', exams: '' }, k || {}); S.term.pre = !!k; if (!k) S.dates = true; }
     const T = t || S.term, f = (k, l, ty, hint) => `<div class="row"><span>${l}${hint ? `<br><span class="hint">${hint}</span>` : ''}</span><input ${ty ? `type="${ty}"` : ''} data-sut="${k}" value="${esc(S.term[k])}"></div>`;
     const sem = t ? `<div class="row sem"><span class="t"><b>${esc(t.name)}</b><span>classes ${esc(fmt(t.start))} to ${esc(fmt(t.ldoc))}</span></span></div>`
       : S.dates ? `${f('name', 'semester', '', '')}${f('start', 'first day of classes', 'date')}${f('ldoc', 'last day of classes', 'date')}${f('exams', 'last exam day *', 'date')}<div class="row"><span class="hint" style="width:auto">* optional</span></div>`
@@ -109,7 +110,7 @@
       <div class="card"><div class="row"><span>what should we call you?</span><input data-su="name" value="${esc(first)}" placeholder="first name" autocomplete="given-name"></div></div>
       <h2>your semester</h2>
       <div class="card">${sem}</div>
-      ${!t && !S.dates ? `<p class="hint" style="font-size:14px">from nc state’s <a class="lk" style="font-size:14px" href="https://studentservices.ncsu.edu/calendars/academic-calendar/" target="_blank" rel="noopener">academic calendar ↗</a></p>` : ''}
+      ${!t && !S.dates ? `<p class="hint" style="font-size:14px">from ${esc(SC().cal.name.replace(/ academic calendar$/, ''))} <a class="lk" style="font-size:14px" href="${esc(SC().cal.url)}" target="_blank" rel="noopener">academic calendar ↗</a></p>` : ''}
       ${errH()}<div class="btns"><span class="grow"></span><button class="b" data-go="name"${S.busy ? ' disabled' : ''}>${S.busy ? 'saving…' : 'continue'}</button></div>`;
   }
   const semester = welcome;
@@ -211,19 +212,21 @@
   }
   function extras() {
     const md = (O.extras || {}).moodle, H = (O.extras || {}).helper; if (!md) return done();
-    const has = H && H.has(), hs = has ? H.status() : null, mdOn = md.has(), on = mdOn || !!(hs && ((hs.moodle && hs.moodle.ok) || (hs.canvas && hs.canvas.ok)));
+    const sc = SC(), noMoodle = !sc.moodle;   // unc: canvas only, and only through the helper
+    const has = H && H.has(), hs = has ? H.status() : null, mdOn = !noMoodle && md.has(), on = mdOn || !!(hs && ((!noMoodle && hs.moodle && hs.moodle.ok) || (hs.canvas && hs.canvas.ok)));
     if (H && !has) extrasPoll();   // after "load unpacked" the helper marks this page: notice it without a reload
     const keySteps = `<div class="steps3 one">
         <div><span class="num">1</span><span class="grow"><b>open moodle</b> in a new tab.</span><button class="b2 small" data-go="md-launch">open moodle</button></div>
-        <div><span class="num">2</span><span class="grow"><b>sign in</b> with your unity id if it asks.</span></div>
+        <div><span class="num">2</span><span class="grow"><b>sign in</b> with your ${esc(SC().login)} if it asks.</span></div>
         <div><span class="num">3</span><span class="grow"><b>right-click “click here if the app does not open”</b>, then copy link address.</span></div>
         <div><span class="num">4</span><span class="grow"><b>paste it here.</b></span></div></div>
       <div class="aib" style="margin:0 0 0 34px"><input data-su="mdkey" value="${esc(S.mdkey || '')}" placeholder="paste the link" autocapitalize="off" spellcheck="false" style="flex:1;min-width:180px"><button class="b" data-go="md-connect"${S.busy || !(S.mdkey || '').trim() ? ' disabled' : ''}>${S.busy ? 'connecting…' : 'connect'}</button></div>
       ${S.mdErr ? `<div class="err" style="margin-left:34px">${esc(S.mdErr)}</div>` : ''}`;
     let body;
-    if (S.mdManual || !H) body = (mdOn ? `<div class="card"><div class="row"><span class="grow" style="width:auto"><b>moodle connected</b></span><span class="ok">✓</span></div></div>` : keySteps) + (H ? `<p class="hint" style="margin-top:14px"><button class="lk" data-go="hx-back">use the chrome helper instead</button></p>` : '');
-    else if (has) body = `<div class="card">${lmsRow('moodle', hs && hs.moodle, hs && hs.busy, (hs && hs.moodleUrl) || '')}${lmsRow('canvas', hs && hs.canvas, hs && hs.busy, (hs && hs.canvasUrl) || '')}</div>
-      <p class="hint" style="margin-top:10px">the helper checks every hour while chrome is open. a course with nothing on moodle or canvas just stays empty.</p>`;
+    if (noMoodle && (!H || !chromey())) body = `<p>canvas comes in through the assignments helper, which works in chrome (or edge, brave or arc) on a computer. you can add it any time from settings › integrations.</p>`;
+    else if (S.mdManual || !H) body = (mdOn ? `<div class="card"><div class="row"><span class="grow" style="width:auto"><b>moodle connected</b></span><span class="ok">✓</span></div></div>` : keySteps) + (H ? `<p class="hint" style="margin-top:14px"><button class="lk" data-go="hx-back">use the chrome helper instead</button></p>` : '');
+    else if (has) body = `<div class="card">${noMoodle ? '' : lmsRow('moodle', hs && hs.moodle, hs && hs.busy, (hs && hs.moodleUrl) || '')}${lmsRow('canvas', hs && hs.canvas, hs && hs.busy, (hs && hs.canvasUrl) || '')}</div>
+      <p class="hint" style="margin-top:10px">the helper checks every hour while chrome is open. a course with nothing on ${noMoodle ? 'canvas' : 'moodle or canvas'} just stays empty.</p>`;
     else if (!chromey()) body = `<p>the helper works in chrome (and edge, brave or arc). in this browser, connect moodle with a key instead; canvas needs the helper.</p>${keySteps}`;
     else if (HELPER_STORE) body = `<div class="steps3 one"><div><span class="num">1</span><span class="grow"><b>add the helper</b> from the chrome web store.</span><a class="b small" href="${esc(HELPER_STORE)}" target="_blank" rel="noopener">add to chrome</a></div>
         <div><span class="num">2</span><span class="grow"><b>come back here.</b> this page notices it by itself.</span></div></div>`;
@@ -233,11 +236,11 @@
         <div><span class="num">3</span><span class="grow"><b>turn on developer mode</b>, top right.</span></div>
         <div><span class="num">4</span><span class="grow"><b>click load unpacked</b> and choose the <b>assignments-helper</b> folder.</span></div></div>
       <p class="hint" style="margin:12px 0 0 34px">come back to this tab afterwards; it notices the helper by itself. (it only reads your integrations, and never changes them.)</p>
-      <img class="hxgif" src="helper-steps.gif" alt="the four steps: download and unzip the helper, open chrome://extensions, turn on developer mode, load unpacked and choose the assignments-helper folder" loading="lazy">`;
+      <img class="hxgif" src="${noMoodle ? 'helper-steps-unc.gif' : 'helper-steps.gif'}" alt="the four steps: download and unzip the helper, open chrome://extensions, turn on developer mode, load unpacked and choose the assignments-helper folder" loading="lazy">`;
     return `${bar()}${kick()}<h1>integrations</h1>
       <p>${has ? 'the helper is in. it’s reading your integrations with the sign-ins you already have.' : 'add the assignments helper to chrome, and assignments, scores and announcements from your integrations come in by themselves.'}</p>
       ${body}
-      ${H && !S.mdManual && !has ? `<p class="hint" style="margin-top:14px"><button class="lk" data-go="hx-manual">no chrome? connect moodle with a key instead</button></p>` : ''}
+      ${H && !S.mdManual && !has && !noMoodle ? `<p class="hint" style="margin-top:14px"><button class="lk" data-go="hx-manual">no chrome? connect moodle with a key instead</button></p>` : ''}
       <div class="btns" style="margin-top:30px"><button class="b2" data-go="courses">back</button><span class="grow"></span>${on ? '' : '<button class="lk" data-go="finish">skip for now</button>'}<button class="b" data-go="finish"${on ? '' : ' style="display:none"'}>finish</button></div>`;
   }
   function extrasPoll() { clearTimeout(hpoll); hpoll = setTimeout(() => { const H = (O.extras || {}).helper; if (S.step !== 'extras' || !el) return; if (H && H.has()) draw(); else extrasPoll(); }, 1500); }
@@ -345,7 +348,7 @@
       else if (t.dataset.su === 'mdkey') { const was = !!(S.mdkey || '').trim(); S.mdkey = t.value; if (was !== !!t.value.trim()) draw(); }
       else if (t.dataset.su === 'answer') { S.answer = t.value; S.parsed = t.value.trim() ? Import.parseSyllabi(t.value, term()) : null; clearTimeout(S.tm); S.tm = setTimeout(draw, 350); }
       else if (t.dataset.sut) { const T = S.term; T[t.dataset.sut] = t.value;
-        if (t.dataset.sut === 'name') { const k = NCSU[t.value.trim().toLowerCase()]; if (k && (T.pre || (!T.start && !T.ldoc))) { Object.assign(T, k); T.pre = true; clearTimeout(S.tm); S.tm = setTimeout(draw, 300); } }
+        if (t.dataset.sut === 'name') { const k = TERMS()[t.value.trim().toLowerCase()]; if (k && (T.pre || (!T.start && !T.ldoc))) { Object.assign(T, k); T.pre = true; clearTimeout(S.tm); S.tm = setTimeout(draw, 300); } }
         else T.pre = false; }
       else if (t.dataset.sum) S.manual[t.dataset.sum] = t.value;
       else if (t.dataset.ce && S.ce) { const f = t.dataset.ce, v = t.value; if (f === 'name') S.ce.name = v; else if (f === 'credits') S.ce.credits = v.trim() === '' ? '' : Number(v);

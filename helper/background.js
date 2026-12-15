@@ -4,26 +4,29 @@
 importScripts('lms.js');   // moodleFetch, canvasFetch, moodleKeyAuto: the same code the app uses
 
 const MOODLE = 'https://moodle-courses2527.wolfware.ncsu.edu', CANVAS = 'https://ncsu.instructure.com', APP = 'https://saamuel2.github.io/wheel/';
-const CLIENT_ID = '574487352148-1ea865tc37so0davdahq9k3qldg8bkb9.apps.googleusercontent.com';   // the app's own (public) client id
+const CLIENT_ID = '574487352148-1ea865tc37so0davdahq9k3qldg8bkb9.apps.googleusercontent.com';   // the app's own (public) client id, nc state
+const UNC_CLIENT = '876778802103-cu47m1s4snp06j708vck6c6h680gvnfr.apps.googleusercontent.com';    // unc: the "assignments app schools" project (shared.js SCHOOLS)
 const BACKEND = 'https://script.google.com/macros/s/AKfycbyE5xal4egIeVobrupwSZYgtbmTQL781t3pHox0GeEMQCsSQe7T65qXm1P4pBzDonN5/exec';
 let BASE = {   // tests set storage.local 'base' from the service worker itself to point these at a local copy
-  moodle: MOODLE, canvas: CANVAS, app: APP, drive: 'https://www.googleapis.com/drive/v3/files', up: 'https://www.googleapis.com/upload/drive/v3/files', backend: BACKEND };   // tests point these at a local copy
+  moodle: MOODLE, canvas: CANVAS, unccanvas: 'https://canvas.unc.edu', app: APP, drive: 'https://www.googleapis.com/drive/v3/files', up: 'https://www.googleapis.com/upload/drive/v3/files', backend: BACKEND };   // tests point these at a local copy
 
 // ---------- what the helper remembers (this Chrome only) ----------
-const blank = () => ({ mode: '', email: '', gtoken: null, fileId: '', samKey: '', codes: [], msite: '', mkey: '',
+const blank = () => ({ mode: '', school: 'ncsu', email: '', gtoken: null, fileId: '', samKey: '', codes: [], msite: '', mkey: '',
   moodle: { at: 0, err: '', n: 0 }, canvas: { at: 0, err: '', n: 0 }, last: 0, saved: 0, savedTo: '' });
 async function load() { const o = await chrome.storage.local.get(['st', 'base']); if (o.base) BASE = Object.assign({}, BASE, o.base); return Object.assign(blank(), o.st || {}); }
 const save = st => chrome.storage.local.set({ st });
-const site = st => (st.msite || BASE.moodle).replace(/\/+$/, '');
+const unc = st => st.school === 'unc';   // unc: canvas only (canvas.unc.edu), and its own google project
+const site = st => unc(st) ? '' : (st.msite || BASE.moodle).replace(/\/+$/, '');
+const canvasOf = st => unc(st) ? BASE.unccanvas : BASE.canvas;
 
 // what the popup and the app are told: no keys or tokens, just how things stand
 function status(st, busy) {
-  return { v: chrome.runtime.getManifest().version, busy: !!busy, mode: st.mode, email: st.email, last: st.last, saved: st.saved, savedTo: st.savedTo,
+  return { v: chrome.runtime.getManifest().version, busy: !!busy, mode: st.mode, school: st.school || 'ncsu', email: st.email, last: st.last, saved: st.saved, savedTo: st.savedTo,
     moodle: { ok: !!st.mkey && !st.moodle.err, at: st.moodle.at, err: st.moodle.err, n: st.moodle.n },
-    canvas: { ok: !!st.canvas.at && !st.canvas.err, at: st.canvas.at, err: st.canvas.err, n: st.canvas.n }, moodleUrl: site(st), canvasUrl: BASE.canvas };
+    canvas: { ok: !!st.canvas.at && !st.canvas.err, at: st.canvas.at, err: st.canvas.err, n: st.canvas.n }, moodleUrl: site(st), canvasUrl: canvasOf(st) };
 }
 function badge(st) {
-  const need = st.canvas.err === 'signin' || st.moodle.err === 'signin' || st.savedTo === 'google';
+  const need = st.canvas.err === 'signin' || (!unc(st) && st.moodle.err === 'signin') || st.savedTo === 'google';
   chrome.action.setBadgeText({ text: need ? '!' : '' }); chrome.action.setBadgeBackgroundColor({ color: '#B4552D' });
 }
 async function tell(st, busy) {   // every open app tab hears how things stand
@@ -38,7 +41,7 @@ const appTabs = () => chrome.tabs.query({ url: BASE.app + '*' }).catch(() => [])
 async function gtoken(st) {
   if (st.gtoken && st.gtoken.exp - Date.now() > 120e3) return st.gtoken.token;
   try {
-    const p = new URLSearchParams({ client_id: CLIENT_ID, redirect_uri: chrome.identity.getRedirectURL(), response_type: 'token', prompt: 'none',
+    const p = new URLSearchParams({ client_id: unc(st) ? UNC_CLIENT : CLIENT_ID, redirect_uri: chrome.identity.getRedirectURL(), response_type: 'token', prompt: 'none',
       scope: 'openid email profile https://www.googleapis.com/auth/drive.appdata', include_granted_scopes: 'true' });
     if (st.email) p.set('login_hint', st.email);
     const back = await chrome.identity.launchWebAuthFlow({ url: 'https://accounts.google.com/o/oauth2/v2/auth?' + p, interactive: false });
@@ -77,14 +80,14 @@ function sync(why) { if (running) return running; running = run(why).finally(() 
 async function run(why) {
   const st = await load(); await tell(st, true);
   const p = { pulled: Date.now() }, codes = st.codes || [];
-  {   // moodle (sam's backend also checks it hourly with his own key; both write the same Moodle tab)
+  if (!unc(st)) {   // moodle (sam's backend also checks it hourly with his own key; both write the same Moodle tab). unc has none
     let fresh = false;
     if (!st.mkey) { const k = await moodleKeyAuto(site(st)); if (k) { st.mkey = k; fresh = true; } }
     if (!st.mkey) st.moodle.err = 'signin';
     else try { const rows = await moodleFetch(site(st), st.mkey, codes); p.moodle = { rows, site: site(st), key: fresh || why === 'app' ? st.mkey : '' }; st.moodle = { at: Date.now(), err: '', n: rows.filter(r => r[0] === 'item').length }; }
     catch (e) { const m = String(e && e.message || e); if (/invalid.{0,12}token|token.{0,20}(not found|expired)/i.test(m)) st.mkey = '';   /* the key was revoked: get a new one next time */ st.moodle.err = m.slice(0, 200); }
   }
-  try { const rows = await canvasFetch(BASE.canvas, codes); p.canvas = { rows, site: BASE.canvas }; st.canvas = { at: Date.now(), err: '', n: rows.filter(r => r[0] === 'item').length }; }
+  try { const rows = await canvasFetch(canvasOf(st), codes); p.canvas = { rows, site: canvasOf(st) }; st.canvas = { at: Date.now(), err: '', n: rows.filter(r => r[0] === 'item').length }; }
   catch (e) { st.canvas.err = e && e.signin ? 'signin' : String(e && e.message || e).slice(0, 200); }
   st.last = Date.now();
   if (p.moodle || p.canvas) {
@@ -108,7 +111,8 @@ chrome.alarms.onAlarm.addListener(a => { if (a.name === 'sync') sync('hour'); })
 // signed in again: a moodle or canvas page finishing loading in any tab picks up a check that was waiting for it
 chrome.tabs.onUpdated.addListener(async (id, info, tab) => {
   if (info.status !== 'complete' || !tab.url) return; const st = await load();
-  const waiting = (tab.url.startsWith(BASE.canvas) && st.canvas.err === 'signin') || (tab.url.startsWith(site(st)) && !st.mkey);
+  const onCanvas = tab.url.startsWith(canvasOf(st)) || (unc(st) && tab.url.startsWith('https://uncch.instructure.com'));   // unc's canvas answers at both
+  const waiting = (onCanvas && st.canvas.err === 'signin') || (!unc(st) && tab.url.startsWith(site(st)) && !st.mkey);
   if (waiting && !/\/login|\/saml|shibboleth/i.test(tab.url)) sync('signin');
 });
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
@@ -116,8 +120,9 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     const st = await load();
     if (msg.type === 'hello' || msg.type === 'sync') {   // from an app tab: who's signed in there, and its course codes
       const c = msg.creds || {};
-      if (c.mode) { if (c.mode !== st.mode || (c.email && c.email !== st.email)) Object.assign(st, { mkey: '', fileId: '', gtoken: null, moodle: blank().moodle, canvas: blank().canvas });
-        Object.assign(st, { mode: c.mode, email: c.email || '', samKey: c.samKey || '', fileId: c.fileId || st.fileId, msite: c.msite || st.msite });
+      if (c.mode) { const sc = c.school === 'unc' && c.mode === 'drive' ? 'unc' : 'ncsu';
+        if (c.mode !== st.mode || sc !== (st.school || 'ncsu') || (c.email && c.email !== st.email)) Object.assign(st, { mkey: '', fileId: '', gtoken: null, moodle: blank().moodle, canvas: blank().canvas });
+        Object.assign(st, { mode: c.mode, school: sc, email: c.email || '', samKey: c.samKey || '', fileId: c.fileId || st.fileId, msite: c.msite || st.msite });
         if (c.gtoken && c.gtoken.token && c.gtoken.exp > Date.now()) st.gtoken = { token: c.gtoken.token, exp: c.gtoken.exp }; }
       if (Array.isArray(msg.codes) && msg.codes.length) st.codes = msg.codes.slice(0, 20);
       await save(st);

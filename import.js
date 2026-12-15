@@ -230,5 +230,98 @@
     if (out.cum && out.terms.length) { const h = out.terms.reduce((s, t) => s + t.hours, 0); if (Math.abs(h - out.cum.hours) > .01) out.problems.push('the semesters found have ' + h + ' gpa hours; the transcript’s total is ' + out.cum.hours + '. some lines may not have copied; check each semester, or use the totals'); }
     return out;
   }
-  root.Import = { transcript, parse, parseDate, prompt, yearFix, syllabusPrompt, parseSyllabus, parseSyllabi, validate, dedupe, codeFix, codeOk, nickOf, sameName: (a, b) => norm(a) === norm(b) };
+
+  // ---------- earlier semesters from a unc-chapel hill unofficial transcript (connectcarolina, a pdf made by oracle analytics
+  // publisher). its two columns don't survive copy and paste, so the app reads the pdf file itself: the text and where it sits
+  // (pdfItems), put back into lines column by column (pdfLines), then the courses, grades and each term's totals (uncTranscript). ----------
+  async function pdfRead(buf) {   // ArrayBuffer → items; content streams inflated in the browser (DecompressionStream)
+    const bytes = new Uint8Array(buf); let s = ''; for (let k = 0; k < bytes.length; k += 32768) s += String.fromCharCode.apply(null, bytes.subarray(k, k + 32768));
+    if (!/^%PDF/.test(s.slice(0, 1024))) throw new Error('that isn’t a pdf');
+    const mb = /\/MediaBox\s*\[\s*[-\d.]+\s+[-\d.]+\s+([\d.]+)/.exec(s), width = mb ? Number(mb[1]) : 612, streams = [], re = /<<((?:(?!>>)[\s\S]){0,2000})>>\s*stream\r?\n/g; let m;
+    while ((m = re.exec(s))) { const dict = m[1]; if (/\/Subtype\s*\/(Image|Form)|\/Type\s*\/(XObject|XRef|ObjStm)/.test(dict)) continue;
+      const st = m.index + m[0].length, ln = /\/Length\s+(\d+)(?!\s+\d+\s+R)/.exec(dict); let en = ln ? st + Number(ln[1]) : -1; if (en < 0 || s.slice(en, en + 30).indexOf('endstream') < 0) en = s.indexOf('endstream', st);
+      let data = bytes.subarray(st, en);
+      if (/FlateDecode/.test(dict)) { try { data = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()); } catch (e) { continue; } }
+      let t = ''; for (let k = 0; k < data.length; k += 32768) t += String.fromCharCode.apply(null, data.subarray(k, k + 32768)); if (/\bBT\b/.test(t)) streams.push(t); }
+    return { items: pdfItems(streams), width };
+  }
+  function pdfItems(contents) {
+    const items = [];
+    contents.forEach((src, page) => {
+      let i = 0, ops = [], tm = [1, 0, 0, 1, 0, 0], lm = [1, 0, 0, 1, 0, 0], lead = 0;
+      const isWs = c => /[\s\0]/.test(c), num = t => typeof t === 'number';
+      const str = () => { let d = 1, o = ''; i++; while (i < src.length && d) { const c = src[i];
+          if (c === '\\') { const n = src[i + 1]; if (/[0-7]/.test(n)) { const oc = /^[0-7]{1,3}/.exec(src.slice(i + 1))[0]; o += String.fromCharCode(parseInt(oc, 8)); i += 1 + oc.length; continue; }
+            o += ({ n: '\n', r: '\r', t: '\t', b: '\b', f: '\f' })[n] || n; i += 2; continue; }
+          if (c === '(') d++; else if (c === ')') { d--; if (!d) { i++; break; } } o += c; i++; } return o; };
+      const hex = () => { const e = src.indexOf('>', i); const h = src.slice(i + 1, e).replace(/\s+/g, ''); i = e + 1; let o = ''; for (let k = 0; k < h.length; k += 2) o += String.fromCharCode(parseInt((h.substr(k, 2) + '0').slice(0, 2), 16)); return o; };
+      const clean = s => s.replace(/\xAD/g, '-').replace(/[\x91\x92]/g, "'").replace(/[\x93\x94]/g, '"').replace(/\x96|\x97/g, '-').replace(/\xA0/g, ' ');
+      const show = s => { items.push({ page, x: tm[4], y: tm[5], s: clean(s) }); };
+      while (i < src.length) {
+        const c = src[i];
+        if (isWs(c)) { i++; continue; }
+        if (c === '%') { while (i < src.length && src[i] !== '\n' && src[i] !== '\r') i++; continue; }
+        if (c === '(') { ops.push(str()); continue; }
+        if (c === '<' && src[i + 1] === '<') { let d = 0; while (i < src.length) { if (src.startsWith('<<', i)) { d++; i += 2; } else if (src.startsWith('>>', i)) { d--; i += 2; if (!d) break; } else i++; } ops.push(null); continue; }
+        if (c === '<') { ops.push(hex()); continue; }
+        if (c === '[') { const arr = []; i++; while (i < src.length && src[i] !== ']') { if (isWs(src[i])) { i++; continue; } if (src[i] === '(') arr.push(str()); else if (src[i] === '<') arr.push(hex()); else { const m = /^[-+]?\d*\.?\d+/.exec(src.slice(i)); if (m) { arr.push(Number(m[0])); i += m[0].length; } else i++; } } i++; ops.push(arr); continue; }
+        if (c === '/') { const m = /^\/[^\s\/\[\]()<>{}%]*/.exec(src.slice(i)); ops.push(m[0]); i += m[0].length; continue; }
+        const m = /^[-+]?\d*\.?\d+/.exec(src.slice(i));
+        if (m && /[\d.+-]/.test(c)) { ops.push(Number(m[0])); i += m[0].length; continue; }
+        const w = /^[A-Za-z'"*]+/.exec(src.slice(i)); if (!w) { i++; continue; } i += w[0].length; const op = w[0], a = ops; ops = [];
+        if (op === 'BT') { tm = [1, 0, 0, 1, 0, 0]; lm = tm.slice(); }
+        else if (op === 'Tm' && a.length >= 6) { tm = a.slice(-6); lm = tm.slice(); }
+        else if ((op === 'Td' || op === 'TD') && a.length >= 2) { const [tx, ty] = a.slice(-2); if (op === 'TD') lead = -ty; lm = [lm[0], lm[1], lm[2], lm[3], lm[4] + tx * lm[0] + ty * lm[2], lm[5] + tx * lm[1] + ty * lm[3]]; tm = lm.slice(); }
+        else if (op === 'TL' && a.length) lead = a[a.length - 1];
+        else if (op === 'T*') { lm = [lm[0], lm[1], lm[2], lm[3], lm[4] - lead * lm[2], lm[5] - lead * lm[3]]; tm = lm.slice(); }
+        else if (op === 'Tj' && typeof a[a.length - 1] === 'string') show(a[a.length - 1]);
+        else if (op === 'TJ' && Array.isArray(a[a.length - 1])) show(a[a.length - 1].map(p => typeof p === 'string' ? p : p < -200 ? ' ' : '').join(''));
+        else if ((op === "'" || op === '"') && typeof a[a.length - 1] === 'string') { lm = [lm[0], lm[1], lm[2], lm[3], lm[4] - lead * lm[2], lm[5] - lead * lm[3]]; tm = lm.slice(); show(a[a.length - 1]); }
+      }
+    });
+    return items.filter(t => t.s.trim());
+  }
+  function pdfLines(items, width) {
+    const W = width || 792, pages = [...new Set(items.map(t => t.page))].sort((a, b) => a - b), out = [];
+    pages.forEach(p => [0, 1].forEach(col => {
+      const its = items.filter(t => t.page === p && (t.x >= W / 2 ? 1 : 0) === col).sort((a, b) => b.y - a.y || a.x - b.x), rows = [];
+      its.forEach(t => { const r = rows.find(r => Math.abs(r.y - t.y) < 2.2); if (r) r.items.push(t); else rows.push({ y: t.y, items: [t] }); });
+      rows.sort((a, b) => b.y - a.y).forEach(r => out.push(r.items.sort((a, b) => a.x - b.x).map(t => t.s.trim()).join('  ')));
+    }));
+    return out;
+  }
+  const UNC_GP = { A: 4, 'A-': 3.7, 'B+': 3.3, B: 3, 'B-': 2.7, 'C+': 2.3, C: 2, 'C-': 1.7, 'D+': 1.3, D: 1, F: 0 };
+  function uncTranscript(lines) {
+    const terms = [], problems = []; let term = null, inst = false, cum = null;
+    const SEASON = /^(\d{4})\s+(Spring|Fall|Summer(?:\s+I{1,2})?|Maymester|Winter)$/i;
+    lines.forEach(L => { const l = L.replace(/\s+/g, ' ').trim();
+      if (/Beginning of Undergraduate Record/i.test(l)) inst = true;
+      if (/End of Undergraduate Academic Record/i.test(l)) inst = false;
+      const sm = SEASON.exec(l);
+      if (sm) { if (inst) { term = { year: +sm[1], season: sm[2].toLowerCase(), rows: [], tot: null }; terms.push(term); } return; }
+      if (!inst || !term) return;
+      // CHEM 241L LAB ORG/ANALY BIO 1.000 1.000 A- 3.700   (attempted earned grade points)
+      const c = /^([A-Z]{2,5}) (\d{2,3}[A-Z]{0,2}) (.+?) (\d+\.\d{3}) (\d+\.\d{3}) ([A-Z]{1,2}[+-]?) (\d+\.\d{3})$/.exec(l);
+      if (c) { term.rows.push({ code: c[1] + ' ' + c[2], name: c[3].toLowerCase(), attempted: +c[4], earned: +c[5], letter: c[6], points: +c[7] }); return; }
+      const t = /Term GPA (\d\.\d{3}) Term Totals (\d+\.\d{3}) (\d+\.\d{3}) (\d+\.\d{3}) (\d+\.\d{3})/.exec(l);
+      if (t) { term.tot = { gpa: +t[1], units: +t[4], points: +t[5] }; return; }
+      const k = /Cumulative GPA (\d\.\d{3}) Cum Totals (\d+\.\d{3}) (\d+\.\d{3}) (\d+\.\d{3}) (\d+\.\d{3})/.exec(l);
+      if (k) cum = { gpa: +k[1], hours: +k[4], points: +k[5] };
+    });
+    const out = terms.filter(t => t.rows.length).map(t => {
+      const key = (t.season[0] === 'f' ? 'F' : t.season[0] === 's' && /summer/.test(t.season) ? (/ii$/.test(t.season) ? 'S2' : 'S1') : t.season[0] === 'w' ? 'W' : t.season[0] === 'm' ? 'MM' : 'S') + String(t.year).slice(2);
+      const graded = t.rows.filter(r => r.letter in UNC_GP), hours = graded.reduce((a, r) => a + r.attempted, 0), points = graded.reduce((a, r) => a + UNC_GP[r.letter] * r.attempted, 0);
+      const start = t.year + '-' + (t.season === 'fall' ? '08-15' : /summer/.test(t.season) ? '05-15' : t.season === 'maymester' ? '05-10' : '01-05');
+      // the courses don't add up to the term's own totals (a repeat left out of the gpa, say): trust the totals, as one row
+      if (t.tot && t.tot.units > 0 && (Math.abs(t.tot.units - hours) > .01 || Math.abs(t.tot.points - points) > .02))
+        return { key, name: t.season + ' ' + t.year, start, hours: t.tot.units, points: t.tot.points, note: 'from the term’s totals', rows: [{ code: 'term ' + key.toLowerCase(), name: t.season + ' ' + t.year + ' (totals)', hours: t.tot.units, letter: '', gp: Math.round(t.tot.points / t.tot.units * 1000) / 1000 }] };
+      return { key, name: t.season + ' ' + t.year, start, hours, points,
+        rows: graded.map(r => ({ code: r.code, name: r.name, hours: r.attempted, letter: r.letter, gp: UNC_GP[r.letter] })) };
+    });
+    if (cum) { const h = out.reduce((a, t) => a + t.hours, 0), p = out.reduce((a, t) => a + t.points, 0); if (Math.abs(h - cum.hours) > .01 || Math.abs(p - cum.points) > .02) problems.push('the semesters add up to ' + h + ' gpa hours, but the transcript’s total is ' + cum.hours); }
+    if (!out.length) problems.push('no unc semesters found. is this the unofficial transcript from connectcarolina?');
+    return { terms: out, cum, problems };
+  }
+  async function uncTranscriptPdf(buf) { const r = await pdfRead(buf); return uncTranscript(pdfLines(r.items, r.width)); }
+  root.Import = { transcript, uncTranscriptPdf, pdfRead, pdfLines, uncTranscript, parse, parseDate, prompt, yearFix, syllabusPrompt, parseSyllabus, parseSyllabi, validate, dedupe, codeFix, codeOk, nickOf, sameName: (a, b) => norm(a) === norm(b) };
 })(typeof window !== 'undefined' ? window : globalThis);

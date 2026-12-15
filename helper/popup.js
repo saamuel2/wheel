@@ -16,9 +16,11 @@ function show(s) {
   if (!s) return;
   $('who').textContent = s.mode === 'sam' ? 'saving to your sheet' : s.mode === 'drive' ? 'saving for ' + s.email : 'open the app once and sign in to connect';
   if (s.savedTo === 'google') $('who').textContent = 'open the app once to finish saving';
-  $('list').innerHTML = row('moodle', s.moodle, s.moodleUrl) + row('canvas', s.canvas, s.canvasUrl);
+  $('list').innerHTML = (s.school === 'unc' ? '' : row('moodle', s.moodle, s.moodleUrl)) + row('canvas', s.canvas, s.canvasUrl);   // unc: canvas only
   $('check').disabled = !!s.busy; $('check').textContent = s.busy ? 'checking…' : 'check now';
+  if (s.busy) poll();   // opened mid-check: keep asking until it's done
 }
 chrome.runtime.sendMessage({ type: 'status' }).then(show);
-$('check').onclick = () => chrome.runtime.sendMessage({ type: 'check' }).then(s => { show(s); poll(); });
-function poll() { const t = setInterval(() => chrome.runtime.sendMessage({ type: 'status' }).then(s => { show(s); if (!s.busy) clearInterval(t); }), 800); }
+$('check').onclick = () => chrome.runtime.sendMessage({ type: 'check' }).then(show);
+let polling = 0;
+function poll() { if (polling) return; polling = setInterval(() => chrome.runtime.sendMessage({ type: 'status' }).then(s => { if (!s || !s.busy) { clearInterval(polling); polling = 0; } show(s); }), 800); }

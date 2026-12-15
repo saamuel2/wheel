@@ -104,7 +104,10 @@
   .letter { font-family: var(--serif); font-size: 22px; line-height: 1.5; } .letter p { margin: 0 0 16px; } .letter .sig { font-size: 20px; color: var(--sub); }
   .ask { background: var(--card); border-radius: 24px; padding: 40px; display: grid; grid-template-columns: 1fr 1.2fr; gap: 36px; align-items: center; }
   .ask p { color: var(--sub); margin: 10px 0 0; }
-  form { display: grid; gap: 12px; } .fld { display: grid; gap: 6px; font-size: 14px; color: var(--sub); }
+  form { display: grid; gap: 12px; } .fld { display: grid; gap: 6px; font-size: 14px; color: var(--sub); } .fld[hidden] { display: none; }
+  .seg2 { display: inline-flex; background: var(--fill, rgba(128,128,128,.14)); border-radius: 10px; padding: 3px; width: max-content; }   /* school: nc state · unc */
+  .seg2 label { cursor: pointer; } .seg2 input { position: absolute; opacity: 0; pointer-events: none; } .seg2 span { display: block; padding: 6px 14px; border-radius: 8px; color: var(--text); font-weight: 600; font-size: 14px; }
+  .seg2 input:checked + span { background: var(--card, #fff); box-shadow: 0 1px 3px rgba(0,0,0,.12); } .seg2 input:focus-visible + span { outline: 2px solid var(--tint); }
   input { font: 16px var(--sans); color: var(--text); background: var(--bg); border: 0; border-radius: 12px; padding: 13px 14px; }
   input::placeholder { color: var(--sub); opacity: .7; } .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   .msg { font-size: 15px; min-height: 22px; margin: 0; } .msg.ok { color: var(--tint); } .msg.err { color: #c0453a; }
@@ -185,10 +188,12 @@
 
   <section id="ask">
     <div class="ask rise">
-      <div><div class="kick">invite only, for now</div><h2>ask for an invite</h2><p>it’s a small test with friends at nc state this spring. leave your name and ncsu email, and i’ll send you a how-to when there’s room.</p></div>
+      <div><div class="kick">invite only, for now</div><h2>ask for an invite</h2><p id="askp">it’s a small test with friends this spring. leave your name and school email, and i’ll send you a how-to when there’s room.</p></div>
       <form id="askf" novalidate>
         <label class="fld">your name<input name="name" autocomplete="name" required maxlength="60" placeholder="first and last"></label>
-        <label class="fld">ncsu email<input name="email" type="email" autocomplete="email" required maxlength="120" placeholder="unityid@ncsu.edu" inputmode="email"></label>
+        <div class="fld" id="askschool" hidden>school<div class="seg2" role="radiogroup" aria-label="school"><label><input type="radio" name="school" value="ncsu" checked><span>nc state</span></label><label><input type="radio" name="school" value="unc"><span>unc</span></label></div></div>
+        <label class="fld"><span id="asklab">ncsu email</span><input name="email" type="email" autocomplete="email" required maxlength="120" placeholder="unityid@ncsu.edu" inputmode="email"></label>
+        <label class="fld" id="askgm" hidden>the gmail you’ll sign in with<input name="gmail" type="email" autocomplete="off" maxlength="120" placeholder="you@gmail.com" inputmode="email"></label>
         <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="cta" style="margin-top:4px"><button class="btn tint" type="submit">ask for an invite</button><a class="btn demo" href="desktop.html?demo=1">try the demo</a></div>
         <p class="msg" id="askmsg" role="status" aria-live="polite"></p>
@@ -203,6 +208,8 @@
   </footer>
 </div>
 <script>
+  // a unc invite link (?s=unc): remember the school for the sign-in that comes next (shared.js SCHOOLS; same site, same storage)
+  try { const s = new URLSearchParams(location.search).get('s'); if (s === 'unc' || s === 'ncsu') localStorage.setItem('wheel-school', s); } catch (e) {}
   // a phone goes to the phone app; a computer to the desktop one
   if (matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)').matches) {
     document.querySelectorAll('a.open').forEach(a => a.href = 'app.html');
@@ -236,17 +243,24 @@
     draw();
   })();
 
-  // ---------- ask for an invite: name + ncsu email → Sam's list of requests ----------
+  // ---------- ask for an invite: name + school email (+ the gmail, for unc) → Sam's list of requests ----------
   (function () {
     const API = 'https://script.google.com/macros/s/AKfycbyE5xal4egIeVobrupwSZYgtbmTQL781t3pHox0GeEMQCsSQe7T65qXm1P4pBzDonN5/exec';
     const f = document.getElementById('askf'), msg = document.getElementById('askmsg'), say = (t, k) => { msg.textContent = t; msg.className = 'msg ' + (k || ''); };
-    f.addEventListener('submit', async e => { e.preventDefault(); const el = f.elements, name = el.namedItem('name').value.trim(), email = el.namedItem('email').value.trim().toLowerCase(), btn = f.querySelector('button[type=submit]');
+    // which school: nc state unless unc is switched on (sam, settings › account) and picked; an ncsu.edu email is always nc state
+    const sch = () => { const r = f.querySelector('input[name=school]:checked'); return r && !document.getElementById('askschool').hidden ? r.value : 'ncsu'; };
+    const look = () => { const u = sch() === 'unc'; document.getElementById('asklab').textContent = u ? 'unc email' : 'ncsu email'; f.elements.namedItem('email').placeholder = u ? 'onyen@unc.edu' : 'unityid@ncsu.edu'; document.getElementById('askgm').hidden = !u; };
+    f.addEventListener('change', e => { if (e.target.name === 'school') look(); });
+    fetch(API, { method: 'POST', headers: { 'content-type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'schools' }) }).then(r => r.json()).then(j => { if (j && j.unc) { document.getElementById('askschool').hidden = false; look(); } }).catch(() => {});
+    f.addEventListener('submit', async e => { e.preventDefault(); const el = f.elements, name = el.namedItem('name').value.trim(), email = el.namedItem('email').value.trim().toLowerCase(), gmail = el.namedItem('gmail').value.trim().toLowerCase(), btn = f.querySelector('button[type=submit]');
+      const school = /@ncsu\.edu$/.test(email) ? 'ncsu' : sch();
       if (!name) return say('add your name', 'err');
-      if (!/^[a-z0-9._%+-]+@ncsu\.edu$/.test(email)) return say('use your ncsu email, like unityid@ncsu.edu', 'err');
+      if (school === 'unc') { if (!/^[a-z0-9._%+-]+@unc\.edu$/.test(email)) return say('use your unc email, like onyen@unc.edu', 'err'); if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(gmail) || /@(unc|ncsu)\.edu$/.test(gmail)) return say('add the gmail you’ll sign in with', 'err'); }
+      else if (!/^[a-z0-9._%+-]+@ncsu\.edu$/.test(email)) return say('use your ncsu email, like unityid@ncsu.edu', 'err');
       btn.disabled = true; say('sending…');
-      try { const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'invite_request', name, email, website: el.namedItem('website').value }) });
+      try { const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'invite_request', name, email, school, gmail: school === 'unc' ? gmail : '', website: el.namedItem('website').value }) });
         const j = await r.json(); if (!j.ok) throw new Error(j.error || 'not sent');
-        say(j.already === 'invited' ? 'you’re already invited: sign in with that email.' : j.already === 'asked' ? 'you’ve already asked. i’ll be in touch.' : 'thanks! i’ll email you when there’s room.', 'ok'); f.reset();
+        say(j.already === 'invited' ? 'you’re already invited: sign in with ' + (school === 'unc' ? 'that gmail.' : 'that email.') : j.already === 'asked' ? 'you’ve already asked. i’ll be in touch.' : 'thanks! i’ll email you when there’s room.', 'ok'); f.reset(); look();
       } catch (x) { say('couldn’t send that: ' + (x.message || 'no connection') + '.', 'err'); }
       btn.disabled = false; });
   })();

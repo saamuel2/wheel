@@ -797,6 +797,7 @@
     // draw each part on its own: one failing leaves the others working
     function each(...fns) { fns.forEach(f => { try { f(); } catch (e) { console.error(f.name || 'render', e); } }); }
     const API = 'https://script.google.com/macros/s/AKfycbyE5xal4egIeVobrupwSZYgtbmTQL781t3pHox0GeEMQCsSQe7T65qXm1P4pBzDonN5/exec';
+    let SIUNC = null;   // is unc on (public "schools" answer)? asked once, on the sign-in screen
     // the connection key lives on this device only (typed once in settings); it is never written into the app's code
     let TOKEN = (() => { try { return localStorage.getItem('wheel-key') || JSON.parse(localStorage.getItem('wheel-token') || '""') || ''; } catch (e) { return ''; } })();
     // a friend signs in with google; their data lives in their own google drive and never reaches the backend (cloud.js). TOKEN is Sam's own key.
@@ -843,7 +844,7 @@
     function applyPAcc() { const h = document.documentElement; if (PACC) h.style.setProperty('--tint', PACC); else h.style.removeProperty('--tint'); }
     function applyPMotion() { document.documentElement.classList.toggle('no-mo', !PMOTION); }
     applyPAcc(); applyPMotion();
-    document.addEventListener('change', e => { if (e.target.id === 'p-ts') { a11ySet('text', Number(e.target.value) || 1); return; } if (e.target.dataset && e.target.dataset.pa11y) { a11ySet(e.target.dataset.pa11y, e.target.checked); try { renderDash(); renderSettings(); } catch (x) {} return; } if (e.target.id === 'p-help') { try { localStorage.setItem('wheel-help', e.target.checked ? '1' : '0'); } catch (x) {} helpOn(e.target.checked); return; } if (e.target.id === 'p-motion') { PMOTION = e.target.checked; try { localStorage.setItem('wheel-motion', PMOTION ? 'on' : 'off'); } catch (x) {} applyPMotion(); } });
+    document.addEventListener('change', e => { if (e.target.id === 'inv-school') { ACCT.school = e.target.value; return renderSettings(); } if (e.target.id === 'p-ts') { a11ySet('text', Number(e.target.value) || 1); return; } if (e.target.dataset && e.target.dataset.pa11y) { a11ySet(e.target.dataset.pa11y, e.target.checked); try { renderDash(); renderSettings(); } catch (x) {} return; } if (e.target.id === 'p-help') { try { localStorage.setItem('wheel-help', e.target.checked ? '1' : '0'); } catch (x) {} helpOn(e.target.checked); return; } if (e.target.id === 'p-motion') { PMOTION = e.target.checked; try { localStorage.setItem('wheel-motion', PMOTION ? 'on' : 'off'); } catch (x) {} applyPMotion(); } });
 
     function getWeekRange() {
       let now = new Date(); now.setDate(now.getDate() + (weekOffset * 7));
@@ -1060,7 +1061,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm8.5 (12/14 12pm)';
+    const BUILD = 'm8.6 (12/14 9pm)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if (DEMO) setTimeout(() => demoBar(true), 0);
     const helpPref = () => { try { const v = localStorage.getItem('wheel-help'); return v == null ? null : v === '1'; } catch (e) { return null; } };
@@ -1713,6 +1714,7 @@
         const m = A.filter(a => a.c === c && !a.d).concat(A.filter(a => a.c === c && a.d))[0];
         if (m) { R({ kind: 'item', key: 'g' + i + 'a', code: c, title: m.n, who: 'assign', time: d(1), due: m.t, grade: 18, max: 20, pct: 90, url: 'https://example.com/moodle-demo/assign/' + i }); st['i:g' + i + 'a'] = { link: { n: m.n, c: m.c } }; }
         R({ kind: 'item', key: 'g' + i + 'b', code: c, title: 'reading check ' + (i + 3), who: 'quiz', due: d(-3 - i), url: 'https://example.com/moodle-demo/quiz/' + i }); });
+      const cvc = new Set([cs[1], cs[3]].filter(Boolean)); rows.forEach(r => { if (cvc.has(r.code)) { r.data = Object.assign({}, r.data, { src: 'canvas' }); if (r.url) r.url = String(r.url).replace('moodle-demo', 'canvas-demo'); } });   // the demo shows canvas courses beside moodle ones
       return { pulled: T, rows, state: st };
     }
     function pgRotate() {   // a moodle check with new unread things flips stacks to them; moodle beats announcements
@@ -1982,7 +1984,7 @@
       return out;
     }
     function gpaChart() {
-      const S = gpaSeries(), C = CHART_COLS[THEME] || CHART_COLS.default, ser = [['term', 'term', C[0], gpaDash('term')], ['overall', 'overall', C[1], gpaDash('overall')], ['unw', 'unweighted', C[2], gpaDash('unw')]];
+      const S = gpaSeries(), C = CHART_COLS[THEME] || CHART_COLS.default, ser = [['term', 'term', C[0], gpaDash('term')], ['overall', 'overall', C[1], gpaDash('overall')], ['unw', 'unweighted', C[2], gpaDash('unw')]].filter(x => x[0] !== 'unw' || SCHOOL().aplus);   // no a+ (unc): "unweighted" would be the same line
       if (!S.length) return '<div class="group"><div class="task srow"><span class="tg">–</span></div></div>';
       const W = 340, Hh = 190, l = 30, r = 40, top = 10, bot = 24, vals = S.flatMap(x => [x.term, x.overall, x.unw]);
       const lo = Math.min(3.6, Math.floor((Math.min(...vals) - .05) * 5) / 5), hi = Math.max(4.4, Math.ceil((Math.max(...vals) + .05) * 5) / 5), n = S.length;
@@ -1995,7 +1997,7 @@
         <svg viewBox="0 0 ${W} ${Hh}" class="csvg" role="img" aria-label="gpa by semester">${grid.join('')}${S.map((x, i) => `<text x="${X(i)}" y="${Hh - 6}" class="cax" text-anchor="middle">${esc(n > 5 ? short(x.name) : x.name)}</text>`).join('')}
         ${ser.map(([k, , c, dash]) => `<polyline fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''} points="${S.map((x, i) => X(i) + ',' + Y(x[k])).join(' ')}"/>` + S.map((x, i) => gpaMark(k, X(i), Y(x[k]), 3.5, c, ' stroke="var(--card)" stroke-width="1.5"')).join('')).join('')}
         ${labs.map(o => `<text x="${W - r + 7}" y="${o.y + 3.5}" class="cval" fill="${o.c}">${o.v.toFixed(2)}</text>`).join('')}</svg>
-        <div class="gkeys">${[['overall', last.overall.toFixed(3)], ['unweighted', last.unw.toFixed(3)], ['hours', String(last.hours)], [last.live ? 'this term' : last.name, last.term.toFixed(3)]].map(([k, v]) => `<div><span>${esc(k)}</span><b>${v}</b></div>`).join('')}</div></div>`;
+        <div class="gkeys">${[['overall', last.overall.toFixed(3)], ['unweighted', last.unw.toFixed(3)], ['hours', String(last.hours)], [last.live ? 'this term' : last.name, last.term.toFixed(3)]].filter(x => x[0] !== 'unweighted' || SCHOOL().aplus).map(([k, v]) => `<div><span>${esc(k)}</span><b>${v}</b></div>`).join('')}</div></div>`;
     }
     function semPage() {
       const T = termsOf().slice().reverse(), S = gpaSeries(), on = appData && appData.term;
@@ -2551,7 +2553,9 @@
       const em = (() => { try { return JSON.parse(localStorage.getItem('wheel-email') || '""'); } catch (e) { return ''; } })();
       const fr = (l, inner) => `<div class="frow"><label>${l}</label>${inner}</div>`;
       if (mode === 'signin') { const ge = window.Cloud && Cloud.lastError(), err = GERR || (ge && !ge.silent ? (ge.e === 'access_denied' ? 'google sign-in was cancelled' : 'google sign-in didn’t finish: ' + ge.e) : '');
-        g.innerHTML = `<h1>sign in</h1><p class="lead">sign in with your ncsu google account. your assignments and grades are kept in your own google drive, where only this app can see them.</p><p class="lead" style="font-size:var(--fs-footnote);margin-top:-4px">google will ask you to pick your account and to let the app keep its file in your drive. that’s all it asks for.</p>
+        if (SIUNC == null) { SIUNC = false; fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ action: 'schools' }) }).then(r => r.json()).then(j => { if (j && j.unc) { SIUNC = true; if (GATE === 'signin') gate('signin'); } }).catch(() => {}); }
+        const sc = SCHOOL(), pick = SIUNC || sc.id !== 'ncsu';   // the school line: once unc is on, or for anyone from a unc invite link
+        g.innerHTML = `<h1>sign in</h1>${pick ? `<p class="lead" style="margin-bottom:6px">signing in for <b>${esc(sc.name)}</b> · <button class="glink" id="si-school" style="display:inline;padding:0;margin:0">${sc.id === 'ncsu' ? 'unc instead' : 'nc state instead'}</button></p>` : ''}<p class="lead">sign in with ${esc(sc.google)}. your assignments and grades are kept in your own google drive, where only this app can see them.</p><p class="lead" style="font-size:var(--fs-footnote);margin-top:-4px">google will ask you to pick your account and to let the app keep its file in your drive. that’s all it asks for.</p>
         ${err ? `<div class="gerr">${esc(err)}</div>` : ''}${window.Cloud && Cloud.configured() ? '<button class="gbtn" id="g-google">sign in with google</button>' : '<p class="lead">google sign-in is almost ready.</p>'}
         <a class="glink" href="?demo=1">try the demo instead</a><button class="glink" id="si-key">have a connection key?</button>`; }
       else if (mode === 'key') g.innerHTML = `<h1>connection key</h1><div class="group">${fr('key', '<input id="si-keyin" autocomplete="off" autocapitalize="off" spellcheck="false">')}</div><button class="gbtn" id="si-keygo">connect</button><button class="glink" id="si-back">back</button>`;
@@ -2608,6 +2612,7 @@
     }
     $('gate').addEventListener('click', e => {
       const id = e.target.closest('button') && e.target.closest('button').id;
+      if (id === 'si-school') { schoolSet(SCHOOL().id === 'ncsu' ? 'unc' : 'ncsu'); return gate('signin'); }
       if (id === 'g-google') return Cloud.connect(false); if (id === 'si-key') return gate('key'); if (id === 'si-back') return gate('signin');
       if (id === 'si-keygo') { const v = ($('si-keyin').value || '').trim(); if (!v) return; TOKEN = v; try { localStorage.setItem('wheel-key', v); localStorage.setItem('wheel-token', JSON.stringify(v)); } catch (x) {} gate(''); return fetchData(false, true); }
       if (id === 'su-go') return setupGo(); if (id === 'g-out') return acctSignout();
@@ -2631,10 +2636,10 @@
       h += '<div class="grp">your data</div><div class="group">' + (CLOUD() ? '<button class="lrow" data-exp="gsheet">make a google sheets copy</button>' : '') + '<button class="lrow" data-exp="xlsx">download .xlsx</button><button class="lrow" data-exp="csv">download .csv</button></div>';
       if (isOwner()) {
         if (!A.users && !A.loading && !DEMO) { A.loading = true; post({ action: 'users' }).then(j => { A.users = j.users || []; }).catch(e => { A.err = String(e.message || e); A.users = []; }).finally(() => { A.loading = false; if (SPAGE === 'account') renderSettings(); }); }
-        h += '<div class="grp">friends</div><div class="group">' + `<div class="task srow"><input class="sin" id="inv-email" type="email" placeholder="friend@ncsu.edu" autocapitalize="off" spellcheck="false" style="flex:1"><button class="rm" id="inv-go" style="color:var(--tint)"${A.busy ? ' disabled' : ''}>invite</button></div>` +
-          (A.invite ? `<div class="task srow"><span class="tg" style="flex:1">${esc(A.invite.email)} ${A.invite.already ? 'was already invited' : 'is invited'}</span></div><a class="lrow" href="${Invite.gmail(A.invite.email)}" target="_blank" rel="noopener" style="color:var(--tint);text-decoration:none">write the email in gmail</a><a class="lrow" href="${Invite.mailto(A.invite.email)}" style="color:var(--tint);text-decoration:none">other mail app</a><button class="lrow" id="inv-copy" data-e="${esc(A.invite.email)}" style="color:var(--tint)">copy the email</button>` : '') +
+        h += '<div class="grp">friends</div><div class="group">' + `<div class="task srow"><input class="sin" id="inv-email" type="email" placeholder="${ACCT.school === 'unc' ? 'their gmail' : 'friend@ncsu.edu'}" autocapitalize="off" spellcheck="false" style="flex:1"><select class="psel" id="inv-school" aria-label="school">${Object.values(SCHOOLS).map(x => `<option value="${x.id}"${(ACCT.school || 'ncsu') === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select><button class="rm" id="inv-go" style="color:var(--tint)"${A.busy ? ' disabled' : ''}>invite</button></div>` +
+          (A.invite ? `<div class="task srow"><span class="tg" style="flex:1">${esc(A.invite.email)} ${A.invite.already ? 'was already invited' : 'is invited'}</span></div><a class="lrow" href="${Invite.gmail(A.invite.email, '', A.invite.school)}" target="_blank" rel="noopener" style="color:var(--tint);text-decoration:none">write the email in gmail</a><a class="lrow" href="${Invite.mailto(A.invite.email, '', A.invite.school)}" style="color:var(--tint);text-decoration:none">other mail app</a><button class="lrow" id="inv-copy" data-e="${esc(A.invite.email)}" data-s="${esc(A.invite.school || '')}" style="color:var(--tint)">copy the email</button>` : '') +
           (A.err ? r('<span style="color:var(--red)">' + esc(A.err) + '</span>', '') : '') +
-          ((A.users || []).map(u => `<div class="task srow"><span class="hcn">${esc(u.email)}<span class="tg"> ${u.seen ? 'seen ' + esc(dayLabel(u.seen)) + ', ' + esc(fmtT(u.seen)) : 'not signed in yet'}</span></span><button class="rm" data-del="${esc(u.email)}" style="color:var(--red)">${ACCT.del === u.email ? 'remove?' : 'remove'}</button></div>`).join('') || r('<span class="tg">no one yet</span>', '')) + '</div>';
+          ((A.users || []).map(u => `<div class="task srow"><span class="hcn">${esc(u.email)}${u.school === 'unc' ? ' <span class="tg">· unc</span>' : ''}<span class="tg"> ${u.seen ? 'seen ' + esc(dayLabel(u.seen)) + ', ' + esc(fmtT(u.seen)) : 'not signed in yet'}</span></span><button class="rm" data-del="${esc(u.email)}" style="color:var(--red)">${ACCT.del === u.email ? 'remove?' : 'remove'}</button></div>`).join('') || r('<span class="tg">no one yet</span>', '')) + '</div>';
       }
       return h;
     }
@@ -2680,8 +2685,8 @@
       else if (b.dataset.exp) exportAll(b.dataset.exp);
       else if (b.id === 'p-cal') { if (Cloud.has('cal')) { Cloud.revoke('cal'); Cloud.clearCal(); EVT = null; try { localStorage.removeItem('wheel-ev'); } catch (x) {} if (appData) { appData.events = []; appData.calendars = []; } ptoast('calendar disconnected'); renderSettings(); renderDash(); } else Cloud.grant('cal', 'cal-on'); }
       else if (b.id === 'inv-go') { const em = ($('inv-email').value || '').trim().toLowerCase(); if (!em) return; ACCT.busy = true; ACCT.err = ''; renderSettings();
-        post({ action: 'invite', email: em }).then(j => { ACCT.invite = j; ACCT.users = null; }).catch(x => { ACCT.err = String(x.message || x); }).finally(() => { ACCT.busy = false; renderSettings(); }); }
-      else if (b.id === 'inv-copy') Invite.copy(b.dataset.e).then(ok => { b.textContent = ok ? 'copied · paste into any email' : 'couldn’t copy'; });
+        const sc = ($('inv-school') || {}).value || 'ncsu'; post({ action: 'invite', email: em, school: sc }).then(j => { ACCT.invite = Object.assign({}, j, { school: j.school || sc }); ACCT.users = null; }).catch(x => { ACCT.err = String(x.message || x); }).finally(() => { ACCT.busy = false; renderSettings(); }); }
+      else if (b.id === 'inv-copy') Invite.copy(b.dataset.e, '', b.dataset.s).then(ok => { b.textContent = ok ? 'copied · paste into any email' : 'couldn’t copy'; });
       else if (b.dataset.del) { const em = b.dataset.del; if (ACCT.del !== em) { ACCT.del = em; renderSettings(); return; } ACCT.del = null; post({ action: 'user_remove', email: em }).then(() => { ptoast('removed'); ACCT.users = null; renderSettings(); }).catch(() => ptoast('couldn’t')); }
     });
     $('settings-card').addEventListener('change', e => { if (e.target.id !== 'acct-name' || !appData || !appData.account) return; const n = e.target.value.trim().slice(0, 40); appData.account.name = n; if (appData.profile) appData.profile.name = n; GP.key = ''; setGreeting(); post({ action: 'name_set', name: n }).then(() => ptoast('saved')).catch(() => ptoast('couldn’t save your name')); });
