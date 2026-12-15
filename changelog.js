@@ -4,6 +4,9 @@ window.CHANGES = [
   //   for: 'all' (everyone sees it) or 'sam' (only sam sees it)    from: 'sam' (sam asked), 'friends' (friends' feedback) or 'audit'
   // plain-string lines (older) count as { for: 'sam', from: 'sam' }: friends weren't using the app yet.
   ['12/14', [
+    { t: 'friends: add a friend at either school by email (settings › friends). friends see only your weekly completion %', for: 'all', from: 'sam' },
+    { t: 'three new widgets: the weekly race (you and your friends’ completion this week), letters (little notes between friends that fly in), and campus news from the student papers and university news', for: 'all', from: 'sam' },
+    { t: 'settings › account › friends is now called “invites”, so it isn’t confused with your own friends', for: 'sam', from: 'sam' },
     { t: 'two new sidebars: a frog that eats a fly whenever you turn something in and burps up a butterfly in that course’s colour, and pebbles that stack into a cairn', for: 'all', from: 'sam' },
     { t: 'your own background: a picture from a link or your device, an optional blur, and a glass slider from solid to see-through (settings › appearance)', for: 'all', from: 'sam' },
     { t: 'a chosen accent colour now reaches the switches, the logo and the gpa chart too', for: 'all', from: 'sam' },

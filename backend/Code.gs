@@ -173,6 +173,8 @@ function read_(p) {
 function doPost(e) {
   var b; try { b = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'bad request' }); }
   if (b && b.action === 'read') return read_(b);   // reads skip the write lock
+  if (b && b.action === 'news') return out_(news_(b));   // campus news (Social.gs): headlines only, cached, no lock
+  if (b && b.action === 'social') { try { return out_(social_(b)); } catch (err) { return out_({ ok: false, error: String(err) }); } }   // friends, the race and letters: a read
   return write_(function () { return b; });
 }
 
@@ -185,6 +187,13 @@ function write_(parse) {
     if (b.action === 'feedback') return out_(feedback_(b));
     if (b.action === 'invite_request') return out_(inviteRequest_(b));   // the landing page's "ask for an invite" form
     if (b.action === 'schools') return out_(schools_());                  // which schools can ask (unc is off until sam turns it on)
+    // friends, the weekly race and letters (Social.gs): sam by his key, friends by their google sign-in
+    if (b.action === 'friend_add') return out_(friendAdd_(b));
+    if (b.action === 'friend_ok') return out_(friendOk_(b));
+    if (b.action === 'friend_remove') return out_(friendRemove_(b));
+    if (b.action === 'week_set') return out_(weekSet_(b));
+    if (b.action === 'letter_send') return out_(letterSend_(b));
+    if (b.action === 'letter_read') return out_(letterRead_(b));
     if (!who_(b)) return out_({ ok: false, error: 'bad token' });
     if (b.action === 'schools_set') return out_(schoolsSet_(b));
     if (b.action === 'requests') return out_(requestsList_());

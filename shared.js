@@ -533,3 +533,60 @@ const Bg = (() => {
   return { get, set, upload, fromUrl, clear, apply };
 })();
 if (document.body) Bg.apply(); else document.addEventListener('DOMContentLoaded', () => Bg.apply());
+
+// ---------- friends, the weekly race, letters and campus news (backend Social.gs). Both apps use this; each draws its own widgets ----------
+// who you are: sam by his key (+ his google email so friends can find him), everyone else by their google sign-in token, which the backend checks with google.
+// privacy: the only thing about your week that leaves this device is one number, this week's completion %.
+const Social = (() => {
+  const API = 'https://script.google.com/macros/s/AKfycbyE5xal4egIeVobrupwSZYgtbmTQL781t3pHox0GeEMQCsSQe7T65qXm1P4pBzDonN5/exec';
+  const ls = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  const DEMO = () => /[?&]demo/.test(location.search);
+  const key = () => { try { return localStorage.getItem('wheel-key') || JSON.parse(localStorage.getItem('wheel-token') || '""') || ''; } catch (e) { return ''; } };
+  const gtok = () => { const t = ls.get('wheel-gtoken', null); return t && t.token && t.exp > Date.now() + 30e3 ? t.token : ''; };
+  const guser = () => ls.get('wheel-guser', null) || {};
+  const auth = () => key() ? { token: key(), me: guser().email || '' } : gtok() ? { gt: gtok() } : null;
+  const wkKey = (ms = Date.now()) => { const d = new Date(ms); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - d.getDay()); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };   // sunday, like the week wheel
+  const post = body => fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify(body) }).then(r => r.json());
+  let S = ls.get('wheel-social', null), N = ls.get('wheel-news', null), busy = null, nbusy = null, lastPct = ls.get('wheel-social-pct', null);
+  const subs = []; const tell = () => subs.forEach(f => { try { f(); } catch (e) {} });
+  // the demo's made-up friends
+  const demo = () => { const now = Date.now(); return { ok: true, me: 'you', friends: [{ email: 'jordan@ncsu.edu', name: 'jordan', school: 'ncsu', state: 'ok' }, { email: 'maya.r@gmail.com', name: 'maya', school: 'unc', state: 'ok' }, { email: 'devin@ncsu.edu', name: 'devin', school: 'ncsu', state: 'in' }],
+    race: [{ email: 'you', name: 'you', pct: lastPct && lastPct.wk === wkKey() ? lastPct.pct : 40, me: true }, { email: 'jordan@ncsu.edu', name: 'jordan', pct: 75 }, { email: 'maya.r@gmail.com', name: 'maya', pct: 50 }],
+    letters: [{ id: 'd1', dir: 'in', with: 'maya.r@gmail.com', name: 'maya', text: 'good luck on the chem exam tomorrow!! you’ve got this', at: now - 3 * 3600e3, read: false }, { id: 'd2', dir: 'out', with: 'jordan@ncsu.edu', name: 'jordan', text: 'library at 7?', at: now - 26 * 3600e3, read: true }, { id: 'd3', dir: 'in', with: 'jordan@ncsu.edu', name: 'jordan', text: 'yes. bringing snacks', at: now - 25 * 3600e3, read: true }] }; };
+  function load(force) {
+    if (DEMO()) { S = S && S.demo ? S : Object.assign(demo(), { demo: true }); tell(); return Promise.resolve(S); }
+    const a = auth(); if (!a) return Promise.resolve(S);
+    if (busy) return busy; if (!force && S && S.t && Date.now() - S.t < 60e3) return Promise.resolve(S);
+    return busy = post(Object.assign({ action: 'social', wk: wkKey() }, a)).then(j => { if (j && j.ok) { S = Object.assign(j, { t: Date.now() }); ls.set('wheel-social', S); } else if (j && j.error) S = Object.assign({}, S, { err: j.error, t: Date.now() }); tell(); return S; })
+      .catch(() => S).finally(() => { busy = null; });
+  }
+  function act(body) { if (DEMO()) return Promise.resolve(demoAct(body)); const a = auth(); if (!a) return Promise.reject(new Error('sign in first'));
+    return post(Object.assign(body, a)).then(j => { if (!j || !j.ok) throw new Error((j && j.error) || 'couldn’t reach the app'); return load(true).then(() => j); }); }
+  function demoAct(b) {   // the demo answers on its own, nothing leaves the page
+    if (b.action === 'letter_send') { S.letters.unshift({ id: 'd' + Date.now(), dir: 'out', with: b.to, name: (S.friends.find(f => f.email === b.to) || {}).name || '', text: b.text, at: Date.now(), read: true }); }
+    if (b.action === 'letter_read') S.letters.forEach(l => { if ([].concat(b.ids).includes(l.id)) l.read = true; });
+    if (b.action === 'friend_ok') S.friends.forEach(f => { if (f.email === b.email) f.state = 'ok'; });
+    if (b.action === 'friend_remove') S.friends = S.friends.filter(f => f.email !== b.email);
+    if (b.action === 'friend_add') S.friends.push({ email: b.to, name: b.to.split('@')[0], school: /unc|gmail/.test(b.to) ? 'unc' : 'ncsu', state: 'out' });
+    tell(); return { ok: true }; }
+  // this week's completion: sent only when it changes (and at most every couple of minutes)
+  function week(done, total) { if (!total) return; const pct = Math.round(done / total * 100), wk = wkKey();
+    if (lastPct && lastPct.wk === wk && lastPct.pct === pct && Date.now() - lastPct.t < 6 * 3600e3) return;
+    lastPct = { wk, pct, t: Date.now() }; ls.set('wheel-social-pct', lastPct); if (S && S.race) { const m = S.race.find(r => r.me); if (m) m.pct = pct; }
+    if (DEMO() || !auth()) return; clearTimeout(week.t); week.t = setTimeout(() => post(Object.assign({ action: 'week_set', wk, pct }, auth())).catch(() => {}), 4000); }
+  // campus news
+  const SRC = [['technician', 'technician', 'ncsu'], ['nubian', 'the nubian message', 'ncsu'], ['wknc', 'wknc 88.1', 'ncsu'], ['ncsunews', 'nc state news', 'ncsu'], ['dth', 'the daily tar heel', 'unc'], ['carolinareview', 'carolina review', 'unc'], ['thewell', 'the well', 'unc']];
+  const school = () => (typeof schoolId === 'function' ? schoolId() : 'ncsu');
+  const newsOn = () => { const o = ls.get('wheel-news-src', null); return o || SRC.filter(s => s[2] === school()).map(s => s[0]); };   // your school's sources until you choose
+  function news(force) { if (nbusy) return nbusy; if (!force && N && Date.now() - N.t < 20 * 60e3) return Promise.resolve(N);
+    return nbusy = post({ action: 'news' }).then(j => { if (j && j.ok) { N = { t: Date.now(), sources: j.sources, items: j.items }; ls.set('wheel-news', N); tell(); } return N; }).catch(() => N).finally(() => { nbusy = null; }); }
+  const raceOff = () => ls.get('wheel-race-off', []);
+  let timer = null; function start() { if (timer) return; load(); news(); timer = setInterval(() => { if (document.visibilityState === 'visible') { load(); news(); } }, 90e3); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); }); }
+  return {
+    start, load, news, week, wkKey, on: f => subs.push(f), data: () => S, newsData: () => N, ready: () => !!auth() || DEMO(), sources: () => SRC,
+    newsOn, setNews: ids => { ls.set('wheel-news-src', ids); tell(); }, raceOff, setRace: (email, on) => { const o = raceOff().filter(e => e !== email); if (!on) o.push(email); ls.set('wheel-race-off', o); tell(); },
+    add: to => act({ action: 'friend_add', to: String(to || '').trim().toLowerCase() }), accept: email => act({ action: 'friend_ok', email }), remove: email => act({ action: 'friend_remove', email }),
+    send: (to, text) => act({ action: 'letter_send', to, text }), read: ids => { (S && S.letters || []).forEach(l => { if (ids.includes(l.id)) l.read = true; }); tell(); return act({ action: 'letter_read', ids }).catch(() => {}); },
+    seen: () => ls.get('wheel-letters-seen', null), setSeen: ids => ls.set('wheel-letters-seen', ids),
+  };
+})();

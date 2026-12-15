@@ -722,6 +722,32 @@
   html.glass :is(.card, .day, .ctxm, .cc, .ask, .grid.h, .grid.b, .pophd, .slamp) { -webkit-backdrop-filter: var(--glassb); backdrop-filter: var(--glassb); }
   .bgrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .bgthumb { width: 64px; height: 40px; border-radius: 8px; background: var(--fill) center / cover; box-shadow: inset 0 0 0 .5px var(--sep); flex: none; }
   .bgrange { width: 160px; accent-color: var(--tint); }
+
+  /* weekly race, letters, campus news */
+  .rcl { display: grid; gap: 9px; margin-top: 4px; } .rcr { display: grid; grid-template-columns: minmax(0, 76px) minmax(0, 1fr) 38px; align-items: center; gap: 10px; font-size: var(--fs-sub); }
+  .rcn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--sub); } .rcr.me .rcn { color: var(--text); font-weight: 600; }
+  .rcb { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; } .rcb i { display: block; height: 100%; border-radius: 4px; background: var(--ph); transition: width .6s var(--ease); } .rcr.me .rcb i { background: var(--tint); }
+  .rcp { text-align: right; font-variant-numeric: tabular-nums; color: var(--sub); } .rcr.me .rcp { color: var(--text); font-weight: 600; } .rcflag, .rclead { color: var(--tint); }
+  .rcnote { font-size: var(--fs-caption); margin-top: 10px; } .rcempty { margin: 2px 0 10px; line-height: 1.45; } .rcof { font-size: .5em; color: var(--sub); margin-left: 2px; }
+  .ltct { display: flex; align-items: center; justify-content: space-between; } .ltl { display: grid; gap: 8px; margin-top: 4px; }
+  .ltc { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; border: 0; background: var(--card2); color: var(--text); border-radius: 12px; padding: 10px 12px; cursor: pointer; font: inherit; position: relative; }
+  .ltc.unread::after { content: ''; position: absolute; top: 12px; right: 12px; width: 7px; height: 7px; border-radius: 50%; background: var(--tint); }
+  .ltenv { color: var(--sub); flex: none; margin-top: 1px; } .ltc.unread .ltenv { color: var(--tint); } .ltb { display: grid; gap: 2px; min-width: 0; }
+  .ltm { display: flex; gap: 8px; font-size: var(--fs-sub); align-items: baseline; } .ltm span { color: var(--sub); font-size: var(--fs-caption); }
+  .ltt { font-size: var(--fs-sub); color: var(--sub); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-right: 10px; }
+  .ltc.fly { animation: ltfly .95s cubic-bezier(.2, .9, .25, 1.05) both; } .ltc.fly .ltenv { animation: ltflap .95s ease-out both; }
+  @keyframes ltfly { 0% { transform: translate(140px, -120px) rotate(-18deg) scale(.55); opacity: 0; } 45% { opacity: 1; } 75% { transform: translate(-4px, 3px) rotate(1.5deg) scale(1.02); } 100% { transform: none; } }
+  @keyframes ltflap { 0%, 60% { transform: rotate(-14deg) scale(1.25); } 100% { transform: none; } }
+  html.m-off .ltc.fly, html.m-off .ltc.fly .ltenv { animation: none; } @media (prefers-reduced-motion: reduce) { .ltc.fly, .ltc.fly .ltenv { animation: none; } }
+  .ltthread { display: grid; gap: 8px; padding: 12px 16px 4px; max-height: 320px; overflow-y: auto; } .ltbubble { max-width: 82%; padding: 9px 12px; border-radius: 14px; background: var(--card2); font-size: var(--fs-sub); line-height: 1.45; white-space: pre-wrap; }
+  .ltbubble.out { justify-self: end; background: color-mix(in srgb, var(--tint) 14%, var(--card)); } .ltwhen { font-size: var(--fs-caption); margin-top: 3px; }
+  .ltreply { padding: 6px 16px 12px; display: grid; gap: 6px; } .ltreply textarea { width: 100%; resize: vertical; font: inherit; line-height: 1.45; padding: 8px 10px; }
+  .popset .ltreply .row { height: auto; padding: 0; }
+  .nwl { display: grid; gap: 2px; margin-top: 2px; } .nwi { display: grid; gap: 3px; padding: 8px 0; border-top: .5px solid var(--sep); color: inherit; text-decoration: none; } .nwi:first-child { border-top: 0; padding-top: 2px; }
+  .nwt { font-size: var(--fs-sub); font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .nwi:hover .nwt { color: var(--tint); }
+  .nwm { font-size: var(--fs-caption); color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .nwm b { font-weight: 600; color: var(--sub); }
+  .nwm1 .nwt { -webkit-line-clamp: 1; } .nwm1 .nwi { padding: 5px 0; } .rcof { margin-left: 4px !important; }
+  .set .row .frn { display: flex; flex-direction: column; min-width: 0; } .set .row .frn .muted { font-size: var(--fs-sub); }
 </style>
 <script src="changelog.js"></script>
 </head>
@@ -773,7 +799,7 @@
 <script>
 'use strict';
 const IC = { more: '<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>', plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd9.7 (12/14 11pm)';
+const BUILD = 'd9.8 (12/15 1am)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   frog: '<svg viewBox="0 0 40 64"><defs><linearGradient id="sdfg" x2="0" y2="1"><stop offset="0" stop-color="#9DBAD8"/><stop offset="1" stop-color="#E6ECEA"/></linearGradient></defs><rect width="40" height="64" rx="7" fill="url(#sdfg)"/><path d="M0 51h40v6a7 7 0 0 1-7 7H7a7 7 0 0 1-7-7z" fill="#8FB0B0"/><path d="M3 64C3 52 4 40 5 33M8 64c0-10 1-20 2-26" stroke="#6A7E58" stroke-width="1.2" fill="none"/><ellipse cx="5" cy="36" rx="1.6" ry="4" fill="#7A5236"/><ellipse cx="28" cy="57" rx="11" ry="2.6" fill="#5C8C62"/><ellipse cx="29" cy="52" rx="7" ry="5" fill="#6A9E54"/><ellipse cx="25" cy="49" rx="5" ry="3.4" fill="#6A9E54"/><circle cx="25" cy="45.6" r="2.1" fill="#6A9E54"/><circle cx="25" cy="45.6" r="1.4" fill="#E2C24E"/><circle cx="24.7" cy="45.7" r=".6" fill="#111"/><g fill="#2A2A2A"><circle cx="11" cy="14" r=".9"/><circle cx="20" cy="9" r=".9"/><circle cx="31" cy="20" r=".9"/></g><g transform="translate(17 27)"><ellipse cx="-2.4" cy="-1" rx="2.6" ry="2" fill="#D2587E"/><ellipse cx="2.4" cy="-1" rx="2.6" ry="2" fill="#D2587E"/><ellipse cx="-1.8" cy="1.6" rx="1.6" ry="1.3" fill="#B84A6C"/><ellipse cx="1.8" cy="1.6" rx="1.6" ry="1.3" fill="#B84A6C"/></g></svg>',
@@ -1256,6 +1282,7 @@ function renderAll() {
   if (CLOUD() && data && Setup.needed(data)) Setup.open(setupOpts());   // a new account: the welcome walkthrough (setup.js)
   if (data && data.needsTerm) { $('v-' + VIEW).innerHTML = ''; return; }
   subnav(); try { sideWheel(); brandColor(); placePill(); termBar(); } catch (x) {}
+  try { socialTick(); } catch (x) {}
   const fn = { dash: renderDash, sheet: renderSheet, grades: renderGrades, att: renderAtt, settings: renderSettings, course: renderCourse }[VIEW];
   const v = $('v-' + VIEW);
   if (VIEW === 'course' && !COURSE) VIEW = 'settings';
@@ -1387,7 +1414,7 @@ function accountHtml(grp, rw) {
     if (!A.users && !A.loading && !DEMO) { A.loading = true; post({ action: 'users' }).then(j => { A.users = j.users || []; A.unc = !!j.unc; A.send = !!j.send; }).catch(e => { A.err = String(e.message || e); A.users = []; }).finally(() => { A.loading = false; if (VIEW === 'settings' && SSEC === 'account') renderAll(); }); }
     const inv = A.invite ? `<div class="row ainv"><span class="grow">${esc(A.invite.email)} ${A.invite.already ? 'was already invited' : 'is invited'}. send them the how-to:</span>${invSend(A.invite.email, A.invite.name, A.invite.school, true)}<button class="btn sm" data-act="inv-copy" data-e="${esc(A.invite.email)}" data-s="${esc(A.invite.school || '')}" data-n="${esc(A.invite.name || '')}">copy the email</button></div>` : '';
     const list = (A.users || []).map(u => `<div class="row frow"><span class="frn"><b>${esc(u.name || '–')}</b><span class="muted">${esc(u.email)}</span></span><span class="frs"><span class="sctag">${esc((SCHOOLS[u.school] || SCHOOLS.ncsu).name)}</span>${u.note ? `<span class="muted">${esc(u.note)}</span>` : ''}</span><span class="frt muted">${u.seen ? 'last here ' + dayLabel(D0(u.seen)) + ', ' + fmtT(u.seen) : u.emailed ? 'emailed ' + dayLabel(D0(u.emailed)) + ', not here yet' : 'not here yet'}</span>${invSend(u.email, (u.name || '').split(' ')[0], u.school, false)}<button class="btn sm${A.del === u.email ? ' danger' : ''}" data-act="acct-del" data-e="${esc(u.email)}">${A.del === u.email ? 'remove?' : 'remove'}</button></div>`).join('');
-    fr = grp('friends', `<div class="row"><span>invite</span><input class="txt" id="inv-name" placeholder="first name" autocomplete="off" spellcheck="false" style="max-width:130px"><input class="grow txt" id="inv-email" type="email" placeholder="${A.school === 'unc' ? 'the gmail they’ll sign in with' : 'friend@ncsu.edu'}" autocomplete="off" spellcheck="false"><select class="txt" id="inv-school" data-k="inv-school" aria-label="school" style="max-width:110px">${Object.values(SCHOOLS).map(x => `<option value="${x.id}"${(A.school || 'ncsu') === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select><button class="btn tint" data-act="invite"${A.busy ? ' disabled' : ''}>invite</button></div>${A.err ? `<div class="loaderr">${esc(A.err)}</div>` : ''}${inv}` +
+    fr = grp('invites', `<div class="row"><span>invite</span><input class="txt" id="inv-name" placeholder="first name" autocomplete="off" spellcheck="false" style="max-width:130px"><input class="grow txt" id="inv-email" type="email" placeholder="${A.school === 'unc' ? 'the gmail they’ll sign in with' : 'friend@ncsu.edu'}" autocomplete="off" spellcheck="false"><select class="txt" id="inv-school" data-k="inv-school" aria-label="school" style="max-width:110px">${Object.values(SCHOOLS).map(x => `<option value="${x.id}"${(A.school || 'ncsu') === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select><button class="btn tint" data-act="invite"${A.busy ? ' disabled' : ''}>invite</button></div>${A.err ? `<div class="loaderr">${esc(A.err)}</div>` : ''}${inv}` +
       (A.loading ? '<div class="row"><span class="muted">–</span></div>' : list || '<div class="row"><span class="muted">no one yet. invite someone by the email of their google account.</span></div>')) +
       grp('schools', `<div class="row"><span class="grow">unc can ask for an invite on the front page</span><label class="sw"><input type="checkbox" data-unc="1"${A.unc ? ' checked' : ''}${A.unc == null ? ' disabled' : ''}><i></i></label></div><div class="row"><span class="muted">you can invite unc students any time; this only adds unc to the front page’s form and the sign-in screen.</span></div>`);
     // asked from the home page's "ask for an invite" form
@@ -1716,9 +1743,9 @@ function demoMoodle() {
 const GW = 8, GH = 2;
 const WSZ = { B: [2, 2], M: [2, 1], S: [1, 1] }, WSZN = { B: 'big', M: 'medium', S: 'small' };
 const WDEF = { wheel: ['week wheel', 'B'], next: ['next up', 'BMS'], ann: ['announcements', 'BM'], moodle: ['integrations', 'BM'], completion: ['completion', 'BM'],
-  budget: ['food budget', 'MS'], weather: ['weather', 'BMS'], countdown: ['countdown', 'BMS'], grades: ['grades', 'B'] };
+  budget: ['food budget', 'MS'], weather: ['weather', 'BMS'], countdown: ['countdown', 'BMS'], grades: ['grades', 'B'], race: ['weekly race', 'BMS'], letters: ['letters', 'BM'], news: ['campus news', 'BM'] };
 const GIU = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>', GID = GIU.replace('M6 15l6-6 6 6', 'M6 9l6 6 6-6');
-const WORDER = ['wheel', 'next', 'ann', 'moodle', 'grades', 'completion', 'countdown', 'weather', 'budget'];   // the food budget: sam's from his sheet, everyone else's from their semester amount
+const WORDER = ['wheel', 'next', 'ann', 'moodle', 'grades', 'completion', 'countdown', 'weather', 'budget', 'race', 'letters', 'news'];   // the food budget: sam's from his sheet, everyone else's from their semester amount
 const wName = w => w.w === 'countdown' ? cdTitle(cdCfg(w)) : WDEF[w.w][0];
 function gridDefault() {   // what the dashboard looked like before the grid, so nothing moves on day one
   const md = !!(MD && (MD.connected || (MD.rows || []).length)), up = md ? ['next', 'ann', 'moodle'] : CLOUD() && !KEY ? ['next', 'moodle', 'ann'] : ['next'], at = Math.max(0, up.indexOf(typeof UPSLOT === 'string' ? UPSLOT : 'next'));   // moodle tiles once moodle is connected; a friend gets them from the start, where they offer to connect it
@@ -1779,6 +1806,71 @@ function gridHtml(ctx) {
   return `<div class="wgrid${GEDIT ? ' edit' : ''}" id="wgrid">${cells}${tiles}</div>`;
 }
 
+// ===================== friends, the weekly race, letters, campus news (shared.js Social; backend Social.gs) =====================
+// the race shows each friend's completion for this week and nothing else; letters are short notes between friends; news is headlines from campus papers
+const RACE_EMPTY = 'add friends in settings › friends, and race them to finish the week.';
+function raceRows() { const S = Social.data(), off = Social.raceOff(); if (!S || !S.race) return null;
+  return S.race.filter(r => r.me || !off.includes(r.email)).sort((a, b) => (b.pct == null ? -1 : b.pct) - (a.pct == null ? -1 : a.pct) || (a.me ? -1 : 1)); }
+function raceHtml(s) { const R = raceRows(), head = `<div class="ct">weekly race</div>`;
+  if (!Social.ready()) return `<div class="card rcw2">${head}<div class="muted">sign in to race your friends.</div></div>`;
+  if (!R) return `<div class="card rcw2">${head}<div class="muted">–</div></div>`;
+  if (R.length < 2) return `<div class="card rcw2">${head}<div class="muted rcempty">${RACE_EMPTY}</div><button class="btn sm" data-act="friends-go">add friends</button></div>`;
+  if (s === 'S') { const i = R.findIndex(r => r.me), me = R[i]; return `<div class="card wsm rcw2"><div class="ct">race</div><div class="big">#${i + 1}<span class="rcof">of ${R.length}</span></div><div class="muted">you’re at ${me.pct == null ? '–' : me.pct + '%'}</div></div>`; }
+  const top = R[0].pct;
+  return `<div class="card rcw2">${head}<div class="rcl">${R.slice(0, s === 'M' ? 3 : 7).map(r => `<div class="rcr${r.me ? ' me' : ''}"><span class="rcn">${esc(r.name)}${r.pct === 100 ? ' <span class="rcflag" title="finished the week">⚑</span>' : r.pct != null && r.pct === top && top > 0 ? ' <span class="rclead" title="in the lead">•</span>' : ''}</span><span class="rcb"><i style="width:${r.pct || 0}%"></i></span><span class="rcp">${r.pct == null ? '–' : r.pct + '%'}</span></div>`).join('')}</div>${s === 'M' ? '' : '<div class="muted rcnote">this week’s completion · resets sunday</div>'}</div>`; }
+function lettersList() { const S = Social.data(); return (S && S.letters) || []; }
+function lettersHtml(s) { const L = lettersList(), head = `<div class="ct ltct"><span>letters</span>${Social.ready() ? `<button class="btn sm" data-act="lt-write">write</button>` : ''}</div>`;
+  if (!Social.ready()) return `<div class="card ltw">${head}<div class="muted">sign in to send letters to friends.</div></div>`;
+  const ins = L.filter(l => l.dir === 'in'), seen = Social.seen(), fresh = seen ? ins.filter(l => !seen.includes(l.id)).map(l => l.id) : [];
+  if (!seen || fresh.length) setTimeout(() => Social.setSeen(ins.map(l => l.id)), 1600);   // a new letter flies in once
+  if (!ins.length) return `<div class="card ltw">${head}<div class="muted rcempty">${(Social.data() && (Social.data().friends || []).some(f => f.state === 'ok')) ? 'no letters yet. write one to a friend.' : 'letters from friends land here. add friends in settings › friends.'}</div></div>`;
+  return `<div class="card ltw">${head}<div class="ltl">${ins.slice(0, s === 'M' ? 1 : 4).map(l => `<button class="ltc${l.read ? '' : ' unread'}${fresh.includes(l.id) ? ' fly' : ''}" data-act="lt-open" data-id="${esc(l.id)}"><span class="ltenv">${LT_ENV}</span><span class="ltb"><span class="ltm"><b>${esc(l.name)}</b><span>${esc(ago(l.at))}</span></span><span class="ltt">${esc(l.text)}</span></span></button>`).join('')}</div></div>`; }
+const LT_ENV = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6.2L20.5 7"/></svg>';
+const ago = t => { const m = Math.round((Date.now() - t) / 60e3); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 24 * 60 ? Math.round(m / 60) + ' hr ago' : dayLabel(D0(t)); };
+function newsHtml2(s) { const N = Social.newsData(), on = Social.newsOn(), names = Object.fromEntries(Social.sources().map(x => [x[0], x[1]])), head = `<div class="ct">campus news</div>`;
+  if (!N) return `<div class="card nww">${head}<div class="muted">–</div></div>`;
+  const it = (N.items || []).filter(x => on.includes(x.src)).slice(0, s === 'M' ? 2 : 6);
+  if (!it.length) return `<div class="card nww">${head}<div class="muted rcempty">${on.length ? 'nothing new from your sources this week.' : 'choose sources in this widget’s settings.'}</div></div>`;
+  return `<div class="card nww${s === 'M' ? ' nwm1' : ''}">${head}<div class="nwl">${it.map(x => `<a class="nwi" href="${esc(x.link)}" target="_blank" rel="noopener"><span class="nwt">${esc(x.title)}</span><span class="nwm">${x.author ? esc(x.author.toLowerCase()) + ' · ' : ''}<b>${esc(names[x.src] || x.src)}</b>${x.at ? ' · ' + esc(ago(x.at)) : ''}</span></a>`).join('')}</div></div>`; }
+function newsSettings() { const on = Social.newsOn(), N = Social.newsData(), st = Object.fromEntries(((N && N.sources) || []).map(x => [x.id, x.ok]));
+  return Social.sources().map(([id, name, sc]) => `<div class="row"><span class="grow">${esc(name)} <span class="muted" style="font-size:var(--fs-sub)">${sc === 'unc' ? 'unc' : 'nc state'}${st[id] === false ? ' · can’t be reached right now' : ''}</span></span><label class="sw"><input type="checkbox" data-nws="${id}"${on.includes(id) ? ' checked' : ''}><i></i></label></div>`).join(''); }
+// settings › friends
+let FRQ = { busy: false, err: '', msg: '' };
+function friendsHtml(grp, rw) { const S = Social.data(), F = (S && S.friends) || [], off = Social.raceOff(), sc = e => { const f = F.find(x => x.email === e); return f && f.school === 'unc' ? 'unc' : 'nc state'; };
+  if (!Social.ready()) return rw('1fr', grp('friends', '<div class="row"><span class="muted">sign in with google to add friends. (settings › account)</span></div>'));
+  if (S && S.err === 'signin' && !(S.friends || []).length) return rw('1fr', grp('friends', `<div class="row"><span class="grow">${KEY ? 'friends find you by your google email. connect it once and this page fills in.' : 'google needs you to sign in again.'}</span><button class="btn sm tint" data-act="gsignin">${KEY ? 'use my google account' : 'reconnect google'}</button></div>`));
+  const add = grp('add a friend', `<div class="row"><input class="grow txt" id="fr-email" type="email" placeholder="their email, at either school" autocomplete="off" spellcheck="false"><button class="btn tint" data-act="fr-add"${FRQ.busy ? ' disabled' : ''}>send request</button></div>${FRQ.err ? `<div class="loaderr">${esc(FRQ.err)}</div>` : FRQ.msg ? `<div class="row"><span class="muted">${esc(FRQ.msg)}</span></div>` : ''}<div class="row"><span class="muted">they’ll see your request next time they open the app. friends see your weekly completion % in their race, and can send you letters. nothing else.</span></div>`);
+  const ins = F.filter(f => f.state === 'in'), outs = F.filter(f => f.state === 'out'), ok = F.filter(f => f.state === 'ok');
+  const who = f => `<span class="frn"><b>${esc(f.name)}</b><span class="muted">${esc(f.email)} · ${sc(f.email)}</span></span>`;
+  let h = (ins.length ? grp('asking to be friends', ins.map(f => `<div class="row">${who(f)}<span class="grow"></span><button class="btn sm tint" data-act="fr-ok" data-e="${esc(f.email)}">accept</button><button class="btn sm" data-act="fr-rm" data-e="${esc(f.email)}">decline</button></div>`).join('')) : '') +
+    grp('friends', ok.length ? ok.map(f => `<div class="row">${who(f)}<span class="grow"></span><span class="muted" style="font-size:var(--fs-sub)">in your race</span><label class="sw"><input type="checkbox" data-race="${esc(f.email)}"${off.includes(f.email) ? '' : ' checked'}><i></i></label><button class="btn sm" data-act="lt-write" data-to="${esc(f.email)}">write</button><button class="btn sm${FRQ.del === f.email ? ' danger' : ''}" data-act="fr-rm" data-e="${esc(f.email)}" data-ask="1">${FRQ.del === f.email ? 'remove?' : 'remove'}</button></div>`).join('') : '<div class="row"><span class="muted">no friends yet.</span></div>') +
+    (outs.length ? grp('waiting on them', outs.map(f => `<div class="row">${who(f)}<span class="grow"></span><button class="btn sm" data-act="fr-rm" data-e="${esc(f.email)}">cancel</button></div>`).join('')) : '');
+  return rw('minmax(0,1fr) minmax(0,1fr)', add, '') + h; }
+// letters: read one, or write one
+let LT = { id: '', to: '', text: '', busy: false, err: '' };
+function letterBody() { const S = Social.data(), L = lettersList(), friends = ((S && S.friends) || []).filter(f => f.state === 'ok');
+  if (POP === 'letter') { const l = L.find(x => x.id === LT.id); if (!l) return '<div class="row"><span class="muted">–</span></div>';
+    const thread = L.filter(x => x.with === l.with).sort((a, b) => a.at - b.at).slice(-6);
+    return `<div class="ltthread">${thread.map(x => `<div class="ltbubble ${x.dir}"><div class="ltt2">${esc(x.text)}</div><div class="muted ltwhen">${x.dir === 'out' ? 'you' : esc(x.name)} · ${esc(ago(x.at))}</div></div>`).join('')}</div>
+      <div class="ltreply"><textarea class="txt" id="lt-text" maxlength="500" rows="3" placeholder="write back to ${esc(l.name)}">${esc(LT.text)}</textarea><div class="row"><span class="muted" id="lt-n">${500 - LT.text.length} left</span><span class="grow"></span><button class="btn tint" data-act="lt-send" data-to="${esc(l.with)}"${LT.busy ? ' disabled' : ''}>send</button></div>${LT.err ? `<div class="loaderr">${esc(LT.err)}</div>` : ''}</div>`; }
+  if (!friends.length) return '<div class="row"><span class="muted">add a friend first, in settings › friends.</span></div>';
+  return `<div class="row"><span>to</span><select class="txt" id="lt-to">${friends.map(f => `<option value="${esc(f.email)}"${LT.to === f.email ? ' selected' : ''}>${esc(f.name)}</option>`).join('')}</select></div><div class="ltreply"><textarea class="txt" id="lt-text" maxlength="500" rows="5" placeholder="a little note">${esc(LT.text)}</textarea><div class="row"><span class="muted" id="lt-n">${500 - LT.text.length} left</span><span class="grow"></span><button class="btn tint" data-act="lt-send"${LT.busy ? ' disabled' : ''}>send</button></div>${LT.err ? `<div class="loaderr">${esc(LT.err)}</div>` : ''}</div>`; }
+function socialAct(t, a) {
+  if (a === 'friends-go') { SSEC = 'friends'; go('settings'); renderAll(); return true; }
+  if (a === 'fr-add') { const i = $('fr-email'), e = i && i.value.trim(); if (!e) return true; FRQ = { busy: true }; renderAll();
+    Social.add(e).then(j => { FRQ = { msg: j.state === 'ok' ? 'you’re friends now.' : 'request sent to ' + e + '.' }; }).catch(x => { FRQ = { err: String(x.message || x) }; }).finally(() => renderAll()); return true; }
+  if (a === 'fr-ok') { Social.accept(t.dataset.e).catch(x => toast(String(x.message || x))).finally(renderAll); return true; }
+  if (a === 'fr-rm') { const e = t.dataset.e; if (t.dataset.ask && FRQ.del !== e) { FRQ.del = e; renderAll(); return true; } FRQ.del = ''; Social.remove(e).catch(x => toast(String(x.message || x))).finally(renderAll); return true; }
+  if (a === 'lt-open') { LT = { id: t.dataset.id, text: '', busy: false, err: '' }; const l = lettersList().find(x => x.id === LT.id); if (l && !l.read) Social.read([l.id]); openPop('letter'); return true; }
+  if (a === 'lt-write') { LT = { id: '', to: t.dataset.to || '', text: '', busy: false, err: '' }; openPop('write'); return true; }
+  if (a === 'lt-send') { const to = t.dataset.to || ($('lt-to') || {}).value, text = (($('lt-text') || {}).value || '').trim(); if (!to || !text) return true; LT.busy = true; LT.text = text; renderPop();
+    Social.send(to, text).then(() => { LT.text = ''; LT.err = ''; if (POP === 'write') { closePop(); toast('sent'); } }).catch(x => { LT.err = String(x.message || x); }).finally(() => { LT.busy = false; if (POP) renderPop(); renderAll(); }); return true; }
+  return false; }
+// started once there's someone signed in (or the demo); the only thing it sends about you is this week's completion %
+let SOC_ON = false;
+function socialTick() { if (!data || !(authed() || DEMO)) return;
+  if (!SOC_ON) { SOC_ON = true; Social.on(() => { const ae = document.activeElement; if (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae.closest('#main')) return; if (VIEW === 'dash' || (VIEW === 'settings' && SSEC === 'friends')) renderAll(); }); Social.start(); }
+  const ws = weekStart(Date.now()), we = addDays(ws, 7), wk = (data.assignments || []).filter(a => a.t >= ws && a.t < we && !blankCls(a.c)); Social.week(wk.filter(a => a.d).length, wk.length); }
 // ———— each widget, at each size ————
 function wHtml(w, s, ctx) {
   const k = w.w;
@@ -1790,6 +1882,9 @@ function wHtml(w, s, ctx) {
   if (k === 'budget') return s === 'S' ? budgetSmall() : budgetHtml('');
   if (k === 'weather') return weatherSized(s);
   if (k === 'countdown') return countdownHtml(w, s);
+  if (k === 'race') return raceHtml(s);
+  if (k === 'letters') return lettersHtml(s);
+  if (k === 'news') return newsHtml2(s);
   return '<div class="card"><span class="muted">–</span></div>';
 }
 function wheelCard(ctx) {
@@ -1881,6 +1976,8 @@ function mdArchRows() {
 function wSettings(w) {   // '' when a widget has nothing to set
   const k = w.w;
   if (k === 'countdown') return cdRows(w);
+  if (k === 'news') return newsSettings();
+  if (k === 'race') return '<div class="row"><span>who’s in it</span><button class="btn sm" data-act="friends-go">settings › friends</button></div>';
   if (k === 'next') return calList().length > 1 ? popBody('cal') : '';
   if (k === 'ann' || k === 'moodle') return `<div class="row"><span>${k === 'ann' ? 'forums' : 'links and archive'}</span><button class="btn sm" data-act="go-mdset">settings › moodle</button></div>`;
   if (k === 'grades') return `<div class="row"><span>show grades</span><label class="sw"><input type="checkbox" data-gs="1"${showGrades ? ' checked' : ''}><i></i></label></div>`;
@@ -2586,6 +2683,7 @@ function renderAtt(v) {
 // ---------- settings ----------
 // settings: laid out like mac system settings: a section list on the left, one section at a time on the right
 const SI = {   // section icons, same line style as the rest
+  friends: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.6.1 4.1 1.6 4.5 4.3"/>',
   appearance: '<path d="M12 3a9 9 0 1 0 0 18z" fill="currentColor"/><circle cx="12" cy="12" r="9"/>',
   motion: '<path d="M4 12c2.5-5 5.5-5 8 0s5.5 5 8 0"/><path d="M4 18h4M16 6h4"/>',
   widgets: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
@@ -2598,7 +2696,7 @@ const SI = {   // section icons, same line style as the rest
   search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
   account: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.3 3.8-5 7-5s5.8 1.7 7 5"/>'
 };
-const SECS = [['account', 'account', '#a9cfe8'], ['appearance', 'appearance', '#c2c7f8'], ['widgets', 'widgets', '#91e3d6'],
+const SECS = [['account', 'account', '#a9cfe8'], ['friends', 'friends', '#fbe0a3'], ['appearance', 'appearance', '#c2c7f8'], ['widgets', 'widgets', '#91e3d6'],
   ['semesters', 'semesters', '#bfe6ef'], ['moodle', 'integrations', '#e2d5f8'], ['courses', 'courses', '#b2e2b6'], ['feedback', 'feedback', '#f6b8c9'], ['about', 'about', '#e4b39b']];   // same order as the phone   // course colors, toned per theme like the courses are
 const themed = c => (TMAP[THEME] && TMAP[THEME][c]) || c;
 const inkOn = c => { const n = parseInt(c.slice(1), 16), l = (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; return l > .62 ? 'rgba(0,0,0,.72)' : '#fff'; };
@@ -2725,6 +2823,8 @@ function setPaneHtml() {
     if (isOwner() && !DEMO) h += friendFbHtml(grp);
   } else if (SSEC === 'account') {
     h = accountHtml(grp, rw);
+  } else if (SSEC === 'friends') {
+    h = friendsHtml(grp, rw);
   } else if (SSEC === 'shortcuts') {
     h = '';
   } else {
@@ -3076,7 +3176,7 @@ function addBody() {
     <div class="row grm"><button class="btn sm" data-act="ad-cancel">cancel</button><button class="btn sm tint" data-act="ad-save">add</button></div>`;
 }
 function addSave() { if (!ADDD) return; if (!String(ADDD.f.n).trim()) { const n = document.querySelector('#pop [data-ad="n"]'); if (n) n.focus(); return; } const id = ADDD.id; ADDD = null; POP = null; const w = $('popw'); if (w) w.classList.remove('on'); saveDraft(id); }
-document.addEventListener('input', e => { if (e.target.id === 'bg-glass') Bg.set('glass', +e.target.value); });   // glass changes as you drag
+document.addEventListener('input', e => { if (e.target.id === 'bg-glass') Bg.set('glass', +e.target.value); if (e.target.id === 'lt-text') { LT.text = e.target.value; const n = $('lt-n'); if (n) n.textContent = (500 - LT.text.length) + ' left'; } });   // glass changes as you drag
 document.addEventListener('input', e => { const id = e.target.id;
   if (id === 'past-pdf') { const f = e.target.files && e.target.files[0]; if (!f) return; PAST.busy = true; PAST.err = ''; PAST.res = null; renderPop();
     f.arrayBuffer().then(b => Import.uncTranscriptPdf(b)).then(r => { PAST.res = r; }).catch(x => { PAST.err = 'couldn’t read that pdf: ' + String(x && x.message || x); }).finally(() => { PAST.busy = false; renderPop(); }); return; }
@@ -3095,6 +3195,7 @@ function popBody(k) {
   if (k === 'paste') return pasteBody();
   if (k === 'new') return newsHtml();
   if (k === 'gtile') return gTileBody();
+  if (k === 'letter' || k === 'write') return letterBody();
   if (k === 'gadd') return gAddBody();
   if (k === 'gplus') return gPlusBody();
   const opt = (val, l) => `<option value="${val}"${CD.mode === val ? ' selected' : ''}>${l}</option>`;
@@ -3161,7 +3262,7 @@ function asgBody() {
 }
 function renderPop() {
   const box = $('pop'); if (!box || !POP) return; box.classList.toggle('asg', POP === 'asg'); box.classList.toggle('paste', POP === 'paste' || POP === 'past'); box.classList.toggle('smore', POP === 'sheetmore'); const body = popBody(POP);
-  box.innerHTML = `<div class="pophd"><span>${(POP === 'asg' ? (a => a ? `<b style="color:${ink(colorFor(a.c))}">${esc(spaceCode(a.c))}</b>` : '')(asgCur()) : ({ greet: 'greeting', cal: 'calendars', cd: 'countdown', var: 'variable', new: 'what’s new', paste: 'import assignments', gadd: 'add a widget', gplus: 'add a widget', addasg: 'add assignment', sheetmore: 'sheet', past: 'earlier semesters', mdpick: 'link to', gtile: (t => t ? esc(wName(gCur(t))) : '')(gTile(GSEL)) })[POP])}</span>${POP === 'asg' || POP === 'addasg' ? '' : `<button class="link" data-act="popdone">${POP === 'paste' ? 'cancel' : 'done'}</button>`}</div><div class="set popset">${body}</div>`;
+  box.innerHTML = `<div class="pophd"><span>${(POP === 'asg' ? (a => a ? `<b style="color:${ink(colorFor(a.c))}">${esc(spaceCode(a.c))}</b>` : '')(asgCur()) : ({ greet: 'greeting', cal: 'calendars', cd: 'countdown', var: 'variable', new: 'what’s new', paste: 'import assignments', gadd: 'add a widget', gplus: 'add a widget', addasg: 'add assignment', sheetmore: 'sheet', letter: (l => l ? 'letter from ' + esc(l.name) : 'letter')(lettersList().find(x => x.id === LT.id)), write: 'write a letter', past: 'earlier semesters', mdpick: 'link to', gtile: (t => t ? esc(wName(gCur(t))) : '')(gTile(GSEL)) })[POP])}</span>${POP === 'asg' || POP === 'addasg' ? '' : `<button class="link" data-act="popdone">${POP === 'paste' ? 'cancel' : 'done'}</button>`}</div><div class="set popset">${body}</div>`;
 }
 // ===================== events =====================
 function mdAdd(it) {   // the add-assignment row, filled in from moodle; the type is left for Sam
@@ -3227,6 +3328,7 @@ document.addEventListener('click', e => {
   if (!act && t.dataset.view) return go(t.dataset.view);
   const holder = t.closest('[data-i]');
   if (act && (act[0] === 'g' || act === 'wx-here') && gAct(act, t)) return;
+  if (act && /^(fr-|lt-|friends-go)/.test(act) && socialAct(t, act)) return;
   switch (act) {
     case 'go': return go(t.dataset.view);
     case 'del': { const a = byIdx(holder && holder.dataset.i); if (a) deleteAssignment(a); return; }
@@ -3471,6 +3573,9 @@ document.addEventListener('change', e => {
   if (t.id === 'bg-file') { const f = t.files && t.files[0]; if (f) Bg.upload(f).then(renderAll, e => toast(String(e.message || e))); return; }
   if (t.id === 'bg-url') { const v = t.value.trim(); (v ? Bg.fromUrl(v) : Bg.clear()).then(renderAll, e => toast(String(e.message || e))); return; }
   if (t.id === 'bg-glass') { Bg.set('glass', +t.value); return; }
+  if (t.dataset.nws) { const on = Social.newsOn().filter(x => x !== t.dataset.nws); if (t.checked) on.push(t.dataset.nws); Social.setNews(on); return; }
+  if (t.dataset.race) { Social.setRace(t.dataset.race, t.checked); return; }
+  if (t.id === 'lt-to') { LT.to = t.value; return; }
   if (t.dataset.bud && data) { const v = t.value.trim(); post({ action: 'budget_set', amount: v || 0 }).then(j => { if (!j.ok) throw new Error(j.error); return load(); }).catch(e => toast(String(e.message || e))); }
   if (t.dataset.acct === 'name' && data && data.account) { const n = t.value.trim().slice(0, 40); data.account.name = n; if (data.profile) data.profile.name = n; GP.key = ''; post({ action: 'name_set', name: n }).then(() => toast('saved')).catch(() => toast('couldn’t save your name')); return; }
   if (t.dataset.pv === 'cls' && PASTE) { PASTE.cls = t.value; PASTE.rows.forEach(r => { if (r.dup) r.on = true; }); Import.dedupe(PASTE.rows, data.assignments, PASTE.cls); return pasteRefresh(true); }

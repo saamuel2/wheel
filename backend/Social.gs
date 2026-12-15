@@ -1,0 +1,150 @@
+// Friends, the weekly race, letters, and campus news.
+// Everyone's own assignments stay in their own Drive. Only this lives here, in hidden tabs of the accounts spreadsheet:
+//   Friends   – who asked whom, and whether it was accepted
+//   Weekly    – each person's completion % for their current week (just the number)
+//   Letters   – short notes between friends, deleted after 30 days
+// Who is asking: Sam by his key (+ his google email, remembered once), everyone else by their Google sign-in token, checked with Google.
+
+var CLIENTS_ = ['574487352148-1ea865tc37so0davdahq9k3qldg8bkb9.apps.googleusercontent.com', '876778802103-cu47m1s4snp06j708vck6c6h680gvnfr.apps.googleusercontent.com'];   // nc state, unc (public ids)
+
+function hidden_(name, head) {
+  var ss = accountsSS_(), sh = ss.getSheetByName(name);
+  if (!sh) { sh = ss.insertSheet(name); sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold'); sh.setFrozenRows(1); try { sh.hideSheet(); } catch (e) {} }
+  return sh;
+}
+function rows_(sh, n) { var last = sh.getLastRow(); if (last < 2) return []; return sh.getRange(2, 1, last - 1, n).getValues().map(function (r, i) { r.row = i + 2; return r; }); }
+function ownerEmail_() { return String(props_().getProperty('OWNER_EMAIL') || '').toLowerCase(); }
+function nameOf_(email) {
+  if (email === ownerEmail_()) { try { var p = readProfile_(); if (p && p.name) return String(p.name).split(' ')[0].toLowerCase(); } catch (e) {} return 'sam'; }
+  var u = findInvite_(email); return u && u.name ? String(u.name).split(' ')[0].toLowerCase() : email.split('@')[0];
+}
+function schoolOfEmail_(email) { if (email === ownerEmail_()) return 'ncsu'; var u = findInvite_(email); return u ? u.school : 'ncsu'; }
+function member_(email) { return !!email && (email === ownerEmail_() || !!findInvite_(email)); }
+
+// who is calling: { email, owner } or null
+function me_(b) {
+  if (who_(b)) {   // sam
+    var o = ownerEmail_(), m = String(b.me || '').trim().toLowerCase();
+    if (!o && emailOk_(m)) { props_().setProperty('OWNER_EMAIL', m); o = m; }
+    return o ? { email: o, owner: true } : null;
+  }
+  var gt = String(b.gt || ''); if (!gt || gt.length > 4096) return null;
+  var C = CacheService.getScriptCache(), key = 'gt_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, gt)).slice(0, 40), hit = C.get(key);
+  if (hit) return hit === '-' ? null : { email: hit };
+  var email = '';
+  try {
+    var r = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?access_token=' + encodeURIComponent(gt), { muteHttpExceptions: true });
+    if (r.getResponseCode() === 200) { var j = JSON.parse(r.getContentText()), aud = j.azp || j.aud;
+      if (CLIENTS_.indexOf(aud) > -1 && String(j.email_verified) === 'true' && emailOk_(String(j.email || '').toLowerCase())) email = String(j.email).toLowerCase(); }
+  } catch (e) {}
+  if (email && !member_(email)) email = '';   // only people on the invite list
+  C.put(key, email || '-', email ? 1200 : 120); return email ? { email: email } : null;
+}
+function limit_(k, max) { var C = CacheService.getScriptCache(), n = Number(C.get(k) || 0); if (n >= max) return false; C.put(k, String(n + 1), 86400); return true; }
+
+var FR_HEAD_ = ['from', 'to', 'status', 'since'], WK_HEAD_ = ['email', 'week', 'pct', 'at'], LT_HEAD_ = ['id', 'from', 'to', 'text', 'sent', 'read'];
+function friendRows_() { return rows_(hidden_('Friends', FR_HEAD_), 4).map(function (r) { return { row: r.row, a: String(r[0]).toLowerCase(), b: String(r[1]).toLowerCase(), st: String(r[2]), since: r[3] }; }).filter(function (x) { return x.a && x.b; }); }
+function pairOf_(x, y) { var f = null; friendRows_().forEach(function (r) { if ((r.a === x && r.b === y) || (r.a === y && r.b === x)) f = r; }); return f; }
+
+// everything the widgets need, in one call
+function social_(b) {
+  var me = me_(b); if (!me) return { ok: false, error: 'signin' };
+  cleanLetters_();
+  var E = me.email, fr = friendRows_().filter(function (r) { return r.a === E || r.b === E; });
+  var friends = fr.map(function (r) { var o = r.a === E ? r.b : r.a; return { email: o, name: nameOf_(o), school: schoolOfEmail_(o), state: r.st === 'ok' ? 'ok' : r.a === E ? 'out' : 'in' }; });
+  var ok = friends.filter(function (f) { return f.state === 'ok'; }).map(function (f) { return f.email; }), wk = String(b.wk || '');
+  var W = {}; rows_(hidden_('Weekly', WK_HEAD_), 4).forEach(function (r) { W[String(r[0]).toLowerCase()] = { wk: String(r[1]), pct: Number(r[2]), at: r[3] instanceof Date ? r[3].getTime() : 0 }; });
+  var race = [E].concat(ok).map(function (e) { var w = W[e]; return { email: e, name: e === E ? 'you' : nameOf_(e), pct: w && w.wk === wk ? w.pct : null, me: e === E }; });
+  var cut = Date.now() - 30 * 864e5, letters = rows_(hidden_('Letters', LT_HEAD_), 6).filter(function (r) { var f = String(r[1]).toLowerCase(), t = String(r[2]).toLowerCase(); return (f === E || t === E) && r[4] instanceof Date && r[4].getTime() > cut; })
+    .map(function (r) { var f = String(r[1]).toLowerCase(), t = String(r[2]).toLowerCase(), o = f === E ? t : f; return { id: String(r[0]), dir: f === E ? 'out' : 'in', with: o, name: nameOf_(o), text: String(r[3]), at: r[4].getTime(), read: !!r[5] || f === E }; })
+    .sort(function (a, c) { return c.at - a.at; }).slice(0, 60);
+  return { ok: true, me: E, friends: friends, race: race, letters: letters };
+}
+function friendAdd_(b) {
+  var me = me_(b); if (!me) return { ok: false, error: 'signin' };
+  var to = String(b.to || '').trim().toLowerCase();
+  if (!emailOk_(to)) return { ok: false, error: 'that doesn’t look like an email' };
+  if (to === me.email) return { ok: false, error: 'that’s you' };
+  if (!member_(to)) return { ok: false, error: 'they aren’t using the app yet' };
+  var p = pairOf_(me.email, to), sh = hidden_('Friends', FR_HEAD_);
+  if (p) { if (p.st !== 'ok' && p.b === me.email) { sh.getRange(p.row, 3, 1, 2).setValues([['ok', new Date()]]); return { ok: true, state: 'ok' }; } return { ok: true, state: p.st === 'ok' ? 'ok' : 'out', already: true }; }
+  if (!limit_('fr_' + me.email, 15)) return { ok: false, error: 'that’s enough requests for today' };
+  sh.appendRow([me.email, to, 'pending', new Date()]); return { ok: true, state: 'out' };
+}
+function friendOk_(b) {
+  var me = me_(b); if (!me) return { ok: false, error: 'signin' };
+  var p = pairOf_(me.email, String(b.email || '').toLowerCase()); if (!p || p.b !== me.email) return { ok: false, error: 'no request from them' };
+  hidden_('Friends', FR_HEAD_).getRange(p.row, 3, 1, 2).setValues([['ok', new Date()]]); return { ok: true };
+}
+function friendRemove_(b) {   // decline, cancel, or unfriend
+  var me = me_(b); if (!me) return { ok: false, error: 'signin' };
+  var p = pairOf_(me.email, String(b.email || '').toLowerCase()); if (!p) return { ok: true };
+  hidden_('Friends', FR_HEAD_).deleteRow(p.row); return { ok: true };
+}
+function weekSet_(b) {
+  var me = me_(b); if (!me) return { ok: false, error: 'signin' };
+  var wk = String(b.wk || ''), pct = Math.round(Number(b.pct)); if (!/^\d{4}-\d{2}-\d{2}$/.test(wk) || !(pct >= 0 && pct <= 100)) return { ok: false, error: 'bad week' };
+  var sh = hidden_('Weekly', WK_HEAD_), have = rows_(sh, 4).filter(function (r) { return String(r[0]).toLowerCase() === me.email; })[0];
+  if (have) sh.getRange(have.row, 2, 1, 3).setValues([[wk, pct, new Date()]]); else sh.appendRow([me.email, wk, pct, new Date()]);
+  return { ok: true };
+}
+function letterSend_(b) {
+  var me = me_(b); if (!me) return { ok: false, error: 'signin' };
+  var to = String(b.to || '').toLowerCase(), text = String(b.text || '').replace(/\s+$/, '').slice(0, 500);
+  if (!text.trim()) return { ok: false, error: 'write something first' };
+  var p = pairOf_(me.email, to); if (!p || p.st !== 'ok') return { ok: false, error: 'you can only write to friends' };
+  if (!limit_('lt_' + me.email, 40)) return { ok: false, error: 'that’s a lot of letters today. try tomorrow' };
+  var id = Utilities.getUuid().slice(0, 12); hidden_('Letters', LT_HEAD_).appendRow([id, me.email, to, text, new Date(), '']); return { ok: true, id: id, at: Date.now() };
+}
+function letterRead_(b) {
+  var me = me_(b); if (!me) return { ok: false, error: 'signin' };
+  var sh = hidden_('Letters', LT_HEAD_), ids = [].concat(b.ids || b.id || []).map(String);
+  rows_(sh, 6).forEach(function (r) { if (ids.indexOf(String(r[0])) > -1 && String(r[2]).toLowerCase() === me.email && !r[5]) sh.getRange(r.row, 6).setValue(new Date()); });
+  return { ok: true };
+}
+function cleanLetters_() {   // once a day: letters older than 30 days go
+  var C = CacheService.getScriptCache(); if (C.get('lt_clean')) return; C.put('lt_clean', '1', 86400);
+  var sh = hidden_('Letters', LT_HEAD_), cut = Date.now() - 30 * 864e5, R = rows_(sh, 6);
+  for (var i = R.length - 1; i >= 0; i--) if (!(R[i][4] instanceof Date) || R[i][4].getTime() < cut) sh.deleteRow(R[i].row);
+}
+
+// ---------- campus news: each source's feed, read every half hour, headlines only ----------
+var NEWS_ = [
+  { id: 'technician', name: 'technician', school: 'ncsu', kind: 'student', urls: ['https://technicianonline.com/feed/'] },
+  { id: 'nubian', name: 'the nubian message', school: 'ncsu', kind: 'student', urls: ['https://thenubianmessage.com/feed/'] },
+  { id: 'wknc', name: 'wknc 88.1', school: 'ncsu', kind: 'outlet', urls: ['https://wknc.org/feed/'] },
+  { id: 'ncsunews', name: 'nc state news', school: 'ncsu', kind: 'official', urls: ['https://news.ncsu.edu/feed/'] },
+  { id: 'dth', name: 'the daily tar heel', school: 'unc', kind: 'student', urls: ['https://www.dailytarheel.com/plugin/feeds/all.xml', 'https://www.dailytarheel.com/section/news.xml', 'https://www.dailytarheel.com/feed'] },
+  { id: 'carolinareview', name: 'carolina review', school: 'unc', kind: 'outlet', urls: ['https://carolinareview.org/feed/', 'https://www.carolinareview.org/feed/'] },
+  { id: 'thewell', name: 'the well', school: 'unc', kind: 'official', urls: ['https://www.unc.edu/feed/'] }
+];
+function rssItems_(xml) {
+  var out = [], dec = function (s) { s = String(s || '').replace(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/, '$1').replace(/<[^>]+>/g, '');
+    return s.replace(/&#(\d+);/g, function (_, n) { return String.fromCharCode(+n); }).replace(/&#x([0-9a-f]+);/gi, function (_, n) { return String.fromCharCode(parseInt(n, 16)); })
+      .replace(/&quot;/g, '"').replace(/&apos;|&#039;/g, '’').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(); };
+  var tag = function (it, t) { var m = new RegExp('<' + t + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + t + '>', 'i').exec(it); return m ? dec(m[1]) : ''; };
+  var re = /<item[\s>][\s\S]*?<\/item>|<entry[\s>][\s\S]*?<\/entry>/gi, m;
+  while ((m = re.exec(xml)) && out.length < 15) { var it = m[0], link = tag(it, 'link'); if (!link) { var lm = /<link[^>]*href="([^"]+)"/i.exec(it); link = lm ? lm[1] : ''; }
+    var when = Date.parse(tag(it, 'pubDate') || tag(it, 'published') || tag(it, 'updated') || tag(it, 'dc:date')) || 0, title = tag(it, 'title');
+    var author = (tag(it, 'dc:creator') || tag(it, 'author') || '').replace(/^by\s+/i, '').replace(/\s*,\s*(staff|senior|assistant|managing|news|sports|culture|opinion|feature|copy|photo)[^,]*$/i, '');
+    if (title && /^https?:\/\//.test(link)) out.push({ title: title.slice(0, 200), author: author.slice(0, 80), link: link, at: when }); }
+  return out;
+}
+function news_(b) {
+  var C = CacheService.getScriptCache(), want = NEWS_.filter(function (s) { return !C.get('news_' + s.id); }), now = Date.now();
+  // fetch what isn't cached: every source's first address at once, then fallbacks for the ones that failed
+  for (var round = 0; round < 3 && want.length; round++) {
+    var batch = want.filter(function (s) { return s.urls[round]; }); if (!batch.length) break;
+    var res = []; try { res = UrlFetchApp.fetchAll(batch.map(function (s) { return { url: s.urls[round], muteHttpExceptions: true, followRedirects: true, headers: { 'User-Agent': 'Mozilla/5.0 (assignments app; campus news widget)' } }; })); } catch (e) { res = []; }
+    var next = [];
+    batch.forEach(function (s, i) { var r = res[i], items = [];
+      try { if (r && r.getResponseCode() === 200) items = rssItems_(r.getContentText()); } catch (e) {}
+      if (items.length) C.put('news_' + s.id, JSON.stringify(items).slice(0, 90000), 1800); else if (s.urls[round + 1]) next.push(s); else C.put('news_' + s.id, '[]', 900); });
+    want = next;
+  }
+  var items = [], sources = NEWS_.map(function (s) { var got = []; try { got = JSON.parse(C.get('news_' + s.id) || '[]'); } catch (e) {}
+    got.filter(function (x) { return !x.at || now - x.at < 21 * 864e5; }).slice(0, 12).forEach(function (x) { items.push({ src: s.id, title: x.title, author: x.author, link: x.link, at: x.at }); });
+    return { id: s.id, name: s.name, school: s.school, kind: s.kind, ok: got.length > 0 }; });
+  items.sort(function (a, c) { return (c.at || 0) - (a.at || 0); });
+  return { ok: true, sources: sources, items: items };
+}

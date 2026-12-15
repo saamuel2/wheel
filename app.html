@@ -662,6 +662,21 @@
   #bgimg::after { content: ''; position: absolute; inset: 0; background: var(--bg); }
   html.hasbg #bgimg { display: block; } html.hasbg :is(.grp, .foot, h1, .ptitle, .greet, .sec-h) { text-shadow: 0 0 8px var(--bgo), 0 0 2px var(--bgo); } html.hasbg body { background: transparent; }
   html.glass :is(.group, .pt, .pcard, .tile, .placeholder-card) { -webkit-backdrop-filter: var(--glassb); backdrop-filter: var(--glassb); }
+
+  /* weekly race, letters, campus news */
+  .prc { display: grid; gap: 7px; margin-top: 4px; } .prr { display: grid !important; grid-template-columns: minmax(0, 64px) minmax(0, 1fr) 36px; gap: 8px; align-items: center; font-size: 13px; }
+  .prr .n { color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .prr.me .n, .prr.me .p { color: var(--text); font-weight: 600; }
+  .prr .b { height: 7px; border-radius: 4px; background: var(--track); overflow: hidden; } .prr .b i { display: block; height: 100%; background: var(--ph); border-radius: 4px; } .prr.me .b i { background: var(--tint); } .prr .p { text-align: right; color: var(--sub); font-variant-numeric: tabular-nums; }
+  .plt { display: grid; gap: 6px; margin-top: 4px; } .plc { background: var(--card2, var(--fill)); border-radius: 10px; padding: 7px 9px; position: relative; } .plc .h { display: flex; gap: 6px; font-size: 12px; align-items: baseline; } .plc .h span { color: var(--sub); font-size: 11px; }
+  .plc .x { font-size: 12.5px; color: var(--sub); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .plc.u::after { content: ''; position: absolute; top: 9px; right: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--tint); }
+  .plc.fly { animation: pltfly .9s cubic-bezier(.2, .9, .25, 1.05) both; } @keyframes pltfly { 0% { transform: translate(90px, -90px) rotate(-16deg) scale(.55); opacity: 0; } 45% { opacity: 1; } 75% { transform: translate(-3px, 2px) rotate(1.5deg); } 100% { transform: none; } }
+  html.no-mo .plc.fly { animation: none; } @media (prefers-reduced-motion: reduce) { .plc.fly { animation: none; } }
+  .pnw { display: grid; gap: 6px; margin-top: 2px; } .pnr .x { font-size: 13px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .pnr .m { font-size: 11px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pthr { display: grid; gap: 8px; margin: 0 16px 14px; } .pbub { max-width: 84%; padding: 9px 12px; border-radius: 16px; background: var(--card); font-size: 15px; line-height: 1.4; white-space: pre-wrap; } .pbub .tg { font-size: 12px; margin-top: 3px; }
+  .pbub.out { justify-self: end; background: color-mix(in srgb, var(--tint) 16%, var(--card)); }
+  textarea.pltx { display: block; width: 100% !important; max-width: none !important; margin: 0 !important; flex: none; box-sizing: border-box; border: 0; background: transparent; padding: 12px 16px; font: inherit; font-size: 16px; resize: none; color: var(--text); border-bottom: .5px solid var(--sep); text-align: left; }
+  .plrow.u b { color: var(--tint); } .pnl { text-decoration: none; color: inherit; padding-top: 10px !important; padding-bottom: 10px !important; height: auto !important; }
+  textarea.pltx, textarea.pltx::placeholder { text-align: left !important; }
 </style>
 <link rel="stylesheet" href="fonts/newsreader.css">
 <script>try{var t=localStorage.getItem('wheel-theme');if(t==null)t='elegant';if(t==='light'||t==='elegant'||t==='moody')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
@@ -1071,7 +1086,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm8.8 (12/14 11pm)';
+    const BUILD = 'm8.9 (12/15 1am)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if (DEMO) setTimeout(() => demoBar(true), 0);
     const helpPref = () => { try { const v = localStorage.getItem('wheel-help'); return v == null ? null : v === '1'; } catch (e) { return null; } };
@@ -1527,6 +1542,7 @@
       wsT = setTimeout(() => { $('wsheet').style.display = 'none'; $('scrim').style.display = 'none'; }, 460);
     }
     function renderWpop() {
+      if (WPOP && /^p(race|let|news)$/.test(WPOP) && pSocialSheet($('w-body'))) return;
       if (WPOP && WPOP[0] === 'p' && pgWpop()) return;
       const row = (k, inner) => `<div class="task srow"><span>${k}</span>${inner}</div>`, opt = (v, l) => `<option value="${v}"${CD.mode === v ? ' selected' : ''}>${l}</option>`;
       $('w-title').textContent = ({ greet: 'greeting', cal: 'calendars', cd: 'countdown', slot: 'variable', new: 'what’s new' })[WPOP] || '';
@@ -1549,6 +1565,14 @@
           (CD.mode === 'custom' ? row('title', `<input class="sin" type="text" data-cd="title" maxlength="40" value="${esc(CD.title)}">`) + row('date', `<input class="sin" type="date" data-cd="date" value="${esc(CD.date)}">`) : '')) + '</div>';
     }
     $('w-done').addEventListener('click', closeWpop);
+    $('w-body').addEventListener('click', e => { const t = e.target;
+      const lt = t.closest('[data-plt]'); if (lt && WPOP === 'plet') { PLT = { id: lt.dataset.plt, to: '', text: '', busy: false, err: '' }; const l = pLetters().find(x => x.id === PLT.id); if (l && !l.read) Social.read([l.id]); renderWpop(); $('w-body').scrollTop = 0; return; }
+      if (t.closest('[data-plt-back]')) { PLT = { id: '', to: '', text: '', busy: false, err: '' }; renderWpop(); return; }
+      if (t.closest('[data-pfr]')) { closeWpop(); const it = document.querySelector('.nav-item[data-target="view-settings"]'); if (it) it.click(); setTimeout(() => pushPage('friends'), 120); return; }
+      const sd = t.closest('#plt-send'); if (sd) { const to = sd.dataset.to || ($('plt-to') || {}).value, text = (($('plt-text') || {}).value || '').trim(); if (!to || !text) return; PLT.busy = true; PLT.text = text; renderWpop();
+        Social.send(to, text).then(() => { PLT.text = ''; PLT.err = ''; ptoast('sent'); }).catch(x => { PLT.err = String(x.message || x); }).finally(() => { PLT.busy = false; if (WPOP === 'plet') renderWpop(); renderPG(); }); return; } });
+    $('w-body').addEventListener('input', e => { if (e.target.id === 'plt-text') PLT.text = e.target.value; });
+    $('w-body').addEventListener('change', e => { const t = e.target; if (t.id === 'plt-to') PLT.to = t.value; if (t.dataset && t.dataset.pnws) { const on = Social.newsOn().filter(x => x !== t.dataset.pnws); if (t.checked) on.push(t.dataset.pnws); Social.setNews(on); renderWpop(); } });
     $('w-body').addEventListener('click', e => { if (e.target.closest('#rep-open')) { const id = REPID; closeWpop(); switchTerm(id); } });
     document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#term-back')) { const c = termCur(); if (c) switchTerm(c.id); } });
     $('w-body').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) { setSlot2(b.dataset.pick); setTimeout(closeWpop, 180); } });
@@ -1584,8 +1608,8 @@
     // ———— phone widget grid: 4 wide × 3 tall. hold a widget to arrange; swipe a stack to flip it; tap to open ————
     const PGW = 4, PGH = 3, PSZ = { B: [2, 2], M: [2, 1], S: [1, 1] }, PSZN = { B: 'big', M: 'medium', S: 'small' };
     const PDEF = { wheel: ['week wheel', 'B'], next: ['next up', 'BMS'], ann: ['announcements', 'BM'], moodle: ['integrations', 'BM'], completion: ['completion', 'BM'],
-      budget: ['food budget', 'MS'], weather: ['weather', 'BMS'], countdown: ['countdown', 'BMS'] };
-    const PORDER = ['wheel', 'next', 'ann', 'moodle', 'completion', 'countdown', 'weather', 'budget'];   // the food budget: sam's from his sheet, everyone else's from their semester amount
+      budget: ['food budget', 'MS'], weather: ['weather', 'BMS'], countdown: ['countdown', 'BMS'], race: ['weekly race', 'BMS'], letters: ['letters', 'BM'], news: ['campus news', 'BM'] };
+    const PORDER = ['wheel', 'next', 'ann', 'moodle', 'completion', 'countdown', 'weather', 'budget', 'race', 'letters', 'news'];   // the food budget: sam's from his sheet, everyone else's from their semester amount
     let PG = (() => { try { const g = JSON.parse(localStorage.getItem('wheel-grid') || 'null'); if (g && g.v === 1 && Array.isArray(g.tiles)) return g; } catch (e) {} return { v: 1, n: 4, tiles: [{ id: 't1', x: 0, y: 0, s: 'B', ws: [{ w: 'wheel' }], at: 0 }, { id: 't2', x: 2, y: 0, s: 'M', ws: [{ w: 'next' }], at: 0 }, { id: 't3', x: 2, y: 1, s: 'M', ws: [{ w: 'completion' }], at: 0 }] }; })();   // a new phone: the week, next up and how far along each class is
     let PEDIT = false, PSEL = null, PADD = null, PPICK = null, PPOST = null;
     const pgSave = () => { try { localStorage.setItem('wheel-grid', JSON.stringify(PG)); } catch (e) {} };
@@ -1760,6 +1784,7 @@
     function pwHtml(w, s) {
       const k = w.w, now = Date.now(), T = new Date().setHours(0, 0, 0, 0), title = t => s === 'B' ? `<div class="pt-t">${esc(t)}</div>` : '';   // only big widgets get a title on the phone
       if (k === 'wheel') return '<div class="pw-wheel"></div>';
+      if (k === 'race' || k === 'letters' || k === 'news') return pSocialW(k, s, title);
       if (k === 'next') {
         const all = nextEv().filter(e => (e.e || e.t) > now).sort((a, b) => a.t - b.t);
         if (s !== 'B') { const up = all.filter(e => !e.a).slice(0, s === 'S' ? 1 : 2); return title('next up') + (up.length ? up.map(e => evRow(e, now)).join('') : '<div class="pm">nothing coming up</div>'); }
@@ -1802,8 +1827,59 @@
 
     // ———— the grid ————
     const lcolNode = () => document.querySelector('.lcol');
+    // ===================== friends, the weekly race, letters, campus news (shared.js Social) =====================
+    const pAgo = t => { const m = Math.round((Date.now() - t) / 60e3); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 24 * 60 ? Math.round(m / 60) + ' hr ago' : dayLabel(t); };
+    const pRace = () => { const S = Social.data(), off = Social.raceOff(); if (!S || !S.race) return null; return S.race.filter(r => r.me || !off.includes(r.email)).sort((a, b) => (b.pct == null ? -1 : b.pct) - (a.pct == null ? -1 : a.pct) || (a.me ? -1 : 1)); };
+    const pLetters = () => ((Social.data() || {}).letters || []);
+    const pNames = () => Object.fromEntries(Social.sources().map(x => [x[0], x[1]]));
+    function pSocialW(k, s, title) {
+      if (!Social.ready()) return title(PDEF[k][0]) + '<div class="pm">sign in to use this</div>';
+      if (k === 'race') { const R = pRace(); if (!R) return title('weekly race') + '<div class="pm">–</div>';
+        if (R.length < 2) return title('weekly race') + '<div class="pm">add friends in settings › friends</div>';
+        if (s === 'S') { const i = R.findIndex(r => r.me); return `<div class="pt-t">race</div><div class="pv">#${i + 1}<span class="pm" style="display:inline;margin-left:4px">of ${R.length}</span></div><div class="pm">you’re at ${R[i].pct == null ? '–' : R[i].pct + '%'}</div>`; }
+        return title('weekly race') + `<div class="prc">${R.slice(0, s === 'B' ? 6 : 3).map(r => `<div class="prr${r.me ? ' me' : ''}"><span class="n">${esc(r.name)}</span><span class="b"><i style="width:${r.pct || 0}%"></i></span><span class="p">${r.pct == null ? '–' : r.pct + '%'}</span></div>`).join('')}</div>`; }
+      if (k === 'letters') { const ins = pLetters().filter(l => l.dir === 'in'), seen = Social.seen(), fresh = seen ? ins.filter(l => !seen.includes(l.id)).map(l => l.id) : [];
+        if (!seen || fresh.length) setTimeout(() => Social.setSeen(ins.map(l => l.id)), 1600);
+        if (!ins.length) return title('letters') + '<div class="pm">no letters yet</div>';
+        return title('letters') + `<div class="plt">${ins.slice(0, s === 'B' ? 3 : 1).map(l => `<div class="plc${l.read ? '' : ' u'}${fresh.includes(l.id) ? ' fly' : ''}" data-plt="${esc(l.id)}"><div class="h"><b>${esc(l.name)}</b><span>${esc(pAgo(l.at))}</span></div><div class="x">${esc(l.text)}</div></div>`).join('')}</div>`; }
+      if (k === 'news') { const N = Social.newsData(), on = Social.newsOn(), nm = pNames(); if (!N) return title('campus news') + '<div class="pm">–</div>';
+        const it = (N.items || []).filter(x => on.includes(x.src)).slice(0, s === 'B' ? 4 : 1);
+        return title('campus news') + (it.length ? `<div class="pnw">${it.map(x => `<div class="pnr"><div class="x">${esc(x.title)}</div><div class="m">${x.author ? esc(x.author.toLowerCase()) + ' · ' : ''}${esc(nm[x.src] || x.src)}</div></div>`).join('')}</div>` : '<div class="pm">nothing new</div>'); }
+      return '';
+    }
+    let PLT = { id: '', to: '', text: '', busy: false, err: '' };
+    function pSocialSheet(body) {   // the sheet a social widget opens; true when it drew one
+      const row = (k, inner) => `<div class="task srow"><span>${k}</span>${inner}</div>`;
+      if (WPOP === 'prace') { $('w-title').textContent = 'weekly race'; const R = pRace() || [];
+        body.innerHTML = `<div class="group">${R.map(r => `<div class="task srow prr${r.me ? ' me' : ''}"><span class="n">${esc(r.name)}</span><span class="b"><i style="width:${r.pct || 0}%"></i></span><span class="p">${r.pct == null ? '–' : r.pct + '%'}</span></div>`).join('') || row('<span class="tg">no friends yet</span>', '')}</div><div class="foot">this week’s completion, from sunday. friends see only this number.</div><div class="group gap-top"><button class="lrow" data-pfr="1">friends</button></div>`; return true; }
+      if (WPOP === 'plet') { const L = pLetters(), l = L.find(x => x.id === PLT.id), friends = ((Social.data() || {}).friends || []).filter(f => f.state === 'ok');
+        if (l) { $('w-title').textContent = 'letter from ' + l.name; const th = L.filter(x => x.with === l.with).sort((a, b) => a.at - b.at).slice(-8);
+          body.innerHTML = `<div class="pthr">${th.map(x => `<div class="pbub ${x.dir}"><div>${esc(x.text)}</div><div class="tg">${x.dir === 'out' ? 'you' : esc(x.name)} · ${esc(pAgo(x.at))}</div></div>`).join('')}</div>
+            <div class="group"><textarea class="sin pltx" id="plt-text" maxlength="500" rows="3" placeholder="write back to ${esc(l.name)}">${esc(PLT.text)}</textarea><button class="lrow" id="plt-send" data-to="${esc(l.with)}" style="color:var(--tint)"${PLT.busy ? ' disabled' : ''}>${PLT.busy ? 'sending…' : 'send'}</button></div>${PLT.err ? `<div class="foot" style="color:var(--red)">${esc(PLT.err)}</div>` : ''}<div class="group gap-top"><button class="lrow" data-plt-back="1">all letters</button></div>`; return true; }
+        $('w-title').textContent = 'letters';
+        body.innerHTML = (friends.length ? `<div class="group"><div class="task srow"><span>to</span><select class="psel" id="plt-to">${friends.map(f => `<option value="${esc(f.email)}"${PLT.to === f.email ? ' selected' : ''}>${esc(f.name)}</option>`).join('')}</select></div><textarea class="sin pltx" id="plt-text" maxlength="500" rows="3" placeholder="a little note">${esc(PLT.text)}</textarea><button class="lrow" id="plt-send" style="color:var(--tint)"${PLT.busy ? ' disabled' : ''}>${PLT.busy ? 'sending…' : 'send'}</button></div>${PLT.err ? `<div class="foot" style="color:var(--red)">${esc(PLT.err)}</div>` : ''}` : '<div class="foot">add friends in settings › friends to send letters.</div>') +
+          (L.length ? '<div class="grp">received and sent</div><div class="group">' + L.slice(0, 20).map(x => `<button class="lrow plrow${x.read ? '' : ' u'}" data-plt="${esc(x.id)}"><span style="flex:1;min-width:0;text-align:left"><b>${x.dir === 'out' ? 'to ' : ''}${esc(x.name)}</b> <span class="tg">${esc(pAgo(x.at))}</span><span class="tg" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.text)}</span></span></button>`).join('') + '</div>' : ''); return true; }
+      if (WPOP === 'pnews') { $('w-title').textContent = 'campus news'; const N = Social.newsData() || { items: [], sources: [] }, on = Social.newsOn(), nm = pNames(), ok = Object.fromEntries((N.sources || []).map(x => [x.id, x.ok]));
+        const it = (N.items || []).filter(x => on.includes(x.src));
+        body.innerHTML = (it.length ? '<div class="group">' + it.slice(0, 25).map(x => `<a class="lrow pnl" href="${esc(x.link)}" target="_blank" rel="noopener"><span style="flex:1;min-width:0"><span style="display:block;font-weight:600">${esc(x.title)}</span><span class="tg">${x.author ? esc(x.author.toLowerCase()) + ' · ' : ''}${esc(nm[x.src] || x.src)}${x.at ? ' · ' + esc(pAgo(x.at)) : ''}</span></span></a>`).join('') + '</div>' : '<div class="foot">nothing new from your sources.</div>') +
+          '<div class="grp">sources</div><div class="group">' + Social.sources().map(([id, name, sc]) => `<div class="task srow"><span class="tg fx" style="flex:1;color:var(--text)">${esc(name)} <span class="tg">${sc === 'unc' ? 'unc' : 'nc state'}${ok[id] === false ? ' · can’t be reached' : ''}</span></span><label class="sw"><input type="checkbox" data-pnws="${id}"${on.includes(id) ? ' checked' : ''}><i></i></label></div>`).join('') + '</div>'; return true; }
+      return false;
+    }
+    let PFR = { busy: false, err: '', msg: '', del: '' };
+    function friendsPage() { if (!Social.ready()) return '<div class="foot" style="margin-top:0">sign in with google to add friends.</div>';
+      if ((Social.data() || {}).err === 'signin' && !((Social.data() || {}).friends || []).length) return '<div class="foot" style="margin-top:0">' + (TOKEN ? 'friends find you by your google email. connect it once on the computer (settings › account › photo) and this page fills in.' : 'google needs you to sign in again. open the app on the computer, or sign out and back in.') + '</div>';
+      const F = (Social.data() || {}).friends || [], off = Social.raceOff(), who = f => `<span class="hcn" style="display:flex;flex-direction:column;min-width:0;flex:1"><b style="font-weight:600">${esc(f.name)}</b><span class="tg" style="overflow:hidden;text-overflow:ellipsis">${esc(f.email)} · ${f.school === 'unc' ? 'unc' : 'nc state'}</span></span>`;
+      const ins = F.filter(f => f.state === 'in'), outs = F.filter(f => f.state === 'out'), ok = F.filter(f => f.state === 'ok');
+      return `<div class="grp" style="margin-top:0">add a friend</div><div class="group"><div class="task srow"><input class="sin" id="pfr-email" type="email" placeholder="their email, at either school" autocapitalize="off" spellcheck="false" style="flex:1"><button class="rm" id="pfr-add" style="color:var(--tint)"${PFR.busy ? ' disabled' : ''}>send</button></div></div><div class="foot" style="margin:6px 16px 0${PFR.err ? ';color:var(--red)' : ''}">${esc(PFR.err || PFR.msg || 'friends see your weekly completion % in their race, and can send you letters. nothing else.')}</div>` +
+        (ins.length ? '<div class="grp">asking to be friends</div><div class="group">' + ins.map(f => `<div class="task srow">${who(f)}<button class="rm" data-pfok="${esc(f.email)}" style="color:var(--tint)">accept</button><button class="rm" data-pfrm="${esc(f.email)}">decline</button></div>`).join('') + '</div>' : '') +
+        '<div class="grp">friends</div><div class="group">' + (ok.map(f => `<div class="task srow">${who(f)}<span class="tg">race</span><label class="sw"><input type="checkbox" data-prace="${esc(f.email)}"${off.includes(f.email) ? '' : ' checked'}><i></i></label><button class="rm" data-pfrm="${esc(f.email)}" data-ask="1" style="color:var(--red)">${PFR.del === f.email ? 'remove?' : 'remove'}</button></div>`).join('') || '<div class="task srow"><span class="tg">no friends yet</span></div>') + '</div>' +
+        (outs.length ? '<div class="grp">waiting on them</div><div class="group">' + outs.map(f => `<div class="task srow">${who(f)}<button class="rm" data-pfrm="${esc(f.email)}">cancel</button></div>`).join('') + '</div>' : ''); }
+    let PSOC = false;
+    function pSocialTick() { if (!appData || !(authed() || DEMO)) return;
+      if (!PSOC) { PSOC = true; Social.on(() => { const ae = document.activeElement; if (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return; renderPG(); if (SPAGE === 'friends') renderSettings(); if (WPOP && /^p(race|let|news)$/.test(WPOP)) renderWpop(); }); Social.start(); }
+      const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - d.getDay()); const ws = d.getTime(), we = ws + 7 * 864e5, wk = (appData.assignments || []).filter(a => a.t >= ws && a.t < we); Social.week(wk.filter(a => a.d).length, wk.length); }
     function renderPG() {
-      const box = $('pgrid'); if (!box) return;
+      const box = $('pgrid'); if (!box) return; try { pSocialTick(); } catch (x) {}
       pgRotate();
       const un = MD ? { ann: annPosts().filter(p => !mdSt('p:' + p.id).r).length, moodle: mdQueue().length } : {};
       const pos = (x, y, s) => { const [w, h] = PSZ[s]; return `grid-column:${x + 1} / span ${w};grid-row:${y + 1} / span ${h}`; };
@@ -1831,6 +1907,8 @@
       if (w.w === 'ann') { const r = target && target.closest && target.closest('[data-pp]'); if (r) { const k = 'p:' + r.dataset.pp; PPOST = k; if (!mdSt(k).r) mdSet(k, { r: 1 }); } else PPOST = null; openWpop('pann');
         if (r) setTimeout(() => { const c = document.querySelector(`#w-body .pcard[data-pp="${CSS.escape(r.dataset.pp)}"]`); if (c) c.scrollIntoView({ block: 'start' }); }, 60); return; } if (w.w === 'moodle') return openWpop('pmd');
       if (w.w === 'countdown' || w.w === 'weather' || w.w === 'budget') { PSEL = t.id; return openWpop('pwid'); }
+      if (w.w === 'race') return openWpop('prace'); if (w.w === 'news') return openWpop('pnews');
+      if (w.w === 'letters') { const r = target && target.closest && target.closest('[data-plt]'); PLT = { id: r ? r.dataset.plt : '', to: '', text: '', busy: false, err: '' }; if (r) { const l = pLetters().find(x => x.id === PLT.id); if (l && !l.read) Social.read([l.id]); } return openWpop('plet'); }
     }
     function pgRemove(t) { const snap = JSON.stringify(PG), nm = pgW(t.ws[t.at || 0] || t.ws[0]);   // M12: a removed widget can come back
       setTimeout(() => { showFail('removed ' + nm, () => { PG = JSON.parse(snap); pgSave(); renderPG(); hideUndo(); }); $('undo-btn').textContent = 'undo'; }, 0);
@@ -1978,6 +2056,7 @@
         setTimeout(() => { vw.style.transition = ''; vw.style.transform = ''; vw.style.boxShadow = ''; if (go) { haptic(); popPage(true); pageAnim('pg-fade'); } }, go ? 300 : 340); });
     })();
     const SI = {
+      friends: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.6.1 4.1 1.6 4.5 4.3"/>',
       account: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.3 3.8-5 7-5s5.8 1.7 7 5"/>',
       appearance: '<path d="M12 3a9 9 0 1 0 0 18z" fill="currentColor"/><circle cx="12" cy="12" r="9"/>',
       widgets: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
@@ -1986,7 +2065,7 @@
       about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
       semesters: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
       moodle: '<path d="M4 13.5L6.6 6h10.8l2.6 7.5V18H4z"/><path d="M4 13.5h4.6l1.2 2.2h4.4l1.2-2.2H20"/>' };
-    const SPAGES_ALL = [[['account', 'account', '#4E9BD1']], [['appearance', 'appearance', '#7C83E8'], ['widgets', 'widgets', '#2FB9A4']], [['semesters', 'semesters', '#3AA7C8'], ['moodle', 'integrations', '#9A78D8'], ['courses', 'courses', '#4FAE5B']], [['feedback', 'feedback', '#E06B8B'], ['about', 'about', '#C98557']]];
+    const SPAGES_ALL = [[['account', 'account', '#4E9BD1'], ['friends', 'friends', '#D99A3C']], [['appearance', 'appearance', '#7C83E8'], ['widgets', 'widgets', '#2FB9A4']], [['semesters', 'semesters', '#3AA7C8'], ['moodle', 'integrations', '#9A78D8'], ['courses', 'courses', '#4FAE5B']], [['feedback', 'feedback', '#E06B8B'], ['about', 'about', '#C98557']]];
     const SPAGESf = () => SPAGES_ALL;
     const stile = (k, c) => `<span class="stile" style="background:${c}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SI[k]}</svg></span>`;
     const CHART_COLS = { default: ['#0A84FF', '#D9714A', '#9A62D8'], light: ['#007AFF', '#D9714A', '#8A5AC8'], elegant: ['#2E7D52', '#5A62B8', '#B8608F'], moody: ['#78A04A', '#CC5C7C', '#6C8BDA'] };
@@ -2052,6 +2131,7 @@
           SPAGESf().map(g => '<div class="group sgroup">' + g.map(([k, l, c]) => `<button class="lrow srow2" data-spage="${k}">${stile(k, c)}<span class="sl">${l}</span><span class="push tg">${esc(sum[k] || '')} ${IC.r}</span></button>`).join('') + '</div>').join('');
       }
       if (SPAGE === 'account') return acctPage();
+      if (SPAGE === 'friends') return friendsPage();
       if (SPAGE === 'appearance') return P.th;
       if (SPAGE === 'widgets') return '<div class="group" style="margin-top:0"><button class="lrow" data-parr="1">arrange widgets</button></div>' + P.wg +
         (TOKEN || DEMO ? '' : `<div class="grp">food budget</div><div class="group"><div class="task srow"><span>for the semester</span><span class="tg">$</span><input class="sin" id="bud-amt" inputmode="decimal" placeholder="1000" value="${(appData && appData.account && appData.account.budget) || ''}" style="text-align:right;max-width:110px"></div></div><div class="foot" style="margin:6px 16px 0">spread evenly to your last exam; the widget shows what should be left each week.</div>`) +
@@ -2652,7 +2732,7 @@
       h += '<div class="grp">your data</div><div class="group">' + (CLOUD() ? '<button class="lrow" data-exp="gsheet">make a google sheets copy</button>' : '') + '<button class="lrow" data-exp="xlsx">download .xlsx</button><button class="lrow" data-exp="csv">download .csv</button></div>';
       if (isOwner()) {
         if (!A.users && !A.loading && !DEMO) { A.loading = true; post({ action: 'users' }).then(j => { A.users = j.users || []; A.send = !!j.send; }).catch(e => { A.err = String(e.message || e); A.users = []; }).finally(() => { A.loading = false; if (SPAGE === 'account') renderSettings(); }); }
-        h += '<div class="grp">friends</div><div class="group">' + `<div class="task srow"><input class="sin" id="inv-email" type="email" placeholder="${ACCT.school === 'unc' ? 'their gmail' : 'friend@ncsu.edu'}" autocapitalize="off" spellcheck="false" style="flex:1"><select class="psel" id="inv-school" aria-label="school">${Object.values(SCHOOLS).map(x => `<option value="${x.id}"${(ACCT.school || 'ncsu') === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select><button class="rm" id="inv-go" style="color:var(--tint)"${A.busy ? ' disabled' : ''}>invite</button></div>` +
+        h += '<div class="grp">invites</div><div class="group">' + `<div class="task srow"><input class="sin" id="inv-email" type="email" placeholder="${ACCT.school === 'unc' ? 'their gmail' : 'friend@ncsu.edu'}" autocapitalize="off" spellcheck="false" style="flex:1"><select class="psel" id="inv-school" aria-label="school">${Object.values(SCHOOLS).map(x => `<option value="${x.id}"${(ACCT.school || 'ncsu') === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select><button class="rm" id="inv-go" style="color:var(--tint)"${A.busy ? ' disabled' : ''}>invite</button></div>` +
           (A.invite ? `<div class="task srow"><span class="tg" style="flex:1">${esc(A.invite.email)} ${A.invite.already ? 'was already invited' : 'is invited'}</span></div>${A.send ? `<button class="lrow" data-isend="${esc(A.invite.email)}" data-s="${esc(A.invite.school || '')}" style="color:var(--tint)"${(A.sent || {})[A.invite.email] === 'busy' ? ' disabled' : ''}>${{ busy: 'sending…', ok: 'sent ✓' }[(A.sent || {})[A.invite.email]] || 'send the email'}</button>` : `<a class="lrow" href="${Invite.gmail(A.invite.email, '', A.invite.school)}" target="_blank" rel="noopener" style="color:var(--tint);text-decoration:none">write it in gmail</a>`}<button class="lrow" id="inv-copy" data-e="${esc(A.invite.email)}" data-s="${esc(A.invite.school || '')}" style="color:var(--tint)">copy the email</button>` : '') +
           (A.err ? r('<span style="color:var(--red)">' + esc(A.err) + '</span>', '') : '') +
           ((A.users || []).map(u => `<div class="task srow"><span class="hcn" style="display:flex;flex-direction:column;min-width:0;flex:1"><b style="font-weight:600">${esc(u.name || '–')}</b><span class="tg" style="overflow:hidden;text-overflow:ellipsis">${esc(u.email)}</span><span class="tg">${esc((SCHOOLS[u.school] || SCHOOLS.ncsu).name)}${u.note ? ' · ' + esc(u.note) : ''} · ${u.seen ? 'last here ' + esc(dayLabel(u.seen)) + ', ' + esc(fmtT(u.seen)) : 'not here yet'}</span></span><button class="rm" data-del="${esc(u.email)}" style="color:var(--red)">${ACCT.del === u.email ? 'remove?' : 'remove'}</button></div>`).join('') || r('<span class="tg">no one yet</span>', '')) + '</div>';
@@ -2709,6 +2789,11 @@
       else if (b.id === 'inv-copy') Invite.copy(b.dataset.e, '', b.dataset.s).then(ok => { b.textContent = ok ? 'copied · paste into any email' : 'couldn’t copy'; });
       else if (b.dataset.del) { const em = b.dataset.del; if (ACCT.del !== em) { ACCT.del = em; renderSettings(); return; } ACCT.del = null; post({ action: 'user_remove', email: em }).then(() => { ptoast('removed'); ACCT.users = null; renderSettings(); }).catch(() => ptoast('couldn’t')); }
     });
+    $('settings-card').addEventListener('click', e => { const t = e.target; if (SPAGE !== 'friends') return;
+      if (t.closest('#pfr-add')) { const e2 = (($('pfr-email') || {}).value || '').trim(); if (!e2) return; PFR = { busy: true }; renderSettings(); Social.add(e2).then(j => { PFR = { msg: j.state === 'ok' ? 'you’re friends now.' : 'request sent to ' + e2 + '.' }; }).catch(x => { PFR = { err: String(x.message || x) }; }).finally(renderSettings); return; }
+      const ok = t.closest('[data-pfok]'); if (ok) { Social.accept(ok.dataset.pfok).catch(x => ptoast(String(x.message || x))).finally(renderSettings); return; }
+      const rm = t.closest('[data-pfrm]'); if (rm) { const em = rm.dataset.pfrm; if (rm.dataset.ask && PFR.del !== em) { PFR.del = em; renderSettings(); return; } PFR.del = ''; Social.remove(em).catch(x => ptoast(String(x.message || x))).finally(renderSettings); } });
+    $('settings-card').addEventListener('change', e => { if (e.target.dataset && e.target.dataset.prace) Social.setRace(e.target.dataset.prace, e.target.checked); });
     $('settings-card').addEventListener('change', e => { const id = e.target.id, err = x => ptoast(String(x.message || x));
       if (id === 'pbg-file') { const f = e.target.files && e.target.files[0]; if (f) Bg.upload(f).then(renderSettings, err); }
       else if (id === 'pbg-url') { const v = e.target.value.trim(); (v ? Bg.fromUrl(v) : Bg.clear()).then(renderSettings, err); }
