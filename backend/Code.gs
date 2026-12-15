@@ -190,6 +190,7 @@ function write_(parse) {
     if (b.action === 'requests') return out_(requestsList_());
     if (b.action === 'request_dismiss') return out_(requestDismiss_(b));
     if (b.action === 'invite') return out_(invite_(b));
+    if (b.action === 'invite_send') return out_(typeof inviteSend_ === 'function' ? inviteSend_(b) : { ok: false, error: 'not-yet' });   // Mail.gs arrives once sam allows sending email
     if (b.action === 'users') return out_(usersList_());
     if (b.action === 'user_remove') return out_(userRemove_(b));
     if (b.action === 'friend_feedback') return out_(friendFeedback_());

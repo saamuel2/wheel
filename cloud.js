@@ -73,9 +73,9 @@
     const u = user(); if (!u) return Promise.resolve(false);
     const c = ls.get('wheel-ginv', null);
     if (c && c.email === u.email && Date.now() - c.t < DAY) {   // the answer is cached for a day, but say hello every half hour so sam's "seen" time stays current
-      if (c.ok && Date.now() - (c.hi || c.t) > 30 * 6e4) { c.hi = Date.now(); ls.set('wheel-ginv', c); fetch(BACKEND, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ action: 'invited', email: u.email }) }).catch(() => {}); }
+      if (c.ok && Date.now() - (c.hi || c.t) > 30 * 6e4) { c.hi = Date.now(); ls.set('wheel-ginv', c); fetch(BACKEND, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ action: 'invited', email: u.email, name: u.name || '' }) }).catch(() => {}); }
       return Promise.resolve(c.ok); }
-    return fetch(BACKEND, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ action: 'invited', email: u.email }) }).then(r => r.json())
+    return fetch(BACKEND, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ action: 'invited', email: u.email, name: u.name || '' }) }).then(r => r.json())
       .then(j => { const ok = !!(j && j.invited), sc = (j && j.school) || '';
         ls.set('wheel-ginv', { email: u.email, ok, t: Date.now(), school: sc });
         // invited for another school than the sign-in used (say an nc state friend who opened a unc link): switch, then sign in again
@@ -140,8 +140,9 @@
   const msOf = s => { const p = String(s || '').split('-'); return p.length === 3 ? new Date(+p[0], p[1] - 1, +p[2]).getTime() : null; };
   const safe = o => JSON.parse(JSON.stringify(o, (k, v) => v === -Infinity ? '-inf' : v === Infinity ? 'inf' : v));
   const MCOLS = ['kind', 'key', 'course', 'code', 'parent', 'title', 'who', 'time', 'due', 'grade', 'max', 'pct', 'url', 'data'];
+  const hasWork = b => !!b && ((b.assignments || []).length > 0 || (b.setup || []).length > 0);
   function terms(doc) {   // current = the latest semester that has started; before any has, the soonest one
-    const today = ymd(Date.now()), out = doc.terms.slice().sort((a, b) => (a.start || '').localeCompare(b.start || '')).map(t => Object.assign({}, t, { sheet: 'drive' }));  let cur = null;   // terms oldest first, so imported semesters line up
+    const today = ymd(Date.now()), out = doc.terms.slice().sort((a, b) => (a.start || '').localeCompare(b.start || '')).map(t => Object.assign({}, t, { sheet: t.past && !hasWork(doc.t && doc.t[t.id]) ? '' : 'drive' }));  let cur = null;   // a transcript semester has grades but no assignments (no sheet): its report card comes from the gpa record.   // terms oldest first, so imported semesters line up
     out.forEach(t => { if (t.start && t.start <= today && t.status !== 'finished' && (!cur || t.start > cur.start)) cur = t; });
     if (!cur) out.forEach(t => { if (t.status !== 'finished' && t.start && (!cur || t.start < cur.start)) cur = t; });
     out.forEach(t => { if (t === cur) t.status = 'current'; else if (t.status === 'current') t.status = ''; });
@@ -161,7 +162,7 @@
     if (q.part === 'moodle') { const m = doc.moodle || {}, cv = doc.canvas || {};   // canvas rows (from the chrome helper) sit beside moodle's and show in the same widgets
       return { pulled: m.pulled || 0, err: m.err || '', site: m.site || '', connected: !!m.key, canvas: { pulled: cv.pulled || 0, site: cv.site || '', err: cv.err || '' }, rows: (m.rows || []).concat(cv.rows || []).map(r => { const o = {}; MCOLS.forEach((c, i) => o[c] = r[i] == null ? '' : r[i]); if (typeof o.data === 'string') { try { o.data = JSON.parse(o.data); } catch (e) { o.data = {}; } } o.data = o.data || {}; return o; }), state: m.state || {} }; }
     const list = terms(doc), t = list.find(x => x.id === q.term) || list.find(x => x.status === 'current') || list[list.length - 1];
-    const base = { v: 3, terms: list, history: doc.history || [], notes: (doc.notes || []).filter(n => !n.done), profile: { name: (doc.profile && doc.profile.name) || '', photo: u.picture || '' }, account: { email: u.email || '', name: (doc.profile && doc.profile.name) || '' }, errors: {} };
+    const base = { v: 3, terms: list, history: doc.history || [], notes: (doc.notes || []).filter(n => !n.done), profile: { name: (doc.profile && doc.profile.name) || '', photo: u.picture || '' }, account: { email: u.email || '', name: (doc.profile && doc.profile.name) || '', budget: (doc.profile && doc.profile.budget) || 0 }, errors: {} };
     if (!t) return Object.assign(base, { term: '', assignments: [], courses: [], setup: [], attendance: [], weeks: [], needsTerm: true });
     const b = doc.t[t.id] || (doc.t[t.id] = { assignments: [], setup: [], colors: {}, attendance: [], nextR: 1 });
     const setup = b.setup.map(x => Object.assign({ layout: 'blocks' }, JSON.parse(JSON.stringify(x)), x.cats && x.cats.length ? {} : { bare: true }));
@@ -170,7 +171,14 @@
       courses: b.setup.map(x => x.code + ' ' + ((x.cfg && x.cfg.name) || '')), setup, colors: Object.assign({}, b.colors),
       grades: { engine: true, gpa: null, courses: b.setup.filter(x => x.cats && x.cats.length).map(x => { const r = typeof schoolRule === 'function' ? schoolRule(ruleOf(x)) : ruleOf(x); return r && { code: x.code, name: (x.cfg && x.cfg.name) || '', credits: Number(x.cfg && x.cfg.credits) || 0, passFail: !!(r.cutoffs && r.cutoffs.S != null), rule: safe(r) }; }).filter(Boolean) },
       attendance: b.setup.map(x => { const a = (b.attendance || []).find(y => y.code === x.code) || {}; return { code: x.code, rule: a.rule || attRule(x), dates: (a.dates || []).map(msOf) }; }),
-      weeks: [] });
+      weeks: budgetWeeks(t, doc.profile && doc.profile.budget) });
+  }
+  // the food budget for a friend: their semester amount, spread evenly from the first day to the last exam. each week says what should be left by its saturday (sam's comes from his sheet)
+  function budgetWeeks(t, amt) {
+    amt = Number(amt); const s = msOf(t.start), e = msOf(t.exams || t.ldoc); if (!(amt > 0) || !s || !e || e <= s) return [];
+    const out = []; let d = new Date(s); d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7));   // the first saturday
+    for (; d.getTime() < e; d.setDate(d.getDate() + 7)) out.push({ t: d.getTime(), budget: Math.round(amt * (e - d.getTime()) / (e - s) * 100) / 100 });
+    out.push({ t: e, budget: 0 }); return out;
   }
 
   // ---------- writing: each request changes the document the way the backend changes the sheet ----------
@@ -183,6 +191,7 @@
   const gpOf = L => typeof schoolGP === 'function' ? schoolGP(L) : GPN[L];   // the person's school's grade points (shared.js)
   function apply(d, b) {
     switch (b.action) {
+      case 'budget_set': { const n = Math.round(Number(String(b.amount || '').replace(/[$,\s]/g, '')) * 100) / 100; if (!(n >= 0 && n <= 100000)) return { ok: false, error: 'that isn’t an amount' }; d.profile = d.profile || {}; d.profile.budget = n; return { ok: true, budget: n }; }
       case 'name_set': d.profile = d.profile || {}; d.profile.name = String(b.name || '').trim().slice(0, 40); return { ok: true, name: d.profile.name };
       case 'term_new': {
         const name = String(b.name || '').trim().toLowerCase(); if (!name) return { ok: false, error: 'name needed' };

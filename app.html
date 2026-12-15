@@ -804,7 +804,7 @@
     const CLOUD = () => !TOKEN && !/[?&]demo/.test(location.search) && /github\.io$/.test(location.hostname) && !!(window.Cloud && Cloud.user()), authed = () => !!(TOKEN || CLOUD()), isOwner = () => !!TOKEN, authOf = () => ({ token: TOKEN });
    // one key for both apps on this browser
     let appData = null;
-    const VOPTS = [['weather', 'weather'], ['budget', 'food budget'], ['completion', 'completion']].filter(o => o[0] !== 'budget' || !!TOKEN);
+    const VOPTS = [['weather', 'weather'], ['budget', 'food budget'], ['completion', 'completion']];
     let SLOT2 = 'weather'; try { const v = localStorage.getItem('wheel-slot'); if (VOPTS.some(o => o[0] === v)) SLOT2 = v; } catch (e) {}   // the "variable" tile: weather, food budget or completion
     let WPOP = null, REPID = null;
     let weekOffset = 0;
@@ -1061,7 +1061,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm8.6 (12/14 9pm)';
+    const BUILD = 'm8.7 (12/14 10pm)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if (DEMO) setTimeout(() => demoBar(true), 0);
     const helpPref = () => { try { const v = localStorage.getItem('wheel-help'); return v == null ? null : v === '1'; } catch (e) { return null; } };
@@ -1570,7 +1570,7 @@
     const PGW = 4, PGH = 3, PSZ = { B: [2, 2], M: [2, 1], S: [1, 1] }, PSZN = { B: 'big', M: 'medium', S: 'small' };
     const PDEF = { wheel: ['week wheel', 'B'], next: ['next up', 'BMS'], ann: ['announcements', 'BM'], moodle: ['integrations', 'BM'], completion: ['completion', 'BM'],
       budget: ['food budget', 'MS'], weather: ['weather', 'BMS'], countdown: ['countdown', 'BMS'] };
-    const PORDER = ['wheel', 'next', 'ann', 'moodle', 'completion', 'countdown', 'weather', 'budget'].filter(k => k !== 'budget' || !!TOKEN);   // the food budget is sam's own
+    const PORDER = ['wheel', 'next', 'ann', 'moodle', 'completion', 'countdown', 'weather', 'budget'];   // the food budget: sam's from his sheet, everyone else's from their semester amount
     let PG = (() => { try { const g = JSON.parse(localStorage.getItem('wheel-grid') || 'null'); if (g && g.v === 1 && Array.isArray(g.tiles)) return g; } catch (e) {} return { v: 1, n: 4, tiles: [{ id: 't1', x: 0, y: 0, s: 'B', ws: [{ w: 'wheel' }], at: 0 }, { id: 't2', x: 2, y: 0, s: 'M', ws: [{ w: 'next' }], at: 0 }, { id: 't3', x: 2, y: 1, s: 'M', ws: [{ w: 'completion' }], at: 0 }] }; })();   // a new phone: the week, next up and how far along each class is
     let PEDIT = false, PSEL = null, PADD = null, PPICK = null, PPOST = null;
     const pgSave = () => { try { localStorage.setItem('wheel-grid', JSON.stringify(PG)); } catch (e) {} };
@@ -1768,7 +1768,7 @@
         return title('completion') + `<div class="pbars p4">${rows.map(r => { const col = colorFor(r.c), code = s === 'B' ? String(r.c) : String(r.c).replace(/\d+$/, '');   // option 4: a full-height track; bold percent at the top, the code at the bottom
           return `<div class="pb4" style="--c:${col};--cd:color-mix(in srgb, ${col} 32%, #000)"><i style="height:${r.p}%"></i><b class="${r.p >= 86 ? 'on' : ''}">${Math.round(r.p)}</b><em class="${r.p >= 14 ? 'on' : ''}">${esc(code)}</em></div>`; }).join('')}</div>`; }   // every label the same style: the bar's own colour, deep on the fill
       if (k === 'budget') { const W = (appData && appData.weeks) || [], nb = W.find(x => x.t >= T && x.budget != null);
-        if (!nb) return title(s === 'S' ? 'budget' : 'food budget') + '<div class="pm">–</div>';
+        if (!nb) return title(s === 'S' ? 'budget' : 'food budget') + (TOKEN ? '<div class="pm">–</div>' : '<div class="pm">set your semester amount in settings › widgets</div>');
         const v = nb.budget % 1 ? Number(nb.budget).toFixed(2) : nb.budget, top = Math.max(...W.filter(x => x.budget != null).map(x => +x.budget)) || 1, f = Math.max(.08, Math.min(1, nb.budget / top)), y = 84 - f * 44;
         const art = s === 'S' ? `<svg class="wline" viewBox="0 0 84 84" preserveAspectRatio="none" style="height:100%"><path d="M0 ${y} Q21 ${y - 4} 42 ${y} T84 ${y - 2} V84 H0Z"/></svg>` : coinPile(nb.budget / top);
         return art + title(s === 'S' ? 'budget' : 'food budget') + `<div class="pv">$${v}</div><div class="pm">${s === 'S' ? 'by ' + DAYS[new Date(nb.t).getDay()] : 'left ' + byDay(nb.t, dayLabel)}</div>`; }
@@ -2039,6 +2039,7 @@
       if (SPAGE === 'account') return acctPage();
       if (SPAGE === 'appearance') return P.th;
       if (SPAGE === 'widgets') return '<div class="group" style="margin-top:0"><button class="lrow" data-parr="1">arrange widgets</button></div>' + P.wg +
+        (TOKEN || DEMO ? '' : `<div class="grp">food budget</div><div class="group"><div class="task srow"><span>for the semester</span><span class="tg">$</span><input class="sin" id="bud-amt" inputmode="decimal" placeholder="1000" value="${(appData && appData.account && appData.account.budget) || ''}" style="text-align:right;max-width:110px"></div></div><div class="foot" style="margin:6px 16px 0">spread evenly to your last exam; the widget shows what should be left each week.</div>`) +
         (CLOUD() ? '<div class="grp">google calendar</div><div class="group"><button class="lrow" id="p-cal" style="color:' + (Cloud.has('cal') ? 'var(--red)' : 'var(--tint)') + '">' + (Cloud.has('cal') ? 'disconnect google calendar' : 'connect google calendar') + '</button></div><div class="foot" style="margin:6px 16px 0">' +
           (Cloud.has('cal') ? 'next up shows your events. the app only reads them, on this phone.' : 'show your google calendar events in next up. google asks you to allow it, then brings you back. the app only reads your calendar.') + '</div>' : '');
       if (SPAGE === 'semesters') return semPage();
@@ -2635,11 +2636,11 @@
         (Cloud.state() === 'reconnect' ? '<button class="lrow" id="g-recon">reconnect google to save</button>' : '') + '<button class="lrow" id="acct-out" style="color:var(--red)">sign out of this phone</button><button class="lrow" id="acct-wipe" style="color:var(--red)">' + (A.wipe ? 'erase everything? tap again' : 'start over') + '</button>') + '</div>';
       h += '<div class="grp">your data</div><div class="group">' + (CLOUD() ? '<button class="lrow" data-exp="gsheet">make a google sheets copy</button>' : '') + '<button class="lrow" data-exp="xlsx">download .xlsx</button><button class="lrow" data-exp="csv">download .csv</button></div>';
       if (isOwner()) {
-        if (!A.users && !A.loading && !DEMO) { A.loading = true; post({ action: 'users' }).then(j => { A.users = j.users || []; }).catch(e => { A.err = String(e.message || e); A.users = []; }).finally(() => { A.loading = false; if (SPAGE === 'account') renderSettings(); }); }
+        if (!A.users && !A.loading && !DEMO) { A.loading = true; post({ action: 'users' }).then(j => { A.users = j.users || []; A.send = !!j.send; }).catch(e => { A.err = String(e.message || e); A.users = []; }).finally(() => { A.loading = false; if (SPAGE === 'account') renderSettings(); }); }
         h += '<div class="grp">friends</div><div class="group">' + `<div class="task srow"><input class="sin" id="inv-email" type="email" placeholder="${ACCT.school === 'unc' ? 'their gmail' : 'friend@ncsu.edu'}" autocapitalize="off" spellcheck="false" style="flex:1"><select class="psel" id="inv-school" aria-label="school">${Object.values(SCHOOLS).map(x => `<option value="${x.id}"${(ACCT.school || 'ncsu') === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select><button class="rm" id="inv-go" style="color:var(--tint)"${A.busy ? ' disabled' : ''}>invite</button></div>` +
-          (A.invite ? `<div class="task srow"><span class="tg" style="flex:1">${esc(A.invite.email)} ${A.invite.already ? 'was already invited' : 'is invited'}</span></div><a class="lrow" href="${Invite.gmail(A.invite.email, '', A.invite.school)}" target="_blank" rel="noopener" style="color:var(--tint);text-decoration:none">write the email in gmail</a><a class="lrow" href="${Invite.mailto(A.invite.email, '', A.invite.school)}" style="color:var(--tint);text-decoration:none">other mail app</a><button class="lrow" id="inv-copy" data-e="${esc(A.invite.email)}" data-s="${esc(A.invite.school || '')}" style="color:var(--tint)">copy the email</button>` : '') +
+          (A.invite ? `<div class="task srow"><span class="tg" style="flex:1">${esc(A.invite.email)} ${A.invite.already ? 'was already invited' : 'is invited'}</span></div>${A.send ? `<button class="lrow" data-isend="${esc(A.invite.email)}" data-s="${esc(A.invite.school || '')}" style="color:var(--tint)"${(A.sent || {})[A.invite.email] === 'busy' ? ' disabled' : ''}>${{ busy: 'sending…', ok: 'sent ✓' }[(A.sent || {})[A.invite.email]] || 'send the email'}</button>` : `<a class="lrow" href="${Invite.gmail(A.invite.email, '', A.invite.school)}" target="_blank" rel="noopener" style="color:var(--tint);text-decoration:none">write it in gmail</a>`}<button class="lrow" id="inv-copy" data-e="${esc(A.invite.email)}" data-s="${esc(A.invite.school || '')}" style="color:var(--tint)">copy the email</button>` : '') +
           (A.err ? r('<span style="color:var(--red)">' + esc(A.err) + '</span>', '') : '') +
-          ((A.users || []).map(u => `<div class="task srow"><span class="hcn">${esc(u.email)}${u.school === 'unc' ? ' <span class="tg">· unc</span>' : ''}<span class="tg"> ${u.seen ? 'seen ' + esc(dayLabel(u.seen)) + ', ' + esc(fmtT(u.seen)) : 'not signed in yet'}</span></span><button class="rm" data-del="${esc(u.email)}" style="color:var(--red)">${ACCT.del === u.email ? 'remove?' : 'remove'}</button></div>`).join('') || r('<span class="tg">no one yet</span>', '')) + '</div>';
+          ((A.users || []).map(u => `<div class="task srow"><span class="hcn" style="display:flex;flex-direction:column;min-width:0;flex:1"><b style="font-weight:600">${esc(u.name || '–')}</b><span class="tg" style="overflow:hidden;text-overflow:ellipsis">${esc(u.email)}</span><span class="tg">${esc((SCHOOLS[u.school] || SCHOOLS.ncsu).name)}${u.note ? ' · ' + esc(u.note) : ''} · ${u.seen ? 'last here ' + esc(dayLabel(u.seen)) + ', ' + esc(fmtT(u.seen)) : 'not here yet'}</span></span><button class="rm" data-del="${esc(u.email)}" style="color:var(--red)">${ACCT.del === u.email ? 'remove?' : 'remove'}</button></div>`).join('') || r('<span class="tg">no one yet</span>', '')) + '</div>';
       }
       return h;
     }
@@ -2686,9 +2687,14 @@
       else if (b.id === 'p-cal') { if (Cloud.has('cal')) { Cloud.revoke('cal'); Cloud.clearCal(); EVT = null; try { localStorage.removeItem('wheel-ev'); } catch (x) {} if (appData) { appData.events = []; appData.calendars = []; } ptoast('calendar disconnected'); renderSettings(); renderDash(); } else Cloud.grant('cal', 'cal-on'); }
       else if (b.id === 'inv-go') { const em = ($('inv-email').value || '').trim().toLowerCase(); if (!em) return; ACCT.busy = true; ACCT.err = ''; renderSettings();
         const sc = ($('inv-school') || {}).value || 'ncsu'; post({ action: 'invite', email: em, school: sc }).then(j => { ACCT.invite = Object.assign({}, j, { school: j.school || sc }); ACCT.users = null; }).catch(x => { ACCT.err = String(x.message || x); }).finally(() => { ACCT.busy = false; renderSettings(); }); }
+      else if (b.dataset.isend) { const e = b.dataset.isend, sc = b.dataset.s, x = Invite.text(e, '', sc); ACCT.sent = Object.assign({}, ACCT.sent, { [e]: 'busy' }); renderSettings();
+        post({ action: 'invite_send', to: e, subject: x.subject, text: x.body, html: Invite.html(e, '', sc) }).then(j => { if (!j.ok) throw new Error(j.error); ACCT.sent[e] = 'ok'; })
+          .catch(err => { delete ACCT.sent[e]; if (/not-yet|needs-auth/.test(String(err.message))) { ACCT.send = false; location.href = Invite.gmail(e, '', sc); } else ptoast('couldn’t send: ' + String(err.message || err).slice(0, 80)); })
+          .finally(() => { if (SPAGE === 'account') renderSettings(); }); }
       else if (b.id === 'inv-copy') Invite.copy(b.dataset.e, '', b.dataset.s).then(ok => { b.textContent = ok ? 'copied · paste into any email' : 'couldn’t copy'; });
       else if (b.dataset.del) { const em = b.dataset.del; if (ACCT.del !== em) { ACCT.del = em; renderSettings(); return; } ACCT.del = null; post({ action: 'user_remove', email: em }).then(() => { ptoast('removed'); ACCT.users = null; renderSettings(); }).catch(() => ptoast('couldn’t')); }
     });
+    $('settings-card').addEventListener('change', e => { if (e.target.id === 'bud-amt') post({ action: 'budget_set', amount: e.target.value.trim() || 0 }).then(j => { if (!j.ok) throw new Error(j.error); ptoast('saved'); return fetchData && fetchData(true); }).catch(x => ptoast(String(x.message || x))); });
     $('settings-card').addEventListener('change', e => { if (e.target.id !== 'acct-name' || !appData || !appData.account) return; const n = e.target.value.trim().slice(0, 40); appData.account.name = n; if (appData.profile) appData.profile.name = n; GP.key = ''; setGreeting(); post({ action: 'name_set', name: n }).then(() => ptoast('saved')).catch(() => ptoast('couldn’t save your name')); });
     fetchData(false, true); // load data
     window.addEventListener('pageshow', e => { if (e.persisted) fetchData(true, true); });   // reopened from the app switcher

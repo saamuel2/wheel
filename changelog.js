@@ -4,6 +4,11 @@ window.CHANGES = [
   //   for: 'all' (everyone sees it) or 'sam' (only sam sees it)    from: 'sam' (sam asked), 'friends' (friends' feedback) or 'audit'
   // plain-string lines (older) count as { for: 'sam', from: 'sam' }: friends weren't using the app yet.
   ['12/14', [
+    { t: 'settings › account › friends shows each person’s name, email, school and when they were last here', for: 'sam', from: 'sam' },
+    { t: 'invites: “other mail app” is gone; send the email (once sending is switched on) or write it in gmail, or copy it', for: 'sam', from: 'sam' },
+    { t: 'semesters from a transcript show their courses and letters in the report card', for: 'all', from: 'sam' },
+    { t: 'the food budget is for everyone: set your semester amount in settings › widgets', for: 'all', from: 'sam' },
+    { t: '“assignments” in the top left goes to the front page', for: 'all', from: 'sam' },
     { t: 'unc students can use the app: their own sign-in (a personal gmail), unc’s semester dates and gpa scale, canvas.unc.edu through the helper, and their connectcarolina transcript for earlier semesters', for: 'sam', from: 'sam' },
     { t: 'invites and invite requests carry a school: nc state or unc. @ncsu.edu emails are always nc state, and unc requests ask for the gmail they’ll sign in with', for: 'sam', from: 'sam' },
     { t: 'settings › account › schools: a switch that adds unc to the front page’s invite form and the sign-in screen (off until you turn it on)', for: 'sam', from: 'sam' },
