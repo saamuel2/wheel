@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
-      DUTY_SCRIPT_ID: ''   # duty backend → Project Settings → Script ID (bound to the duty app log sheet)
+      DUTY_SCRIPT_ID: 1SeLiLhf-bq4NlgsmwIwnUgG_vjgIgOyHPfwIkYlz-6gq6qX13r1AsrTb   # duty backend (bound to the duty app log sheet)
       DUTY_DEPLOY_ID: AKfycbyA2g-veqcpCkU8OlQB82xwc8w56GFXx3R7UZfy7eSzbGJjp7OY1mWXUBn9J28JTjmk
     steps:
       - uses: actions/checkout@v5
