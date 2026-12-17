@@ -19,7 +19,7 @@ function nameOf_(email) {
   var u = findInvite_(email); return u && u.name ? String(u.name).split(' ')[0].toLowerCase() : email.split('@')[0];
 }
 function schoolOfEmail_(email) { if (email === ownerEmail_()) return 'ncsu'; var u = findInvite_(email); return u ? u.school : 'ncsu'; }
-function member_(email) { return !!email && (email === ownerEmail_() || !!findInvite_(email)); }
+function member_(email) { if (!email) return false; if (email === ownerEmail_()) return true; var u = findInvite_(email); return !!u && !u.paused; }
 
 // who is calling: { email, owner } or null
 function me_(b) {
@@ -42,7 +42,7 @@ function me_(b) {
 }
 function limit_(k, max) { var C = CacheService.getScriptCache(), n = Number(C.get(k) || 0); if (n >= max) return false; C.put(k, String(n + 1), 86400); return true; }
 
-var FR_HEAD_ = ['from', 'to', 'status', 'since'], WK_HEAD_ = ['email', 'week', 'pct', 'at'], LT_HEAD_ = ['id', 'from', 'to', 'text', 'sent', 'read'];
+var FR_HEAD_ = ['from', 'to', 'status', 'since'], WK_HEAD_ = ['email', 'week', 'pct', 'at', 'finished'], LT_HEAD_ = ['id', 'from', 'to', 'text', 'sent', 'read'];
 function friendRows_() { return rows_(hidden_('Friends', FR_HEAD_), 4).map(function (r) { return { row: r.row, a: String(r[0]).toLowerCase(), b: String(r[1]).toLowerCase(), st: String(r[2]), since: r[3] }; }).filter(function (x) { return x.a && x.b; }); }
 function pairOf_(x, y) { var f = null; friendRows_().forEach(function (r) { if ((r.a === x && r.b === y) || (r.a === y && r.b === x)) f = r; }); return f; }
 
@@ -53,8 +53,9 @@ function social_(b) {
   var E = me.email, fr = friendRows_().filter(function (r) { return r.a === E || r.b === E; });
   var friends = fr.map(function (r) { var o = r.a === E ? r.b : r.a; return { email: o, name: nameOf_(o), school: schoolOfEmail_(o), state: r.st === 'ok' ? 'ok' : r.a === E ? 'out' : 'in' }; });
   var ok = friends.filter(function (f) { return f.state === 'ok'; }).map(function (f) { return f.email; }), wk = String(b.wk || '');
-  var W = {}; rows_(hidden_('Weekly', WK_HEAD_), 4).forEach(function (r) { W[String(r[0]).toLowerCase()] = { wk: String(r[1]), pct: Number(r[2]), at: r[3] instanceof Date ? r[3].getTime() : 0 }; });
-  var race = [E].concat(ok).map(function (e) { var w = W[e]; return { email: e, name: e === E ? 'you' : nameOf_(e), pct: w && w.wk === wk ? w.pct : null, me: e === E }; });
+  var W = {}; rows_(hidden_('Weekly', WK_HEAD_), 5).forEach(function (r) { W[String(r[0]).toLowerCase()] = { wk: String(r[1]), pct: Number(r[2]), at: r[3] instanceof Date ? r[3].getTime() : 0, fin: r[4] instanceof Date ? r[4].getTime() : 0 }; });
+  var race = [E].concat(ok).map(function (e) { var w = W[e], cur = w && w.wk === wk; return { email: e, name: e === E ? 'you' : nameOf_(e), pct: cur ? w.pct : null, me: e === E, fin: cur && w.pct >= 100 ? w.fin || w.at : 0 }; });
+  var fins = race.filter(function (r) { return r.fin; }).sort(function (a, c) { return a.fin - c.fin; }); fins.forEach(function (r, i) { r.place = i + 1; });   // the podium: who finished the week first
   var cut = Date.now() - 30 * 864e5, letters = rows_(hidden_('Letters', LT_HEAD_), 6).filter(function (r) { var f = String(r[1]).toLowerCase(), t = String(r[2]).toLowerCase(); return (f === E || t === E) && r[4] instanceof Date && r[4].getTime() > cut; })
     .map(function (r) { var f = String(r[1]).toLowerCase(), t = String(r[2]).toLowerCase(), o = f === E ? t : f; return { id: String(r[0]), dir: f === E ? 'out' : 'in', with: o, name: nameOf_(o), text: String(r[3]), at: r[4].getTime(), read: !!r[5] || f === E }; })
     .sort(function (a, c) { return c.at - a.at; }).slice(0, 60);
@@ -84,8 +85,9 @@ function friendRemove_(b) {   // decline, cancel, or unfriend
 function weekSet_(b) {
   var me = me_(b); if (!me) return { ok: false, error: 'signin' };
   var wk = String(b.wk || ''), pct = Math.round(Number(b.pct)); if (!/^\d{4}-\d{2}-\d{2}$/.test(wk) || !(pct >= 0 && pct <= 100)) return { ok: false, error: 'bad week' };
-  var sh = hidden_('Weekly', WK_HEAD_), have = rows_(sh, 4).filter(function (r) { return String(r[0]).toLowerCase() === me.email; })[0];
-  if (have) sh.getRange(have.row, 2, 1, 3).setValues([[wk, pct, new Date()]]); else sh.appendRow([me.email, wk, pct, new Date()]);
+  var sh = hidden_('Weekly', WK_HEAD_), have = rows_(sh, 5).filter(function (r) { return String(r[0]).toLowerCase() === me.email; })[0];
+  var fin = pct >= 100 ? (have && String(have[1]) === wk && have[4] instanceof Date ? have[4] : new Date()) : '';   // when they first hit 100% this week
+  if (have) sh.getRange(have.row, 2, 1, 4).setValues([[wk, pct, new Date(), fin]]); else sh.appendRow([me.email, wk, pct, new Date(), fin]);
   return { ok: true };
 }
 function letterSend_(b) {
@@ -127,7 +129,8 @@ function rssItems_(xml) {
   while ((m = re.exec(xml)) && out.length < 15) { var it = m[0], link = tag(it, 'link'); if (!link) { var lm = /<link[^>]*href="([^"]+)"/i.exec(it); link = lm ? lm[1] : ''; }
     var when = Date.parse(tag(it, 'pubDate') || tag(it, 'published') || tag(it, 'updated') || tag(it, 'dc:date')) || 0, title = tag(it, 'title');
     var author = (tag(it, 'dc:creator') || tag(it, 'author') || '').replace(/^by\s+/i, '').replace(/\s*,\s*(staff|senior|assistant|managing|news|sports|culture|opinion|feature|copy|photo)[^,]*$/i, '');
-    if (title && /^https?:\/\//.test(link)) out.push({ title: title.slice(0, 200), author: author.slice(0, 80), link: link, at: when }); }
+    var raw = it.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'), im = /<media:(?:content|thumbnail)[^>]*\burl="([^"]+)"/i.exec(raw) || /<enclosure[^>]*\burl="([^"]+\.(?:jpe?g|png|webp|gif)[^"]*)"/i.exec(raw) || /<img[^>]*\bsrc="([^"]+)"/i.exec(raw), img = im && /^https:\/\//.test(im[1]) ? im[1].slice(0, 500) : '';   // a picture for the card, if the feed has one
+    if (title && /^https?:\/\//.test(link)) out.push({ title: title.slice(0, 200), author: author.slice(0, 80), link: link, at: when, img: img }); }
   return out;
 }
 function news_(b) {
@@ -143,7 +146,7 @@ function news_(b) {
     want = next;
   }
   var items = [], sources = NEWS_.map(function (s) { var got = []; try { got = JSON.parse(C.get('news_' + s.id) || '[]'); } catch (e) {}
-    got.filter(function (x) { return !x.at || now - x.at < 21 * 864e5; }).slice(0, 12).forEach(function (x) { items.push({ src: s.id, title: x.title, author: x.author, link: x.link, at: x.at }); });
+    got.filter(function (x) { return !x.at || now - x.at < 21 * 864e5; }).slice(0, 12).forEach(function (x) { items.push({ src: s.id, title: x.title, author: x.author, link: x.link, at: x.at, img: x.img || '' }); });
     return { id: s.id, name: s.name, school: s.school, kind: s.kind, ok: got.length > 0 }; });
   items.sort(function (a, c) { return (c.at || 0) - (a.at || 0); });
   return { ok: true, sources: sources, items: items };

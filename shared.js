@@ -495,42 +495,72 @@ function lmsMark(kind) { const c = kind === 'canvas';
     (c ? '<path d="M7.9 4.4A2.3 2.3 0 1 0 7.9 7.6" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>'
        : '<path d="M3.3 8.1V5.3M3.3 5.9c0-.9.5-1.4 1.2-1.4s1.2.5 1.2 1.4v2.2M5.7 5.9c0-.9.5-1.4 1.2-1.4s1.2.5 1.2 1.4v2.2" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"/>') + '</svg>'; }
 
-// ---------- your own background: a picture behind the whole app (from a link or an upload), an optional blur, and how see-through cards are ("glass") ----------
+// ---------- your own background: a picture (from a link or an upload, croppable), or colours and easy 2-3 colour blends; a blur; and how see-through cards are ("glass") ----------
 // kept on this device only: the settings in localStorage, an uploaded picture (shrunk) in IndexedDB. Bg.apply() runs on load and whenever the theme changes.
 const Bg = (() => {
-  const KEY = 'wheel-bg', get = () => { try { return Object.assign({ url: '', up: false, blur: 0, glass: 0 }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { url: '', up: false, blur: 0, glass: 0 }; } };
+  const KEY = 'wheel-bg', D0 = { kind: '', url: '', up: false, stamp: 0, blur: 0, glass: 0, colors: ['#E9E2D3', '#C9D6C3', ''], style: 'solid', preset: '', crop: { x: 50, y: 50, z: 1 } };
+  const get = () => { let o; try { o = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { o = {}; } o = Object.assign({}, D0, o);
+    if (!o.kind && (o.url || o.up)) o.kind = 'pic'; if (o.blur > 0 && o.blur <= 2 && !o.bpx) { o.blur = o.blur > 1 ? 18 : 7; } o.bpx = 1; o.crop = Object.assign({}, D0.crop, o.crop); return o; };   // older settings: blur was off/gentle/more
   const put = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
+  const PRESETS = [['sand', ['#E9E2D3'], 'solid'], ['sage', ['#C9D6C3'], 'solid'], ['mist', ['#CFDCE6'], 'solid'], ['blush', ['#EBD3D3'], 'solid'], ['ink', ['#1E2430'], 'solid'], ['moss', ['#2E3B2F'], 'solid'],
+    ['dawn', ['#F6D5C3', '#E9B7C9', '#B9C3EC'], 'fade'], ['sea', ['#BFE3E0', '#8FB8DE'], 'fade'], ['meadow', ['#DDE8C9', '#A8CFA3', '#F3E3B5'], 'glow'], ['citrus', ['#FFF1C9', '#FFC48C', '#F7A3A3'], 'glow'], ['forest', ['#1F3A2E', '#3F6B4A'], 'fade'], ['dusk', ['#2B2D52', '#7A4E7E', '#D98E6A'], 'glow']];
+  const paint = (cs, style) => { const c = cs.filter(x => /^#[0-9a-f]{6}$/i.test(x || '')); if (!c.length) return { color: '', image: '' };
+    if (style === 'solid' || c.length < 2) return { color: c[0], image: 'none' };
+    if (style === 'glow') return { color: c[0], image: `radial-gradient(circle at 18% 16%, ${c[1]} 0, transparent 55%), radial-gradient(circle at 86% 88%, ${c[2] || c[1]} 0, transparent 52%)` };
+    return { color: c[0], image: `linear-gradient(160deg, ${c.join(', ')})` }; };
   const db = () => new Promise((ok, no) => { const r = indexedDB.open('wheel-bg', 1); r.onupgradeneeded = () => r.result.createObjectStore('img'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
   const idb = (mode, fn) => db().then(d => new Promise((ok, no) => { const tx = d.transaction('img', mode), q = fn(tx.objectStore('img')); tx.oncomplete = () => ok(q && q.result); tx.onerror = () => no(tx.error); }));
-  let objUrl = '';
-  // a picture from this device: shrunk to at most 2400px on its long side, as a jpeg
+  let objUrl = '', objStamp = -1;   // the uploaded picture's address, made once per upload (making a new one on every change reloaded the picture: the white flash)
   function upload(file) { return new Promise((ok, no) => { if (!file || !/^image\//.test(file.type)) return no(new Error('that isn’t a picture'));
     const img = new Image(), u = URL.createObjectURL(file); img.onload = () => { const k = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
       c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
-      c.toBlob(b => { if (!b) return no(new Error('couldn’t read that picture')); idb('readwrite', s => s.put(b, 'bg')).then(() => { const o = get(); o.up = true; o.url = ''; put(o); return apply(); }).then(ok, no); }, 'image/jpeg', .86); };
+      c.toBlob(b => { if (!b) return no(new Error('couldn’t read that picture')); idb('readwrite', s => s.put(b, 'bg')).then(() => { const o = get(); Object.assign(o, { kind: 'pic', up: true, url: '', stamp: Date.now(), crop: Object.assign({}, D0.crop) }); put(o); return apply(); }).then(ok, no); }, 'image/jpeg', .86); };
     img.onerror = () => { URL.revokeObjectURL(u); no(new Error('couldn’t read that picture')); }; img.src = u; }); }
   function fromUrl(url) { url = String(url || '').trim(); if (!/^https:\/\/\S+$/i.test(url)) return Promise.reject(new Error('paste a link that starts with https://'));
-    return new Promise((ok, no) => { const im = new Image(); im.onload = () => { const o = get(); o.url = url; o.up = false; put(o); idb('readwrite', s => s.delete('bg')).catch(() => {}); apply().then(ok); }; im.onerror = () => no(new Error('that link didn’t open as a picture')); im.src = url; }); }
-  function clear() { const o = get(); o.url = ''; o.up = false; put(o); idb('readwrite', s => s.delete('bg')).catch(() => {}); return apply(); }
+    return new Promise((ok, no) => { const im = new Image(); im.onload = () => { const o = get(); Object.assign(o, { kind: 'pic', url, up: false, crop: Object.assign({}, D0.crop) }); put(o); idb('readwrite', s => s.delete('bg')).catch(() => {}); apply().then(ok); }; im.onerror = () => no(new Error('that link didn’t open as a picture')); im.src = url; }); }
+  function clear() { const o = get(); Object.assign(o, { kind: '', url: '', up: false, preset: '' }); put(o); idb('readwrite', s => s.delete('bg')).catch(() => {}); return apply(); }
   function set(k, v) { const o = get(); o[k] = v; put(o); return apply(); }
+  function preset(id) { const p = PRESETS.find(x => x[0] === id); if (!p) return apply(); const o = get(); Object.assign(o, { kind: 'color', preset: id, colors: [p[1][0], p[1][1] || '', p[1][2] || ''], style: p[2] }); put(o); return apply(); }
+  function colors(cs, style) { const o = get(); Object.assign(o, { kind: 'color', preset: '', colors: cs, style: style || o.style }); put(o); return apply(); }
   const rgb = s => { const m = /rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)/.exec(s || ''); if (m) return [+m[1], +m[2], +m[3]]; const h = /#([0-9a-f]{6})/i.exec(s || ''); return h ? [1, 3, 5].map(i => parseInt(h[1].slice(i - 1, i + 1), 16)) : null; };
-  let busy = false;
-  async function apply() { if (busy) return; busy = true; try {
-    const o = get(), h = document.documentElement, st = h.style;
-    let src = o.url; if (o.up) { try { const b = await idb('readonly', s => s.get('bg')); if (b) { if (objUrl) URL.revokeObjectURL(objUrl); objUrl = URL.createObjectURL(b); src = objUrl; } } catch (e) {} }
-    let el = document.getElementById('bgimg'); if (src && !el && document.body) { el = document.createElement('div'); el.id = 'bgimg'; el.setAttribute('aria-hidden', 'true'); document.body.append(el); }
-    ['--bg', '--bgo', '--card', '--card2', '--glassb'].forEach(k => st.removeProperty(k));   // the theme's own colours first, then see-through versions of them
-    const cs = getComputedStyle(h), bg = rgb(cs.getPropertyValue('--bg')), card = rgb(cs.getPropertyValue('--card')), card2 = rgb(cs.getPropertyValue('--card2'));
-    const g = src ? Math.max(0, Math.min(100, +o.glass || 0)) / 100 : 0;
-    h.classList.toggle('hasbg', !!src); h.classList.toggle('glass', g > 0);
-    if (el) { el.style.backgroundImage = src ? `url("${src.replace(/"/g, '%22')}")` : ''; el.style.filter = src && o.blur ? `blur(${o.blur > 1 ? 18 : 7}px)` : ''; }
-    if (src && bg) { st.setProperty('--bg', `rgba(${bg.join(',')},.4)`); st.setProperty('--bgo', `rgb(${bg.join(',')})`); }   // --bgo: the solid colour, for text that sits on the accent   // a light veil over the picture keeps page text readable
-    if (g && card) st.setProperty('--card', `rgba(${card.join(',')},${(1 - .66 * g).toFixed(3)})`);
-    if (g && card2) st.setProperty('--card2', `rgba(${card2.join(',')},${(1 - .55 * g).toFixed(3)})`);
-    if (g) st.setProperty('--glassb', `blur(${Math.round(10 + 18 * g)}px) saturate(${(1 + .7 * g).toFixed(2)})`);
-  } finally { busy = false; } }
+  let THEMEC = null, THEMEK = '';   // the theme's own colours, read once per theme (reading them meant briefly removing ours)
+  function themeCols() { const h = document.documentElement, k = h.getAttribute('data-theme') || 'dark'; if (THEMEC && THEMEK === k) return THEMEC; const st = h.style, keep = {};
+    ['--bg', '--bgo', '--card', '--card2', '--glassb'].forEach(x => { keep[x] = st.getPropertyValue(x); st.removeProperty(x); });
+    const cs = getComputedStyle(h); THEMEC = { bg: rgb(cs.getPropertyValue('--bg')), card: rgb(cs.getPropertyValue('--card')), card2: rgb(cs.getPropertyValue('--card2')) }; THEMEK = k;
+    Object.keys(keep).forEach(x => { if (keep[x]) st.setProperty(x, keep[x]); }); return THEMEC; }
+  const pos = c => ({ position: `${c.x}% ${c.y}%`, transform: c.z > 1.001 ? `scale(${c.z})` : '', origin: `${c.x}% ${c.y}%` });
+  let busy = null;
+  async function apply() { const o = get(), h = document.documentElement, st = h.style;
+    let src = '';
+    if (o.kind === 'pic') { src = o.url; if (o.up) { if (objStamp !== o.stamp || !objUrl) { try { const b = await idb('readonly', s => s.get('bg')); if (b) { if (objUrl) URL.revokeObjectURL(objUrl); objUrl = URL.createObjectURL(b); objStamp = o.stamp; } } catch (e) {} } src = objUrl; } }
+    const pnt = o.kind === 'color' ? paint(o.colors, o.style) : null, has = !!(src || (pnt && pnt.color));
+    let el = document.getElementById('bgimg'); if (has && !el && document.body) { el = document.createElement('div'); el.id = 'bgimg'; el.setAttribute('aria-hidden', 'true'); document.body.append(el); }
+    const T = themeCols(), g = has ? Math.max(0, Math.min(100, +o.glass || 0)) / 100 : 0;
+    h.classList.toggle('hasbg', has); h.classList.toggle('glass', g > 0); h.classList.toggle('bgpic', !!src);
+    if (el) { const want = src ? `url("${src.replace(/"/g, '%22')}")` : pnt ? pnt.image : '';
+      if (el.style.backgroundImage !== want) el.style.backgroundImage = want;   // unchanged: left alone, so nothing reloads
+      el.style.backgroundColor = pnt ? pnt.color : ''; const P = src ? pos(o.crop) : { position: '', transform: '', origin: '' };
+      el.style.backgroundPosition = P.position; el.style.transform = P.transform; el.style.transformOrigin = P.origin;
+      el.style.filter = src && o.blur > 0 ? `blur(${Math.round(o.blur)}px)` : ''; }
+    const veil = src ? .4 : .12;   // colours you picked show nearly as they are; a picture gets a light veil so page text stays readable
+    if (has && T.bg) { st.setProperty('--bg', `rgba(${T.bg.join(',')},${veil})`); st.setProperty('--bgo', `rgb(${T.bg.join(',')})`); } else { st.removeProperty('--bg'); st.removeProperty('--bgo'); }
+    if (g && T.card) st.setProperty('--card', `rgba(${T.card.join(',')},${(1 - .66 * g).toFixed(3)})`); else st.removeProperty('--card');
+    if (g && T.card2) st.setProperty('--card2', `rgba(${T.card2.join(',')},${(1 - .55 * g).toFixed(3)})`); else st.removeProperty('--card2');
+    if (g) st.setProperty('--glassb', `blur(${Math.round(10 + 18 * g)}px) saturate(${(1 + .7 * g).toFixed(2)})`); else st.removeProperty('--glassb');
+  }
+  // crop: pan and zoom the picture in a frame shaped like this screen
+  function cropper(done) { const o = get(); if (o.kind !== 'pic') return; const c = Object.assign({}, o.crop), src = (document.getElementById('bgimg') || {}).style ? document.getElementById('bgimg').style.backgroundImage : '';
+    const W = Math.min(560, innerWidth * .86), Hh = W * innerHeight / innerWidth > innerHeight * .6 ? innerHeight * .6 : W * innerHeight / innerWidth, Ww = Hh * innerWidth / innerHeight;
+    const ov = document.createElement('div'); ov.className = 'bgcrop'; ov.innerHTML = `<div class="bgcp" role="dialog" aria-label="crop the background"><div class="bgct">drag to move · slide to zoom</div><div class="bgcf" style="width:${Ww}px;height:${Hh}px"><div class="bgci"></div></div>
+      <input type="range" class="bgr" min="1" max="3" step="0.01" value="${c.z}" aria-label="zoom"><div class="bgcb"><button type="button" data-x="0">cancel</button><button type="button" data-x="1" class="on">done</button></div></div>`;
+    document.body.appendChild(ov); const im = ov.querySelector('.bgci'), fr = ov.querySelector('.bgcf'), z = ov.querySelector('input'); im.style.backgroundImage = src;
+    const draw = () => { const P = pos(c); im.style.backgroundPosition = P.position; im.style.transform = P.transform || 'none'; im.style.transformOrigin = P.origin; }; draw();
+    let d = null; fr.addEventListener('pointerdown', e => { d = { x: e.clientX, y: e.clientY, cx: c.x, cy: c.y }; fr.setPointerCapture(e.pointerId); });
+    fr.addEventListener('pointermove', e => { if (!d) return; c.x = Math.max(0, Math.min(100, d.cx - (e.clientX - d.x) / Ww * 100 / c.z)); c.y = Math.max(0, Math.min(100, d.cy - (e.clientY - d.y) / Hh * 100 / c.z)); draw(); });
+    fr.addEventListener('pointerup', () => { d = null; }); z.addEventListener('input', () => { c.z = +z.value; draw(); });
+    ov.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b && e.target !== ov) return; if (b && b.dataset.x === '1') { set('crop', c).then(() => done && done()); } ov.remove(); }); }
   new MutationObserver(() => apply()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  return { get, set, upload, fromUrl, clear, apply };
+  return { get, set, upload, fromUrl, clear, apply, preset, colors, cropper, presets: () => PRESETS, paint };
 })();
 if (document.body) Bg.apply(); else document.addEventListener('DOMContentLoaded', () => Bg.apply());
 
@@ -551,7 +581,7 @@ const Social = (() => {
   const subs = []; const tell = () => subs.forEach(f => { try { f(); } catch (e) {} });
   // the demo's made-up friends
   const demo = () => { const now = Date.now(); return { ok: true, me: 'you', friends: [{ email: 'jordan@ncsu.edu', name: 'jordan', school: 'ncsu', state: 'ok' }, { email: 'maya.r@gmail.com', name: 'maya', school: 'unc', state: 'ok' }, { email: 'devin@ncsu.edu', name: 'devin', school: 'ncsu', state: 'in' }],
-    race: [{ email: 'you', name: 'you', pct: lastPct && lastPct.wk === wkKey() ? lastPct.pct : 40, me: true }, { email: 'jordan@ncsu.edu', name: 'jordan', pct: 75 }, { email: 'maya.r@gmail.com', name: 'maya', pct: 50 }],
+    race: [{ email: 'you', name: 'you', pct: lastPct && lastPct.wk === wkKey() ? lastPct.pct : 40, me: true }, { email: 'jordan@ncsu.edu', name: 'jordan', pct: 100, place: 1, fin: now - 5 * 3600e3 }, { email: 'maya.r@gmail.com', name: 'maya', pct: 50 }],
     letters: [{ id: 'd1', dir: 'in', with: 'maya.r@gmail.com', name: 'maya', text: 'good luck on the chem exam tomorrow!! you’ve got this', at: now - 3 * 3600e3, read: false }, { id: 'd2', dir: 'out', with: 'jordan@ncsu.edu', name: 'jordan', text: 'library at 7?', at: now - 26 * 3600e3, read: true }, { id: 'd3', dir: 'in', with: 'jordan@ncsu.edu', name: 'jordan', text: 'yes. bringing snacks', at: now - 25 * 3600e3, read: true }] }; };
   function load(force) {
     if (DEMO()) { S = S && S.demo ? S : Object.assign(demo(), { demo: true }); tell(); return Promise.resolve(S); }
@@ -590,3 +620,23 @@ const Social = (() => {
     seen: () => ls.get('wheel-letters-seen', null), setSeen: ids => ls.set('wheel-letters-seen', ids),
   };
 })();
+// the crop window and the background sliders look the same in both apps
+(() => { const css = `
+.bgcrop { position: fixed; inset: 0; z-index: 400; background: rgba(0,0,0,.45); display: grid; place-items: center; }
+.bgcp { background: var(--bgo, var(--card, #fff)); color: var(--text, #000); border-radius: 18px; padding: 18px; display: grid; gap: 14px; justify-items: center; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+.bgct { font-size: 13px; color: var(--sub, #666); } .bgcf { position: relative; overflow: hidden; border-radius: 12px; cursor: grab; touch-action: none; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.15); } .bgcf:active { cursor: grabbing; }
+.bgci { position: absolute; inset: 0; background-size: cover; background-repeat: no-repeat; pointer-events: none; }
+.bgcb { display: flex; gap: 10px; justify-self: end; } .bgcb button { border: 0; border-radius: 10px; padding: 8px 14px; font: inherit; font-weight: 600; background: var(--fill, #eee); color: inherit; cursor: pointer; } .bgcb button.on { background: var(--tint, #2F6B4A); color: #fff; }
+input.bgr { -webkit-appearance: none; appearance: none; width: 220px; height: 22px; background: transparent; cursor: pointer; }
+input.bgr::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--tint, #2F6B4A) var(--p, 0%), var(--track, #ddd) var(--p, 0%)); }
+input.bgr::-moz-range-track { height: 6px; border-radius: 3px; background: var(--track, #ddd); } input.bgr::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--tint, #2F6B4A); }
+input.bgr::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3), 0 0 0 .5px rgba(0,0,0,.08); }
+input.bgr::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+input.bgr:disabled { opacity: .4; cursor: default; }
+.bgsw { display: flex; flex-wrap: wrap; gap: 8px; } .bgsw button { width: 30px; height: 30px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.18); }
+.bgsw button.on { box-shadow: 0 0 0 2px var(--card, #fff), 0 0 0 4px var(--tint, #2F6B4A); }
+html.hasbg .side { background: color-mix(in srgb, var(--bgo) 64%, transparent); -webkit-backdrop-filter: blur(30px) saturate(1.3); backdrop-filter: blur(30px) saturate(1.3); }`;
+  const add = () => { if (document.getElementById('bgcss')) return; const s = document.createElement('style'); s.id = 'bgcss'; s.textContent = css; document.head.appendChild(s); };
+  if (document.head) add(); else document.addEventListener('DOMContentLoaded', add);
+  // a range shows its filled part with --p
+  document.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('bgr')) { const t = e.target; t.style.setProperty('--p', ((t.value - t.min) / (t.max - t.min) * 100) + '%'); } }, true); })();

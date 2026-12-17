@@ -677,6 +677,13 @@
   textarea.pltx { display: block; width: 100% !important; max-width: none !important; margin: 0 !important; flex: none; box-sizing: border-box; border: 0; background: transparent; padding: 12px 16px; font: inherit; font-size: 16px; resize: none; color: var(--text); border-bottom: .5px solid var(--sep); text-align: left; }
   .plrow.u b { color: var(--tint); } .pnl { text-decoration: none; color: inherit; padding-top: 10px !important; padding-bottom: 10px !important; height: auto !important; }
   textarea.pltx, textarea.pltx::placeholder { text-align: left !important; }
+  .pfav { width: 32px; height: 32px; border-radius: 50%; overflow: hidden; flex: none; margin-right: 10px; background: var(--fill); display: grid; place-items: center; } .pfav img { width: 100%; height: 100%; object-fit: cover; } .pfav b { font-weight: 700; color: var(--sub); }
+  .pzr .pfav, .pzr .hcn { opacity: .55; }
+  .bgcol { width: 34px; height: 30px; border: 0; padding: 0; background: none; margin-right: 6px; }
+  .ptb { display: flex; gap: 6px; margin-top: 6px; } .ptb button { flex: 1; height: 30px; border: 0; border-radius: 9px; background: var(--fill); color: var(--text); font: inherit; font-size: 19px; font-weight: 600; }
+  .pnr.im { display: grid; grid-template-columns: minmax(0, 1fr) 40px; column-gap: 8px; } .pnr.im .x, .pnr.im .m { grid-column: 1; } .pnr.im img { grid-column: 2; grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 8px; object-fit: cover; }
+  .pnimg { width: 54px; height: 54px; border-radius: 10px; object-fit: cover; flex: none; margin-right: 12px; }
+  .rcmed { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; font-size: 9.5px; font-weight: 700; color: #fff; margin-right: 4px; vertical-align: 1px; } .rcmed.m1 { background: #C9A34A; } .rcmed.m2 { background: #A3A6A8; } .rcmed.m3 { background: #B57A4F; } .rcmed.m4 { background: var(--ph); }
 </style>
 <link rel="stylesheet" href="fonts/newsreader.css">
 <script>try{var t=localStorage.getItem('wheel-theme');if(t==null)t='elegant';if(t==='light'||t==='elegant'||t==='moody')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
@@ -1086,7 +1093,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm8.9 (12/15 1am)';
+    const BUILD = 'm9.0 (12/17)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if (DEMO) setTimeout(() => demoBar(true), 0);
     const helpPref = () => { try { const v = localStorage.getItem('wheel-help'); return v == null ? null : v === '1'; } catch (e) { return null; } };
@@ -1476,11 +1483,15 @@
         // X6: accent and motion, like the desktop (the desktop's effect switches stay desktop-only)
         '<div class="grp">accent</div><div class="group"><div class="task srow pacc">' + [['', 'theme'], ['#3B82F6', 'blue'], ['#3FA66B', 'green'], ['#E08A3C', 'orange'], ['#D2587E', 'pink'], ['#8B6FD6', 'purple']].map(([c, l]) =>
           `<button class="accd${PACC === c ? ' on' : ''}" data-pacc="${c}" aria-label="${l}" title="${l}" style="--a:${c || 'var(--tint0)'}"></button>`).join('') + '</div></div>' +
-        (b => { const has = !!(b.url || b.up); return `<div class="grp">background</div><div class="group">
+        (b => { const pic = b.kind === 'pic', has = !!b.kind, cu = b.kind === 'color' && !b.preset, pct = (v, mx) => `--p:${Math.round(v / mx * 100)}%`;
+          const sw = Bg.presets().map(([id, cs, st]) => { const P = Bg.paint(cs, st); return `<button class="${b.kind === 'color' && b.preset === id ? 'on' : ''}" data-pbgp="${id}" aria-label="${id}" style="background-color:${P.color};background-image:${P.image === 'none' ? 'none' : P.image}"></button>`; }).join('');
+          return `<div class="grp">background</div><div class="group">
           <div class="task srow"><input class="sin" id="pbg-url" placeholder="paste an image link" value="${esc(b.url || '')}" autocapitalize="off" spellcheck="false" style="flex:1"><label class="rm" style="color:var(--tint)">upload<input type="file" id="pbg-file" accept="image/*" hidden></label></div>
-          ${has ? `<div class="task srow"><span class="tg fx" style="flex:1">blur</span><select id="pbg-blur" class="psel" aria-label="blur">${[[0, 'off'], [1, 'gentle'], [2, 'more']].map(([v, l]) => `<option value="${v}"${(b.blur || 0) === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
-          <div class="task srow"><span class="tg fx">glass</span><input type="range" id="pbg-glass" min="0" max="100" step="5" value="${b.glass || 0}" style="flex:1;accent-color:var(--tint)" aria-label="glass"></div>
-          <button class="lrow" id="pbg-clear" style="color:var(--red)">remove the picture</button>` : ''}</div><div class="foot" style="margin:6px 16px 0">a picture behind the whole app, on this phone only. glass makes widgets and cards see-through.</div>`; })(Bg.get()) +
+          <div class="task srow" style="height:auto;padding-top:10px;padding-bottom:10px"><span class="bgsw" style="flex:1">${sw}<button class="${cu ? 'on' : ''}" data-pbgc="1" aria-label="your own colours" style="background:conic-gradient(#E0675A, #E8C24A, #6DBF7B, #5B9BD8, #9A78D8, #E0675A)"></button></span></div>
+          ${cu ? `<div class="task srow">${[0, 1, 2].map(i => `<input type="color" class="bgcol" data-pbgcol="${i}" value="${b.colors[i] || '#ffffff'}" aria-label="colour ${i + 1}">`).join('')}<select id="pbg-style" class="psel" aria-label="blend" style="margin-left:auto">${[['solid', 'one colour'], ['fade', 'fade'], ['glow', 'glow']].map(([v, l]) => `<option value="${v}"${b.style === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>` : ''}
+          ${pic ? `<div class="task srow"><span class="tg fx">blur</span><input type="range" class="bgr" id="pbg-blur" min="0" max="24" step="1" value="${b.blur || 0}" style="flex:1;${pct(b.blur || 0, 24)}" aria-label="blur"></div><button class="lrow" id="pbg-crop">crop the picture</button>` : ''}
+          ${has ? `<div class="task srow"><span class="tg fx">glass</span><input type="range" class="bgr" id="pbg-glass" min="0" max="100" step="1" value="${b.glass || 0}" style="flex:1;${pct(b.glass || 0, 100)}" aria-label="glass"></div>
+          <button class="lrow" id="pbg-clear" style="color:var(--red)">no background</button>` : ''}</div><div class="foot" style="margin:6px 16px 0">a picture or colours behind the whole app, on this phone only. glass makes widgets and cards see-through.</div>`; })(Bg.get()) +
         `<div class="grp">motion</div><div class="group"><div class="task srow"><span class="tg fx" style="flex:1">animations</span><label class="sw"><input type="checkbox" id="p-motion"${PMOTION ? ' checked' : ''}><i></i></label></div><div class="task srow"><span class="tg" style="flex:1">help bubbles (?)</span><label class="sw"><input type="checkbox" id="p-help"${document.documentElement.classList.contains('helpon') ? ' checked' : ''}><i></i></label></div></div><div class="foot" style="margin:6px 16px 0">turning animations off also follows your phone’s reduce motion setting.</div>` +
         (a => `<div class="grp">accessibility</div><div class="group">
           <div class="task srow"><span class="tg fx" style="flex:1">text size</span><select id="p-ts" class="psel" aria-label="text size">${[[1, 'normal'], [2, 'large'], [3, 'larger']].map(([v, l]) => `<option value="${v}"${(a.text || 1) === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
@@ -1608,8 +1619,8 @@
     // ———— phone widget grid: 4 wide × 3 tall. hold a widget to arrange; swipe a stack to flip it; tap to open ————
     const PGW = 4, PGH = 3, PSZ = { B: [2, 2], M: [2, 1], S: [1, 1] }, PSZN = { B: 'big', M: 'medium', S: 'small' };
     const PDEF = { wheel: ['week wheel', 'B'], next: ['next up', 'BMS'], ann: ['announcements', 'BM'], moodle: ['integrations', 'BM'], completion: ['completion', 'BM'],
-      budget: ['food budget', 'MS'], weather: ['weather', 'BMS'], countdown: ['countdown', 'BMS'], race: ['weekly race', 'BMS'], letters: ['letters', 'BM'], news: ['campus news', 'BM'] };
-    const PORDER = ['wheel', 'next', 'ann', 'moodle', 'completion', 'countdown', 'weather', 'budget', 'race', 'letters', 'news'];   // the food budget: sam's from his sheet, everyone else's from their semester amount
+      budget: ['food budget', 'MS'], weather: ['weather', 'BMS'], countdown: ['countdown', 'BMS'], tracker: ['tracker', 'BMS'], race: ['weekly race', 'BMS'], letters: ['letters', 'BM'], news: ['campus news', 'BM'] };
+    const PORDER = ['wheel', 'next', 'ann', 'moodle', 'completion', 'countdown', 'weather', 'budget', 'tracker', 'race', 'letters', 'news'];   // the food budget: sam's from his sheet, everyone else's from their semester amount
     let PG = (() => { try { const g = JSON.parse(localStorage.getItem('wheel-grid') || 'null'); if (g && g.v === 1 && Array.isArray(g.tiles)) return g; } catch (e) {} return { v: 1, n: 4, tiles: [{ id: 't1', x: 0, y: 0, s: 'B', ws: [{ w: 'wheel' }], at: 0 }, { id: 't2', x: 2, y: 0, s: 'M', ws: [{ w: 'next' }], at: 0 }, { id: 't3', x: 2, y: 1, s: 'M', ws: [{ w: 'completion' }], at: 0 }] }; })();   // a new phone: the week, next up and how far along each class is
     let PEDIT = false, PSEL = null, PADD = null, PPICK = null, PPOST = null;
     const pgSave = () => { try { localStorage.setItem('wheel-grid', JSON.stringify(PG)); } catch (e) {} };
@@ -1620,7 +1631,7 @@
       return !PG.tiles.some(t => { if (t.id === skip) return false; const [tw, th] = PSZ[t.s]; return x < t.x + tw && t.x < x + w && y < t.y + th && t.y < y + h; }); }
     function pgFree(s) { for (let y = 0; y < PGH; y++) for (let x = 0; x < PGW; x++) if (pgFits(x, y, s)) return { x, y }; return null; }
     const pgNewId = () => 't' + (PG.n = (PG.n || 2) + 1);
-    const pgCan = (k, t) => k !== 'wheel' && PDEF[k][1].includes(t.s) && !t.ws.some(z => z.w === 'wheel') && (k === 'countdown' || !t.ws.some(z => z.w === k));
+    const pgCan = (k, t) => k !== 'wheel' && PDEF[k][1].includes(t.s) && !t.ws.some(z => z.w === 'wheel') && (k === 'countdown' || k === 'tracker' || !t.ws.some(z => z.w === k));
     const cdOf = w => !w || w.id === 'cd0' ? CD : (w.cfg = w.cfg || { mode: 'custom', title: '', date: '', ldoc: CD.ldoc });
     const cdName = c => c.mode === 'exam' ? 'next exam' : c.mode === 'custom' ? (c.title || 'countdown') : 'classes end';
     const pgW = w => w.w === 'countdown' ? cdName(cdOf(w)) : PDEF[w.w][0];
@@ -1710,6 +1721,14 @@
       doc.querySelectorAll('*').forEach(n => { [...n.attributes].forEach(at => { if (/^on/i.test(at.name) || (/^(href|src)$/i.test(at.name) && /^\s*javascript:/i.test(at.value))) n.removeAttribute(at.name); }); if (n.tagName === 'A') { n.setAttribute('target', '_blank'); n.setAttribute('rel', 'noopener'); } });
       return doc.body.firstChild.innerHTML;
     }
+    // moodle and canvas links from the home-screen app: hand them to safari (x-safari-https://), which then opens the moodle or canvas app if it's installed.
+    // inside the home-screen app a plain link opens a browser sheet within it, where those apps can't take over (sam's note, 12/14)
+    const STANDALONE = () => !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+    const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const LMS_HOST = /(^|\.)(wolfware\.ncsu\.edu|instructure\.com|canvas\.unc\.edu)$/i;
+    document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (!a || !IOS || !STANDALONE()) return;
+      let u; try { u = new URL(a.href); } catch (x) { return; } if (u.protocol !== 'https:' || !LMS_HOST.test(u.hostname)) return;
+      e.preventDefault(); location.href = 'x-safari-' + u.href; }, true);
     function mdUrlOf(a) {   // the moodle page for a tracker row, if it's linked
       if (!MD) { if (!MDLOAD && !MDERR) setTimeout(loadMoodle, 0); return ''; }
       const d = mdData(); if (!d) return ''; const it = d.items.find(x => { const l = mdSt('i:' + x.key).link; return l && l.c === a.c && l.n === a.n; }); return it ? it.url || '' : '';
@@ -1785,6 +1804,7 @@
       const k = w.w, now = Date.now(), T = new Date().setHours(0, 0, 0, 0), title = t => s === 'B' ? `<div class="pt-t">${esc(t)}</div>` : '';   // only big widgets get a title on the phone
       if (k === 'wheel') return '<div class="pw-wheel"></div>';
       if (k === 'race' || k === 'letters' || k === 'news') return pSocialW(k, s, title);
+      if (k === 'tracker') return pTrkW(w, s);
       if (k === 'next') {
         const all = nextEv().filter(e => (e.e || e.t) > now).sort((a, b) => a.t - b.t);
         if (s !== 'B') { const up = all.filter(e => !e.a).slice(0, s === 'S' ? 1 : 2); return title('next up') + (up.length ? up.map(e => evRow(e, now)).join('') : '<div class="pm">nothing coming up</div>'); }
@@ -1829,7 +1849,8 @@
     const lcolNode = () => document.querySelector('.lcol');
     // ===================== friends, the weekly race, letters, campus news (shared.js Social) =====================
     const pAgo = t => { const m = Math.round((Date.now() - t) / 60e3); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 24 * 60 ? Math.round(m / 60) + ' hr ago' : dayLabel(t); };
-    const pRace = () => { const S = Social.data(), off = Social.raceOff(); if (!S || !S.race) return null; return S.race.filter(r => r.me || !off.includes(r.email)).sort((a, b) => (b.pct == null ? -1 : b.pct) - (a.pct == null ? -1 : a.pct) || (a.me ? -1 : 1)); };
+    const pRace = () => { const S = Social.data(), off = Social.raceOff(); if (!S || !S.race) return null; return S.race.filter(r => r.me || !off.includes(r.email)).sort((a, b) => (a.place || 99) - (b.place || 99) || (b.pct == null ? -1 : b.pct) - (a.pct == null ? -1 : a.pct) || (a.me ? -1 : 1)); };
+    const pMedal = p => p ? `<span class="rcmed m${Math.min(p, 4)}">${p}</span>` : '';
     const pLetters = () => ((Social.data() || {}).letters || []);
     const pNames = () => Object.fromEntries(Social.sources().map(x => [x[0], x[1]]));
     function pSocialW(k, s, title) {
@@ -1837,21 +1858,21 @@
       if (k === 'race') { const R = pRace(); if (!R) return title('weekly race') + '<div class="pm">–</div>';
         if (R.length < 2) return title('weekly race') + '<div class="pm">add friends in settings › friends</div>';
         if (s === 'S') { const i = R.findIndex(r => r.me); return `<div class="pt-t">race</div><div class="pv">#${i + 1}<span class="pm" style="display:inline;margin-left:4px">of ${R.length}</span></div><div class="pm">you’re at ${R[i].pct == null ? '–' : R[i].pct + '%'}</div>`; }
-        return title('weekly race') + `<div class="prc">${R.slice(0, s === 'B' ? 6 : 3).map(r => `<div class="prr${r.me ? ' me' : ''}"><span class="n">${esc(r.name)}</span><span class="b"><i style="width:${r.pct || 0}%"></i></span><span class="p">${r.pct == null ? '–' : r.pct + '%'}</span></div>`).join('')}</div>`; }
+        return title('weekly race') + `<div class="prc">${R.slice(0, s === 'B' ? 6 : 3).map(r => `<div class="prr${r.me ? ' me' : ''}"><span class="n">${pMedal(r.place)}${esc(r.name)}</span><span class="b"><i style="width:${r.pct || 0}%"></i></span><span class="p">${r.pct == null ? '–' : r.pct + '%'}</span></div>`).join('')}</div>`; }
       if (k === 'letters') { const ins = pLetters().filter(l => l.dir === 'in'), seen = Social.seen(), fresh = seen ? ins.filter(l => !seen.includes(l.id)).map(l => l.id) : [];
         if (!seen || fresh.length) setTimeout(() => Social.setSeen(ins.map(l => l.id)), 1600);
-        if (!ins.length) return title('letters') + '<div class="pm">no letters yet</div>';
-        return title('letters') + `<div class="plt">${ins.slice(0, s === 'B' ? 3 : 1).map(l => `<div class="plc${l.read ? '' : ' u'}${fresh.includes(l.id) ? ' fly' : ''}" data-plt="${esc(l.id)}"><div class="h"><b>${esc(l.name)}</b><span>${esc(pAgo(l.at))}</span></div><div class="x">${esc(l.text)}</div></div>`).join('')}</div>`; }
+        if (!pLetters().length) return title('letters') + '<div class="pm">no letters yet</div>';
+        const L = pLetters(); return title('letters') + `<div class="plt">${L.slice(0, s === 'B' ? 3 : 1).map(l => `<div class="plc${l.read ? '' : ' u'}${fresh.includes(l.id) ? ' fly' : ''}" data-plt="${esc(l.id)}"><div class="h"><b>${l.dir === 'out' ? 'you → ' + esc(l.name) : esc(l.name)}</b><span>${esc(pAgo(l.at))}</span></div><div class="x">${esc(l.text)}</div></div>`).join('')}</div>`; }
       if (k === 'news') { const N = Social.newsData(), on = Social.newsOn(), nm = pNames(); if (!N) return title('campus news') + '<div class="pm">–</div>';
         const it = (N.items || []).filter(x => on.includes(x.src)).slice(0, s === 'B' ? 4 : 1);
-        return title('campus news') + (it.length ? `<div class="pnw">${it.map(x => `<div class="pnr"><div class="x">${esc(x.title)}</div><div class="m">${x.author ? esc(x.author.toLowerCase()) + ' · ' : ''}${esc(nm[x.src] || x.src)}</div></div>`).join('')}</div>` : '<div class="pm">nothing new</div>'); }
+        return title('campus news') + (it.length ? `<div class="pnw">${it.map(x => `<div class="pnr${x.img && s === 'B' ? ' im' : ''}">${x.img && s === 'B' ? `<img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<div class="x">${esc(x.title)}</div><div class="m">${x.author ? esc(x.author.toLowerCase()) + ' · ' : ''}${esc(nm[x.src] || x.src)}</div></div>`).join('')}</div>` : '<div class="pm">nothing new</div>'); }
       return '';
     }
     let PLT = { id: '', to: '', text: '', busy: false, err: '' };
     function pSocialSheet(body) {   // the sheet a social widget opens; true when it drew one
       const row = (k, inner) => `<div class="task srow"><span>${k}</span>${inner}</div>`;
       if (WPOP === 'prace') { $('w-title').textContent = 'weekly race'; const R = pRace() || [];
-        body.innerHTML = `<div class="group">${R.map(r => `<div class="task srow prr${r.me ? ' me' : ''}"><span class="n">${esc(r.name)}</span><span class="b"><i style="width:${r.pct || 0}%"></i></span><span class="p">${r.pct == null ? '–' : r.pct + '%'}</span></div>`).join('') || row('<span class="tg">no friends yet</span>', '')}</div><div class="foot">this week’s completion, from sunday. friends see only this number.</div><div class="group gap-top"><button class="lrow" data-pfr="1">friends</button></div>`; return true; }
+        body.innerHTML = `<div class="group">${R.map(r => `<div class="task srow prr${r.me ? ' me' : ''}"><span class="n">${pMedal(r.place)}${esc(r.name)}</span><span class="b"><i style="width:${r.pct || 0}%"></i></span><span class="p">${r.pct == null ? '–' : r.pct + '%'}</span></div>`).join('') || row('<span class="tg">no friends yet</span>', '')}</div><div class="foot">friends see only this number. the first to finish the week get the podium.</div><div class="group gap-top"><button class="lrow" data-pfr="1">friends</button></div>`; return true; }
       if (WPOP === 'plet') { const L = pLetters(), l = L.find(x => x.id === PLT.id), friends = ((Social.data() || {}).friends || []).filter(f => f.state === 'ok');
         if (l) { $('w-title').textContent = 'letter from ' + l.name; const th = L.filter(x => x.with === l.with).sort((a, b) => a.at - b.at).slice(-8);
           body.innerHTML = `<div class="pthr">${th.map(x => `<div class="pbub ${x.dir}"><div>${esc(x.text)}</div><div class="tg">${x.dir === 'out' ? 'you' : esc(x.name)} · ${esc(pAgo(x.at))}</div></div>`).join('')}</div>
@@ -1861,7 +1882,7 @@
           (L.length ? '<div class="grp">received and sent</div><div class="group">' + L.slice(0, 20).map(x => `<button class="lrow plrow${x.read ? '' : ' u'}" data-plt="${esc(x.id)}"><span style="flex:1;min-width:0;text-align:left"><b>${x.dir === 'out' ? 'to ' : ''}${esc(x.name)}</b> <span class="tg">${esc(pAgo(x.at))}</span><span class="tg" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.text)}</span></span></button>`).join('') + '</div>' : ''); return true; }
       if (WPOP === 'pnews') { $('w-title').textContent = 'campus news'; const N = Social.newsData() || { items: [], sources: [] }, on = Social.newsOn(), nm = pNames(), ok = Object.fromEntries((N.sources || []).map(x => [x.id, x.ok]));
         const it = (N.items || []).filter(x => on.includes(x.src));
-        body.innerHTML = (it.length ? '<div class="group">' + it.slice(0, 25).map(x => `<a class="lrow pnl" href="${esc(x.link)}" target="_blank" rel="noopener"><span style="flex:1;min-width:0"><span style="display:block;font-weight:600">${esc(x.title)}</span><span class="tg">${x.author ? esc(x.author.toLowerCase()) + ' · ' : ''}${esc(nm[x.src] || x.src)}${x.at ? ' · ' + esc(pAgo(x.at)) : ''}</span></span></a>`).join('') + '</div>' : '<div class="foot">nothing new from your sources.</div>') +
+        body.innerHTML = (it.length ? '<div class="group">' + it.slice(0, 25).map(x => `<a class="lrow pnl" href="${esc(x.link)}" target="_blank" rel="noopener">${x.img ? `<img class="pnimg" src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span style="flex:1;min-width:0"><span style="display:block;font-weight:600">${esc(x.title)}</span><span class="tg">${x.author ? esc(x.author.toLowerCase()) + ' · ' : ''}${esc(nm[x.src] || x.src)}${x.at ? ' · ' + esc(pAgo(x.at)) : ''}</span></span></a>`).join('') + '</div>' : '<div class="foot">nothing new from your sources.</div>') +
           '<div class="grp">sources</div><div class="group">' + Social.sources().map(([id, name, sc]) => `<div class="task srow"><span class="tg fx" style="flex:1;color:var(--text)">${esc(name)} <span class="tg">${sc === 'unc' ? 'unc' : 'nc state'}${ok[id] === false ? ' · can’t be reached' : ''}</span></span><label class="sw"><input type="checkbox" data-pnws="${id}"${on.includes(id) ? ' checked' : ''}><i></i></label></div>`).join('') + '</div>'; return true; }
       return false;
     }
@@ -1878,6 +1899,17 @@
     function pSocialTick() { if (!appData || !(authed() || DEMO)) return;
       if (!PSOC) { PSOC = true; Social.on(() => { const ae = document.activeElement; if (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return; renderPG(); if (SPAGE === 'friends') renderSettings(); if (WPOP && /^p(race|let|news)$/.test(WPOP)) renderWpop(); }); Social.start(); }
       const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - d.getDay()); const ws = d.getTime(), we = ws + 7 * 864e5, wk = (appData.assignments || []).filter(a => a.t >= ws && a.t < we); Social.week(wk.filter(a => a.d).length, wk.length); }
+    // trackers: swipes, plus swipes… (the same list as the computer)
+    const pTrk = () => ((appData && ((appData.profile && appData.profile.trackers) || (appData.account && appData.account.trackers))) || []);
+    const pTrkNext = () => { const T = pTrk(), on = new Set(PG.tiles.flatMap(t => t.ws.filter(w => w.w === 'tracker').map(w => w.tid))); return (T.find(x => !on.has(x.id)) || T[0] || {}).id || ''; };
+    function pTrkW(w, s) { const T = pTrk(), t = T.find(x => x.id === w.tid) || T[0]; if (!t) return (s === 'B' ? '<div class="pt-t">tracker</div>' : '') + '<div class="pm">add one in settings › widgets</div>';
+      const b = `<div class="ptb"><button data-ptrk="${esc(t.id)}" data-d="-1" aria-label="one less">−</button><button data-ptrk="${esc(t.id)}" data-d="1" aria-label="one more">+</button></div>`;
+      return `<div class="pt-t">${esc(t.name)}</div><div class="pv">${Math.round(t.left * 100) / 100}</div>${s === 'S' ? '' : `<div class="pm">of ${t.start} left</div>`}${b}`; }
+    function pTrkAdd(id, d) { const x = pTrk().find(y => y.id === id); if (!x) return; x.left = Math.max(0, Math.round((x.left + d) * 100) / 100); if (typeof haptic === 'function') haptic(); renderPG();
+      post({ token: TOKEN, action: 'tracker_add', id, delta: d }).catch(e => { x.left = Math.max(0, x.left - d); ptoast(String(e.message || e)); renderPG(); }); }
+    function pTrkSave(L) { if (appData.profile) appData.profile.trackers = L; else if (appData.account) appData.account.trackers = L; renderSettings(); renderPG(); post({ token: TOKEN, action: 'trackers_set', trackers: L }).catch(e => ptoast(String(e.message || e))); }
+    function pTrkPage() { const T = pTrk(); return '<div class="grp">trackers</div><div class="group">' + T.map((t, i) => `<div class="task srow"><input class="sin" data-ptk="${i}" data-f="name" value="${esc(t.name)}" maxlength="30" style="flex:1;text-align:left"><input class="sin" data-ptk="${i}" data-f="start" inputmode="decimal" value="${t.start}" style="width:56px" aria-label="start"><input class="sin" data-ptk="${i}" data-f="left" inputmode="decimal" value="${t.left}" style="width:56px" aria-label="left"><button class="rm" data-ptkrm="${i}" style="color:var(--red)">remove</button></div>`).join('') +
+      `<div class="task srow" style="flex-wrap:wrap;gap:8px;height:auto;padding-top:10px;padding-bottom:10px">${[['meal swipes', 150], ['plus swipes', 10], ['dining dollars', 300], ['', 0]].filter(([n]) => !n || !T.some(t => t.name === n)).map(([n, v]) => `<button class="rm" data-ptknew="${n}" data-v="${v}" style="color:var(--tint)">+ ${n || 'your own'}</button>`).join('')}</div></div><div class="foot" style="margin:6px 16px 0">name · start · left. tap − or + on the tracker widget.</div>`; }
     function renderPG() {
       const box = $('pgrid'); if (!box) return; try { pSocialTick(); } catch (x) {}
       pgRotate();
@@ -1899,7 +1931,7 @@
     }
     addEventListener('resize', () => { const box = $('pgrid'); if (box) { const cw = (box.clientWidth - 10 * (PGW - 1)) / PGW; if (cw > 0) box.style.setProperty('--cell', cw + 'px'); } });
     function pgEdit(on) { PEDIT = on; PPICK = null; if (!on && WPOP && WPOP[0] === 'p') closeWpop(); renderPG(); if (on) haptic(); }
-    function pgPut(k, s, x, y) { if (!pgFits(x, y, s)) return false; const w = { w: k }; if (k === 'countdown') w.id = PG.tiles.some(t => t.ws.some(z => z.id === 'cd0')) ? 'cd' + Date.now().toString(36) : 'cd0';
+    function pgPut(k, s, x, y) { if (!pgFits(x, y, s)) return false; const w = { w: k }; if (k === 'tracker') w.tid = pTrkNext(); if (k === 'countdown') w.id = PG.tiles.some(t => t.ws.some(z => z.id === 'cd0')) ? 'cd' + Date.now().toString(36) : 'cd0';
       PG.tiles.push({ id: pgNewId(), x, y, s, ws: [w], at: 0 }); PPICK = null; pgSave(); renderPG(); return true; }
     function pgTap(t, target) {   // a tap outside edit mode
       const w = pgCur(t);
@@ -1953,8 +1985,9 @@
       };
       let tapT = null;
       const tapNow = (t, target) => {
-        if (PPICK) { if (pgCan(PPICK, t)) { const w = { w: PPICK }; if (PPICK === 'countdown') w.id = 'cd' + Date.now().toString(36); t.ws.push(w); t.at = t.ws.length - 1; PPICK = null; pgSave(); renderPG(); ptoast('added to the stack'); } else ptoast('it can’t go in that stack'); return; }
+        if (PPICK) { if (pgCan(PPICK, t)) { const w = { w: PPICK }; if (PPICK === 'tracker') w.tid = pTrkNext(); if (PPICK === 'countdown') w.id = 'cd' + Date.now().toString(36); t.ws.push(w); t.at = t.ws.length - 1; PPICK = null; pgSave(); renderPG(); ptoast('added to the stack'); } else ptoast('it can’t go in that stack'); return; }
         if (PEDIT) { PSEL = t.id; openWpop('pwid'); return; }
+        const tb = target && target.closest && target.closest('[data-ptrk]'); if (tb) { pTrkAdd(tb.dataset.ptrk, +tb.dataset.d); return; }   // − / + on a tracker
         pgTap(t, target);
       };
       box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
@@ -1985,7 +2018,7 @@
         h += `<div class="group"><button class="lrow delrow" data-prm="1">remove ${t.ws.length > 1 ? esc(pgW(w)) : 'widget'}</button></div>`;
         body.innerHTML = h; return true; }
       if (WPOP === 'pcell' || WPOP === 'pplus') { $('w-title').textContent = 'add a widget';
-        const ks = PORDER.filter(k => k === 'countdown' || !pgHas(k));
+        const ks = PORDER.filter(k => k === 'countdown' || k === 'tracker' || !pgHas(k));
         body.innerHTML = '<div class="group">' + (ks.map(k => { if (WPOP === 'pplus') return `<button class="lrow" data-ppick="${k}">${esc(PDEF[k][0])}<span class="tg">${PDEF[k][1].split('').map(s => PSZN[s]).join(', ')}</span></button>`;
           const ok = PDEF[k][1].split('').filter(s => pgFits(PADD.x, PADD.y, s)); return ok.length ? row(esc(PDEF[k][0]), `<span class="pseg">${ok.map(s => `<button data-pput="${k}" data-ps="${s}">${PSZN[s]}</button>`).join('')}</span>`) : ''; }).join('') || row('<span class="tg">nothing fits here</span>', '')) + '</div>';
         return true; }
@@ -2133,7 +2166,7 @@
       if (SPAGE === 'account') return acctPage();
       if (SPAGE === 'friends') return friendsPage();
       if (SPAGE === 'appearance') return P.th;
-      if (SPAGE === 'widgets') return '<div class="group" style="margin-top:0"><button class="lrow" data-parr="1">arrange widgets</button></div>' + P.wg +
+      if (SPAGE === 'widgets') return '<div class="group" style="margin-top:0"><button class="lrow" data-parr="1">arrange widgets</button></div>' + P.wg + pTrkPage() +
         (TOKEN || DEMO ? '' : `<div class="grp">food budget</div><div class="group"><div class="task srow"><span>for the semester</span><span class="tg">$</span><input class="sin" id="bud-amt" inputmode="decimal" placeholder="1000" value="${(appData && appData.account && appData.account.budget) || ''}" style="text-align:right;max-width:110px"></div></div><div class="foot" style="margin:6px 16px 0">spread evenly to your last exam; the widget shows what should be left each week.</div>`) +
         (CLOUD() ? '<div class="grp">google calendar</div><div class="group"><button class="lrow" id="p-cal" style="color:' + (Cloud.has('cal') ? 'var(--red)' : 'var(--tint)') + '">' + (Cloud.has('cal') ? 'disconnect google calendar' : 'connect google calendar') + '</button></div><div class="foot" style="margin:6px 16px 0">' +
           (Cloud.has('cal') ? 'next up shows your events. the app only reads them, on this phone.' : 'show your google calendar events in next up. google asks you to allow it, then brings you back. the app only reads your calendar.') + '</div>' : '');
@@ -2666,7 +2699,7 @@
     // invite-only: once a day, Sam's backend says whether this google account is on his list
     function checkInvite() {
       if (!CLOUD() || INVITED) return Promise.resolve(true);
-      return Cloud.invited().then(ok => { if (ok) { INVITED = true; return true; } const em = (Cloud.user() || {}).email; Cloud.signOut(); appData = null; GERR = (em || 'that account') + ' isn’t invited yet. ask sam to add it, then sign in again.'; gate('signin'); return false; });
+      return Cloud.invited().then(ok => { if (ok) { INVITED = true; return true; } const em = (Cloud.user() || {}).email, pz = Cloud.paused(); Cloud.signOut(); appData = null; GERR = pz ? 'your access is paused for now. sam can turn it back on.' : (em || 'that account') + ' isn’t invited yet. ask sam to add it, then sign in again.'; gate('signin'); return false; });
     }
     if (window.Cloud) { Cloud.on((k, x) => { if (k === 'remote' && CLOUD() && appData) fetchData(true, true); });
       if (CLOUD() && !Cloud.tokenOk() && !Cloud.lastError() && navigator.onLine) Cloud.connect(true); }   // signed in before, sign-in expired: renew it quietly
@@ -2735,7 +2768,7 @@
         h += '<div class="grp">invites</div><div class="group">' + `<div class="task srow"><input class="sin" id="inv-email" type="email" placeholder="${ACCT.school === 'unc' ? 'their gmail' : 'friend@ncsu.edu'}" autocapitalize="off" spellcheck="false" style="flex:1"><select class="psel" id="inv-school" aria-label="school">${Object.values(SCHOOLS).map(x => `<option value="${x.id}"${(ACCT.school || 'ncsu') === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select><button class="rm" id="inv-go" style="color:var(--tint)"${A.busy ? ' disabled' : ''}>invite</button></div>` +
           (A.invite ? `<div class="task srow"><span class="tg" style="flex:1">${esc(A.invite.email)} ${A.invite.already ? 'was already invited' : 'is invited'}</span></div>${A.send ? `<button class="lrow" data-isend="${esc(A.invite.email)}" data-s="${esc(A.invite.school || '')}" style="color:var(--tint)"${(A.sent || {})[A.invite.email] === 'busy' ? ' disabled' : ''}>${{ busy: 'sending…', ok: 'sent ✓' }[(A.sent || {})[A.invite.email]] || 'send the email'}</button>` : `<a class="lrow" href="${Invite.gmail(A.invite.email, '', A.invite.school)}" target="_blank" rel="noopener" style="color:var(--tint);text-decoration:none">write it in gmail</a>`}<button class="lrow" id="inv-copy" data-e="${esc(A.invite.email)}" data-s="${esc(A.invite.school || '')}" style="color:var(--tint)">copy the email</button>` : '') +
           (A.err ? r('<span style="color:var(--red)">' + esc(A.err) + '</span>', '') : '') +
-          ((A.users || []).map(u => `<div class="task srow"><span class="hcn" style="display:flex;flex-direction:column;min-width:0;flex:1"><b style="font-weight:600">${esc(u.name || '–')}</b><span class="tg" style="overflow:hidden;text-overflow:ellipsis">${esc(u.email)}</span><span class="tg">${esc((SCHOOLS[u.school] || SCHOOLS.ncsu).name)}${u.note ? ' · ' + esc(u.note) : ''} · ${u.seen ? 'last here ' + esc(dayLabel(u.seen)) + ', ' + esc(fmtT(u.seen)) : 'not here yet'}</span></span><button class="rm" data-del="${esc(u.email)}" style="color:var(--red)">${ACCT.del === u.email ? 'remove?' : 'remove'}</button></div>`).join('') || r('<span class="tg">no one yet</span>', '')) + '</div>';
+          ((A.users || []).map(u => `<div class="task srow${u.paused ? ' pzr' : ''}"><span class="pfav">${u.photo ? `<img src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer">` : `<b>${esc(((u.name || u.email)[0] || '?').toUpperCase())}</b>`}</span><span class="hcn" style="display:flex;flex-direction:column;min-width:0;flex:1"><b style="font-weight:600">${esc(u.name || '–')}${u.paused ? ' <span class="tg">· paused</span>' : ''}</b><span class="tg" style="overflow:hidden;text-overflow:ellipsis">${esc(u.email)}</span><span class="tg">${esc((SCHOOLS[u.school] || SCHOOLS.ncsu).name)}${u.note ? ' · ' + esc(u.note) : ''} · ${u.seen ? 'last here ' + esc(dayLabel(u.seen)) + ', ' + esc(fmtT(u.seen)) : 'not here yet'}</span></span><button class="rm" data-pz="${esc(u.email)}" data-p="${u.paused ? '' : '1'}" style="color:var(--tint)">${u.paused ? 'resume' : 'pause'}</button><button class="rm" data-del="${esc(u.email)}" style="color:var(--red)">${ACCT.del === u.email ? 'remove?' : 'remove'}</button></div>`).join('') || r('<span class="tg">no one yet</span>', '')) + '</div>';
       }
       return h;
     }
@@ -2786,6 +2819,7 @@
         post({ action: 'invite_send', to: e, subject: x.subject, text: x.body, html: Invite.html(e, '', sc) }).then(j => { if (!j.ok) throw new Error(j.error); ACCT.sent[e] = 'ok'; })
           .catch(err => { delete ACCT.sent[e]; if (/not-yet|needs-auth/.test(String(err.message))) { ACCT.send = false; location.href = Invite.gmail(e, '', sc); } else ptoast('couldn’t send: ' + String(err.message || err).slice(0, 80)); })
           .finally(() => { if (SPAGE === 'account') renderSettings(); }); }
+      else if (b.dataset.pz) { const e = b.dataset.pz, pz = !!b.dataset.p, u = (ACCT.users || []).find(x => x.email === e); if (u) u.paused = pz; renderSettings(); post({ action: 'user_pause', email: e, paused: pz }).then(() => ptoast(pz ? 'paused' : 'resumed')).catch(x => { if (u) u.paused = !pz; ptoast(String(x.message || x)); renderSettings(); }); }
       else if (b.id === 'inv-copy') Invite.copy(b.dataset.e, '', b.dataset.s).then(ok => { b.textContent = ok ? 'copied · paste into any email' : 'couldn’t copy'; });
       else if (b.dataset.del) { const em = b.dataset.del; if (ACCT.del !== em) { ACCT.del = em; renderSettings(); return; } ACCT.del = null; post({ action: 'user_remove', email: em }).then(() => { ptoast('removed'); ACCT.users = null; renderSettings(); }).catch(() => ptoast('couldn’t')); }
     });
@@ -2793,14 +2827,21 @@
       if (t.closest('#pfr-add')) { const e2 = (($('pfr-email') || {}).value || '').trim(); if (!e2) return; PFR = { busy: true }; renderSettings(); Social.add(e2).then(j => { PFR = { msg: j.state === 'ok' ? 'you’re friends now.' : 'request sent to ' + e2 + '.' }; }).catch(x => { PFR = { err: String(x.message || x) }; }).finally(renderSettings); return; }
       const ok = t.closest('[data-pfok]'); if (ok) { Social.accept(ok.dataset.pfok).catch(x => ptoast(String(x.message || x))).finally(renderSettings); return; }
       const rm = t.closest('[data-pfrm]'); if (rm) { const em = rm.dataset.pfrm; if (rm.dataset.ask && PFR.del !== em) { PFR.del = em; renderSettings(); return; } PFR.del = ''; Social.remove(em).catch(x => ptoast(String(x.message || x))).finally(renderSettings); } });
+    $('settings-card').addEventListener('change', e => { const t = e.target; if (!t.dataset || t.dataset.ptk == null) return; const L = pTrk().map(x => Object.assign({}, x)), x = L[+t.dataset.ptk], f = t.dataset.f; if (!x) return;
+      if (f === 'name') x.name = t.value.trim() || 'tracker'; else { const v = Number(String(t.value).replace(/[$,\s]/g, '')); if (!(v >= 0)) { ptoast('that isn’t a number'); renderSettings(); return; } x[f] = v; if (f === 'start' && x.left > v) x.left = v; } pTrkSave(L); });
+    $('settings-card').addEventListener('click', e => { const t = e.target; const n = t.closest && t.closest('[data-ptknew]'); if (n) { const v = +n.dataset.v; pTrkSave(pTrk().concat([{ id: Math.random().toString(36).slice(2, 10), name: n.dataset.ptknew || 'tracker', start: v, left: v }])); return; }
+      const r = t.closest && t.closest('[data-ptkrm]'); if (r) { const L = pTrk().slice(); L.splice(+r.dataset.ptkrm, 1); pTrkSave(L); } });
     $('settings-card').addEventListener('change', e => { if (e.target.dataset && e.target.dataset.prace) Social.setRace(e.target.dataset.prace, e.target.checked); });
     $('settings-card').addEventListener('change', e => { const id = e.target.id, err = x => ptoast(String(x.message || x));
       if (id === 'pbg-file') { const f = e.target.files && e.target.files[0]; if (f) Bg.upload(f).then(renderSettings, err); }
       else if (id === 'pbg-url') { const v = e.target.value.trim(); (v ? Bg.fromUrl(v) : Bg.clear()).then(renderSettings, err); }
-      else if (id === 'pbg-blur') Bg.set('blur', +e.target.value);
-      else if (id === 'pbg-glass') Bg.set('glass', +e.target.value); });
-    $('settings-card').addEventListener('input', e => { if (e.target.id === 'pbg-glass') Bg.set('glass', +e.target.value); });
-    $('settings-card').addEventListener('click', e => { if (e.target.id === 'pbg-clear') Bg.clear().then(renderSettings); });
+      else if (id === 'pbg-style') { const b = Bg.get(); Bg.colors(b.colors, e.target.value).then(renderSettings); }
+      else if (e.target.dataset && e.target.dataset.pbgcol != null) { const b = Bg.get(), cs = b.colors.slice(); cs[+e.target.dataset.pbgcol] = e.target.value; Bg.colors(cs).then(renderSettings); } });
+    $('settings-card').addEventListener('input', e => { if (e.target.id === 'pbg-glass') Bg.set('glass', +e.target.value); if (e.target.id === 'pbg-blur') Bg.set('blur', +e.target.value); });
+    $('settings-card').addEventListener('click', e => { const t = e.target; if (t.id === 'pbg-clear') Bg.clear().then(renderSettings);
+      if (t.id === 'pbg-crop') Bg.cropper(renderSettings);
+      const pp = t.closest && t.closest('[data-pbgp]'); if (pp) Bg.preset(pp.dataset.pbgp).then(renderSettings);
+      if (t.closest && t.closest('[data-pbgc]')) { const b = Bg.get(); Bg.colors(b.kind === 'color' ? b.colors.slice() : ['#E9E2D3', '#C9D6C3', ''], b.kind === 'color' ? b.style : 'fade').then(renderSettings); } });
     $('settings-card').addEventListener('change', e => { if (e.target.id === 'bud-amt') post({ action: 'budget_set', amount: e.target.value.trim() || 0 }).then(j => { if (!j.ok) throw new Error(j.error); ptoast('saved'); return fetchData && fetchData(true); }).catch(x => ptoast(String(x.message || x))); });
     $('settings-card').addEventListener('change', e => { if (e.target.id !== 'acct-name' || !appData || !appData.account) return; const n = e.target.value.trim().slice(0, 40); appData.account.name = n; if (appData.profile) appData.profile.name = n; GP.key = ''; setGreeting(); post({ action: 'name_set', name: n }).then(() => ptoast('saved')).catch(() => ptoast('couldn’t save your name')); });
     fetchData(false, true); // load data

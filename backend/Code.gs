@@ -107,7 +107,16 @@ function pickTerm_(id) {
 }
 function homeSS_() { return SpreadsheetApp.openById(HOME_ID); }
 // your Google name + photo, copied to the home sheet's Profile tab by the "assignments profile" script
-function readProfile_() { var sh = homeSS_().getSheetByName('Profile'); if (!sh) return null; var v = sh.getRange(2, 1, 1, 2).getValues()[0]; return str_(v[0]) || str_(v[1]) ? { name: str_(v[0]), photo: str_(v[1]) } : null; }
+function readProfile_() { var sh = homeSS_().getSheetByName('Profile'); if (!sh) return null; var v = sh.getRange(2, 1, 1, 3).getValues()[0], tr = [];
+  try { tr = JSON.parse(String(v[2] || '[]')) || []; } catch (e) { tr = []; }
+  return str_(v[0]) || str_(v[1]) || tr.length ? { name: str_(v[0]), photo: str_(v[1]), trackers: tr } : null; }
+// trackers (swipes, plus swipes, …): a list in the Profile tab's third column, the same shape the friends' apps keep in their Drive file
+function cleanTrackers_(list) { return (Array.isArray(list) ? list : []).slice(0, 12).map(function (t) { var st = Math.max(0, Math.min(100000, Number(t.start) || 0)); return { id: String(t.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 16) || Utilities.getUuid().slice(0, 8), name: String(t.name || '').trim().slice(0, 30) || 'tracker', start: st, left: Math.max(0, Math.min(100000, t.left == null ? st : Number(t.left) || 0)) }; }); }
+function trackersSave_(tr) { var ss = homeSS_(), sh = ss.getSheetByName('Profile'); if (!sh) { sh = ss.insertSheet('Profile'); sh.getRange(1, 1, 1, 3).setValues([['name', 'photo', 'trackers']]).setFontWeight('bold'); }
+  if (sh.getRange(1, 3).getValue() !== 'trackers') sh.getRange(1, 3).setValue('trackers').setFontWeight('bold'); sh.getRange(2, 3).setValue(JSON.stringify(tr)); return { ok: true, trackers: tr }; }
+function trackersSet_(b) { return trackersSave_(cleanTrackers_(b.trackers)); }
+function trackerAdd_(b) { var p = readProfile_() || {}, tr = cleanTrackers_(p.trackers), t = tr.filter(function (x) { return x.id === String(b.id); })[0]; if (!t) return { ok: false, error: 'no such tracker' };
+  t.left = Math.max(0, Math.min(100000, Math.round((t.left + (Number(b.delta) || 0)) * 100) / 100)); return trackersSave_(tr); }
 function termSheet_(t) { return SpreadsheetApp.openById(t.sheet || SHEET_ID); }
 
 function token_() { return PropertiesService.getScriptProperties().getProperty('TOKEN') || ''; }
@@ -202,8 +211,11 @@ function write_(parse) {
     if (b.action === 'invite_send') return out_(typeof inviteSend_ === 'function' ? inviteSend_(b) : { ok: false, error: 'not-yet' });   // Mail.gs arrives once sam allows sending email
     if (b.action === 'users') return out_(usersList_());
     if (b.action === 'user_remove') return out_(userRemove_(b));
+    if (b.action === 'user_pause') return out_(userPause_(b));
     if (b.action === 'friend_feedback') return out_(friendFeedback_());
     if (b.action === 'profile_set') return out_(profileSet_(b));
+    if (b.action === 'trackers_set') return out_(trackersSet_(b));
+    if (b.action === 'tracker_add') return out_(trackerAdd_(b));
     if (b.action === 'term_new') return out_(termNew_(b));
     if (b.action === 'term_finish') return out_(termFinish_(b));
     // feedback lives on the home sheet (one list for every semester)

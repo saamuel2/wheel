@@ -23,7 +23,8 @@ function create(cv, kind) {
   const own = (c, L, C) => COLS[c] || col(c, L, C);   // the course's own colour from the app, as the pond, fireflies, tree and lamp all show it
 const SKY = [[0, '#0B1020', '#1A2235'], [5, '#0F1628', '#2A2F45'], [6.5, '#3A4A78', '#F0B38A'], [8, '#8FB4DC', '#E8EEF2'], [12, '#7FB0E0', '#DBE9F2'], [16, '#8FB0D8', '#F2E2C8'], [18.5, '#5A6AA0', '#F2A072'], [20, '#2A3360', '#7A5A78'], [21.5, '#121A33', '#2A2C48'], [24, '#0B1020', '#1A2235']];
 const hex3 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-function skyNow() { const n = new Date(), h = n.getHours() + n.getMinutes() / 60; let i = 0; while (SKY[i + 1][0] < h) i++; const a = SKY[i], b = SKY[i + 1], q = (h - a[0]) / (b[0] - a[0]);
+function skyNow() { const h = DARK() ? 21.2 : 12;   // one fixed sky per theme (sam, 12/17): midday for light themes, late dusk for dark ones, so the colours never shift with the clock
+  let i = 0; while (SKY[i + 1][0] < h) i++; const a = SKY[i], b = SKY[i + 1], q = (h - a[0]) / (b[0] - a[0]);
   let top = mix(hex3(a[1]), hex3(b[1]), q), bot = mix(hex3(a[2]), hex3(b[2]), q);
   const tint = { light: [[242, 242, 247], .12, 0], dark: [[0, 0, 0], .3, .1], elegant: [[222, 218, 208], .38, .35], moody: [[17, 17, 17], .45, .4] }[THEME];   // toned to the theme: [toward, how much, desaturate]
   const tone = c => { const g = (c[0] + c[1] + c[2]) / 3; c = mix(c, [g, g, g], tint[2]); return mix(c, tint[0], tint[1]); };
@@ -352,7 +353,7 @@ frog: {
     let lx = -1, ly = -.4; const tgt = A && A.key ? this.flies.find(f => f.key === A.key) : this.flies.reduce((b, f) => !b || Math.hypot(f.x - g.ex, f.y - g.ey) < Math.hypot(b.x - g.ex, b.y - g.ey) ? f : b, null);
     const M = this.S.M, P = M.in ? { x: M.x, y: M.y } : tgt; if (P) { const dx = P.x - g.ex, dy = P.y - g.ey, d = Math.hypot(dx, dy) || 1; lx = dx / d; ly = dy / d; }
     const shut = this.blink > 0 || gulp > .2 ? 1 : 0;
-    [[-3, -41, 6, .85], [-15, -41, 7.2, 1]].forEach(([x, y, r, k]) => { ctx.fillStyle = css(k < 1 ? dk : body); ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
+    [[-2, -41, 6.8, 1], [-15, -41, 6.8, 1]].forEach(([x, y, r, k]) => { ctx.fillStyle = css(k < 1 ? dk : body); ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
       ctx.fillStyle = k < 1 ? '#B89A3A' : '#E2C24E'; ctx.beginPath(); ctx.arc(x, y, r * .72, 0, 6.283); ctx.fill();
       ctx.fillStyle = '#111'; ctx.beginPath(); ctx.ellipse(x + lx * r * .25, y + ly * r * .2, r * .42, r * .26, 0, 0, 6.283); ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(x - r * .25, y - r * .3, r * .14, 0, 6.283); ctx.fill();
@@ -383,9 +384,12 @@ pebbles: {
     const legs = (x0, y0, cnt, s0) => { let top = y0; const sp = s0 * 1.45;   // two matching legs: the same stones, mirrored, so the slab sits level
       for (let i = 0; i < cnt; i++) { const sz = sizeAt(s0 * .82, i), rx = sz * (1 + R() * .2), ry = sz * (.52 + R() * .08), j = (R() - .5) * sz * .2, r = (R() - .5) * .12;
         out.push({ x: x0 - sp + j, y: top - ry, rx, ry, rot: r }, { x: x0 + sp - j, y: top - ry, rx, ry, rot: -r }); top -= ry * 1.86; }
-      out.push({ x: x0, y: top - s0 * .26, rx: sp + s0 * .85, ry: s0 * .26, rot: (R() - .5) * .03, slab: 1 }); return top - s0 * .5; };
+      // two long stones leaning on each other across the legs, their inner ends meeting in the middle: the next stack balances on that peak
+      const lr = sp * .58, lry = s0 * (.36 + R() * .06), tilt = .38 + R() * .08, cy = top - lry * .8 - Math.sin(tilt) * lr * .55;
+      out.push({ x: x0 - sp * .48, y: cy, rx: lr, ry: lry, rot: -tilt, lean: 1 }, { x: x0 + sp * .48, y: cy, rx: lr * (.95 + R() * .1), ry: lry, rot: tilt, lean: 1 });   // canvas angles: negative lifts the right end, so the inner ends rise and meet
+      return cy - Math.sin(tilt) * lr - lry * .7; };
     const build = (x0, y0, cnt, s0, depth) => { if (cnt <= 0) return; if (cnt < 7 || depth > 1) { tower(x0, y0, cnt, s0); return; }
-      const leg = Math.max(1, Math.min(3, Math.floor(cnt * .18))), top = legs(x0, y0, leg, s0); build(x0, top, cnt - leg * 2 - 1, s0 * .78, depth + 1); };
+      const leg = Math.max(1, Math.min(3, Math.floor(cnt * .18))), top = legs(x0, y0, leg, s0); build(x0, top, cnt - leg * 2 - 2, s0 * .78, depth + 1); };
     let pick = n < 5 ? 'tower' : ['tower', 'branch', 'twin', 'branch'][Math.floor(R() * 4)]; if (pick === 'tower' && n > 13) pick = R() < .6 ? 'branch' : 'twin';   // a big week never makes one thin spire
     const s0 = 30;
     if (pick === 'tower') tower(0, 0, n, s0);
@@ -406,7 +410,7 @@ pebbles: {
     const sz = Math.max(8, Math.min(16, (this.slots[0] ? this.slots[0].ry * 1.3 : 12)));
     const old = this.stones; let wait = 0;
     this.stones = list.map((it, idx) => { const key = keys[idx], o = old.find(s => s.key === key), R = rng(idx * 97 + 13);
-      const s = o || { key, c: it.c, shape: Array.from({ length: 4 }, () => R() * 6.28), bump: .05 + R() * .05, fly: 0 }; s.c = it.c;
+      const s = o || { key, c: it.c, shape: Array.from({ length: 5 }, () => R() * 6.28), bump: .06 + R() * .06, egg: .04 + R() * .1, flat: .82 + R() * .14, fly: 0 }; s.c = it.c;
       const at = this.order.indexOf(key), h = this.home(idx, n, sz);
       s.target = at > -1 && this.slots[at] ? this.slots[at] : h; s.up = at > -1;
       if (!o) { Object.assign(s, { x: s.target.x, y: s.target.y, rx: s.target.rx, ry: s.target.ry, rot: s.target.rot, wob: 0, wv: 0 }); }
@@ -423,7 +427,9 @@ pebbles: {
       s.wv += (-s.wob * 60 - s.wv * 5) * dt; s.wob += s.wv * dt; }); },
   pebble(ctx, s, base, t) { const { x, y, rx, ry } = s, h = this.ground - y, sw = s.up ? this.sway * Math.max(0, h) * .004 : 0;
     ctx.save(); ctx.translate(x + sw * h * .5, y); ctx.rotate(s.rot + s.wob * .05 + sw);
-    ctx.beginPath(); for (let i = 0; i <= 28; i++) { const a = i / 28 * 6.283, r = 1 + s.bump * Math.sin(3 * a + s.shape[0]) + s.bump * .7 * Math.sin(5 * a + s.shape[1]); const px = Math.cos(a) * rx * r, py = Math.sin(a) * ry * r * (a > Math.PI ? 1.06 : .94); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.closePath();
+    const egg = s.egg == null ? .06 : s.egg, flat = s.flat || .9;   // a river stone: lumpy, one end fuller than the other, flatter underneath
+    ctx.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * 6.283, r = 1 + s.bump * Math.sin(2 * a + s.shape[0]) * .8 + s.bump * .6 * Math.sin(3 * a + s.shape[1]) + s.bump * .35 * Math.sin(5 * a + s.shape[2]) + egg * Math.cos(a - (s.shape[3] || 0));
+      const px = Math.cos(a) * rx * r, py = Math.sin(a) * ry * r * (Math.sin(a) > 0 ? flat : 1.08); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.closePath();
     const g = ctx.createRadialGradient(-rx * .35, -ry * .55, 1, 0, 0, Math.max(rx, ry) * 1.25); g.addColorStop(0, css(mix(base, [255, 255, 255], DARK() ? .22 : .34))); g.addColorStop(.6, css(base)); g.addColorStop(1, css(mix(base, [0, 0, 0], .32)));
     ctx.fillStyle = g; ctx.fill();
     ctx.fillStyle = 'rgba(0,0,0,.08)'; for (let i = 0; i < 5; i++) { const a = s.shape[i % 4] + i, r = .3 + (i % 3) * .2; ctx.beginPath(); ctx.arc(Math.cos(a) * rx * r, Math.sin(a) * ry * r, .7, 0, 6.283); ctx.fill(); }   // a few specks

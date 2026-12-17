@@ -198,6 +198,10 @@
   :is(.gt.sd, .gt.su) .cdbody { height: auto; } :is(.gt.sd, .gt.su) .big { font-size: var(--fs-title2); } :is(.gt.sd, .gt.su) .bar { margin-top: 6px; } .gt.sd .gar, .gt.su .gar { top: 28px; } .gt.su .gar { top: 0; bottom: 28px; }
   .gar { position: absolute; top: 0; bottom: 0; z-index: 3; width: 18px; display: block; border: 0; padding: 0; background: none; color: var(--sub); cursor: pointer; opacity: 0; transition: opacity var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease); }
   .gar span { position: absolute; top: 14px; left: 1px; width: 16px; height: 22px; display: grid; place-items: center; } .gt.sz-S .gar span, .gt.sz-M .gar span { top: 10px; }
+  .gar span svg { display: block; } .gar span { color: var(--sub); } html:not(.garon) .gar span { opacity: 0; } html:not(.garon) .gar:hover span { opacity: 1; }
+  html.garon .gar { opacity: 1; } html.garon .gar:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
+  .gdots { position: absolute; left: 0; right: 0; bottom: 7px; display: none; justify-content: center; gap: 4px; z-index: 3; pointer-events: none; } html.garon .gdots { display: flex; } html.garon .wgrid.edit .gdots { display: none; }
+  .gdots i { width: 5px; height: 5px; border-radius: 50%; background: var(--track); } .gdots i.on { background: var(--sub); }
   .gar.l { left: 0; border-radius: var(--r-card) 0 0 var(--r-card); } .gar.r { right: 0; border-radius: 0 var(--r-card) var(--r-card) 0; } .gar:hover { color: var(--text); background: color-mix(in srgb, var(--text) 5%, transparent); }
   .gt.stack:hover .gar { opacity: 1; } @media (hover: none) { .gar { opacity: .7; } } .wgrid.edit .gar { width: 14px; }
   .grz { position: absolute; z-index: 4; width: 18px; height: 18px; cursor: nwse-resize; touch-action: none; } .grz::after { content: ''; position: absolute; width: 9px; height: 9px; border: 2.5px solid var(--tint); border-radius: 2px; }
@@ -422,7 +426,9 @@
   .how .k { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--sub); } .how .w, .how .s { text-align: right; font-variant-numeric: tabular-nums; } .how .s { font-weight: 600; }
   .cc .more { font-size: var(--fs-footnote); color: var(--tint); font-weight: 600; margin-top: 4px; }
   .sctag { font-size: var(--fs-caption); font-weight: 600; color: var(--sub); background: var(--fill); border-radius: 6px; padding: 1px 6px; margin-left: 4px; }   /* unc next to an invite */
-  .set .row.frow, .frow { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.2fr) auto auto; gap: 12px; align-items: center; }   /* a friend: name + email · school · last here · email · remove */
+  .set .row.frow, .frow { display: grid; grid-template-columns: 36px minmax(0, 1.5fr) minmax(0, .8fr) minmax(0, 1.1fr) auto; gap: 12px; align-items: center; }   /* a friend: name + email · school · last here · email · remove */
+  .frow .fav { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; display: block; } .frow .fav img { width: 100%; height: 100%; object-fit: cover; display: block; } .frow .fav b { display: grid; place-items: center; width: 100%; height: 100%; color: #fff; font-weight: 700; font-size: 15px; }
+  .frow .fra { display: flex; gap: 6px; } .frow.paused .fav, .frow.paused .frn { opacity: .5; } .pzt { background: var(--fill); color: var(--sub); border-radius: 6px; padding: 2px 7px; font-size: var(--fs-caption); font-weight: 600; }
   .frow .frn { display: flex; flex-direction: column; min-width: 0; } .frow .frn > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .frow .frs { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; } .frow .frs .sctag { margin-left: 0; } .frow .frs .muted { font-size: var(--fs-caption); overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .sw { position: relative; width: 44px; height: 26px; flex: none; } .sw input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
@@ -721,14 +727,14 @@
   html.hasbg .stick, html.hasbg .refoot { -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
   html.glass :is(.card, .day, .ctxm, .cc, .ask, .grid.h, .grid.b, .pophd, .slamp) { -webkit-backdrop-filter: var(--glassb); backdrop-filter: var(--glassb); }
   .bgrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .bgthumb { width: 64px; height: 40px; border-radius: 8px; background: var(--fill) center / cover; box-shadow: inset 0 0 0 .5px var(--sep); flex: none; }
-  .bgrange { width: 160px; accent-color: var(--tint); }
+  .bgcol { width: 34px; height: 30px; border: 0; padding: 0; background: none; cursor: pointer; }
 
   /* weekly race, letters, campus news */
   .rcl { display: grid; gap: 9px; margin-top: 4px; } .rcr { display: grid; grid-template-columns: minmax(0, 76px) minmax(0, 1fr) 38px; align-items: center; gap: 10px; font-size: var(--fs-sub); }
   .rcn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--sub); } .rcr.me .rcn { color: var(--text); font-weight: 600; }
   .rcb { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; } .rcb i { display: block; height: 100%; border-radius: 4px; background: var(--ph); transition: width .6s var(--ease); } .rcr.me .rcb i { background: var(--tint); }
   .rcp { text-align: right; font-variant-numeric: tabular-nums; color: var(--sub); } .rcr.me .rcp { color: var(--text); font-weight: 600; } .rcflag, .rclead { color: var(--tint); }
-  .rcnote { font-size: var(--fs-caption); margin-top: 10px; } .rcempty { margin: 2px 0 10px; line-height: 1.45; } .rcof { font-size: .5em; color: var(--sub); margin-left: 2px; }
+  .rcmed { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; font-size: 10px; font-weight: 700; color: #fff; margin-right: 5px; vertical-align: 1px; } .rcmed.m1 { background: #C9A34A; } .rcmed.m2 { background: #A3A6A8; } .rcmed.m3 { background: #B57A4F; } .rcmed.m4 { background: var(--ph); } .rcempty { margin: 2px 0 10px; line-height: 1.45; } .rcof { font-size: .5em; color: var(--sub); margin-left: 2px; }
   .ltct { display: flex; align-items: center; justify-content: space-between; } .ltl { display: grid; gap: 8px; margin-top: 4px; }
   .ltc { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; border: 0; background: var(--card2); color: var(--text); border-radius: 12px; padding: 10px 12px; cursor: pointer; font: inherit; position: relative; }
   .ltc.unread::after { content: ''; position: absolute; top: 12px; right: 12px; width: 7px; height: 7px; border-radius: 50%; background: var(--tint); }
@@ -746,8 +752,14 @@
   .nwl { display: grid; gap: 2px; margin-top: 2px; } .nwi { display: grid; gap: 3px; padding: 8px 0; border-top: .5px solid var(--sep); color: inherit; text-decoration: none; } .nwi:first-child { border-top: 0; padding-top: 2px; }
   .nwt { font-size: var(--fs-sub); font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .nwi:hover .nwt { color: var(--tint); }
   .nwm { font-size: var(--fs-caption); color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .nwm b { font-weight: 600; color: var(--sub); }
+  .nwi.hasimg { grid-template-columns: minmax(0, 1fr) 52px; column-gap: 12px; } .nwi.hasimg .nwt, .nwi.hasimg .nwm { grid-column: 1; } .nwimg { grid-column: 2; grid-row: 1 / span 2; width: 52px; height: 52px; border-radius: 9px; object-fit: cover; background: var(--fill); align-self: center; }
+  .nwm1 .nwimg { width: 32px; height: 32px; border-radius: 7px; } .nwm1 .nwi.hasimg { grid-template-columns: minmax(0, 1fr) 32px; } .nwm1 .nwi { padding: 4px 0 !important; } .nwm1 .nwl { gap: 0; }
   .nwm1 .nwt { -webkit-line-clamp: 1; } .nwm1 .nwi { padding: 5px 0; } .rcof { margin-left: 4px !important; }
   .set .row .frn { display: flex; flex-direction: column; min-width: 0; } .set .row .frn .muted { font-size: var(--fs-sub); }
+  /* trackers */
+  .trkn { display: flex; align-items: baseline; gap: 8px; } .trkbar { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; margin: 10px 0 12px; } .trkbar i { display: block; height: 100%; background: var(--tint); border-radius: 4px; transition: width .4s var(--ease); }
+  .trkb { display: flex; gap: 8px; } .trkx { flex: 1; height: 34px; border: 0; border-radius: 10px; background: var(--fill); color: var(--text); font: inherit; font-size: 20px; font-weight: 600; cursor: pointer; } .trkx:hover { background: color-mix(in srgb, var(--tint) 14%, var(--fill)); } .trkx:active { transform: scale(.96); }
+  .wsm.trkw .trkx { height: 28px; font-size: 17px; } .wsm.trkw .big { margin: 2px 0 6px; } .trkrow .txt { min-width: 0; }
 </style>
 <script src="changelog.js"></script>
 </head>
@@ -799,7 +811,7 @@
 <script>
 'use strict';
 const IC = { more: '<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>', plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd9.8 (12/15 1am)';
+const BUILD = 'd9.9 (12/17)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   frog: '<svg viewBox="0 0 40 64"><defs><linearGradient id="sdfg" x2="0" y2="1"><stop offset="0" stop-color="#9DBAD8"/><stop offset="1" stop-color="#E6ECEA"/></linearGradient></defs><rect width="40" height="64" rx="7" fill="url(#sdfg)"/><path d="M0 51h40v6a7 7 0 0 1-7 7H7a7 7 0 0 1-7-7z" fill="#8FB0B0"/><path d="M3 64C3 52 4 40 5 33M8 64c0-10 1-20 2-26" stroke="#6A7E58" stroke-width="1.2" fill="none"/><ellipse cx="5" cy="36" rx="1.6" ry="4" fill="#7A5236"/><ellipse cx="28" cy="57" rx="11" ry="2.6" fill="#5C8C62"/><ellipse cx="29" cy="52" rx="7" ry="5" fill="#6A9E54"/><ellipse cx="25" cy="49" rx="5" ry="3.4" fill="#6A9E54"/><circle cx="25" cy="45.6" r="2.1" fill="#6A9E54"/><circle cx="25" cy="45.6" r="1.4" fill="#E2C24E"/><circle cx="24.7" cy="45.7" r=".6" fill="#111"/><g fill="#2A2A2A"><circle cx="11" cy="14" r=".9"/><circle cx="20" cy="9" r=".9"/><circle cx="31" cy="20" r=".9"/></g><g transform="translate(17 27)"><ellipse cx="-2.4" cy="-1" rx="2.6" ry="2" fill="#D2587E"/><ellipse cx="2.4" cy="-1" rx="2.6" ry="2" fill="#D2587E"/><ellipse cx="-1.8" cy="1.6" rx="1.6" ry="1.3" fill="#B84A6C"/><ellipse cx="1.8" cy="1.6" rx="1.6" ry="1.3" fill="#B84A6C"/></g></svg>',
@@ -1347,7 +1359,7 @@ function photoSync() {
 }
 function checkInvite() {
   if (!CLOUD() || INVITED) return Promise.resolve(true);
-  return Cloud.invited().then(ok => { if (ok) { INVITED = true; return true; } const em = (Cloud.user() || {}).email; Cloud.signOut(); data = null; SIGNERR = (em || 'that account') + ' isn’t invited yet. ask sam to add it, then sign in again.'; renderAll(); return false; });
+  return Cloud.invited().then(ok => { if (ok) { INVITED = true; return true; } const em = (Cloud.user() || {}).email, pz = Cloud.paused(); Cloud.signOut(); data = null; SIGNERR = pz ? 'your access is paused for now. sam can turn it back on.' : (em || 'that account') + ' isn’t invited yet. ask sam to add it, then sign in again.'; renderAll(); return false; });
 }
 function cloudStatus(st) {
   if (!CLOUD()) return;
@@ -1413,7 +1425,8 @@ function accountHtml(grp, rw) {
     if (!A.reqs && !A.rqLoading && !DEMO) { A.rqLoading = true; post({ action: 'requests' }).then(j => { A.reqs = j.requests || []; }).catch(() => { A.reqs = []; }).finally(() => { A.rqLoading = false; if (VIEW === 'settings' && SSEC === 'account') renderAll(); }); }
     if (!A.users && !A.loading && !DEMO) { A.loading = true; post({ action: 'users' }).then(j => { A.users = j.users || []; A.unc = !!j.unc; A.send = !!j.send; }).catch(e => { A.err = String(e.message || e); A.users = []; }).finally(() => { A.loading = false; if (VIEW === 'settings' && SSEC === 'account') renderAll(); }); }
     const inv = A.invite ? `<div class="row ainv"><span class="grow">${esc(A.invite.email)} ${A.invite.already ? 'was already invited' : 'is invited'}. send them the how-to:</span>${invSend(A.invite.email, A.invite.name, A.invite.school, true)}<button class="btn sm" data-act="inv-copy" data-e="${esc(A.invite.email)}" data-s="${esc(A.invite.school || '')}" data-n="${esc(A.invite.name || '')}">copy the email</button></div>` : '';
-    const list = (A.users || []).map(u => `<div class="row frow"><span class="frn"><b>${esc(u.name || '–')}</b><span class="muted">${esc(u.email)}</span></span><span class="frs"><span class="sctag">${esc((SCHOOLS[u.school] || SCHOOLS.ncsu).name)}</span>${u.note ? `<span class="muted">${esc(u.note)}</span>` : ''}</span><span class="frt muted">${u.seen ? 'last here ' + dayLabel(D0(u.seen)) + ', ' + fmtT(u.seen) : u.emailed ? 'emailed ' + dayLabel(D0(u.emailed)) + ', not here yet' : 'not here yet'}</span>${invSend(u.email, (u.name || '').split(' ')[0], u.school, false)}<button class="btn sm${A.del === u.email ? ' danger' : ''}" data-act="acct-del" data-e="${esc(u.email)}">${A.del === u.email ? 'remove?' : 'remove'}</button></div>`).join('');
+    const list = (A.users || []).map(u => { const nm = u.name || u.email.split('@')[0], ini = nm.trim()[0] || '?';
+      return `<div class="row frow${u.paused ? ' paused' : ''}"><span class="fav">${u.photo ? `<img src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer">` : `<b style="background:${colorFor(u.email)}">${esc(ini.toUpperCase())}</b>`}</span><span class="frn"><b>${esc(nm)}</b><span class="muted">${esc(u.email)}</span></span><span class="frs"><span class="sctag">${esc((SCHOOLS[u.school] || SCHOOLS.ncsu).name)}</span>${u.note ? `<span class="muted">${esc(u.note)}</span>` : ''}</span><span class="frt muted">${u.paused ? '<span class="pzt">paused</span>' : u.seen ? 'last here ' + dayLabel(D0(u.seen)) + ', ' + fmtT(u.seen) : u.emailed ? 'emailed ' + dayLabel(D0(u.emailed)) + ', not here yet' : 'not here yet'}</span><span class="fra">${invSend(u.email, nm.split(' ')[0], u.school, false)}<button class="btn sm" data-act="acct-pause" data-e="${esc(u.email)}" data-p="${u.paused ? '' : '1'}">${u.paused ? 'resume' : 'pause'}</button><button class="btn sm${A.del === u.email ? ' danger' : ''}" data-act="acct-del" data-e="${esc(u.email)}">${A.del === u.email ? 'remove?' : 'remove'}</button></span></div>`; }).join('');
     fr = grp('invites', `<div class="row"><span>invite</span><input class="txt" id="inv-name" placeholder="first name" autocomplete="off" spellcheck="false" style="max-width:130px"><input class="grow txt" id="inv-email" type="email" placeholder="${A.school === 'unc' ? 'the gmail they’ll sign in with' : 'friend@ncsu.edu'}" autocomplete="off" spellcheck="false"><select class="txt" id="inv-school" data-k="inv-school" aria-label="school" style="max-width:110px">${Object.values(SCHOOLS).map(x => `<option value="${x.id}"${(A.school || 'ncsu') === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select><button class="btn tint" data-act="invite"${A.busy ? ' disabled' : ''}>invite</button></div>${A.err ? `<div class="loaderr">${esc(A.err)}</div>` : ''}${inv}` +
       (A.loading ? '<div class="row"><span class="muted">–</span></div>' : list || '<div class="row"><span class="muted">no one yet. invite someone by the email of their google account.</span></div>')) +
       grp('schools', `<div class="row"><span class="grow">unc can ask for an invite on the front page</span><label class="sw"><input type="checkbox" data-unc="1"${A.unc ? ' checked' : ''}${A.unc == null ? ' disabled' : ''}><i></i></label></div><div class="row"><span class="muted">you can invite unc students any time; this only adds unc to the front page’s form and the sign-in screen.</span></div>`);
@@ -1501,7 +1514,7 @@ function renderDash(v) {
       list.map(a => chipHtml(a)).join('') + '</div>';
   }
   const wn = weekNo(ws);
-  v.innerHTML = `<div class="head"><h1>${esc(greet())}</h1><div class="tools">${GEDIT ? `<button class="iconbtn gpen${GPLACE ? ' on' : ''}" data-act="gplus" aria-label="add a widget" title="add a widget">${IC.plus}</button><button class="btn tint" data-act="gedit">done</button>` : `<button class="btn" data-act="gedit" title="arrange widgets (e)">arrange</button><button class="btn tint" data-act="gnew" title="add an assignment (n)">add assignment</button>`}</div></div>
+  v.innerHTML = `<div class="head"><h1>${esc(greet())}</h1><div class="tools">${GEDIT ? `<button class="btn gpen${GPLACE ? ' on' : ''}" data-act="gplus" title="add a widget">add</button><button class="btn tint" data-act="gedit">done</button>` : `<button class="btn" data-act="gedit" title="arrange widgets (e)">arrange</button><button class="btn tint" data-act="gnew" title="add an assignment (n)">add assignment</button>`}</div></div>
     ${gridHtml({ wk, done, rel })}
     ${!data.assignments.length && !data.historyOnly ? `<div class="card wkfirst">${firstHtml('your week fills in as you add assignments', ((data.setup || []).length ? 'import your syllabus dates and each one lands on its due day here; the wheel tracks how much of the week is done.' : 'start with your courses, then bring in what’s due.'), (data.setup || []).length ? 'paste' : 'add-course', (data.setup || []).length ? 'import your assignments' : 'add a course')}</div>` : ''}
     ${late.length ? `<div class="overdue"><div class="weekbar"><span class="t late">${late.length} overdue</span></div><div class="row">${late.map(a => chipHtml(a, true)).join('')}</div></div>` : ''}
@@ -1743,10 +1756,12 @@ function demoMoodle() {
 const GW = 8, GH = 2;
 const WSZ = { B: [2, 2], M: [2, 1], S: [1, 1] }, WSZN = { B: 'big', M: 'medium', S: 'small' };
 const WDEF = { wheel: ['week wheel', 'B'], next: ['next up', 'BMS'], ann: ['announcements', 'BM'], moodle: ['integrations', 'BM'], completion: ['completion', 'BM'],
-  budget: ['food budget', 'MS'], weather: ['weather', 'BMS'], countdown: ['countdown', 'BMS'], grades: ['grades', 'B'], race: ['weekly race', 'BMS'], letters: ['letters', 'BM'], news: ['campus news', 'BM'] };
+  budget: ['food budget', 'MS'], weather: ['weather', 'BMS'], countdown: ['countdown', 'BMS'], grades: ['grades', 'B'], tracker: ['tracker', 'BMS'], race: ['weekly race', 'BMS'], letters: ['letters', 'BM'], news: ['campus news', 'BM'] };
+const GARL = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>', GARR = GARL.replace('M15 6l-6 6 6 6', 'M9 6l6 6-6 6');
+let GARON = store.get('desk-stackarrows', false); document.documentElement.classList.toggle('garon', !!GARON);   // stacked widgets: arrows always showing (settings › widgets)
 const GIU = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>', GID = GIU.replace('M6 15l6-6 6 6', 'M6 9l6 6 6-6');
-const WORDER = ['wheel', 'next', 'ann', 'moodle', 'grades', 'completion', 'countdown', 'weather', 'budget', 'race', 'letters', 'news'];   // the food budget: sam's from his sheet, everyone else's from their semester amount
-const wName = w => w.w === 'countdown' ? cdTitle(cdCfg(w)) : WDEF[w.w][0];
+const WORDER = ['wheel', 'next', 'ann', 'moodle', 'grades', 'completion', 'countdown', 'weather', 'budget', 'tracker', 'race', 'letters', 'news'];   // the food budget: sam's from his sheet, everyone else's from their semester amount
+const wName = w => w.w === 'countdown' ? cdTitle(cdCfg(w)) : w.w === 'tracker' ? ((trkList().find(x => x.id === w.tid) || {}).name || WDEF[w.w][0]) : WDEF[w.w][0];
 function gridDefault() {   // what the dashboard looked like before the grid, so nothing moves on day one
   const md = !!(MD && (MD.connected || (MD.rows || []).length)), up = md ? ['next', 'ann', 'moodle'] : CLOUD() && !KEY ? ['next', 'moodle', 'ann'] : ['next'], at = Math.max(0, up.indexOf(typeof UPSLOT === 'string' ? UPSLOT : 'next'));   // moodle tiles once moodle is connected; a friend gets them from the start, where they offer to connect it
   const v = ['budget', 'weather', 'completion'].includes(SLOT) && (SLOT !== 'budget' || !KEY || ((data && data.weeks) || []).some(w => w.budget != null)) ? SLOT : 'completion';   // the food budget only for a sheet that has one
@@ -1802,7 +1817,7 @@ function gridHtml(ctx) {
   const tiles = GRID.tiles.map(t => { const w = gCur(t), many = t.ws.length > 1;
     const rz = GEDIT && !GPLACE && gSizes(t).length > 1 ? ['tl', 'tr', 'bl', 'br'].map(c => `<i class="grz ${c}" data-c="${c}"></i>`).join('') : '';
     return `<div class="gt sz-${t.s}${many ? ' stack' : ''}${tall[t.id] ? ' ' + tall[t.id] : ''}${GSEL === t.id && POP === 'gtile' ? ' sel' : ''}${GPLACE ? (gCan(GPLACE, t) ? ' can' : ' cant') : ''}" data-t="${t.id}" data-w="${esc(w.w)}" style="${pos(t.x, t.y, t.s)}">${safe(wHtml, w, t.s, ctx)}${(n => n ? `<i class="gbadge" title="${n} waiting">${n > 9 ? '9+' : n}</i>` : '')(t.ws.reduce((a, x) => a + (un[x.w] || 0), 0))}`   /* the count for the whole stack, whichever widget is on top */ +
-      (many ? `<button class="gar l" data-act="gprev" data-t="${t.id}" aria-label="previous widget"></button><button class="gar r" data-act="gnext" data-t="${t.id}" aria-label="next widget"></button>` : '') + rz + '</div>'; }).join('');
+      (many ? `<button class="gar l" data-act="gprev" data-t="${t.id}" aria-label="previous widget"><span>${GARL}</span></button><button class="gar r" data-act="gnext" data-t="${t.id}" aria-label="next widget"><span>${GARR}</span></button><span class="gdots" aria-hidden="true">${t.ws.map((z, i) => `<i class="${i === (t.at || 0) ? 'on' : ''}"></i>`).join('')}</span>` : '') + rz + '</div>'; }).join('');
   return `<div class="wgrid${GEDIT ? ' edit' : ''}" id="wgrid">${cells}${tiles}</div>`;
 }
 
@@ -1810,28 +1825,29 @@ function gridHtml(ctx) {
 // the race shows each friend's completion for this week and nothing else; letters are short notes between friends; news is headlines from campus papers
 const RACE_EMPTY = 'add friends in settings › friends, and race them to finish the week.';
 function raceRows() { const S = Social.data(), off = Social.raceOff(); if (!S || !S.race) return null;
-  return S.race.filter(r => r.me || !off.includes(r.email)).sort((a, b) => (b.pct == null ? -1 : b.pct) - (a.pct == null ? -1 : a.pct) || (a.me ? -1 : 1)); }
+  return S.race.filter(r => r.me || !off.includes(r.email)).sort((a, b) => (a.place || 99) - (b.place || 99) || (b.pct == null ? -1 : b.pct) - (a.pct == null ? -1 : a.pct) || (a.me ? -1 : 1)); }
+const MEDAL = p => p ? `<span class="rcmed m${Math.min(p, 4)}" title="${['', 'first', 'second', 'third'][p] || p + 'th'} to finish">${p}</span>` : '';
 function raceHtml(s) { const R = raceRows(), head = `<div class="ct">weekly race</div>`;
   if (!Social.ready()) return `<div class="card rcw2">${head}<div class="muted">sign in to race your friends.</div></div>`;
   if (!R) return `<div class="card rcw2">${head}<div class="muted">–</div></div>`;
   if (R.length < 2) return `<div class="card rcw2">${head}<div class="muted rcempty">${RACE_EMPTY}</div><button class="btn sm" data-act="friends-go">add friends</button></div>`;
   if (s === 'S') { const i = R.findIndex(r => r.me), me = R[i]; return `<div class="card wsm rcw2"><div class="ct">race</div><div class="big">#${i + 1}<span class="rcof">of ${R.length}</span></div><div class="muted">you’re at ${me.pct == null ? '–' : me.pct + '%'}</div></div>`; }
   const top = R[0].pct;
-  return `<div class="card rcw2">${head}<div class="rcl">${R.slice(0, s === 'M' ? 3 : 7).map(r => `<div class="rcr${r.me ? ' me' : ''}"><span class="rcn">${esc(r.name)}${r.pct === 100 ? ' <span class="rcflag" title="finished the week">⚑</span>' : r.pct != null && r.pct === top && top > 0 ? ' <span class="rclead" title="in the lead">•</span>' : ''}</span><span class="rcb"><i style="width:${r.pct || 0}%"></i></span><span class="rcp">${r.pct == null ? '–' : r.pct + '%'}</span></div>`).join('')}</div>${s === 'M' ? '' : '<div class="muted rcnote">this week’s completion · resets sunday</div>'}</div>`; }
+  return `<div class="card rcw2">${head}<div class="rcl">${R.slice(0, s === 'M' ? 3 : 7).map(r => `<div class="rcr${r.me ? ' me' : ''}"><span class="rcn">${MEDAL(r.place)}${esc(r.name)}${!r.place && r.pct != null && r.pct === top && top > 0 ? ' <span class="rclead" title="in the lead">•</span>' : ''}</span><span class="rcb"><i style="width:${r.pct || 0}%"></i></span><span class="rcp">${r.pct == null ? '–' : r.pct + '%'}</span></div>`).join('')}</div></div>`; }
 function lettersList() { const S = Social.data(); return (S && S.letters) || []; }
 function lettersHtml(s) { const L = lettersList(), head = `<div class="ct ltct"><span>letters</span>${Social.ready() ? `<button class="btn sm" data-act="lt-write">write</button>` : ''}</div>`;
   if (!Social.ready()) return `<div class="card ltw">${head}<div class="muted">sign in to send letters to friends.</div></div>`;
   const ins = L.filter(l => l.dir === 'in'), seen = Social.seen(), fresh = seen ? ins.filter(l => !seen.includes(l.id)).map(l => l.id) : [];
   if (!seen || fresh.length) setTimeout(() => Social.setSeen(ins.map(l => l.id)), 1600);   // a new letter flies in once
-  if (!ins.length) return `<div class="card ltw">${head}<div class="muted rcempty">${(Social.data() && (Social.data().friends || []).some(f => f.state === 'ok')) ? 'no letters yet. write one to a friend.' : 'letters from friends land here. add friends in settings › friends.'}</div></div>`;
-  return `<div class="card ltw">${head}<div class="ltl">${ins.slice(0, s === 'M' ? 1 : 4).map(l => `<button class="ltc${l.read ? '' : ' unread'}${fresh.includes(l.id) ? ' fly' : ''}" data-act="lt-open" data-id="${esc(l.id)}"><span class="ltenv">${LT_ENV}</span><span class="ltb"><span class="ltm"><b>${esc(l.name)}</b><span>${esc(ago(l.at))}</span></span><span class="ltt">${esc(l.text)}</span></span></button>`).join('')}</div></div>`; }
+  if (!L.length) return `<div class="card ltw">${head}<div class="muted rcempty">${(Social.data() && (Social.data().friends || []).some(f => f.state === 'ok')) ? 'no letters yet. write one to a friend.' : 'letters from friends land here. add friends in settings › friends.'}</div></div>`;
+  return `<div class="card ltw">${head}<div class="ltl">${L.slice(0, s === 'M' ? 1 : 4).map(l => `<button class="ltc${l.read ? '' : ' unread'}${fresh.includes(l.id) ? ' fly' : ''}${l.dir === 'out' ? ' out' : ''}" data-act="lt-open" data-id="${esc(l.id)}"><span class="ltenv">${LT_ENV}</span><span class="ltb"><span class="ltm"><b>${l.dir === 'out' ? 'you → ' + esc(l.name) : esc(l.name)}</b><span>${esc(ago(l.at))}</span></span><span class="ltt">${esc(l.text)}</span></span></button>`).join('')}</div></div>`; }
 const LT_ENV = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6.2L20.5 7"/></svg>';
 const ago = t => { const m = Math.round((Date.now() - t) / 60e3); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 24 * 60 ? Math.round(m / 60) + ' hr ago' : dayLabel(D0(t)); };
 function newsHtml2(s) { const N = Social.newsData(), on = Social.newsOn(), names = Object.fromEntries(Social.sources().map(x => [x[0], x[1]])), head = `<div class="ct">campus news</div>`;
   if (!N) return `<div class="card nww">${head}<div class="muted">–</div></div>`;
   const it = (N.items || []).filter(x => on.includes(x.src)).slice(0, s === 'M' ? 2 : 6);
   if (!it.length) return `<div class="card nww">${head}<div class="muted rcempty">${on.length ? 'nothing new from your sources this week.' : 'choose sources in this widget’s settings.'}</div></div>`;
-  return `<div class="card nww${s === 'M' ? ' nwm1' : ''}">${head}<div class="nwl">${it.map(x => `<a class="nwi" href="${esc(x.link)}" target="_blank" rel="noopener"><span class="nwt">${esc(x.title)}</span><span class="nwm">${x.author ? esc(x.author.toLowerCase()) + ' · ' : ''}<b>${esc(names[x.src] || x.src)}</b>${x.at ? ' · ' + esc(ago(x.at)) : ''}</span></a>`).join('')}</div></div>`; }
+  return `<div class="card nww${s === 'M' ? ' nwm1' : ''}">${head}<div class="nwl">${it.map(x => `<a class="nwi${x.img ? ' hasimg' : ''}" href="${esc(x.link)}" target="_blank" rel="noopener">${x.img ? `<img class="nwimg" src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span class="nwt">${esc(x.title)}</span><span class="nwm">${x.author ? esc(x.author.toLowerCase()) + ' · ' : ''}<b>${esc(names[x.src] || x.src)}</b>${x.at ? ' · ' + esc(ago(x.at)) : ''}</span></a>`).join('')}</div></div>`; }
 function newsSettings() { const on = Social.newsOn(), N = Social.newsData(), st = Object.fromEntries(((N && N.sources) || []).map(x => [x.id, x.ok]));
   return Social.sources().map(([id, name, sc]) => `<div class="row"><span class="grow">${esc(name)} <span class="muted" style="font-size:var(--fs-sub)">${sc === 'unc' ? 'unc' : 'nc state'}${st[id] === false ? ' · can’t be reached right now' : ''}</span></span><label class="sw"><input type="checkbox" data-nws="${id}"${on.includes(id) ? ' checked' : ''}><i></i></label></div>`).join(''); }
 // settings › friends
@@ -1871,6 +1887,21 @@ let SOC_ON = false;
 function socialTick() { if (!data || !(authed() || DEMO)) return;
   if (!SOC_ON) { SOC_ON = true; Social.on(() => { const ae = document.activeElement; if (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae.closest('#main')) return; if (VIEW === 'dash' || (VIEW === 'settings' && SSEC === 'friends')) renderAll(); }); Social.start(); }
   const ws = weekStart(Date.now()), we = addDays(ws, 7), wk = (data.assignments || []).filter(a => a.t >= ws && a.t < we && !blankCls(a.c)); Social.week(wk.filter(a => a.d).length, wk.length); }
+// ---------- trackers: swipes, plus swipes, dining dollars… a starting amount and − / + (sam's in his Profile tab, a friend's in their Drive file) ----------
+const MULTI = k => k === 'countdown' || k === 'tracker';
+const trkList = () => ((data && ((data.profile && data.profile.trackers) || (data.account && data.account.trackers))) || []);
+const trkNext = () => { const T = trkList(), on = new Set(GRID.tiles.flatMap(t => t.ws.filter(w => w.w === 'tracker').map(w => w.tid))); return (T.find(x => !on.has(x.id)) || T[0] || {}).id || ''; };
+const trkFmt = n => String(Math.round(n * 100) / 100);
+function trackerHtml(w, s) { const T = trkList(), t = T.find(x => x.id === w.tid) || T[0];
+  if (!t) return `<div class="card trkw${s === 'S' ? ' wsm' : ''}"><div class="ct">tracker</div><div class="muted rcempty">count meal swipes, plus swipes or anything with a starting amount.</div><button class="btn sm" data-act="trk-go">add a tracker</button></div>`;
+  const f = t.start ? Math.max(0, Math.min(1, t.left / t.start)) : 0, btn = `<span class="trkb"><button class="trkx" data-act="trk-add" data-id="${esc(t.id)}" data-d="-1" aria-label="one less">−</button><button class="trkx" data-act="trk-add" data-id="${esc(t.id)}" data-d="1" aria-label="one more">+</button></span>`;
+  if (s === 'S') return `<div class="card wsm trkw"><div class="ct">${esc(t.name)}</div><div class="big">${cnt('trk' + t.id, t.left, 0)}</div>${btn}</div>`;
+  return `<div class="card trkw"><div class="ct">${esc(t.name)}</div><div class="trkn"><span class="big">${cnt('trk' + t.id, t.left, 0)}</span><span class="muted">of ${trkFmt(t.start)} left</span></div><div class="trkbar"><i style="width:${(f * 100).toFixed(1)}%"></i></div>${btn}</div>`; }
+function trkSave(list) { const keep = trkList().slice(); if (data.profile) data.profile.trackers = list; else if (data.account) data.account.trackers = list; renderAll();
+  return post({ action: 'trackers_set', trackers: list }).then(j => { if (j && j.trackers && data.profile) data.profile.trackers = j.trackers; renderAll(); }).catch(e => { if (data.profile) data.profile.trackers = keep; toast(String(e.message || e)); renderAll(); }); }
+function trackersSettings() { const T = trkList();
+  return T.map((t, i) => `<div class="row trkrow"><input class="txt" data-trk="${i}" data-f="name" maxlength="30" value="${esc(t.name)}" aria-label="name" style="flex:1 1 130px;max-width:none"><span class="muted">start</span><input class="txt" data-trk="${i}" data-f="start" inputmode="decimal" value="${trkFmt(t.start)}" style="width:56px;flex:none" aria-label="starting amount"><span class="muted">left</span><input class="txt" data-trk="${i}" data-f="left" inputmode="decimal" value="${trkFmt(t.left)}" style="width:56px;flex:none" aria-label="amount left"><button class="btn sm" data-act="trk-rm" data-i="${i}">remove</button></div>`).join('') +
+    `<div class="row"><span class="grow muted">${T.length ? 'add another' : 'start with an amount, then tap − or + on the widget (computer or phone).'}</span>${[['meal swipes', 150], ['plus swipes', 10], ['dining dollars', 300]].filter(([n]) => !T.some(t => t.name === n)).map(([n, v]) => `<button class="btn sm" data-act="trk-new" data-n="${n}" data-v="${v}">${n}</button>`).join('')}<button class="btn sm" data-act="trk-new" data-n="" data-v="0">your own</button></div>`; }
 // ———— each widget, at each size ————
 function wHtml(w, s, ctx) {
   const k = w.w;
@@ -1882,6 +1913,7 @@ function wHtml(w, s, ctx) {
   if (k === 'budget') return s === 'S' ? budgetSmall() : budgetHtml('');
   if (k === 'weather') return weatherSized(s);
   if (k === 'countdown') return countdownHtml(w, s);
+  if (k === 'tracker') return trackerHtml(w, s);
   if (k === 'race') return raceHtml(s);
   if (k === 'letters') return lettersHtml(s);
   if (k === 'news') return newsHtml2(s);
@@ -1977,6 +2009,7 @@ function wSettings(w) {   // '' when a widget has nothing to set
   const k = w.w;
   if (k === 'countdown') return cdRows(w);
   if (k === 'news') return newsSettings();
+  if (k === 'tracker') { const T = trkList(); return (T.length ? `<div class="row"><span>shows</span><select class="txt" data-trkw="1">${T.map(t => `<option value="${esc(t.id)}"${t.id === w.tid ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>` : '') + '<div class="row"><span>your trackers</span><button class="btn sm" data-act="trk-go">settings › widgets</button></div>'; }
   if (k === 'race') return '<div class="row"><span>who’s in it</span><button class="btn sm" data-act="friends-go">settings › friends</button></div>';
   if (k === 'next') return calList().length > 1 ? popBody('cal') : '';
   if (k === 'ann' || k === 'moodle') return `<div class="row"><span>${k === 'ann' ? 'forums' : 'links and archive'}</span><button class="btn sm" data-act="go-mdset">settings › moodle</button></div>`;
@@ -1994,24 +2027,25 @@ function gTileBody() {
   const stack = t.ws.length > 1 ? `<div class="sgl">stack</div>` + t.ws.map((x, i) => `<div class="row gsrow${x === w ? ' cur' : ''}"><button class="link" data-act="gshow" data-i="${i}">${esc(wName(x))}</button><span class="gsb">
       <button class="iconbtn sm" data-act="gup" data-i="${i}" aria-label="move up"${i ? '' : ' disabled'}>${GIU}</button><button class="iconbtn sm" data-act="gdn" data-i="${i}" aria-label="move down"${i < t.ws.length - 1 ? '' : ' disabled'}>${GID}</button>
       <button class="btn sm" data-act="gout" data-i="${i}">pull out</button></span></div>`).join('') : '';
-  const set = wSettings(w);
-  return seg + stack + (set ? `<div class="sgl">${esc(wSetLabel[w.w] || 'settings')}</div>${set}` : '') +
+  const set = wSettings(w), adds = WORDER.filter(k => gCan(k, t) && (MULTI(k) || !gHas(k)));
+  const addRow = adds.length ? `<div class="row"><span>add to ${t.ws.length > 1 ? 'this stack' : 'make a stack'}</span><select class="txt" data-gstackadd="${t.id}" aria-label="add a widget to this stack"><option value="">choose a widget</option>${adds.map(k => `<option value="${k}">${esc(WDEF[k][0])}</option>`).join('')}</select></div>` : '';
+  return seg + stack + addRow + (set ? `<div class="sgl">${esc(wSetLabel[w.w] || 'settings')}</div>${set}` : '') +
     `<div class="row grm">${t.ws.length > 1 ? `<button class="btn sm danger" data-act="grm" data-all="0">remove ${esc(wName(w))}</button><button class="btn sm danger" data-act="grm" data-all="1">remove stack</button>` : `<button class="btn sm danger" data-act="grm" data-all="1">remove</button>`}</div>`;
 }
-const gCan = (k, t) => WDEF[k][1].includes(t.s) && !t.ws.some(z => z.w === 'wheel') && k !== 'wheel' && (k === 'countdown' || !t.ws.some(z => z.w === k));   // can widget k join stack t?
+const gCan = (k, t) => WDEF[k][1].includes(t.s) && !t.ws.some(z => z.w === 'wheel') && k !== 'wheel' && (MULTI(k) || !t.ws.some(z => z.w === k));   // can widget k join stack t?
 const wAllowed = () => true;
 function gPlusBody() {
-  const ks = WORDER.filter(k => (k === 'countdown' || !gHas(k)) && wAllowed(k));
+  const ks = WORDER.filter(k => (MULTI(k) || !gHas(k)) && wAllowed(k));
   return ks.length ? ks.map(k => `<button class="row prow" data-act="gpick" data-w="${k}"><span>${esc(WDEF[k][0])}</span><span class="muted">${WDEF[k][1].split('').map(s => WSZN[s]).join(', ')}</span></button>`).join('') : '<div class="row"><span class="muted">every widget is out</span></div>';
 }
 function gPlace(t) {   // drop the picked widget onto a stack
   const k = GPLACE; if (!k || !gCan(k, t)) return false;
-  const w = { w: k }; if (k === 'countdown') w.id = GRID.tiles.some(x => x.ws.some(z => z.id === 'cd0')) ? 'cd' + Date.now().toString(36) : 'cd0';
+  const w = { w: k }; if (k === 'tracker') w.tid = trkNext(); if (k === 'countdown') w.id = GRID.tiles.some(x => x.ws.some(z => z.id === 'cd0')) ? 'cd' + Date.now().toString(36) : 'cd0';
   t.ws.push(w); t.at = t.ws.length - 1; GPLACE = null; gsave(); renderAll(); toast('added to the stack'); return true;
 }
 function gAddBody() {
   const { x, y } = GADD || {}; if (x == null) return '';
-  const rows = WORDER.filter(k => (k === 'countdown' || !gHas(k)) && wAllowed(k)).map(k => {
+  const rows = WORDER.filter(k => (MULTI(k) || !gHas(k)) && wAllowed(k)).map(k => {
     const ok = WDEF[k][1].split('').filter(s => gFits(x, y, s));
     return ok.length ? `<div class="row"><span>${esc(WDEF[k][0])}</span><span class="seg gseg">${ok.map(s => `<button data-act="gput" data-w="${k}" data-s="${s}">${WSZN[s]}</button>`).join('')}</span></div>` : '';
   }).join('');
@@ -2019,7 +2053,7 @@ function gAddBody() {
 }
 function gPut(k, s) {   // a new tile at the add spot
   const { x, y } = GADD; if (!gFits(x, y, s)) return; GPLACE = null;
-  const w = { w: k }; if (k === 'countdown') w.id = GRID.tiles.some(t => t.ws.some(z => z.id === 'cd0')) ? 'cd' + Date.now().toString(36) : 'cd0';
+  const w = { w: k }; if (k === 'tracker') w.tid = trkNext(); if (k === 'countdown') w.id = GRID.tiles.some(t => t.ws.some(z => z.id === 'cd0')) ? 'cd' + Date.now().toString(36) : 'cd0';
   GRID.tiles.push({ id: gNewId(), x, y, s, ws: [w], at: 0 }); gsave(); GADD = null; closePop();
 }
 function gAct(act, t) {   // edit-mode buttons; true when handled
@@ -2301,6 +2335,8 @@ document.addEventListener('contextmenu', e => {
   if (day) { ctxClose(); e.preventDefault(); const m = document.createElement('div'); m.id = 'ctxm'; m.className = 'ctxm';
     m.innerHTML = `<button data-addday="${day.dataset.day}">${IC.plus}<span>add assignment</span></button>`; document.body.appendChild(m); const r = m.getBoundingClientRect();
     m.style.left = Math.min(e.clientX, innerWidth - r.width - 8) + 'px'; m.style.top = Math.min(e.clientY, innerHeight - r.height - 8) + 'px'; return; }
+  const gt = VIEW === 'dash' && !GEDIT && e.target.closest && !e.target.closest('a, input, textarea, .mdr') && e.target.closest('.gt[data-t]');
+  if (gt) { ctxClose(); e.preventDefault(); GSEL = gt.dataset.t; openPop('gtile', gt); renderAll(); return; }   // right-click a widget: edit it and its stack
   const mr = e.target.closest && e.target.closest('.mdr[data-k]');
   if (mr) { ctxClose(); e.preventDefault(); const m = document.createElement('div'); m.id = 'ctxm'; m.className = 'ctxm';
     m.innerHTML = (mr.dataset.url ? `<button data-u="${esc(mr.dataset.url)}">${MI.ext}<span>open in ${p.src}</span></button>` : '') + `<button data-march="${esc(mr.dataset.k)}">${MI.arch}<span>archive</span></button>`;
@@ -2591,8 +2627,8 @@ function sideWheel() {
       // this week's graded courses only: one cell per assignment, coloured once it's done
       const g = cs.filter(c => !EXTRA.includes(c)).map(c => { const mine = wk.filter(a => a.c === c); return { c, n: mine.length, d: mine.filter(a => a.d).length, color: colorFor(c) }; });
       LAMP.setTheme(THEME); LAMP.setStill(!MO.all); LAMP.setCalm(matchMedia('(prefers-reduced-motion: reduce)').matches); LAMP.setWeek(g, SIDEFRESH); SIDEFRESH = false; return; } }
-  if (wrap) wrap.hidden = !cs.length && !SIDEOFF;   // an empty week elsewhere keeps its corners, so you can step back
-  if (!cs.length) { el.innerHTML = ''; el.dataset.geo = ''; return; }
+  if (wrap) wrap.hidden = false;   // an empty week still shows the wheel, just empty (sam, 12/17)
+  if (!cs.length) { if (el.dataset.geo !== 'empty') { el.dataset.geo = 'empty'; el.innerHTML = [43, 31, 19].map(r => `<circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--track)" stroke-width="9"/>`).join(''); } return; }
   const R = 49, IN = 7, GAP = 1.3, th = (R - IN) / cs.length, w = Math.max(th - GAP, 1.5);
   const bg = (getComputedStyle(document.documentElement).getPropertyValue('--bg') || '').trim();
   const rings = cs.map((c, i) => { const mine = wk.filter(a => a.c === c); return { c, rad: R - i * th - th / 2, w, col: colorFor(c), p: mine.filter(a => a.d).length / mine.length }; });
@@ -2756,19 +2792,24 @@ function setPaneHtml() {
       <div class="row"><span class="fx">higher contrast</span>${sw('data-a11y="contrast"', a.contrast)}</div>
       <div class="row"><span class="fx">focus rings and underlines</span>${sw('data-a11y="focus"', a.focus)}</div>
       <div class="row"><span class="fx">patterns on charts</span>${sw('data-a11y="pat"', a.pat)}</div></div>`)); }
-  function bgHtml() { const b = Bg.get(), has = !!(b.url || b.up); setTimeout(() => { const t = $('bgthumb'), i = $('bgimg'); if (t && i) t.style.backgroundImage = i.style.backgroundImage; }, 0);
-    return rw('1fr', grp('background', `<div class="row"><span class="grow">picture<span class="muted" style="display:block;font-size:var(--fs-sub)">behind the whole app, on this computer only.</span></span><span class="bgrow">${has ? `<span class="bgthumb" id="bgthumb"></span>` : ''}<input class="txt" id="bg-url" placeholder="paste an image link" value="${esc(b.url || '')}" autocomplete="off" spellcheck="false" style="width:200px"><label class="btn sm">upload<input type="file" id="bg-file" accept="image/*" hidden></label>${has ? '<button class="btn sm" data-act="bg-clear">remove</button>' : ''}</span></div>
-      <div class="row${has ? '' : ' mo-sub'}"><span class="grow">blur</span><span class="seg">${[[0, 'off'], [1, 'gentle'], [2, 'more']].map(([v, l]) => `<button class="${(b.blur || 0) === v ? 'on' : ''}" data-act="bg-blur" data-v="${v}" aria-pressed="${(b.blur || 0) === v}"${has ? '' : ' disabled'}>${l}</button>`).join('')}</span></div>
-      <div class="row${has ? '' : ' mo-sub'}"><span class="grow">glass<span class="muted" style="display:block;font-size:var(--fs-sub)">widgets, cards and the sheet, from solid to see-through.</span></span><span class="muted" style="font-size:var(--fs-sub)">solid</span><input type="range" class="bgrange" id="bg-glass" min="0" max="100" step="5" value="${b.glass || 0}"${has ? '' : ' disabled'} aria-label="glass"><span class="muted" style="font-size:var(--fs-sub)">glass</span></div>`)); }
+  function bgHtml() { const b = Bg.get(), pic = b.kind === 'pic', has = !!b.kind, pct = (v, mx) => `--p:${Math.round(v / mx * 100)}%`;
+    setTimeout(() => { const t = $('bgthumb'), i = $('bgimg'); if (t && i) { t.style.backgroundImage = i.style.backgroundImage; t.style.backgroundColor = i.style.backgroundColor; } }, 0);
+    const sw = Bg.presets().map(([id, cs, st]) => { const P = Bg.paint(cs, st); return `<button class="${b.kind === 'color' && b.preset === id ? 'on' : ''}" data-act="bg-preset" data-id="${id}" title="${id}" aria-label="${id}" style="background-color:${P.color};background-image:${P.image === 'none' ? 'none' : P.image}"></button>`; }).join('');
+    const cu = b.kind === 'color' && !b.preset;
+    return rw('1fr', grp('background', `<div class="row"><span class="grow">picture<span class="muted" style="display:block;font-size:var(--fs-sub)">behind the whole app, on this computer only.</span></span><span class="bgrow">${pic ? `<span class="bgthumb" id="bgthumb"></span>` : ''}<input class="txt" id="bg-url" placeholder="paste an image link" value="${esc(b.url || '')}" autocomplete="off" spellcheck="false" style="width:200px"><label class="btn sm">upload<input type="file" id="bg-file" accept="image/*" hidden></label>${pic ? '<button class="btn sm" data-act="bg-crop">crop</button>' : ''}${has ? '<button class="btn sm" data-act="bg-clear">remove</button>' : ''}</span></div>
+      <div class="row"><span class="grow">colours</span><span class="bgsw">${sw}<button class="${cu ? 'on' : ''}" data-act="bg-custom" title="your own" aria-label="your own colours" style="background:conic-gradient(#E0675A, #E8C24A, #6DBF7B, #5B9BD8, #9A78D8, #E0675A)"></button></span></div>
+      ${cu ? `<div class="row"><span class="grow">your colours</span><span class="bgrow">${[0, 1, 2].map(i => `<input type="color" class="bgcol" data-bgc="${i}" value="${b.colors[i] || '#ffffff'}" aria-label="colour ${i + 1}"${i && !b.colors[i] ? ' style="opacity:.45"' : ''}>`).join('')}<span class="seg">${[['solid', 'one'], ['fade', 'fade'], ['glow', 'glow']].map(([v, l]) => `<button class="${b.style === v ? 'on' : ''}" data-act="bg-style" data-v="${v}">${l}</button>`).join('')}</span></span></div>` : ''}
+      <div class="row"><span class="grow">blur<span class="muted" style="display:block;font-size:var(--fs-sub)">for a picture</span></span><input type="range" class="bgr" id="bg-blur" min="0" max="24" step="1" value="${b.blur || 0}" style="${pct(b.blur || 0, 24)}"${pic ? '' : ' disabled'} aria-label="blur"></div>
+      <div class="row"><span class="grow">glass<span class="muted" style="display:block;font-size:var(--fs-sub)">widgets, cards and the sheet, from solid to see-through.</span></span><input type="range" class="bgr" id="bg-glass" min="0" max="100" step="1" value="${b.glass || 0}" style="${pct(b.glass || 0, 100)}"${has ? '' : ' disabled'} aria-label="glass"></div>`)); }
   function motionHtml() { return rw('1fr', grp('effects', `<div class="egrid">${MOTION_LIST.map(([k, l]) => `<div class="row${MO.all ? '' : ' mo-sub'}"><span class="fx">${l}</span>${sw(`data-mo="${k}"`, MO[k])}</div>`).join('')}</div>`)); }
   if (SSEC === 'appearance') { /* built above */ } else if (SSEC === 'widgets') {
     const cl = calList();
     const cds = []; GRID.tiles.forEach(t => t.ws.forEach(w => { if (w.w === 'countdown') cds.push(w); })); if (!cds.length) cds.push({ w: 'countdown', id: 'cd0' });
-    const lay = `<div class="row"><span>arrange widgets</span><button class="btn sm" data-act="gedit-go">edit</button></div><div class="row"><span>start over</span><button class="btn sm" data-act="greset">reset layout</button></div>`;
+    const lay = `<div class="row"><span>arrange widgets</span><button class="btn sm" data-act="gedit-go">edit</button></div><div class="row"><span class="grow">arrows on stacks<span class="muted" style="display:block;font-size:var(--fs-sub)">always show the arrows and dots on stacked widgets, not just when you point at them.</span></span>${sw('data-garon="1"', GARON)}</div><div class="row"><span>start over</span><button class="btn sm" data-act="greset">reset layout</button></div>`;
     const gs = [grp('greeting', popBody('greet')), grp('layout', lay)].concat(cds.map(w => grp(cds.length > 1 ? 'countdown · ' + esc(cdTitle(cdCfg(w))) : 'countdown', cdRows(w))),
       CLOUD() ? [grp('google calendar', Cloud.has('cal') ? `<div class="row"><span>connected<span class="muted" style="display:block;font-size:var(--fs-sub)">next up shows your events. the app only reads them.</span></span><button class="btn sm" data-act="cal-off">disconnect</button></div>`
         : `<div class="row"><span class="grow" style="display:block;line-height:1.5">${Cloud.wanted('cal') ? 'google needs you to allow the calendar again: press connect.' : 'show your google calendar events in next up. google asks you to allow it, then brings you back. the app only reads your calendar.'}</span><button class="btn sm tint" data-act="cal-on">connect</button></div>`)] : [],
-      cl.length > 1 ? [grp('next up · calendars', popBody('cal'))] : [], [grp('weather', wSettings({ w: 'weather' })), grp('grades', wSettings({ w: 'grades' }))], KEY ? [] : [grp('food budget', `<div class="row"><span class="grow">for the semester<span class="muted" style="display:block;font-size:var(--fs-sub)">spread evenly to your last exam; the widget shows what should be left each week.</span></span><span class="budin">$<input class="txt" id="bud-amt" data-bud="1" inputmode="decimal" placeholder="1000" value="${(data && data.account && data.account.budget) || ''}" style="max-width:90px"></span></div>`)]);
+      cl.length > 1 ? [grp('next up · calendars', popBody('cal'))] : [], [grp('weather', wSettings({ w: 'weather' })), grp('grades', wSettings({ w: 'grades' }))], [grp('trackers', trackersSettings())], KEY ? [] : [grp('food budget', `<div class="row"><span class="grow">for the semester<span class="muted" style="display:block;font-size:var(--fs-sub)">spread evenly to your last exam; the widget shows what should be left each week.</span></span><span class="budin">$<input class="txt" id="bud-amt" data-bud="1" inputmode="decimal" placeholder="1000" value="${(data && data.account && data.account.budget) || ''}" style="max-width:90px"></span></div>`)]);
     h = ''; for (let i = 0; i < gs.length; i += 2) h += rw('1fr 1fr', gs[i], gs[i + 1] || '');
   } else if (SSEC === 'moodle') {
     if (!MD && !MDLOAD && !MDERR) setTimeout(loadMoodle, 0);
@@ -3176,7 +3217,7 @@ function addBody() {
     <div class="row grm"><button class="btn sm" data-act="ad-cancel">cancel</button><button class="btn sm tint" data-act="ad-save">add</button></div>`;
 }
 function addSave() { if (!ADDD) return; if (!String(ADDD.f.n).trim()) { const n = document.querySelector('#pop [data-ad="n"]'); if (n) n.focus(); return; } const id = ADDD.id; ADDD = null; POP = null; const w = $('popw'); if (w) w.classList.remove('on'); saveDraft(id); }
-document.addEventListener('input', e => { if (e.target.id === 'bg-glass') Bg.set('glass', +e.target.value); if (e.target.id === 'lt-text') { LT.text = e.target.value; const n = $('lt-n'); if (n) n.textContent = (500 - LT.text.length) + ' left'; } });   // glass changes as you drag
+document.addEventListener('input', e => { if (e.target.id === 'bg-glass') Bg.set('glass', +e.target.value); if (e.target.id === 'bg-blur') Bg.set('blur', +e.target.value); if (e.target.id === 'lt-text') { LT.text = e.target.value; const n = $('lt-n'); if (n) n.textContent = (500 - LT.text.length) + ' left'; } });   // glass changes as you drag
 document.addEventListener('input', e => { const id = e.target.id;
   if (id === 'past-pdf') { const f = e.target.files && e.target.files[0]; if (!f) return; PAST.busy = true; PAST.err = ''; PAST.res = null; renderPop();
     f.arrayBuffer().then(b => Import.uncTranscriptPdf(b)).then(r => { PAST.res = r; }).catch(x => { PAST.err = 'couldn’t read that pdf: ' + String(x && x.message || x); }).finally(() => { PAST.busy = false; renderPop(); }); return; }
@@ -3394,7 +3435,17 @@ document.addEventListener('click', e => {
     case 'rq-no': { const e = t.dataset.e; ACCT.reqs = (ACCT.reqs || []).filter(q => q.email !== e); renderAll(); post({ action: 'request_dismiss', email: e }).catch(() => toast('couldn’t dismiss that')); return; }
     case 'bud-set': SSEC = 'widgets'; go('settings'); renderAll(); setTimeout(() => { const i = $('bud-amt'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); } }, 50); return;
     case 'bg-clear': Bg.clear().then(renderAll); return;
-    case 'bg-blur': Bg.set('blur', +t.dataset.v || 0).then(renderAll); return;
+    case 'bg-preset': Bg.preset(t.dataset.id).then(renderAll); return;
+    case 'bg-custom': { const b = Bg.get(); Bg.colors(b.kind === 'color' ? b.colors.slice() : ['#E9E2D3', '#C9D6C3', ''], b.kind === 'color' ? b.style : 'fade').then(renderAll); return; }
+    case 'bg-style': { const b = Bg.get(); Bg.colors(b.colors, t.dataset.v).then(renderAll); return; }
+    case 'bg-crop': Bg.cropper(renderAll); return;
+    case 'acct-pause': { const e = t.dataset.e, p = !!t.dataset.p, u = (ACCT.users || []).find(x => x.email === e); if (u) u.paused = p; renderAll();
+      post({ action: 'user_pause', email: e, paused: p }).then(() => toast(p ? 'paused. they can’t open the app until you resume them.' : 'resumed')).catch(x => { if (u) u.paused = !p; toast(String(x.message || x)); renderAll(); }); return; }
+    case 'trk-go': closePop(); SSEC = 'widgets'; go('settings'); renderAll(); return;
+    case 'trk-add': { const id = t.dataset.id, d = +t.dataset.d, T = trkList(), x = T.find(y => y.id === id); if (!x) return; x.left = Math.max(0, Math.round((x.left + d) * 100) / 100); renderAll();
+      post({ action: 'tracker_add', id, delta: d }).catch(e => { x.left = Math.max(0, x.left - d); toast(String(e.message || e)); renderAll(); }); return; }
+    case 'trk-new': { const n = t.dataset.n, v = +t.dataset.v; trkSave(trkList().concat([{ id: Math.random().toString(36).slice(2, 10), name: n || 'tracker', start: v, left: v }])); return; }
+    case 'trk-rm': { const L = trkList().slice(); L.splice(+t.dataset.i, 1); trkSave(L); return; }
     case 'inv-send': { const e = t.dataset.e, x = Invite.text(e, t.dataset.n, t.dataset.s); ACCT.sent = Object.assign({}, ACCT.sent, { [e]: 'busy' }); renderAll();
       post({ action: 'invite_send', to: e, subject: x.subject, text: x.body, html: Invite.html(e, t.dataset.n, t.dataset.s) })
         .then(j => { if (!j.ok) throw new Error(j.error); ACCT.sent[e] = 'ok'; const u = (ACCT.users || []).find(y => y.email === e); if (u) u.emailed = j.emailed || Date.now(); })
@@ -3572,10 +3623,15 @@ document.addEventListener('change', e => {
   if (t.dataset.fin && FIN) { const [i, k] = t.dataset.fin.split('.'); FIN.rows[+i][k] = t.value; return renderAll(); }
   if (t.id === 'bg-file') { const f = t.files && t.files[0]; if (f) Bg.upload(f).then(renderAll, e => toast(String(e.message || e))); return; }
   if (t.id === 'bg-url') { const v = t.value.trim(); (v ? Bg.fromUrl(v) : Bg.clear()).then(renderAll, e => toast(String(e.message || e))); return; }
-  if (t.id === 'bg-glass') { Bg.set('glass', +t.value); return; }
+  if (t.id === 'bg-glass' || t.id === 'bg-blur') return;   // already set while sliding
+  if (t.dataset.bgc != null) { const b = Bg.get(), cs = b.colors.slice(); cs[+t.dataset.bgc] = t.value; Bg.colors(cs).then(renderAll); return; }
   if (t.dataset.nws) { const on = Social.newsOn().filter(x => x !== t.dataset.nws); if (t.checked) on.push(t.dataset.nws); Social.setNews(on); return; }
   if (t.dataset.race) { Social.setRace(t.dataset.race, t.checked); return; }
   if (t.id === 'lt-to') { LT.to = t.value; return; }
+  if (t.dataset.gstackadd != null && t.value) { const T = gTile(t.dataset.gstackadd), k = t.value; if (T && gCan(k, T)) { const w = { w: k }; if (k === 'tracker') w.tid = trkNext(); if (k === 'countdown') w.id = 'cd' + Date.now().toString(36); T.ws.push(w); T.at = T.ws.length - 1; gsave(); renderAll(); renderPop(); } return; }
+  if (t.dataset.trk != null) { const L = trkList().map(x => Object.assign({}, x)), x = L[+t.dataset.trk], f = t.dataset.f; if (!x) return; if (f === 'name') x.name = t.value.trim() || 'tracker'; else { const v = Number(String(t.value).replace(/[$,\s]/g, '')); if (!(v >= 0)) { toast('that isn’t a number'); renderAll(); return; } x[f] = v; if (f === 'start' && x.left > v) x.left = v; } trkSave(L); return; }
+  if (t.dataset.trkw) { const T2 = gTile(GSEL), w = T2 && gCur(T2); if (w && w.w === 'tracker') { w.tid = t.value; gsave(); renderAll(); renderPop(); } return; }
+  if (t.dataset.garon) { GARON = t.checked; store.set('desk-stackarrows', GARON); document.documentElement.classList.toggle('garon', GARON); return; }
   if (t.dataset.bud && data) { const v = t.value.trim(); post({ action: 'budget_set', amount: v || 0 }).then(j => { if (!j.ok) throw new Error(j.error); return load(); }).catch(e => toast(String(e.message || e))); }
   if (t.dataset.acct === 'name' && data && data.account) { const n = t.value.trim().slice(0, 40); data.account.name = n; if (data.profile) data.profile.name = n; GP.key = ''; post({ action: 'name_set', name: n }).then(() => toast('saved')).catch(() => toast('couldn’t save your name')); return; }
   if (t.dataset.pv === 'cls' && PASTE) { PASTE.cls = t.value; PASTE.rows.forEach(r => { if (r.dup) r.on = true; }); Import.dedupe(PASTE.rows, data.assignments, PASTE.cls); return pasteRefresh(true); }

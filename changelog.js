@@ -3,6 +3,16 @@ window.CHANGES = [
   // from 12/13 each line says who it's for and where it came from:
   //   for: 'all' (everyone sees it) or 'sam' (only sam sees it)    from: 'sam' (sam asked), 'friends' (friends' feedback) or 'audit'
   // plain-string lines (older) count as { for: 'sam', from: 'sam' }: friends weren't using the app yet.
+  ['12/17', [
+    { t: 'trackers: count meal swipes, plus swipes or anything with a starting amount, with − and + on the widget (settings › widgets)', for: 'all', from: 'sam' },
+    { t: 'backgrounds: colour and gradient presets or your own colours, blur and glass as smooth sliders (no more flash), cropping, and a more frosted sidebar', for: 'all', from: 'sam' },
+    { t: 'right-click a widget to edit it and its stack, add to the stack, or change its size; arrows and dots on stacks can stay on (settings › widgets)', for: 'all', from: 'sam' },
+    { t: 'sidebars keep one look all day; the frog’s eyes match; pebbles look like river stones, and long ones lean on each other; an empty week shows an empty wheel', for: 'all', from: 'sam' },
+    { t: 'campus news shows a picture when the paper has one; the weekly race gives a podium to the first to finish; letters you send show in the widget', for: 'all', from: 'sam' },
+    { t: 'on the phone, moodle and canvas links open in safari (and from there the moodle or canvas app)', for: 'all', from: 'sam' },
+    { t: 'invites: photos, names, and pause or resume someone’s access', for: 'sam', from: 'sam' },
+    { t: 'the front page has your new words', for: 'sam', from: 'sam' },
+  ]],
   ['12/14', [
     { t: 'friends: add a friend at either school by email (settings › friends). friends see only your weekly completion %', for: 'all', from: 'sam' },
     { t: 'three new widgets: the weekly race (you and your friends’ completion this week), letters (little notes between friends that fly in), and campus news from the student papers and university news', for: 'all', from: 'sam' },

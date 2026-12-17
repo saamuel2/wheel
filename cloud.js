@@ -73,11 +73,12 @@
     const u = user(); if (!u) return Promise.resolve(false);
     const c = ls.get('wheel-ginv', null);
     if (c && c.email === u.email && Date.now() - c.t < DAY) {   // the answer is cached for a day, but say hello every half hour so sam's "seen" time stays current
-      if (c.ok && Date.now() - (c.hi || c.t) > 30 * 6e4) { c.hi = Date.now(); ls.set('wheel-ginv', c); fetch(BACKEND, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ action: 'invited', email: u.email, name: u.name || '' }) }).catch(() => {}); }
+      if (c.ok && Date.now() - (c.hi || c.t) > 30 * 6e4) { c.hi = Date.now(); ls.set('wheel-ginv', c); fetch(BACKEND, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ action: 'invited', email: u.email, name: u.name || '', photo: u.picture || '' }) }).then(r => r.json())
+        .then(j => { if (j && j.ok && j.invited === false) { ls.set('wheel-ginv', Object.assign({}, c, { ok: false, paused: !!j.paused, t: Date.now() })); location.reload(); } }).catch(() => {}); }   // paused or removed meanwhile: the gate shows
       return Promise.resolve(c.ok); }
-    return fetch(BACKEND, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ action: 'invited', email: u.email, name: u.name || '' }) }).then(r => r.json())
+    return fetch(BACKEND, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, redirect: 'follow', body: JSON.stringify({ action: 'invited', email: u.email, name: u.name || '', photo: u.picture || '' }) }).then(r => r.json())
       .then(j => { const ok = !!(j && j.invited), sc = (j && j.school) || '';
-        ls.set('wheel-ginv', { email: u.email, ok, t: Date.now(), school: sc });
+        ls.set('wheel-ginv', { email: u.email, ok, t: Date.now(), school: sc, paused: !!(j && j.paused) });
         // invited for another school than the sign-in used (say an nc state friend who opened a unc link): switch, then sign in again
         // with that school's google project; nothing was saved under the wrong one
         if (ok && sc && typeof schoolId === 'function' && sc !== schoolId()) { schoolSet(sc); ['wheel-gtoken', 'wheel-ginv', 'wheel-local-doc', 'wheel-local-ops', 'wheel-local-meta'].forEach(ls.del); DOC = null; OPS = []; META = {}; connect(false); return new Promise(() => {}); }
@@ -162,7 +163,7 @@
     if (q.part === 'moodle') { const m = doc.moodle || {}, cv = doc.canvas || {};   // canvas rows (from the chrome helper) sit beside moodle's and show in the same widgets
       return { pulled: m.pulled || 0, err: m.err || '', site: m.site || '', connected: !!m.key, canvas: { pulled: cv.pulled || 0, site: cv.site || '', err: cv.err || '' }, rows: (m.rows || []).concat(cv.rows || []).map(r => { const o = {}; MCOLS.forEach((c, i) => o[c] = r[i] == null ? '' : r[i]); if (typeof o.data === 'string') { try { o.data = JSON.parse(o.data); } catch (e) { o.data = {}; } } o.data = o.data || {}; return o; }), state: m.state || {} }; }
     const list = terms(doc), t = list.find(x => x.id === q.term) || list.find(x => x.status === 'current') || list[list.length - 1];
-    const base = { v: 3, terms: list, history: doc.history || [], notes: (doc.notes || []).filter(n => !n.done), profile: { name: (doc.profile && doc.profile.name) || '', photo: u.picture || '' }, account: { email: u.email || '', name: (doc.profile && doc.profile.name) || '', budget: (doc.profile && doc.profile.budget) || 0 }, errors: {} };
+    const base = { v: 3, terms: list, history: doc.history || [], notes: (doc.notes || []).filter(n => !n.done), profile: { name: (doc.profile && doc.profile.name) || '', photo: u.picture || '', trackers: (doc.profile && doc.profile.trackers) || [] }, account: { email: u.email || '', name: (doc.profile && doc.profile.name) || '', budget: (doc.profile && doc.profile.budget) || 0 }, errors: {} };
     if (!t) return Object.assign(base, { term: '', assignments: [], courses: [], setup: [], attendance: [], weeks: [], needsTerm: true });
     const b = doc.t[t.id] || (doc.t[t.id] = { assignments: [], setup: [], colors: {}, attendance: [], nextR: 1 });
     const setup = b.setup.map(x => Object.assign({ layout: 'blocks' }, JSON.parse(JSON.stringify(x)), x.cats && x.cats.length ? {} : { bare: true }));
@@ -191,6 +192,8 @@
   const gpOf = L => typeof schoolGP === 'function' ? schoolGP(L) : GPN[L];   // the person's school's grade points (shared.js)
   function apply(d, b) {
     switch (b.action) {
+      case 'trackers_set': { d.profile = d.profile || {}; d.profile.trackers = (Array.isArray(b.trackers) ? b.trackers : []).slice(0, 12).map(t => { const st = Math.max(0, Math.min(100000, Number(t.start) || 0)); return { id: String(t.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 16) || Math.random().toString(36).slice(2, 10), name: String(t.name || '').trim().slice(0, 30) || 'tracker', start: st, left: Math.max(0, Math.min(100000, t.left == null ? st : Number(t.left) || 0)) }; }); return { ok: true, trackers: d.profile.trackers }; }
+      case 'tracker_add': { const t = ((d.profile || {}).trackers || []).find(x => x.id === String(b.id)); if (!t) return { ok: false, error: 'no such tracker' }; t.left = Math.max(0, Math.min(100000, Math.round((t.left + (Number(b.delta) || 0)) * 100) / 100)); return { ok: true, trackers: d.profile.trackers }; }
       case 'budget_set': { const n = Math.round(Number(String(b.amount || '').replace(/[$,\s]/g, '')) * 100) / 100; if (!(n >= 0 && n <= 100000)) return { ok: false, error: 'that isn’t an amount' }; d.profile = d.profile || {}; d.profile.budget = n; return { ok: true, budget: n }; }
       case 'name_set': d.profile = d.profile || {}; d.profile.name = String(b.name || '').trim().slice(0, 40); return { ok: true, name: d.profile.name };
       case 'term_new': {
@@ -293,6 +296,6 @@
       .finally(() => { pulling = null; });
   }
 
-  root.Cloud = { has, grant, revoke, wanted, takeAfter, calendar, sheetsCopy, clearCal: () => { CALC = null; }, configured, user, tokenOk, connect, signOut, lastError, invited, call, sync, ready, state: () => STATE, on: f => listeners.push(f), pending: () => OPS.length, _apply: apply, _read: read, _reset: () => { DOC = null; OPS = []; META = {}; } };
+  root.Cloud = { paused: () => !!((ls.get('wheel-ginv', null) || {}).paused), has, grant, revoke, wanted, takeAfter, calendar, sheetsCopy, clearCal: () => { CALC = null; }, configured, user, tokenOk, connect, signOut, lastError, invited, call, sync, ready, state: () => STATE, on: f => listeners.push(f), pending: () => OPS.length, _apply: apply, _read: read, _reset: () => { DOC = null; OPS = []; META = {}; } };
   if (user()) { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); }); addEventListener('online', () => sync()); }
 })(typeof window !== 'undefined' ? window : globalThis);

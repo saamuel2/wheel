@@ -27,7 +27,8 @@ function invitedSheet_() {
     sh.getRange(1, 1, 1, 3).setValues([['email', 'invited', 'last seen']]).setFontWeight('bold'); sh.setFrozenRows(1);
   }
   if (sh.getRange(1, 4).getValue() !== 'school') sh.getRange(1, 4, 1, 2).setValues([['school', 'note']]).setFontWeight('bold');   // added 12/14: blank school = nc state
-  if (sh.getRange(1, 6).getValue() !== 'name') sh.getRange(1, 6, 1, 2).setValues([['name', 'emailed']]).setFontWeight('bold');   // added 12/14 night: their name, and when the invite email went out
+  if (sh.getRange(1, 6).getValue() !== 'name') sh.getRange(1, 6, 1, 2).setValues([['name', 'emailed']]).setFontWeight('bold');
+  if (sh.getRange(1, 8).getValue() !== 'photo') sh.getRange(1, 8, 1, 2).setValues([['photo', 'paused']]).setFontWeight('bold');   // added 12/17: their google photo, and whether sam paused them   // added 12/14 night: their name, and when the invite email went out
   return sh;
 }
 // schools (shared.js SCHOOLS has the details): nc state, and unc (a second Google project; they sign in with a personal gmail)
@@ -40,7 +41,7 @@ function schools_() { return { ok: true, unc: uncOn_() }; }
 function schoolsSet_(b) { props_().setProperty('UNC_ON', b.unc ? '1' : '0'); return schools_(); }
 function invitedRows_() {
   var sh = invitedSheet_(), last = sh.getLastRow(); if (last < 2) return [];
-  return sh.getRange(2, 1, last - 1, 7).getValues().map(function (r, i) { return { row: i + 2, email: str_(r[0]).toLowerCase(), invited: r[1], seen: r[2], school: schoolOf_(r[3]), note: str_(r[4]), name: str_(r[5]), emailed: r[6] }; }).filter(function (u) { return u.email; });
+  return sh.getRange(2, 1, last - 1, 9).getValues().map(function (r, i) { return { row: i + 2, email: str_(r[0]).toLowerCase(), invited: r[1], seen: r[2], school: schoolOf_(r[3]), note: str_(r[4]), name: str_(r[5]), emailed: r[6], photo: str_(r[7]), paused: r[8] === true || String(r[8]).toUpperCase() === 'TRUE' }; }).filter(function (u) { return u.email; });
 }
 function findInvite_(email) { var u = null; invitedRows_().forEach(function (x) { if (x.email === email) u = x; }); return u; }
 
@@ -54,22 +55,28 @@ function invite_(b) {
   if (have) { if (have.school !== school || (note && have.note !== note) || (name && !have.name)) invitedSheet_().getRange(have.row, 4, 1, 3).setValues([[school === 'ncsu' ? '' : school, note || have.note, have.name || name]]); return { ok: true, email: email, already: true, school: school }; }
   var max = Number(props_().getProperty('MAX_USERS')) || MAX_USERS_;
   if (invitedRows_().length >= max) return { ok: false, error: 'that’s ' + max + ' people, the most for now' };
-  invitedSheet_().appendRow([email, new Date(), '', school === 'ncsu' ? '' : school, note, name, '']);
+  invitedSheet_().appendRow([email, new Date(), '', school === 'ncsu' ? '' : school, note, name, '', '', false]);
   try { requestRows_().forEach(function (x) { if ((x.email === email || x.gmail === email) && x.status === 'new') requestsSheet_().getRange(x.row, 4).setValue('invited'); }); } catch (e) {}   // a request it answers
   return { ok: true, email: email, school: school };
 }
 function usersList_() {
-  return { ok: true, unc: uncOn_(), send: typeof inviteSend_ === 'function', users: invitedRows_().map(function (u) { return { email: u.email, school: u.school, note: u.note, invited: u.invited instanceof Date ? u.invited.getTime() : null, seen: u.seen instanceof Date ? u.seen.getTime() : null, name: u.name, emailed: u.emailed instanceof Date ? u.emailed.getTime() : null }; }) };
+  return { ok: true, unc: uncOn_(), send: typeof inviteSend_ === 'function', users: invitedRows_().map(function (u) { return { email: u.email, school: u.school, note: u.note, invited: u.invited instanceof Date ? u.invited.getTime() : null, seen: u.seen instanceof Date ? u.seen.getTime() : null, name: u.name, emailed: u.emailed instanceof Date ? u.emailed.getTime() : null, photo: u.photo, paused: u.paused }; }) };
 }
 // Sam: take someone off the list (their data is in their own Drive; nothing of theirs is here to delete)
 function userRemove_(b) {
   var u = findInvite_(String(b.email || '').toLowerCase()); if (!u) return { ok: false, error: 'not on the list' };
   invitedSheet_().deleteRow(u.row); return { ok: true };
 }
+// Sam: pause someone (they can't open the app until he resumes them; their data stays in their own Drive)
+function userPause_(b) {
+  var u = findInvite_(String(b.email || '').toLowerCase()); if (!u) return { ok: false, error: 'not on the list' };
+  invitedSheet_().getRange(u.row, 9).setValue(!!b.paused); return { ok: true, paused: !!b.paused };
+}
 // anyone: is this email invited? (also notes when they were last seen, at most every few hours)
 function invited_(b) {
-  var email = String(b.email || '').trim().toLowerCase(), u = emailOk_(email) ? findInvite_(email) : null, nm = String(b.name || '').trim().slice(0, 60);
-  if (u) { try { if (!(u.seen instanceof Date) || Date.now() - u.seen.getTime() > 15 * 6e4) invitedSheet_().getRange(u.row, 3).setValue(new Date()); if (nm && nm !== u.name) invitedSheet_().getRange(u.row, 6).setValue(nm); } catch (e) {} }   // their google name, so sam's list says who they are
+  var email = String(b.email || '').trim().toLowerCase(), u = emailOk_(email) ? findInvite_(email) : null, nm = String(b.name || '').trim().slice(0, 60), ph = /^https:\/\/[a-z0-9.-]*googleusercontent\.com\//i.test(String(b.photo || '')) ? String(b.photo).slice(0, 500) : '';
+  if (u) { try { if (!(u.seen instanceof Date) || Date.now() - u.seen.getTime() > 15 * 6e4) invitedSheet_().getRange(u.row, 3).setValue(new Date()); if (nm && nm !== u.name) invitedSheet_().getRange(u.row, 6).setValue(nm); if (ph && ph !== u.photo) invitedSheet_().getRange(u.row, 8).setValue(ph); } catch (e) {} }   // their google name, so sam's list says who they are
+  if (u && u.paused) return { ok: true, invited: false, paused: true, school: u.school };   // paused by sam
   return { ok: true, invited: !!u, school: u ? u.school : '' };
 }
 // an invited person's feedback → the "Friend feedback" tab of Sam's home sheet
