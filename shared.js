@@ -450,10 +450,16 @@ const HELP = {
 (function () {
   if (typeof document === 'undefined') return;
   const on = () => document.documentElement.classList.contains('helpon');
-  const SEL = '.ct, .sgl, .grp, .sxh, h1:not(.crumbs), th, label.ref > span:first-child, .tl, .k, .fx';
+  const SEL = '.ct, .sgl, .grp, .sxh, h1:not(.crumbs), th, label.ref > span:first-child, .tl, .k, .fx, .hlab';
+  // a .blurb (an explanation written into a page) becomes the "?" of the label it explains, and is hidden: the app reads without them (sam, 12/17)
+  const labelFor = el => { const p = el.parentElement; if (p && [...p.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return p;
+    for (let x = el; x && x !== document.body; x = x.parentElement) { let s = x.previousElementSibling; while (s) { if (s.matches('.sgl, .grp, h1, .ct, .pophd')) return s.matches('.pophd') ? s.querySelector('span') || s : s; const q = s.querySelector && s.querySelector('.sgl, .grp'); if (q && s.matches('.sgl, .grp')) return q; s = s.previousElementSibling; } } return null; };
+  function blurbs() { document.querySelectorAll('.blurb:not([data-bl])').forEach(el => { el.dataset.bl = '1'; const lab = labelFor(el), txt = el.textContent.replace(/\s+/g, ' ').trim(); el.style.display = 'none'; const row = el.parentElement; if (row && row.classList.contains('row') && row.children.length === 1 && !row.textContent.replace(txt, '').trim()) row.style.display = 'none'; if (!lab || !txt) return;
+    const k = norm([...lab.childNodes].filter(n => n.nodeType === 3 || (n.nodeType === 1 && !n.matches('button, .hq, input, select, .blurb, .badge'))).map(n => n.textContent).join(' ')); if (!k) return;
+    if (!HELP[k] || HELP[k].indexOf(txt) < 0) HELP[k] = HELP[k] ? HELP[k] + ' ' + txt : txt; lab.classList.add('hlab'); delete lab.dataset.hq; const old = lab.querySelector(':scope > .hq'); if (old) old.remove(); }); }
   const norm = s => String(s || '').toLowerCase().replace(/[\s ]+/g, ' ').replace(/[?:]/g, '').trim();
   function run() {
-    if (!on()) return;
+    blurbs(); if (!on()) return;
     document.querySelectorAll(SEL).forEach(el => {
       if (el.dataset.hq || el.closest('#su, .pop, .hqpop, #demobar, nav')) return;
       const t = norm([...el.childNodes].filter(n => n.nodeType === 3 || (n.nodeType === 1 && !n.matches('button, .hq, input, select, .r, .badge'))).map(n => n.textContent).join(' '));
@@ -525,11 +531,11 @@ const Bg = (() => {
   const rgb = s => { const m = /rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)/.exec(s || ''); if (m) return [+m[1], +m[2], +m[3]]; const h = /#([0-9a-f]{6})/i.exec(s || ''); return h ? [1, 3, 5].map(i => parseInt(h[1].slice(i - 1, i + 1), 16)) : null; };
   let THEMEC = null, THEMEK = '';   // the theme's own colours, read once per theme (reading them meant briefly removing ours)
   function themeCols() { const h = document.documentElement, k = h.getAttribute('data-theme') || 'dark'; if (THEMEC && THEMEK === k) return THEMEC; const st = h.style, keep = {};
-    ['--bg', '--bgo', '--card', '--card2', '--glassb'].forEach(x => { keep[x] = st.getPropertyValue(x); st.removeProperty(x); });
+    ['--bg', '--bgo', '--card', '--cardo', '--card2', '--glassb'].forEach(x => { keep[x] = st.getPropertyValue(x); st.removeProperty(x); });
     const cs = getComputedStyle(h); THEMEC = { bg: rgb(cs.getPropertyValue('--bg')), card: rgb(cs.getPropertyValue('--card')), card2: rgb(cs.getPropertyValue('--card2')) }; THEMEK = k;
     Object.keys(keep).forEach(x => { if (keep[x]) st.setProperty(x, keep[x]); }); return THEMEC; }
   const pos = c => ({ position: `${c.x}% ${c.y}%`, transform: c.z > 1.001 ? `scale(${c.z})` : '', origin: `${c.x}% ${c.y}%` });
-  let busy = null;
+  let busy = null, toneSrc = '', toneAvg = null;
   async function apply() { const o = get(), h = document.documentElement, st = h.style;
     let src = '';
     if (o.kind === 'pic') { src = o.url; if (o.up) { if (objStamp !== o.stamp || !objUrl) { try { const b = await idb('readonly', s => s.get('bg')); if (b) { if (objUrl) URL.revokeObjectURL(objUrl); objUrl = URL.createObjectURL(b); objStamp = o.stamp; } } catch (e) {} } src = objUrl; } }
@@ -542,9 +548,16 @@ const Bg = (() => {
       el.style.backgroundColor = pnt ? pnt.color : ''; const P = src ? pos(o.crop) : { position: '', transform: '', origin: '' };
       el.style.backgroundPosition = P.position; el.style.transform = P.transform; el.style.transformOrigin = P.origin;
       el.style.filter = src && o.blur > 0 ? `blur(${Math.round(o.blur)}px)` : ''; }
-    const veil = src ? .4 : .12;   // colours you picked show nearly as they are; a picture gets a light veil so page text stays readable
+    const veil = src ? .4 : .12;
+    // how bright the background looks behind page titles: light text on a dark one, dark text on a light one (no outlines)
+    const lumOf = c => { const f = v => { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+    const setTone = avg => { if (!avg || !T.bg) { h.classList.remove('bgdark', 'bglight'); return; } const mix = avg.map((v, i) => v * (1 - veil) + T.bg[i] * veil), L = lumOf(mix); h.classList.toggle('bgdark', L < .3); h.classList.toggle('bglight', L >= .3); };
+    if (pnt && pnt.color) { const cs = o.colors.filter(x => /^#[0-9a-f]{6}$/i.test(x || '')).map(x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16))), use = o.style === 'solid' ? cs.slice(0, 1) : cs; setTone([0, 1, 2].map(k => use.reduce((a, c) => a + c[k], 0) / use.length)); }
+    else if (src) { if (toneSrc !== src) { toneSrc = src; const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 16, 16); const d = x.getImageData(0, 0, 16, 16).data; let r = 0, g2 = 0, b2 = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g2 += d[i + 1]; b2 += d[i + 2]; } toneAvg = [r, g2, b2].map(v => v / (d.length / 4)); } catch (e) { toneAvg = null; } setTone(toneAvg); }; im.onerror = () => { toneAvg = null; setTone(null); }; im.src = src; } else setTone(toneAvg); }
+    else setTone(null);   // colours you picked show nearly as they are; a picture gets a light veil so page text stays readable
     if (has && T.bg) { st.setProperty('--bg', `rgba(${T.bg.join(',')},${veil})`); st.setProperty('--bgo', `rgb(${T.bg.join(',')})`); } else { st.removeProperty('--bg'); st.removeProperty('--bgo'); }
     if (g && T.card) st.setProperty('--card', `rgba(${T.card.join(',')},${(1 - .66 * g).toFixed(3)})`); else st.removeProperty('--card');
+    if (T.card) st.setProperty('--cardo', `rgb(${T.card.join(',')})`);   // the solid card colour, for panels that slide in or pop up
     if (g && T.card2) st.setProperty('--card2', `rgba(${T.card2.join(',')},${(1 - .55 * g).toFixed(3)})`); else st.removeProperty('--card2');
     if (g) st.setProperty('--glassb', `blur(${Math.round(10 + 18 * g)}px) saturate(${(1 + .7 * g).toFixed(2)})`); else st.removeProperty('--glassb');
   }
@@ -618,6 +631,8 @@ const Social = (() => {
     add: to => act({ action: 'friend_add', to: String(to || '').trim().toLowerCase() }), accept: email => act({ action: 'friend_ok', email }), remove: email => act({ action: 'friend_remove', email }),
     send: (to, text) => act({ action: 'letter_send', to, text }), read: ids => { (S && S.letters || []).forEach(l => { if (ids.includes(l.id)) l.read = true; }); tell(); return act({ action: 'letter_read', ids }).catch(() => {}); },
     seen: () => ls.get('wheel-letters-seen', null), setSeen: ids => ls.set('wheel-letters-seen', ids),
+    raw: body => { if (DEMO()) return Promise.resolve({ ok: true, demo: true }); const a = auth(); if (!a) return Promise.reject(new Error('sign in first')); return post(Object.assign(body, a)).then(j => { if (!j || !j.ok) throw new Error((j && j.error) || 'couldn’t reach the app'); return j; }); },   // the pad talks for itself
+    demo: DEMO, friends: () => ((S && S.friends) || []).filter(f => f.state === 'ok'),
   };
 })();
 // the crop window and the background sliders look the same in both apps
@@ -635,8 +650,190 @@ input.bgr::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radiu
 input.bgr:disabled { opacity: .4; cursor: default; }
 .bgsw { display: flex; flex-wrap: wrap; gap: 8px; } .bgsw button { width: 30px; height: 30px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.18); }
 .bgsw button.on { box-shadow: 0 0 0 2px var(--card, #fff), 0 0 0 4px var(--tint, #2F6B4A); }
-html.hasbg .side { background: color-mix(in srgb, var(--bgo) 64%, transparent); -webkit-backdrop-filter: blur(30px) saturate(1.3); backdrop-filter: blur(30px) saturate(1.3); }`;
+html.hasbg .side { background: color-mix(in srgb, var(--bgo) 38%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2); }
+html.hasbg.bgdark { --ptext: #F7F6F2; --psub: rgba(247,246,242,.8); }
+html.hasbg.bgdark .side { background: rgba(0,0,0,.2); } html.hasbg.bgdark .side :is(.brand, .nav:not(.on)) { color: var(--ptext); } html.hasbg.bgdark .side .nav:not(.on) svg { color: var(--psub); }
+html.hasbg :is(.head, .stick) .btn:not(.tint) { background: var(--cardo, var(--card)); } html.hasbg.bglight { --ptext: #1C2B2D; --psub: rgba(28,43,45,.72); }`;
   const add = () => { if (document.getElementById('bgcss')) return; const s = document.createElement('style'); s.id = 'bgcss'; s.textContent = css; document.head.appendChild(s); };
   if (document.head) add(); else document.addEventListener('DOMContentLoaded', add);
   // a range shows its filled part with --p
   document.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('bgr')) { const t = e.target; t.style.setProperty('--p', ((t.value - t.min) / (t.max - t.min) * 100) + '%'); } }, true); })();
+
+// ---------- the weekly race, drawn three ways (track, podium, mountain), for every widget size, in both apps ----------
+// R: people in race order ({ name, photo, pct, me, place }). Positions are percentages, so the drawing fills whatever box it's in.
+const RaceArt = (() => {
+  const esc2 = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const PAL = ['#4F7F86', '#8C5A7A', '#6A5A8C', '#A0627A', '#5E7A56', '#4A7480', '#9A6A3C'];
+  const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PAL[h % PAL.length]; };
+  const av = (r, cls = '') => `<span class="rav${r.me ? ' me' : ''}${cls ? ' ' + cls : ''}" title="${esc2(r.name)}${r.pct == null ? '' : ' · ' + r.pct + '%'}" style="--c:${hue(r.email || r.name)}">${r.photo ? `<img src="${esc2(r.photo)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<b>${esc2((r.name || '?')[0].toUpperCase())}</b></span>`;
+  const MED = ['', '#C9A34A', '#A3A6A8', '#B57A4F'];
+  const badge = r => r.place && r.place <= 3 ? `<i class="rmed" style="background:${MED[r.place]}">${r.place}</i>` : '';
+  function track(R, size) { const lanes = R.slice(0, size === 'B' ? 6 : 3);   // one lane each; finishers stand past the line
+    return `<div class="rart rtrack s${size}">${lanes.map((r, i) => `<div class="rlane" style="top:${(i + .5) / lanes.length * 100}%"><span class="rpos" style="left:${r.place ? 92 : 5 + (r.pct || 0) * .72}%">${av(r)}${badge(r)}</span></div>`).join('')}<i class="rfin"></i></div>`; }
+  function podium(R, size) { const fin = R.filter(r => r.place).sort((a, b) => a.place - b.place).slice(0, 3), rest = R.filter(r => !fin.includes(r)).slice(0, size === 'B' ? 4 : size === 'M' ? 2 : 0);
+    const step = p => { const r = fin.find(x => x.place === p); return `<div class="rstep p${p}"><span class="rtop">${r ? av(r) : '<span class="rav rnone"></span>'}</span><div class="rblock" style="background:${MED[p]}"><b>${p}</b></div></div>`; };
+    return `<div class="rart rpod s${size}"><div class="rsteps">${step(2)}${step(1)}${step(3)}</div>${rest.length ? `<div class="rbars">${rest.map(r => `<div class="rbar"><i style="height:${Math.max(4, r.pct || 0)}%"></i>${av(r)}</div>`).join('')}</div>` : ''}</div>`; }
+  // the hill: a path from bottom left to the summit at 74% across; everyone sits on it by their %
+  const HILL = [[0, 92], [16, 87], [30, 73], [44, 61], [58, 42], [74, 24]];
+  const on = t => { t = Math.max(0, Math.min(1, t)); const f = t * (HILL.length - 1), k = Math.min(HILL.length - 2, Math.floor(f)), u = f - k; return [HILL[k][0] + (HILL[k + 1][0] - HILL[k][0]) * u, HILL[k][1] + (HILL[k + 1][1] - HILL[k][1]) * u]; };
+  function mountain(R, size) { const first = R.find(r => r.place === 1), people = R.slice(0, size === 'S' ? 4 : size === 'M' ? 5 : 7);
+    const pts = HILL.map(p => p.join(',')).join(' ');
+    return `<div class="rart rmtn s${size}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100 L0 92 L16 87 L30 73 L44 61 L58 42 L74 24 L86 40 L100 58 L100 100 Z" class="rhill"/><path d="M66 33 L74 24 L80 32 L76 31 L72 35 Z" class="rsnow"/><polyline points="${pts}" class="rpath"/></svg>
+      ${first ? `<span class="rflag" style="left:74%;top:24%;--c:${hue(first.email || first.name)}"></span>` : ''}${people.map(r => { let [x, y] = on(r.place ? 1 : (r.pct || 0) / 100); if (r.place > 1) { const k = r.place - 1, side = k % 2 ? 1 : -1, step = Math.ceil(k / 2); x += side * step * (size === 'S' ? 13 : 9); y += step * (side > 0 ? 14 : 12); } return `<span class="rpos" style="left:${x}%;top:${y}%">${av(r)}${badge(r)}</span>`; }).join('')}</div>`; }   // later finishers gather just below the summit, either side
+  const css = `
+.rart { position: relative; width: 100%; flex: 1; min-height: 0; }
+.rav { --sz: 26px; position: relative; display: inline-grid; place-items: center; width: var(--sz); height: var(--sz); border-radius: 50%; background: var(--c); color: #fff; overflow: hidden; flex: none; box-shadow: 0 0 0 2px var(--card); }
+.rav b { font: 700 calc(var(--sz) * .45)/1 -apple-system, system-ui, sans-serif; } .rav img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .rav img + b { display: none; }
+.rav.rnone { max-height: var(--sz); align-self: center; } .rav.me { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--tint); } .rav.rnone { background: none; box-shadow: inset 0 0 0 1.5px var(--ph); }
+.rmed { position: absolute; right: -5px; top: -5px; width: 15px; height: 15px; border-radius: 50%; color: #fff; font: 700 9.5px/15px -apple-system, system-ui, sans-serif; text-align: center; font-style: normal; box-shadow: 0 0 0 1.5px var(--card); }
+.rpos { position: absolute; transform: translate(-50%, -50%); transition: left .7s var(--ease, ease), top .7s var(--ease, ease); }
+.rtrack .rlane { position: absolute; left: 0; right: 0; height: 0; border-top: 1.5px dashed color-mix(in srgb, var(--sub) 35%, transparent); } .rtrack .rlane .rpos { top: 0; }
+.rtrack .rfin { position: absolute; left: 82%; top: 4%; bottom: 4%; width: 6px; border-radius: 2px; background: repeating-conic-gradient(var(--text) 0 25%, transparent 0 50%) 0 0 / 6px 6px; opacity: .65; }
+.rtrack.sS .rav, .rmtn.sS .rav, .rpod.sS .rav { --sz: 20px; } .rtrack.sB .rav { --sz: 28px; }
+.rpod { display: flex; align-items: flex-end; gap: 14px; } .rsteps { display: flex; align-items: flex-end; gap: 3px; height: 100%; flex: none; }
+.rstep { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 44px; } .rblock { width: 100%; border-radius: 7px 7px 0 0; display: flex; justify-content: center; padding-top: 4px; box-sizing: border-box; color: #fff; font: 700 13px/1 -apple-system, system-ui, sans-serif; }
+.rstep.p1 .rblock { height: 46%; min-height: 34px; } .rstep.p2 .rblock { height: 32%; min-height: 24px; } .rstep.p3 .rblock { height: 22%; min-height: 16px; } .rstep { height: 100%; justify-content: flex-end; }
+.rpod.sM .rstep { width: 36px; } .rpod.sS .rstep { width: 30px; } .rpod.sS { justify-content: center; }
+.rbars { display: flex; align-items: flex-end; gap: 10px; height: 100%; flex: 1; justify-content: flex-start; } .rbar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; height: 100%; width: 28px; }
+.rbar i { width: 10px; border-radius: 5px; background: var(--track); display: block; } .rbar .rav.me ~ i, .rbar:has(.me) i { background: var(--tint); }
+.rmtn svg { position: absolute; inset: 0; width: 100%; height: 100%; } .rhill { fill: color-mix(in srgb, var(--tint) 16%, var(--card2, #ddd)); } .rsnow { fill: var(--card); opacity: .9; } .rpath { fill: none; stroke: var(--sub); stroke-opacity: .35; stroke-width: .8; stroke-dasharray: 2 2.5; vector-effect: non-scaling-stroke; }
+.rflag { position: absolute; width: 2px; height: 34px; background: var(--text); transform: translate(-50%, -100%); margin-top: -14px; z-index: 0; } .rmtn .rpos { z-index: 1; } .rflag::after { content: ''; position: absolute; left: 2px; top: 0; border-left: 13px solid var(--c); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.rmtn .rpos { transform: translate(-50%, -82%); } .rmtn .rflag ~ .rpos:first-of-type { z-index: 2; }
+.rtop { display: grid; place-items: center; } .rpod.sM .rav { --sz: 22px; }
+.rbars { max-height: 82%; align-self: flex-end; } .rtrack.sS .rlane { left: -4px; right: -4px; }`;
+  const add = () => { if (document.getElementById('racecss')) return; const s = document.createElement('style'); s.id = 'racecss'; s.textContent = css; document.head.appendChild(s); };
+  if (typeof document !== 'undefined') { if (document.head) add(); else document.addEventListener('DOMContentLoaded', add); }
+  return { av, html: (R, style, size) => style === 'podium' ? podium(R, size) : style === 'mountain' ? mountain(R, size) : track(R, size), styles: [['track', 'track'], ['podium', 'podium'], ['mountain', 'mountain']] };
+})();
+
+// ---------- the shared sketchpad: one per pair of friends. both apps put a <div class="padw" data-with="email"> where it goes and call Pad.mount() after drawing ----------
+// the pad is a 1000×1000 square, shown "cover" so every widget size fills (a wide widget shows the middle band).
+// marks never carry a colour: you draw in your theme's tint, they draw in its partner hue, and both follow theme changes.
+const Pad = (() => {
+  const ls = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  const P = {}, V = {};   // P: email -> { marks, v }; V: one view (canvas + tools) per place the pad is shown
+  const seen = () => ls.get('wheel-pad-seen', {}); const subs = [];
+  const tell = () => subs.forEach(f => { try { f(); } catch (e) {} });
+  const st = em => P[em] || (P[em] = Object.assign({ marks: [], v: 0, tool: 'pen' }, ls.get('wheel-pad-' + em, {}), { busy: null }));
+  const save = (em) => { const s = st(em); const keep = s.marks.filter(m => m.k !== 'i' || JSON.stringify(s.marks).length < 1.5e6); ls.set('wheel-pad-' + em, { marks: keep, v: s.v }); };
+  // colours: "you" = the theme tint; "them" = the tint turned partway round the colour wheel, at the same strength
+  function cols(el) { const cs = getComputedStyle(el || document.documentElement), t = (cs.getPropertyValue('--tint') || '#2F6B4A').trim(), txt = (cs.getPropertyValue('--text') || '#000').trim();
+    const c = document.createElement('canvas').getContext('2d'); c.fillStyle = t; const hx = c.fillStyle; if (!/^#/.test(hx)) return { me: t, them: '#B5562F', ink: txt };
+    let r = parseInt(hx.slice(1, 3), 16) / 255, g = parseInt(hx.slice(3, 5), 16) / 255, b = parseInt(hx.slice(5, 7), 16) / 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+    let h = 0, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0; if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360;
+    return { me: t, them: `hsl(${Math.round((h + 150) % 360)} ${Math.round(Math.max(s, .45) * 100)}% ${Math.round(Math.min(Math.max(l, .38), .62) * 100)}%)`, ink: txt }; }
+  const imgs = {}; const img = src => { if (imgs[src]) return imgs[src]; const i = new Image(); i.onload = () => Object.keys(P).forEach(draw); i.src = src; return imgs[src] = i; };
+  function geo(cv) { const W = cv.width, H = cv.height, k = Math.max(W, H) / 1000; return { k, ox: (W - 1000 * k) / 2, oy: (H - 1000 * k) / 2 }; }
+  function draw(em) { Object.values(V).forEach(v => { if (v.em === em) drawV(v); }); }
+  function drawV(v) { const em = v.em, s = st(em), cv = v.cv; if (!cv || !cv.isConnected) return; const x = cv.getContext('2d'), C = cols(cv), { k, ox, oy } = geo(cv);
+    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.setTransform(k, 0, 0, k, ox, oy); x.lineCap = 'round'; x.lineJoin = 'round';
+    [...s.marks, ...(s.live ? [s.live] : [])].forEach(m => { const c = m.by === 'them' ? C.them : C.me;
+      if (m.k === 'l') { x.globalCompositeOperation = m.e ? 'destination-out' : 'source-over'; x.strokeStyle = c; x.lineWidth = (m.e ? 44 : 9) * (m.w || 2) / 2; /* pad units: ~3px on a 300px widget */ x.beginPath(); x.moveTo(m.p[0], m.p[1]); for (let i = 2; i < m.p.length; i += 2) x.lineTo(m.p[i], m.p[i + 1]); if (m.p.length === 2) x.lineTo(m.p[0] + .1, m.p[1]); x.stroke(); x.globalCompositeOperation = 'source-over'; }
+      else if (m.k === 't') { x.fillStyle = c; x.font = '600 46px -apple-system, system-ui, sans-serif'; x.textBaseline = 'top'; String(m.t).split('\n').forEach((ln, i) => x.fillText(ln, m.x, m.y + i * 56)); }
+      else if (m.k === 'i') { const i = img(m.s); if (i.complete && i.naturalWidth) { x.save(); x.beginPath(); x.roundRect ? x.roundRect(m.x, m.y, m.w, m.h, 14) : x.rect(m.x, m.y, m.w, m.h); x.clip(); x.drawImage(i, m.x, m.y, m.w, m.h); x.restore(); } } }); }
+  const api = (b) => Social.raw(b);
+  function pull(em, quiet) { const s = st(em); if (s.busy || Social.demo()) return s.busy || Promise.resolve();
+    return s.busy = api({ action: 'pad_get', with: em, since: s.v }).then(j => { if (!j.same) { s.marks = (j.marks || []).concat(s.marks.filter(m => m.tmp)); s.v = j.v; save(em); draw(em); tell(); } }).catch(() => {}).finally(() => { s.busy = null; }); }
+  function push(em, ms) { const s = st(em); ms.forEach(m => { m.by = 'me'; m.tmp = true; m.at = Date.now(); s.marks.push(m); }); draw(em); markSeen(em);
+    if (Social.demo()) { ms.forEach(m => { delete m.tmp; m.id = 'd' + Math.random().toString(36).slice(2); }); return; }
+    api({ action: 'pad_add', with: em, marks: ms.map(m => { const o = Object.assign({}, m); delete o.by; delete o.tmp; delete o.at; return o; }) })
+      .then(j => { ms.forEach((m, i) => { delete m.tmp; m.id = j.ids[i]; }); s.v = 0; pull(em); }).catch(e => { s.marks = s.marks.filter(m => !ms.includes(m)); draw(em); flash(em, e.message); }); }
+  function flash(em, msg) { const w = (Object.values(V).find(v => v.em === em && v.wrap.isConnected) || {}).wrap; if (!w) return; let t = w.querySelector('.padmsg'); if (!t) { t = document.createElement('div'); t.className = 'padmsg'; w.appendChild(t); } t.textContent = msg; clearTimeout(t.t); t.t = setTimeout(() => t.remove(), 3500); }
+  function undo(em) { const s = st(em), m = [...s.marks].reverse().find(x => x.by === 'me'); if (!m) return; s.marks = s.marks.filter(x => x !== m); draw(em); if (!Social.demo() && m.id) api({ action: 'pad_undo', with: em, id: m.id }).then(() => { s.v = 0; }).catch(() => {}); save(em); }
+  function clear(em) { const s = st(em); s.marks = []; draw(em); save(em); if (!Social.demo()) api({ action: 'pad_clear', with: em }).then(j => { s.v = j.v; }).catch(e => flash(em, e.message)); }
+  function markSeen(em) { const o = seen(); o[em] = Date.now(); ls.set('wheel-pad-seen', o); }
+  // a picture: shrunk to fit 360px and saved as a small jpeg (the backend keeps pictures under ~45 kB)
+  function addPic(em, file) { if (!file || !/^image\//.test(file.type)) return; const r = new FileReader(); r.onload = () => { const i = new Image(); i.onload = () => {
+    let q = .78, side = 360, out = ''; for (let n = 0; n < 6; n++) { const sc = Math.min(1, side / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(i.width * sc)); c.height = Math.max(1, Math.round(i.height * sc)); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); out = c.toDataURL('image/jpeg', q); if (out.length < 44000) break; q -= .1; side -= 50; }
+    if (out.length >= 45000) return flash(em, 'that picture is too big'); const ar = i.width / i.height, w = ar >= 1 ? 420 : Math.round(420 * ar), h = ar >= 1 ? Math.round(420 / ar) : 420; push(em, [{ k: 'i', s: out, x: Math.round((1000 - w) / 2), y: Math.round((1000 - h) / 2), w, h }]); }; i.src = r.result; }; r.readAsDataURL(file); }
+  const IC = { pen: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>',
+    erase: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h12M5 15l8-8 5 5-6 6H9z"/></svg>',
+    text: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 6h14M12 6v13"/></svg>',
+    pic: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg>',
+    undo: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>',
+    clear: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>' };
+  function build(em, vk) { const s = st(em); if (V[vk] && V[vk].em === em) return V[vk].wrap; const v = V[vk] = { em, tool: 'pen' };
+    const w = document.createElement('div'); w.className = 'padin'; w.innerHTML = `<canvas></canvas><div class="padbar">${['pen', 'erase', 'text', 'pic'].map(t => `<button data-pt="${t}" class="${v.tool === t ? 'on' : ''}" title="${t === 'pic' ? 'add a picture' : t}">${IC[t]}</button>`).join('')}<button class="pmore" data-pt="more" title="tools"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button><i></i><button data-pt="undo" title="undo your last mark">${IC.undo}</button><button data-pt="clear" title="clear the pad">${IC.clear}</button></div><input type="file" accept="image/*" hidden>`;
+    const cv = w.querySelector('canvas'), bar = w.querySelector('.padbar'), fi = w.querySelector('input'); v.cv = cv; v.wrap = w;
+    const stop = e => e.stopPropagation(); ['click', 'dblclick', 'contextmenu'].forEach(k => w.addEventListener(k, e => { if (!w.closest('.edit, .pedit')) stop(e); }));
+    bar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); const t = b.dataset.pt;
+      if (t === 'more') { bar.classList.add('open'); clearTimeout(bar.t); bar.t = setTimeout(() => bar.classList.remove('open'), 6000); return; }   // a small or touch pad shows one tool until you open the bar
+      if (t === 'undo') return undo(em); if (t === 'pic') { bar.classList.remove('open'); return fi.click(); }
+      if (t === 'clear') { if (b.classList.contains('sure')) { b.classList.remove('sure'); clear(em); } else { b.classList.add('sure'); setTimeout(() => b.classList.remove('sure'), 2500); } return; }
+      bar.classList.remove('open'); v.tool = t; bar.querySelectorAll('[data-pt]').forEach(x => x.classList.toggle('on', x.dataset.pt === t)); });
+    fi.addEventListener('change', () => { addPic(em, fi.files[0]); fi.value = ''; });
+    const pt = e => { const r = cv.getBoundingClientRect(), d = cv.width / r.width, { k, ox, oy } = geo(cv); return [Math.max(0, Math.min(1000, Math.round(((e.clientX - r.left) * d - ox) / k))), Math.max(0, Math.min(1000, Math.round(((e.clientY - r.top) * d - oy) / k)))]; };
+    cv.addEventListener('pointerdown', e => { if (w.closest('.edit, .pedit') || e.button) return; e.stopPropagation(); e.preventDefault();
+      if (v.tool === 'text') { const [x, y] = pt(e); typeAt(v, x, y, e); return; }
+      cv.setPointerCapture(e.pointerId); s.live = { k: 'l', p: pt(e), w: 2, e: v.tool === 'erase', by: 'me' }; draw(em); });
+    cv.addEventListener('pointermove', e => { if (!s.live) return; e.stopPropagation(); const [x, y] = pt(e), p = s.live.p; if (Math.hypot(x - p[p.length - 2], y - p[p.length - 1]) < 4) return; if (p.length < 2400) p.push(x, y); draw(em); });
+    const end = () => { if (!s.live) return; const m = s.live; s.live = null; if (m.p.length > 1200) m.p.length = 1200; push(em, [m]); save(em); };
+    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+    return w; }
+  function typeAt(v, x, y, e) { const em = v.em, w = v.wrap, wr = w.getBoundingClientRect();
+    const t = document.createElement('input'); t.className = 'padtx'; t.maxLength = 140; t.placeholder = 'type, then return'; t.style.left = (e.clientX - wr.left) + 'px'; t.style.top = (e.clientY - wr.top) + 'px'; w.appendChild(t); t.focus();
+    let done = false; const fin = ok => { if (done) return; done = true; const v = t.value.trim(); t.remove(); if (ok && v) push(em, [{ k: 't', t: v, x: Math.min(x, 940), y: Math.min(y, 950) }]); save(em); };
+    t.addEventListener('keydown', k => { k.stopPropagation(); if (k.key === 'Enter') fin(true); if (k.key === 'Escape') fin(false); }); t.addEventListener('blur', () => fin(true)); ['pointerdown', 'click'].forEach(k => t.addEventListener(k, ev => ev.stopPropagation())); }
+  function size(v) { const cv = v.cv; if (!cv || !cv.isConnected) return; const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1, W = Math.round(r.width * d), H = Math.round(r.height * d); if (W && H && (cv.width !== W || cv.height !== H)) { cv.width = W; cv.height = H; } drawV(v); }
+  // demo: maya has already doodled
+  function demoSeed(em) { const s = st(em); if (s.seeded) return; s.seeded = true; if (s.marks.length) return; const wave = []; for (let i = 0; i <= 40; i++) wave.push(120 + i * 16, 640 + Math.round(Math.sin(i / 4) * 40));
+    s.marks = [{ k: 't', t: 'chem exam: survived', x: 140, y: 250, by: 'them' }, { k: 'l', p: wave, w: 2, by: 'them' }, { k: 'l', p: [700, 380, 760, 330, 820, 380, 760, 450, 700, 380], w: 2, by: 'me' }]; }
+  let poll = null; function mount(root) { const els = [...(root || document).querySelectorAll('.padw[data-with]')], live = new Set();
+    els.forEach((el, n) => { const em = el.dataset.with; if (!em) return; live.add(em); if (Social.demo()) demoSeed(em); const vk = el.dataset.key || em + '#' + n, w = build(em, vk); if (w.parentNode !== el) el.appendChild(w); size(V[vk]);
+      if (el.offsetParent) markSeen(em); });
+    if (!poll && live.size) poll = setInterval(() => { if (document.visibilityState !== 'visible') return; document.querySelectorAll('.padw[data-with]').forEach(el => { if (el.offsetParent) pull(el.dataset.with); }); }, 7000);   // quick while a pad is on screen
+    live.forEach(em => pull(em)); }
+  // has a friend drawn something you haven't seen?
+  const fresh = em => { const S = Social.data(), p = S && S.pads && S.pads[em]; return !!(p && p.by === 'them' && p.at > (seen()[em] || 0)); };
+  const css = `
+.padcard { display: flex !important; flex-direction: column; } .padcard .padwho { flex: none; } .padcard.wsm .padw { margin: -4px; } .padw { position: relative; flex: 1; margin-top: 8px; min-height: 0; border-radius: 12px; overflow: hidden; background: color-mix(in srgb, var(--card2, #eee) 70%, transparent); }
+.padin { position: absolute; inset: 0; } .padin canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.padbar { position: absolute; right: 6px; bottom: 6px; display: flex; gap: 2px; align-items: center; padding: 3px; border-radius: 11px; background: var(--card, #fff); box-shadow: 0 1px 4px rgba(0,0,0,.12); opacity: .0; transition: opacity .2s; }
+.padw:hover .padbar, .padw:focus-within .padbar, .padbar:has(.sure), html.touch .padbar { opacity: 1; } @media (hover: none) { .padbar { opacity: 1; } }
+.padw .padbar button { width: 26px !important; height: 26px !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--sub); cursor: pointer; padding: 0 !important; box-shadow: none !important; font-size: 0; } .padbar button:hover { color: var(--text); }
+.padbar button.on { background: var(--fill, rgba(0,0,0,.06)); color: var(--tint); } .padbar button.sure { background: #C2463C; color: #fff; } .padbar i { width: 1px; height: 16px; background: var(--sep); margin: 0 3px; }
+.edit .padbar, .pedit .padbar { display: none; } .edit .padin canvas, .pedit .padin canvas { cursor: inherit; pointer-events: none; }
+.padtx { position: absolute; transform: translateY(-50%); font: 600 14px -apple-system, system-ui, sans-serif; border: 0; border-bottom: 1.5px solid var(--tint); background: var(--card); color: var(--text); padding: 2px 4px; outline: none; width: 150px; border-radius: 4px 4px 0 0; }
+.padmsg { position: absolute; left: 8px; right: 8px; top: 8px; font-size: 12px; background: var(--card); color: var(--text); border-radius: 8px; padding: 5px 8px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.padwho { display: flex; align-items: center; gap: 6px; } .padwho .rav { --sz: 18px; } .padkey { display: flex; gap: 10px; font-size: 11.5px; color: var(--sub); margin-left: auto; } .padkey i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: 0; }
+.pmore { display: none !important; } @media (hover: none) { .padw .padbar:not(.open) button:not(.on):not(.pmore) { display: none; } .padbar:not(.open) i { display: none; } .padbar:not(.open) .pmore { display: grid !important; } } .wsm .padbar:not(.open) button:not(.on):not(.pmore) { display: none; } .wsm .padbar:not(.open) i { display: none; } .wsm .padbar:not(.open) .pmore { display: grid !important; }`;
+  const add = () => { if (document.getElementById('padcss')) return; const s = document.createElement('style'); s.id = 'padcss'; s.textContent = css; document.head.appendChild(s); };
+  if (document.head) add(); else document.addEventListener('DOMContentLoaded', add);
+  window.addEventListener('resize', () => Object.values(V).forEach(size));
+  return { mount, fresh, cols, on: f => subs.push(f), markSeen, redraw: () => Object.keys(P).forEach(draw) };
+})();
+
+// ---------- the attendance widget: one chip per course with its absence count; a tap logs today. both apps draw it with this ----------
+const AttW = (() => {
+  const css = `
+.attw { display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; }
+.attc { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 5px 0 10px; border-radius: 15px; border: 0; background: color-mix(in srgb, var(--c) 13%, var(--card2, #eee)); color: var(--ci, var(--text)); font: 600 12.5px/1 -apple-system, system-ui, sans-serif; cursor: pointer; transition: transform .15s; }
+.attc:active { transform: scale(.94); } .attc b { min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; background: var(--card, #fff); color: var(--text); font-size: 11.5px; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+.attc.attd b { background: var(--c); color: #fff; } .attc.attp b { animation: attpop .45s var(--ease, ease); } @keyframes attpop { 40% { transform: scale(1.35); } }
+.attw.sS { gap: 5px; } .attw.sS .attc { height: 26px; font-size: 11.5px; padding: 0 4px 0 8px; gap: 4px; } .attw.sS .attc b { min-width: 18px; height: 18px; }`;
+  const add = () => { if (document.getElementById('attwcss')) return; const e = document.createElement('style'); e.id = 'attwcss'; e.textContent = css; document.head.appendChild(e); };
+  if (document.head) add(); else document.addEventListener('DOMContentLoaded', add);
+  const day = ms => { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  // list: [{ code, label, n, today, color, ink }]
+  return { html: (L, s, attr) => `<div class="attw s${s}">${L.map(x => `<button tabindex="-1" class="attc${x.today ? ' attd' : ''}" ${attr}="${String(x.code).replace(/"/g, '&quot;')}" style="--c:${x.color};--ci:${x.ink}" title="${x.today ? 'absent today · tap to take it back' : 'tap to log an absence today'}">${x.label}<b>${x.n}</b></button>`).join('')}</div>`, day };
+})();
+
+// ---------- a background from google drive: google's own file picker. it only ever sees the one picture you pick (drive.file) ----------
+// KEY is a browser key locked to this site and to the picker api; APP is the google cloud project's number. both are public by design (set up with sam, 12/17)
+const DrivePick = (() => {
+  const KEY = '', APP = '';
+  const ready = () => !!(KEY && APP && window.Cloud && Cloud.configured());
+  let gapiP = null; const loadApi = () => gapiP || (gapiP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://apis.google.com/js/api.js'; s.onload = () => gapi.load('picker', { callback: ok, onerror: no }); s.onerror = () => { gapiP = null; no(new Error('couldn’t reach google drive')); }; document.head.appendChild(s); }));
+  // pick → the picture as a File, ready for Bg.upload. no permission yet: off to google to ask, and back here to pick (the "after" flag)
+  function pick() { return new Promise((ok, no) => {
+    if (!ready()) return no(new Error('google drive isn’t set up yet'));
+    const tk = Cloud.has('file') ? Cloud.token() : ''; if (!tk) { try { localStorage.setItem('wheel-bgdrive', '1'); } catch (e) {} Cloud.grant('file', 'bgdrive'); return; }
+    loadApi().then(() => { const P = google.picker, view = new P.DocsView(P.ViewId.DOCS_IMAGES).setIncludeFolders(true).setMode(P.DocsViewMode.GRID);
+      new P.PickerBuilder().addView(view).setOAuthToken(tk).setDeveloperKey(KEY).setAppId(APP).setTitle('choose a background').setCallback(d => {
+        if (d.action === P.Action.CANCEL) return no(null); if (d.action !== P.Action.PICKED) return; const f = d.docs && d.docs[0]; if (!f) return no(null);
+        fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(f.id) + '?alt=media', { headers: { Authorization: 'Bearer ' + tk } }).then(r => { if (!r.ok) throw new Error('google drive said ' + r.status); return r.blob(); })
+          .then(b => ok(new File([b], f.name || 'background', { type: b.type || f.mimeType || 'image/jpeg' }))).catch(no); }).build().setVisible(true); }).catch(no); }); }
+  // back from google with the permission: pick straight away
+  const resume = () => { let w = null; try { w = localStorage.getItem('wheel-bgdrive'); } catch (e) {} if (!w || !ready() || !Cloud.has('file')) return false; try { localStorage.removeItem('wheel-bgdrive'); } catch (e) {} return true; };
+  return { ready, pick, resume, owner: () => !KEY };
+})();

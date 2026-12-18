@@ -183,6 +183,7 @@ function doPost(e) {
   var b; try { b = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'bad request' }); }
   if (b && b.action === 'read') return read_(b);   // reads skip the write lock
   if (b && b.action === 'news') return out_(news_(b));   // campus news (Social.gs): headlines only, cached, no lock
+  if (b && b.action === 'pad_get') { try { return out_(padGet_(b)); } catch (err) { return out_({ ok: false, error: String(err) }); } }   // the shared sketchpad: a read, polled while it's on screen
   if (b && b.action === 'social') { try { return out_(social_(b)); } catch (err) { return out_({ ok: false, error: String(err) }); } }   // friends, the race and letters: a read
   return write_(function () { return b; });
 }
@@ -202,9 +203,13 @@ function write_(parse) {
     if (b.action === 'friend_remove') return out_(friendRemove_(b));
     if (b.action === 'week_set') return out_(weekSet_(b));
     if (b.action === 'letter_send') return out_(letterSend_(b));
+    if (b.action === 'pad_add') return out_(padAdd_(b));
+    if (b.action === 'pad_undo') return out_(padUndo_(b));
+    if (b.action === 'pad_clear') return out_(padClear_(b));
     if (b.action === 'letter_read') return out_(letterRead_(b));
     if (!who_(b)) return out_({ ok: false, error: 'bad token' });
     if (b.action === 'schools_set') return out_(schoolsSet_(b));
+    if (b.action === 'landing_set') return out_(landingSet_(b));
     if (b.action === 'requests') return out_(requestsList_());
     if (b.action === 'request_dismiss') return out_(requestDismiss_(b));
     if (b.action === 'invite') return out_(invite_(b));

@@ -3,6 +3,7 @@
 //   Friends   – who asked whom, and whether it was accepted
 //   Weekly    – each person's completion % for their current week (just the number)
 //   Letters   – short notes between friends, deleted after 30 days
+//   Pads      – the sketchpad two friends share: one row per mark (a line, some text, a small picture), until someone clears it
 // Who is asking: Sam by his key (+ his google email, remembered once), everyone else by their Google sign-in token, checked with Google.
 
 var CLIENTS_ = ['574487352148-1ea865tc37so0davdahq9k3qldg8bkb9.apps.googleusercontent.com', '876778802103-cu47m1s4snp06j708vck6c6h680gvnfr.apps.googleusercontent.com'];   // nc state, unc (public ids)
@@ -18,6 +19,7 @@ function nameOf_(email) {
   if (email === ownerEmail_()) { try { var p = readProfile_(); if (p && p.name) return String(p.name).split(' ')[0].toLowerCase(); } catch (e) {} return 'sam'; }
   var u = findInvite_(email); return u && u.name ? String(u.name).split(' ')[0].toLowerCase() : email.split('@')[0];
 }
+function photoOf_(email) { if (email === ownerEmail_()) { try { var p = readProfile_(); return p && p.photo ? p.photo : ''; } catch (e) { return ''; } } var u = findInvite_(email); return u && u.photo ? u.photo : ''; }   // their google photo, as their app last reported it
 function schoolOfEmail_(email) { if (email === ownerEmail_()) return 'ncsu'; var u = findInvite_(email); return u ? u.school : 'ncsu'; }
 function member_(email) { if (!email) return false; if (email === ownerEmail_()) return true; var u = findInvite_(email); return !!u && !u.paused; }
 
@@ -51,15 +53,54 @@ function social_(b) {
   var me = me_(b); if (!me) return { ok: false, error: 'signin' };
   cleanLetters_();
   var E = me.email, fr = friendRows_().filter(function (r) { return r.a === E || r.b === E; });
-  var friends = fr.map(function (r) { var o = r.a === E ? r.b : r.a; return { email: o, name: nameOf_(o), school: schoolOfEmail_(o), state: r.st === 'ok' ? 'ok' : r.a === E ? 'out' : 'in' }; });
+  var friends = fr.map(function (r) { var o = r.a === E ? r.b : r.a; return { email: o, name: nameOf_(o), school: schoolOfEmail_(o), photo: photoOf_(o), state: r.st === 'ok' ? 'ok' : r.a === E ? 'out' : 'in' }; });
   var ok = friends.filter(function (f) { return f.state === 'ok'; }).map(function (f) { return f.email; }), wk = String(b.wk || '');
   var W = {}; rows_(hidden_('Weekly', WK_HEAD_), 5).forEach(function (r) { W[String(r[0]).toLowerCase()] = { wk: String(r[1]), pct: Number(r[2]), at: r[3] instanceof Date ? r[3].getTime() : 0, fin: r[4] instanceof Date ? r[4].getTime() : 0 }; });
-  var race = [E].concat(ok).map(function (e) { var w = W[e], cur = w && w.wk === wk; return { email: e, name: e === E ? 'you' : nameOf_(e), pct: cur ? w.pct : null, me: e === E, fin: cur && w.pct >= 100 ? w.fin || w.at : 0 }; });
+  var race = [E].concat(ok).map(function (e) { var w = W[e], cur = w && w.wk === wk; return { email: e, name: e === E ? 'you' : nameOf_(e), photo: photoOf_(e), pct: cur ? w.pct : null, me: e === E, fin: cur && w.pct >= 100 ? w.fin || w.at : 0 }; });
   var fins = race.filter(function (r) { return r.fin; }).sort(function (a, c) { return a.fin - c.fin; }); fins.forEach(function (r, i) { r.place = i + 1; });   // the podium: who finished the week first
   var cut = Date.now() - 30 * 864e5, letters = rows_(hidden_('Letters', LT_HEAD_), 6).filter(function (r) { var f = String(r[1]).toLowerCase(), t = String(r[2]).toLowerCase(); return (f === E || t === E) && r[4] instanceof Date && r[4].getTime() > cut; })
     .map(function (r) { var f = String(r[1]).toLowerCase(), t = String(r[2]).toLowerCase(), o = f === E ? t : f; return { id: String(r[0]), dir: f === E ? 'out' : 'in', with: o, name: nameOf_(o), text: String(r[3]), at: r[4].getTime(), read: !!r[5] || f === E }; })
     .sort(function (a, c) { return c.at - a.at; }).slice(0, 60);
-  return { ok: true, me: E, friends: friends, race: race, letters: letters };
+  var pads = {}; rows_(hidden_('Pads', PD_HEAD_), 6).forEach(function (r) { var k = String(r[0]), at = r[5] instanceof Date ? r[5].getTime() : 0, ks = k.split('|'); if (ks.indexOf(E) < 0) return; var o = ks[0] === E ? ks[1] : ks[0]; if (!pads[o] || at > pads[o].at) pads[o] = { at: at, by: String(r[2]).toLowerCase() === E ? 'me' : 'them' }; });
+  return { ok: true, me: E, friends: friends, race: race, letters: letters, pads: pads };
+}
+// ---------- the shared sketchpad ----------
+// a mark: { k: 'l' line | 't' text | 'i' picture, ... } – lines are points scaled to 0–1000 so the pad looks the same at any size.
+// marks say who made them, never a colour: each app paints "you" and "them" in its own theme's colours.
+var PD_HEAD_ = ['pair', 'id', 'by', 'kind', 'data', 'at'];
+function padKey_(a, b) { return [a, b].sort().join('|'); }
+function padFriend_(b) { var me = me_(b); if (!me) return { err: { ok: false, error: 'signin' } }; var w = String(b['with'] || '').toLowerCase(), p = pairOf_(me.email, w);
+  if (!p || p.st !== 'ok') return { err: { ok: false, error: 'you can only share a pad with a friend' } }; return { me: me, key: padKey_(me.email, w) }; }
+function padVer_(key, set) { var C = CacheService.getScriptCache(), k = 'padv_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, key)); if (set) { C.put(k, String(set), 21600); return set; } return Number(C.get(k) || 0); }
+function padMark_(m) {   // keep only what a mark needs, and keep it small
+  if (!m || typeof m !== 'object') return null; var n = function (v) { v = Math.round(Number(v)); return v >= 0 && v <= 1000 ? v : null; };
+  if (m.k === 'l') { var p = [].concat(m.p || []).slice(0, 1200).map(n); if (p.length < 2 || p.some(function (v) { return v === null; })) return null; return { k: 'l', p: p, w: Math.max(1, Math.min(4, Number(m.w) || 2)), e: !!m.e }; }
+  if (m.k === 't') { var t = String(m.t || '').slice(0, 140); if (!t.trim() || n(m.x) === null || n(m.y) === null) return null; return { k: 't', t: t, x: n(m.x), y: n(m.y) }; }
+  if (m.k === 'i') { var s = String(m.s || ''); if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(s) || s.length > 45000) return null; if ([m.x, m.y, m.w, m.h].some(function (v) { return n(v) === null; })) return null; return { k: 'i', s: s, x: n(m.x), y: n(m.y), w: n(m.w), h: n(m.h) }; }
+  return null; }
+function padGet_(b) {
+  var f = padFriend_(b); if (f.err) return f.err; var v = padVer_(f.key), since = Number(b.since || 0);
+  if (v && since >= v) return { ok: true, same: true, v: v };   // nothing new since you last looked: no sheet read at all
+  var E = f.me.email, marks = rows_(hidden_('Pads', PD_HEAD_), 6).filter(function (r) { return String(r[0]) === f.key; }).map(function (r) { var d = {}; try { d = JSON.parse(String(r[4])); } catch (e) {} d.id = String(r[1]); d.by = String(r[2]).toLowerCase() === E ? 'me' : 'them'; d.at = r[5] instanceof Date ? r[5].getTime() : 0; return d; });
+  if (!v) v = padVer_(f.key, Date.now()); return { ok: true, v: v, marks: marks };
+}
+function padAdd_(b) {
+  var f = padFriend_(b); if (f.err) return f.err;
+  var M = [].concat(b.marks || []).slice(0, 20).map(padMark_).filter(Boolean); if (!M.length) return { ok: false, error: 'nothing to add' };
+  if (!limit_('pd_' + f.me.email, 1500)) return { ok: false, error: 'that’s a lot of drawing for one day. try tomorrow' };
+  { var sh = hidden_('Pads', PD_HEAD_), now = new Date(), ids = [], rows = M.map(function (m) { var id = Utilities.getUuid().slice(0, 10); ids.push(id); var k = m.k; return [f.key, id, f.me.email, k, JSON.stringify(m), now]; });
+    if (rows_(sh, 1).filter(function (r) { return String(r[0]) === f.key; }).length + rows.length > 800) return { ok: false, error: 'the pad is full. clear it to keep drawing' };
+    sh.getRange(sh.getLastRow() + 1, 1, rows.length, 6).setValues(rows); return { ok: true, ids: ids, v: padVer_(f.key, now.getTime()) }; }   // write_ already holds the lock
+}
+function padUndo_(b) {   // take back your own last mark
+  var f = padFriend_(b); if (f.err) return f.err; var id = String(b.id || ''), sh = hidden_('Pads', PD_HEAD_);
+  var R = rows_(sh, 3).filter(function (r) { return String(r[0]) === f.key && String(r[1]) === id && String(r[2]).toLowerCase() === f.me.email; }); if (R.length) sh.deleteRow(R[0].row);
+  return { ok: true, v: padVer_(f.key, Date.now()) };
+}
+function padClear_(b) {
+  var f = padFriend_(b); if (f.err) return f.err;
+  var sh = hidden_('Pads', PD_HEAD_), R = rows_(sh, 1); for (var i = R.length - 1; i >= 0; i--) if (String(R[i][0]) === f.key) sh.deleteRow(R[i].row);
+  return { ok: true, v: padVer_(f.key, Date.now()) };
 }
 function friendAdd_(b) {
   var me = me_(b); if (!me) return { ok: false, error: 'signin' };

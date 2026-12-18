@@ -36,7 +36,13 @@ var SCHOOLS_ = ['ncsu', 'unc'];
 function schoolOf_(s, email) { s = String(s || '').toLowerCase(); if (SCHOOLS_.indexOf(s) > -1) return s; return 'ncsu'; }
 function uncOn_() { return props_().getProperty('UNC_ON') === '1'; }
 // anyone: which schools can ask for an invite right now (the landing page's form)
-function schools_() { return { ok: true, unc: uncOn_() }; }
+function schools_() { var l = null; try { l = JSON.parse(props_().getProperty('LANDING') || 'null'); } catch (e) {} return { ok: true, unc: uncOn_(), landing: l }; }   // the front page asks once: is unc on, and sam's own words for the page
+// the front page's words, as sam edits them in settings › account › landing page. plain text only; the page puts it in with textContent
+var LP_KEYS_ = { h: 60, i: 300, f1h: 60, f1p: 300, f2h: 60, f2p: 300, f3h: 60, f3p: 300, wh: 120, wl: 2400 };
+function landingSet_(b) { var o = {}, src = b.landing || {};
+  Object.keys(LP_KEYS_).forEach(function (k) { if (src[k] == null) return; var v = String(src[k]).replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, '').replace(/\r/g, '').trim().slice(0, LP_KEYS_[k]); if (v) o[k] = v; });
+  if (Object.keys(o).length) props_().setProperty('LANDING', JSON.stringify(o)); else props_().deleteProperty('LANDING');
+  return schools_(); }
 // sam: turn unc requests on the landing page on or off
 function schoolsSet_(b) { props_().setProperty('UNC_ON', b.unc ? '1' : '0'); return schools_(); }
 function invitedRows_() {

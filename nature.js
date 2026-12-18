@@ -200,6 +200,19 @@ tree: {
   draw(t) { const { ctx, W, H } = this.S, sky = skyNow(), nt = sky.night, d = DARK() || nt > .6;
     let g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, css(sky.top)); g.addColorStop(1, css(sky.bot)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     const bark = mix(d ? [104, 90, 78] : [120, 100, 84], sky.top, nt * .35), hi = mix(bark, [255, 245, 230], d ? .18 : .3), lo = mix(bark, [0, 0, 0], .3);
+    // where it grows: two far hills, then a meadow the branch rises out of (its front edge is drawn over the trunk below)
+    const hillC = { light: [150, 168, 150], dark: [34, 44, 46], elegant: [160, 166, 150], moody: [34, 38, 34] }[THEME] || [150, 160, 150], GY = H * .9;
+    [[.74, .55, 2], [.8, .3, 5]].forEach(([yy, a2, ph]) => { ctx.fillStyle = css(mix(hillC, sky.bot, a2)); ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W + 5; x += 5) ctx.lineTo(x, H * yy + Math.sin(x * .018 + ph) * 12 + Math.sin(x * .047 + ph * 2) * 5); ctx.lineTo(W, H); ctx.fill(); });
+    const grassC = { light: [132, 156, 106], dark: [42, 58, 44], elegant: [138, 150, 112], moody: [40, 46, 38] }[THEME] || [130, 150, 110];
+    const meadow = (y0, c, amp) => { ctx.fillStyle = css(c); ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W + 6; x += 6) ctx.lineTo(x, y0 + Math.sin(x * .03 + 1) * amp); ctx.lineTo(W, H); ctx.fill(); };
+    meadow(GY - 8, mix(grassC, sky.bot, .18), 4);
+    if (!this.blades || this.blades.W !== W) { const R2 = rng(5); this.blades = { W, b: Array.from({ length: Math.round(W / 3.2) }, () => ({ x: R2() * W, h: 6 + R2() * 12, ph: R2() * 6.3, k: R2() })),
+      fl: Array.from({ length: 6 }, (_, i) => ({ x: (i + .3 + R2() * .4) / 6 * W, h: 10 + R2() * 10, ph: R2() * 6.3, c: [[236, 232, 220], [226, 196, 112], [214, 166, 176], [198, 204, 236]][i % 4] })) }; }
+    this.frontGrass = () => { meadow(GY, grassC, 3); const w2 = this.wind;
+      this.blades.b.forEach(bl => { const y0 = GY + 2 + bl.k * (H - GY) * .6, sway = Math.sin(t * 1.6 + bl.ph) * 1.5 + w2 * 3 * (bl.h / 18); ctx.strokeStyle = css(mix(grassC, bl.k < .5 ? [0, 0, 0] : [255, 255, 230], .14 + bl.k * .1)); ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.moveTo(bl.x, y0); ctx.quadraticCurveTo(bl.x + sway * .4, y0 - bl.h * .6, bl.x + sway, y0 - bl.h); ctx.stroke(); });
+      this.blades.fl.forEach(f => { const y0 = GY + 3, sx = Math.sin(t * 1.3 + f.ph) * 1.6 + w2 * 3, tx = f.x + sx, ty = y0 - f.h; ctx.strokeStyle = css(mix(grassC, [0, 0, 0], .2)); ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(f.x, y0); ctx.quadraticCurveTo(f.x, y0 - f.h * .5, tx, ty); ctx.stroke();
+        ctx.fillStyle = css(mix(f.c, sky.top, d ? .35 : 0)); for (let k = 0; k < 5; k++) { const a3 = k / 5 * 6.283 + f.ph; ctx.beginPath(); ctx.arc(tx + Math.cos(a3) * 1.8, ty + Math.sin(a3) * 1.8, 1.5, 0, 6.283); ctx.fill(); } ctx.fillStyle = '#E8C350'; ctx.beginPath(); ctx.arc(tx, ty, 1.1, 0, 6.283); ctx.fill(); }); };
     // the branch: tapered, lit from the left, with a lighter top edge
     this.stems.slice(0, this.active || 1).forEach(st => { const N = 30, L = [], Rr = []; for (let i = 0; i <= N; i++) { const u = i / N, p = this.stemAt(st, u), q = this.stemAt(st, Math.min(1, u + .02)), ang = Math.atan2(q[1] - p[1], q[0] - p[0]) + Math.PI / 2, w = st.w * (1 - u * .78);
         L.push([p[0] - Math.cos(ang) * w / 2, p[1] - Math.sin(ang) * w / 2]); Rr.push([p[0] + Math.cos(ang) * w / 2, p[1] + Math.sin(ang) * w / 2]); }
@@ -208,6 +221,7 @@ tree: {
     // twigs
     ctx.lineCap = 'round';
     this.twigs.forEach(tw => { for (let i = 0; i < 10; i++) { const a = this.twigAt(tw, i / 10), b2 = this.twigAt(tw, (i + 1) / 10); ctx.strokeStyle = css(bark); ctx.lineWidth = (2.6 - i * .18) * tw.w; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b2[0], b2[1]); ctx.stroke(); } });
+    if (this.frontGrass) this.frontGrass();
     // buds and leaves
     const bud = d ? [176, 176, 170] : [160, 160, 154], w = this.wind;
     this.leaves.forEach(l => { const tw = l.tw, p = this.twigAt(tw, Math.min(.98, l.pos)), x = p[0], y = p[1], o = l.open, eo = o * o * (3 - 2 * o);
@@ -371,7 +385,7 @@ frog: {
     ctx.restore(); } },
 
 // ================= pebbles =================
-// a cairn on raked sand. each assignment is a pebble: grey on the sand until it's submitted, then it lifts onto the stack in its course colour.
+// a cairn on a gravel shore by still water. each assignment is a river stone: grey on the shore until it's submitted, then it lifts onto the stack in its course colour.
 // the shape of the stack is picked by the week: one tall cairn, two side by side, or legs bridged by a flat slab that carries the stack higher (and can branch again).
 // click to give it a nudge (it sways and settles).
 pebbles: {
@@ -390,11 +404,11 @@ pebbles: {
       return cy - Math.sin(tilt) * lr - lry * .7; };
     const build = (x0, y0, cnt, s0, depth) => { if (cnt <= 0) return; if (cnt < 7 || depth > 1) { tower(x0, y0, cnt, s0); return; }
       const leg = Math.max(1, Math.min(3, Math.floor(cnt * .18))), top = legs(x0, y0, leg, s0); build(x0, top, cnt - leg * 2 - 2, s0 * .78, depth + 1); };
-    let pick = n < 5 ? 'tower' : ['tower', 'branch', 'twin', 'branch'][Math.floor(R() * 4)]; if (pick === 'tower' && n > 13) pick = R() < .6 ? 'branch' : 'twin';   // a big week never makes one thin spire
-    const s0 = 30;
+    // like real cairns on a shore: stones only ever rest on stones. one tower, or two or three side by side in a bigger week
+    let pick = n <= 7 ? 'tower' : n <= 15 ? (R() < .3 ? 'tower' : 'twin') : 'trio'; const s0 = 30;
     if (pick === 'tower') tower(0, 0, n, s0);
-    else if (pick === 'twin') { const a = Math.ceil(n * .58); tower(-s0 * 1.1, 0, a, s0 * .92); tower(s0 * 1.15, 0, n - a, s0 * .8); }
-    else build(0, 0, n, s0, 0);
+    else if (pick === 'twin') { const a = Math.ceil(n * .56); tower(-s0 * 1.2, 0, a, s0 * .95); tower(s0 * 1.25, 0, n - a, s0 * .82); }
+    else { const a = Math.ceil(n * .4), b2 = Math.ceil((n - a) * .55); tower(0, 0, a, s0); tower(-s0 * 2.3, 0, b2, s0 * .8); tower(s0 * 2.25, 0, n - a - b2, s0 * .72); }
     out.sort((a, b) => (b.y + b.ry) - (a.y + a.ry));   // fill from the ground up
     this.kind = pick; return out; },
   layout(n, seed) { const { W, H } = this.S, raw = this.shape(n, seed); this.ground = H * .82;
@@ -425,29 +439,43 @@ pebbles: {
         if (s.fly >= 1) { s.from = null; s.wv += 5; this.sv += (Math.random() - .5) * .6; } return; }
       const f = Math.min(1, dt * 6); s.x += (T0.x - s.x) * f; s.y += (T0.y - s.y) * f; s.rx += (T0.rx - s.rx) * f; s.ry += (T0.ry - s.ry) * f; s.rot += (T0.rot - s.rot) * f;
       s.wv += (-s.wob * 60 - s.wv * 5) * dt; s.wob += s.wv * dt; }); },
-  pebble(ctx, s, base, t) { const { x, y, rx, ry } = s, h = this.ground - y, sw = s.up ? this.sway * Math.max(0, h) * .004 : 0;
+  // a river stone, the way they look in a real cairn: flat, lit from above, darker underneath, a fine granite speckle, sometimes a pale quartz vein
+  pebble(ctx, s, base, t) { const { x, y, rx, ry } = s, h = this.ground - y, sw = s.up ? this.sway * Math.max(0, h) * .004 : 0, R = rng(((s.shape[0] * 1000) | 0) + 3);
     ctx.save(); ctx.translate(x + sw * h * .5, y); ctx.rotate(s.rot + s.wob * .05 + sw);
-    const egg = s.egg == null ? .06 : s.egg, flat = s.flat || .9;   // a river stone: lumpy, one end fuller than the other, flatter underneath
-    ctx.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * 6.283, r = 1 + s.bump * Math.sin(2 * a + s.shape[0]) * .8 + s.bump * .6 * Math.sin(3 * a + s.shape[1]) + s.bump * .35 * Math.sin(5 * a + s.shape[2]) + egg * Math.cos(a - (s.shape[3] || 0));
-      const px = Math.cos(a) * rx * r, py = Math.sin(a) * ry * r * (Math.sin(a) > 0 ? flat : 1.08); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.closePath();
-    const g = ctx.createRadialGradient(-rx * .35, -ry * .55, 1, 0, 0, Math.max(rx, ry) * 1.25); g.addColorStop(0, css(mix(base, [255, 255, 255], DARK() ? .22 : .34))); g.addColorStop(.6, css(base)); g.addColorStop(1, css(mix(base, [0, 0, 0], .32)));
-    ctx.fillStyle = g; ctx.fill();
-    ctx.fillStyle = 'rgba(0,0,0,.08)'; for (let i = 0; i < 5; i++) { const a = s.shape[i % 4] + i, r = .3 + (i % 3) * .2; ctx.beginPath(); ctx.arc(Math.cos(a) * rx * r, Math.sin(a) * ry * r, .7, 0, 6.283); ctx.fill(); }   // a few specks
+    const egg = s.egg == null ? .06 : s.egg, flat = s.flat || .9, path = () => { ctx.beginPath(); for (let i = 0; i <= 44; i++) { const a = i / 44 * 6.283, r = 1 + s.bump * .7 * Math.sin(2 * a + s.shape[0]) + s.bump * .45 * Math.sin(3 * a + s.shape[1]) + s.bump * .2 * Math.sin(5 * a + s.shape[2]) + egg * Math.cos(a - (s.shape[3] || 0));
+      const px = Math.cos(a) * rx * r, py = Math.sin(a) * ry * r * (Math.sin(a) > 0 ? flat * .92 : 1.05); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.closePath(); };
+    const dk = DARK();
+    // the shadow it throws on whatever it rests on
+    let g = ctx.createRadialGradient(0, ry * .75, 0, 0, ry * .75, rx * 1.05); g.addColorStop(0, `rgba(0,0,0,${dk ? .45 : .3})`); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, ry * .8, rx * 1.05, ry * .5, 0, 0, 6.283); ctx.fill();
+    path(); ctx.fillStyle = css(base); ctx.fill(); ctx.save(); ctx.clip();
+    // light from above: a pale top face, a dark underside
+    g = ctx.createLinearGradient(0, -ry * 1.1, 0, ry * 1.1); g.addColorStop(0, `rgba(255,255,255,${dk ? .2 : .3})`); g.addColorStop(.42, 'rgba(255,255,255,.04)'); g.addColorStop(.62, 'rgba(0,0,0,.06)'); g.addColorStop(1, `rgba(0,0,0,${dk ? .5 : .38})`); ctx.fillStyle = g; ctx.fillRect(-rx * 1.3, -ry * 1.3, rx * 2.6, ry * 2.6);
+    g = ctx.createRadialGradient(-rx * .3, -ry * .6, 0, -rx * .3, -ry * .6, rx * .8); g.addColorStop(0, `rgba(255,255,255,${dk ? .12 : .2})`); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(-rx * 1.3, -ry * 1.3, rx * 2.6, ry * 2.6);
+    // granite speckle and, on some, a quartz vein
+    const nd = Math.round(rx * ry * .09); for (let i = 0; i < nd; i++) { const a = R() * 6.283, r = Math.sqrt(R()); ctx.fillStyle = R() < .5 ? 'rgba(0,0,0,.13)' : 'rgba(255,255,255,.16)'; ctx.fillRect(Math.cos(a) * rx * r, Math.sin(a) * ry * r, .9, .9); }
+    if (R() < .4) { ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = Math.max(.7, ry * .07); const a0 = -rx * (.6 + R() * .3), y0 = (R() - .5) * ry; ctx.beginPath(); ctx.moveTo(a0, y0); ctx.bezierCurveTo(-rx * .2, y0 + (R() - .5) * ry, rx * .2, y0 + (R() - .5) * ry, rx * (.6 + R() * .3), y0 + (R() - .5) * ry * .6); ctx.stroke(); }
+    // the stone on top of it darkens it where they touch
+    if (s.under) { g = ctx.createRadialGradient(s.under.dx, -ry * 1.05, 0, s.under.dx, -ry * 1.05, s.under.rx * .9); g.addColorStop(0, 'rgba(0,0,0,.32)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(-rx * 1.3, -ry * 1.3, rx * 2.6, ry * 2.6); }
+    ctx.restore(); path(); ctx.strokeStyle = `rgba(0,0,0,${dk ? .3 : .14})`; ctx.lineWidth = .6; ctx.stroke();
     ctx.restore(); },
-  draw(t) { const { ctx, W, H } = this.S, sky = skyNow(), G = this.ground || H * .82;
+  draw(t) { const { ctx, W, H } = this.S, sky = skyNow(), G = this.ground || H * .82, dk = DARK();
     const sg = ctx.createLinearGradient(0, 0, 0, G); sg.addColorStop(0, css(sky.top)); sg.addColorStop(1, css(sky.bot)); ctx.fillStyle = sg; ctx.fillRect(0, 0, W, G);
-    const hill = { light: [150, 164, 178], dark: [34, 40, 54], elegant: [160, 164, 160], moody: [30, 32, 34] }[THEME];   // two far ridges
-    [[.62, .5], [.72, .25]].forEach(([yy, a], j) => { ctx.fillStyle = css(mix(hill, sky.bot, a)); ctx.beginPath(); ctx.moveTo(0, G); for (let x = 0; x <= W; x += 5) ctx.lineTo(x, H * yy + Math.sin(x * .021 + j * 2) * 14 + Math.sin(x * .053 + j) * 6 + (G - H * yy) * .25); ctx.lineTo(W, G); ctx.fill(); });
-    const sand = { light: [226, 218, 200], dark: [52, 50, 46], elegant: [216, 208, 192], moody: [38, 36, 33] }[THEME], gg = ctx.createLinearGradient(0, G, 0, H);
-    gg.addColorStop(0, css(mix(sand, [0, 0, 0], .06))); gg.addColorStop(1, css(sand)); ctx.fillStyle = gg; ctx.fillRect(0, G - 1, W, H - G + 1);
-    ctx.strokeStyle = css(mix(sand, [0, 0, 0], DARK() ? .25 : .1)); ctx.lineWidth = .8;   // raked sand: lines that ring the cairn
-    for (let i = 1; i < 7; i++) { ctx.beginPath(); ctx.ellipse(this.cx || W / 2, G + 2, 26 + i * 15, 5 + i * 3.4, 0, 0, Math.PI); ctx.stroke(); }
-    for (let y = G + 30; y < H; y += 7) { ctx.beginPath(); for (let x = 0; x <= W; x += 6) { const yy = y + Math.sin(x * .09 + y) * 1; x ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); } ctx.stroke(); }
-    ctx.fillStyle = 'rgba(0,0,0,.16)'; const b0 = this.slots[0]; if (b0 && this.order.length) { ctx.beginPath(); ctx.ellipse(this.cx, G + 1, (b0.rx + (this.kind !== 'tower' ? W * .2 : 0)) * 1.05, 4, 0, 0, 6.283); ctx.fill(); }
-    const grey = DARK() ? [96, 94, 90] : [176, 170, 160];
-    const S = this.stones.slice().sort((a, b) => (a.up === b.up ? 0 : a.up ? -1 : 1) || (b.y + b.ry) - (a.y + a.ry));   // the stack, ground up, then the sand pebbles in front
-    S.forEach(s => { if (!s.up) { ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.beginPath(); ctx.ellipse(s.x + 1.5, s.y + s.ry * .8, s.rx * .95, s.ry * .4, 0, 0, 6.283); ctx.fill(); }
-      const c = own(s.c, DARK() ? .66 : .7, .1), base = s.up || (s.from && s.fly > 0) ? mix(c, grey, .3) : grey; this.pebble(ctx, s, base, t); });
+    // the far bank, then still water that mirrors the sky
+    const hill = { light: [138, 150, 140], dark: [30, 36, 44], elegant: [150, 156, 146], moody: [30, 32, 30] }[THEME], WL = H * .66;
+    ctx.fillStyle = css(mix(hill, sky.bot, .45)); ctx.beginPath(); ctx.moveTo(0, WL); for (let x = 0; x <= W; x += 5) ctx.lineTo(x, WL - 16 - Math.sin(x * .02 + 1) * 9 - Math.sin(x * .061) * 4); ctx.lineTo(W, WL); ctx.fill();
+    const wg = ctx.createLinearGradient(0, WL, 0, G); wg.addColorStop(0, css(mix(sky.bot, hill, .25))); wg.addColorStop(1, css(mix(sky.top, [0, 0, 0], dk ? .2 : .05))); ctx.fillStyle = wg; ctx.fillRect(0, WL, W, G - WL + 2);
+    ctx.strokeStyle = `rgba(255,255,255,${dk ? .08 : .3})`; ctx.lineWidth = .8; for (let k = 0; k < 7; k++) { const yy = WL + 4 + k * (G - WL) / 7, x0 = (Math.sin(t * .3 + k * 2.1) * .5 + .5) * W * .7; ctx.beginPath(); ctx.moveTo(x0, yy); ctx.lineTo(x0 + 18 + k * 4, yy); ctx.stroke(); }
+    // the gravel shore: small stones, bigger and nearer at the bottom
+    const sand = { light: [206, 198, 184], dark: [50, 48, 44], elegant: [200, 192, 178], moody: [40, 38, 35] }[THEME], gg = ctx.createLinearGradient(0, G - 6, 0, H);
+    gg.addColorStop(0, css(mix(sand, [0, 0, 0], .1))); gg.addColorStop(1, css(sand)); ctx.fillStyle = gg; ctx.beginPath(); ctx.moveTo(0, G + 4); for (let x = 0; x <= W + 8; x += 8) ctx.lineTo(x, G - 3 + Math.sin(x * .05) * 2); ctx.lineTo(W + 8, H); ctx.lineTo(0, H); ctx.fill();
+    if (!this.grav || this.grav.W !== W) { const R = rng(11); this.grav = { W, g: Array.from({ length: Math.round(W * .9) }, () => { const v = R(); return { x: R() * W, y: G + v * v * (H - G), r: .6 + v * 1.8, c: R(), a: R() * 3 }; }).sort((a, b) => a.y - b.y) }; }
+    this.grav.g.forEach(p => { ctx.fillStyle = css(mix(sand, p.c < .5 ? [0, 0, 0] : [255, 255, 255], dk ? .08 + p.c * .06 : .05 + p.c * .07)); ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r * 1.3, p.r * .8, p.a, 0, 6.283); ctx.fill(); });
+    const grey = dk ? [92, 92, 90] : [158, 156, 150];
+    // what rests on what: the contact shadow on each stone comes from the one right above it
+    const up = this.stones.filter(s => s.up && !(s.from && s.fly < 1)); up.forEach(s => { s.under = null; }); up.forEach(a => { const b = up.find(o => o !== a && o.y < a.y && a.y - o.y < (a.ry + o.ry) * 1.25 && Math.abs(o.x - a.x) < a.rx); if (b) a.under = { dx: b.x - a.x, rx: b.rx }; });
+    const S = this.stones.slice().sort((a, b) => (a.up === b.up ? 0 : a.up ? -1 : 1) || (b.y + b.ry) - (a.y + a.ry));   // the stack, ground up, then the waiting pebbles in front
+    S.forEach(s => { const c = own(s.c, dk ? .62 : .66, .07), tone = s.shape[4] > 3.14 ? [12, 6, 0] : [-4, 0, 6], lifted = s.up || (s.from && s.fly > 0);
+      const b = lifted ? mix(c, grey, .38) : grey.map((v, i) => v + tone[i] * .8); this.pebble(ctx, s, b.map((v, i) => v + (lifted ? tone[i] * .5 : 0)), t); });
   } },
 
   };

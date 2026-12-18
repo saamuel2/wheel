@@ -136,8 +136,8 @@
 
   <main>
   <section class="hero">
-    <h1>assignments</h1>
-    <p>an all-in-one tracker for your assignments, grades and gpa, on desktop and mobile. stay on track all semester.</p>
+    <h1 data-lp="h">assignments</h1>
+    <p data-lp="i">an all-in-one tracker for your assignments, grades and gpa, on desktop and mobile. stay on track all semester.</p>
     <div class="cta"><a class="btn tint open" href="desktop.html">sign in</a><a class="btn demo" href="desktop.html?demo=1">try the demo</a></div>
     <p class="note">invite only for now. not invited yet? <a href="#ask">ask for an invite</a>.</p>
   </section>
@@ -171,15 +171,15 @@
   <section id="features">
     <div class="kick">what it does</div>
     <div class="feats">
-      <div class="feat rise"><h3>your week at a glance</h3><p>every assignment has a due date. each ring is one course, and it fills in as you finish out the week.</p></div>
-      <div class="feat rise"><h3>your real grades</h3><p>each course is graded by the syllabus rules: weights, drops, and attendance. you see where you stand after every assignment, not just at the end.</p></div>
-      <div class="feat rise"><h3>real lms syncing</h3><p>grades and announcements come in on their own from moodle and canvas, and it notices what you’ve turned in automatically.</p></div>
+      <div class="feat rise"><h3 data-lp="f1h">your week at a glance</h3><p data-lp="f1p">every assignment has a due date. each ring is one course, and it fills in as you finish out the week.</p></div>
+      <div class="feat rise"><h3 data-lp="f2h">your real grades</h3><p data-lp="f2p">each course is graded by the syllabus rules: weights, drops, and attendance. you see where you stand after every assignment, not just at the end.</p></div>
+      <div class="feat rise"><h3 data-lp="f3h">real lms syncing</h3><p data-lp="f3p">grades and announcements come in on their own from moodle and canvas, and it notices what you’ve turned in automatically.</p></div>
     </div>
   </section>
 
   <section class="why" id="why">
-    <div class="rise"><div class="kick">why i built it</div><h2>moodle never showed me an actual grade.</h2></div>
-    <div class="letter rise">
+    <div class="rise"><div class="kick">why i built it</div><h2 data-lp="wh">moodle never showed me an actual grade.</h2></div>
+    <div class="letter rise" data-lp="wl">
       <p>even at their best, the average course at ncsu isn’t set up to show me an accurate and current grade. paper exams don’t show up until the end and instructors rarely have it set up correctly. nothing shows up on the timeline either.</p>
       <p>i wanted to know how i was doing throughout the semester, not just at the end. i put every assignment into my sheet and let the app do the rest, making it easy to know and defend my grade.</p>
       <p class="sig">– sam</p>
@@ -208,6 +208,15 @@
   </footer>
 </div>
 <script>
+  // sam's own words for the page (settings › account › landing page): text only, put in with textContent. the last copy shows at once; the fresh one arrives with the unc check below
+  const LP = o => { if (!o) return; document.querySelectorAll('[data-lp]').forEach(el => { const k = el.dataset.lp, v = o[k]; if (typeof v !== 'string' || !v.trim()) return;
+    if (k === 'wl') { const sig = el.querySelector('.sig'); el.querySelectorAll('p:not(.sig)').forEach(p => p.remove()); v.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean).forEach(x => { const p = document.createElement('p'); p.textContent = x; el.insertBefore(p, sig); }); }
+    else el.textContent = v; }); };
+  try { LP(JSON.parse(localStorage.getItem('wheel-landing') || 'null')); } catch (e) {}
+  // the settings preview: the editor sends what's typed, from this same site only
+  addEventListener('message', e => { if (e.origin !== location.origin || !e.data) return; if (e.data.lp) LP(e.data.lp); const el = e.data.at && document.querySelector(`[data-lp="${String(e.data.at).replace(/[^a-z0-9]/g, '')}"]`); if (el) el.scrollIntoView({ block: 'center' }); });
+  addEventListener('load', () => { if (parent !== window) try { parent.postMessage({ lpready: 1 }, location.origin); } catch (e) {} });   // the editor in settings fills its boxes from what the page shows
+  window.LPread = () => { const o = {}; document.querySelectorAll('[data-lp]').forEach(el => { o[el.dataset.lp] = el.dataset.lp === 'wl' ? [...el.querySelectorAll('p:not(.sig)')].map(p => p.textContent.trim()).join('\n\n') : el.textContent.trim(); }); return o; };
   // a unc invite link (?s=unc): remember the school for the sign-in that comes next (shared.js SCHOOLS; same site, same storage)
   try { const s = new URLSearchParams(location.search).get('s'); if (s === 'unc' || s === 'ncsu') localStorage.setItem('wheel-school', s); } catch (e) {}
   // a phone goes to the phone app; a computer to the desktop one
@@ -251,7 +260,7 @@
     const sch = () => { const r = f.querySelector('input[name=school]:checked'); return r && !document.getElementById('askschool').hidden ? r.value : 'ncsu'; };
     const look = () => { const u = sch() === 'unc'; document.getElementById('asklab').textContent = u ? 'unc email' : 'ncsu email'; f.elements.namedItem('email').placeholder = u ? 'onyen@unc.edu' : 'unityid@ncsu.edu'; document.getElementById('askgm').hidden = !u; };
     f.addEventListener('change', e => { if (e.target.name === 'school') look(); });
-    fetch(API, { method: 'POST', headers: { 'content-type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'schools' }) }).then(r => r.json()).then(j => { if (j && j.unc) { document.getElementById('askschool').hidden = false; look(); } }).catch(() => {});
+    fetch(API, { method: 'POST', headers: { 'content-type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'schools' }) }).then(r => r.json()).then(j => { if (j && 'landing' in j && !/[?&]preview/.test(location.search)) { try { if (j.landing) localStorage.setItem('wheel-landing', JSON.stringify(j.landing)); else localStorage.removeItem('wheel-landing'); } catch (e) {} LP(j.landing); } if (j && j.unc) { document.getElementById('askschool').hidden = false; look(); } }).catch(() => {});
     f.addEventListener('submit', async e => { e.preventDefault(); const el = f.elements, name = el.namedItem('name').value.trim(), email = el.namedItem('email').value.trim().toLowerCase(), gmail = el.namedItem('gmail').value.trim().toLowerCase(), btn = f.querySelector('button[type=submit]');
       const school = /@ncsu\.edu$/.test(email) ? 'ncsu' : sch();
       if (!name) return say('add your name', 'err');

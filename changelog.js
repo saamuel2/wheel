@@ -4,6 +4,15 @@ window.CHANGES = [
   //   for: 'all' (everyone sees it) or 'sam' (only sam sees it)    from: 'sam' (sam asked), 'friends' (friends' feedback) or 'audit'
   // plain-string lines (older) count as { for: 'sam', from: 'sam' }: friends weren't using the app yet.
   ['12/17', [
+    { t: 'the weekly race comes in three looks (track, podium, mountain) with everyone’s own profile picture; pick one in the widget’s settings', for: 'all', from: 'sam' },
+    { t: 'letters are now one sketchpad you share with a friend: draw, write or add a picture, each of you in your own color; clear sits on the pad, who it’s shared with in the widget’s settings', for: 'all', from: 'sam' },
+    { t: 'new attendance widget: one chip per course with its absence count; tap to log an absence for today, tap again to take it back', for: 'all', from: 'sam' },
+    { t: 'editing widgets and stacks works like an iphone: right-click for the option to edit, a live preview, drag to reorder a stack, click the background to finish', for: 'all', from: 'sam' },
+    { t: 'backgrounds: a theme default to go back to, a clearer color editor (solid, fade or glow), an edit pencil on the picture, drag and drop, and title text that stays readable on any background', for: 'all', from: 'sam' },
+    { t: 'pebbles are real cairns on a gravel shore; the tree grows from a meadow with hills and wildflowers; the sidebar picker shows each scene as it really looks', for: 'all', from: 'sam' },
+    { t: 'explanations moved into the ? hints so pages stay clean; side panels are solid over a background; the sheet no longer shows above its header row', for: 'all', from: 'sam' },
+    { t: 'settings › account › landing page: edit the front page’s headline, intro, features and letter with a live preview', for: 'sam', from: 'sam' },
+    { t: 'google drive as a background source is built; it switches on once the picker key is set up', for: 'sam', from: 'sam' },
     { t: 'trackers: count meal swipes, plus swipes or anything with a starting amount, with − and + on the widget (settings › widgets)', for: 'all', from: 'sam' },
     { t: 'backgrounds: colour and gradient presets or your own colours, blur and glass as smooth sliders (no more flash), cropping, and a more frosted sidebar', for: 'all', from: 'sam' },
     { t: 'right-click a widget to edit it and its stack, add to the stack, or change its size; arrows and dots on stacks can stay on (settings › widgets)', for: 'all', from: 'sam' },

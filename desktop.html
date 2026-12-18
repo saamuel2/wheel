@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-src https://docs.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-src 'self' https://docs.google.com https://drive.google.com https://content.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#000000">
 <link rel="icon" id="fav" type="image/png" href="favicon-desktop.png?v=5">
@@ -192,12 +192,12 @@
   /* every widget's title sits in the same place, at the same size */
   .wgrid .gt > .card { padding: 14px 18px; } .wgrid .gt > .card > .ct, .wgrid .gt > .card .wk { flex: none; height: 22px; margin: 0 0 8px; font-size: var(--fs-sub); font-weight: 600; color: var(--sub); line-height: 22px; }
   .wgrid .gt > .card .wk .lbl { font-weight: 600; font-size: var(--fs-sub); } .wgrid .gt > .card .wk .iconbtn { width: 24px; height: 24px; } .wgrid .gt > .card > .ct .r { height: 22px; }
-  .wgrid .gar span { top: 14px; }
+  .wgrid .gar span { top: 50%; }
   .gt.gd > .card { bottom: -28px; } .gt.gu > .card { top: -28px; } .gt.sd > .card { top: 28px; } .gt.su > .card { bottom: 28px; }
   .wgrid .gt.sd > .card, .wgrid .gt.su > .card { padding-top: 11px; padding-bottom: 11px; } .wgrid .gt.sd > .card > .ct, .wgrid .gt.su > .card > .ct { margin-bottom: 2px; }
   :is(.gt.sd, .gt.su) .cdbody { height: auto; } :is(.gt.sd, .gt.su) .big { font-size: var(--fs-title2); } :is(.gt.sd, .gt.su) .bar { margin-top: 6px; } .gt.sd .gar, .gt.su .gar { top: 28px; } .gt.su .gar { top: 0; bottom: 28px; }
   .gar { position: absolute; top: 0; bottom: 0; z-index: 3; width: 18px; display: block; border: 0; padding: 0; background: none; color: var(--sub); cursor: pointer; opacity: 0; transition: opacity var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease); }
-  .gar span { position: absolute; top: 14px; left: 1px; width: 16px; height: 22px; display: grid; place-items: center; } .gt.sz-S .gar span, .gt.sz-M .gar span { top: 10px; }
+  .gar span { position: absolute; top: 50%; left: 1px; width: 16px; height: 22px; display: grid; place-items: center; transform: translateY(-50%); }
   .gar span svg { display: block; } .gar span { color: var(--sub); } html:not(.garon) .gar span { opacity: 0; } html:not(.garon) .gar:hover span { opacity: 1; }
   html.garon .gar { opacity: 1; } html.garon .gar:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
   .gdots { position: absolute; left: 0; right: 0; bottom: 7px; display: none; justify-content: center; gap: 4px; z-index: 3; pointer-events: none; } html.garon .gdots { display: flex; } html.garon .wgrid.edit .gdots { display: none; }
@@ -208,7 +208,7 @@
   .grz.tl { top: -5px; left: -5px; } .grz.tl::after { top: 4px; left: 4px; border-right: 0; border-bottom: 0; } .grz.tr { top: -5px; right: -5px; cursor: nesw-resize; } .grz.tr::after { top: 4px; right: 4px; border-left: 0; border-bottom: 0; }
   .grz.bl { bottom: -5px; left: -5px; cursor: nesw-resize; } .grz.bl::after { bottom: 4px; left: 4px; border-right: 0; border-top: 0; } .grz.br { bottom: -5px; right: -5px; } .grz.br::after { bottom: 4px; right: 4px; border-left: 0; border-top: 0; }
   .gt.rsz > .card { opacity: .6; } .gt.can > .card { box-shadow: inset 0 0 0 2.5px var(--tint) !important; } .gt.cant > .card { opacity: .45; } .wgrid.edit .gt.can { cursor: copy; }
-  .gpen { margin-right: 8px; color: var(--sub); } .gpen.on { color: var(--tint); }
+  .iconbtn.gpen { color: var(--sub); } .gpen.on { color: var(--tint); }   /* the add button: same gap as every other pair of header buttons */
   .wgrid.edit .gt { cursor: grab; touch-action: none; } .wgrid.edit .gt > .card { pointer-events: none; }
   .wgrid.edit .gt > .card { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tint) 35%, transparent); }
   .wgrid.edit .gt.sel > .card { box-shadow: inset 0 0 0 2px var(--tint); }
@@ -426,9 +426,9 @@
   .how .k { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--sub); } .how .w, .how .s { text-align: right; font-variant-numeric: tabular-nums; } .how .s { font-weight: 600; }
   .cc .more { font-size: var(--fs-footnote); color: var(--tint); font-weight: 600; margin-top: 4px; }
   .sctag { font-size: var(--fs-caption); font-weight: 600; color: var(--sub); background: var(--fill); border-radius: 6px; padding: 1px 6px; margin-left: 4px; }   /* unc next to an invite */
-  .set .row.frow, .frow { display: grid; grid-template-columns: 36px minmax(0, 1.5fr) minmax(0, .8fr) minmax(0, 1.1fr) auto; gap: 12px; align-items: center; }   /* a friend: name + email · school · last here · email · remove */
+  .set .row.frow, .frow { display: grid; grid-template-columns: 36px minmax(0, 1.5fr) minmax(0, .8fr) minmax(0, 1.1fr) 212px; gap: 12px; align-items: center; }   /* a friend: name + email · school · last here · email · remove */
   .frow .fav { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; display: block; } .frow .fav img { width: 100%; height: 100%; object-fit: cover; display: block; } .frow .fav b { display: grid; place-items: center; width: 100%; height: 100%; color: #fff; font-weight: 700; font-size: 15px; }
-  .frow .fra { display: flex; gap: 6px; } .frow.paused .fav, .frow.paused .frn { opacity: .5; } .pzt { background: var(--fill); color: var(--sub); border-radius: 6px; padding: 2px 7px; font-size: var(--fs-caption); font-weight: 600; }
+  .frow .fra { display: flex; gap: 6px; justify-content: flex-end; } .invrow .txt { width: 100%; max-width: none; min-width: 0; } .favadd { background: transparent !important; color: var(--sub) !important; box-shadow: inset 0 0 0 1.5px var(--sep); border-radius: 50%; } .favadd svg { width: 16px; height: 16px; } .frow.paused .fav, .frow.paused .frn { opacity: .5; } .pzt { background: var(--fill); color: var(--sub); border-radius: 6px; padding: 2px 7px; font-size: var(--fs-caption); font-weight: 600; }
   .frow .frn { display: flex; flex-direction: column; min-width: 0; } .frow .frn > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .frow .frs { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; } .frow .frs .sctag { margin-left: 0; } .frow .frs .muted { font-size: var(--fs-caption); overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .sw { position: relative; width: 44px; height: 26px; flex: none; } .sw input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
@@ -447,7 +447,7 @@
   /* drawer */
   .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity var(--dur); z-index: 40; }
   .scrim.on { opacity: 1; pointer-events: auto; }
-  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(600px, 92vw); background: var(--bg); box-shadow: -10px 0px 40px var(--sh-4); transform: translateX(105%);
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(600px, 92vw); background: var(--bgo, var(--bg)); box-shadow: -10px 0px 40px var(--sh-4); transform: translateX(105%);
     transition: transform var(--dur-slow) var(--spring); z-index: 50; overflow-y: auto; padding: 24px 24px 60px; visibility: hidden; }
   .drawer.on { transform: none; visibility: visible; }
   .drawer h2 { margin: 0; font-size: var(--fs-title2); font-weight: 700; letter-spacing: -.3px; }
@@ -723,8 +723,10 @@
   /* your own background (shared.js Bg): the picture sits behind everything; a light veil of the theme's colour keeps page text readable; glass makes cards see-through */
   #bgimg { position: fixed; inset: -30px; z-index: -1; background: center / cover no-repeat; pointer-events: none; display: none; }
   #bgimg::after { content: ''; position: absolute; inset: 0; background: var(--bg); }
-  html.hasbg #bgimg { display: block; } html.hasbg :is(.sgl, h1, .crumb, .wkh, .dl) { text-shadow: 0 0 8px var(--bgo), 0 0 2px var(--bgo); } html.hasbg body { background: transparent; }
-  html.hasbg .stick, html.hasbg .refoot { -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  html.hasbg #bgimg { display: block; }
+  html.hasbg :is(.head h1, .stick h1, .crumbs, .crumbs span, .weekbar, .weekbar span, .termbar) { color: var(--ptext, inherit); } html.hasbg :is(.sgl, .sgl .muted, .crumbs .crl, .weekbar .r) { color: var(--psub, inherit); }   /* titles on the background: light or dark to suit it */ html.hasbg body { background: transparent; }
+  html.hasbg .refoot { -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  html.glass .drawer .card, html.glass .pop { --card: var(--cardo, #fff); }   /* panels that slide in or pop up stay solid over a see-through background */
   html.glass :is(.card, .day, .ctxm, .cc, .ask, .grid.h, .grid.b, .pophd, .slamp) { -webkit-backdrop-filter: var(--glassb); backdrop-filter: var(--glassb); }
   .bgrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .bgthumb { width: 64px; height: 40px; border-radius: 8px; background: var(--fill) center / cover; box-shadow: inset 0 0 0 .5px var(--sep); flex: none; }
   .bgcol { width: 34px; height: 30px; border: 0; padding: 0; background: none; cursor: pointer; }
@@ -760,6 +762,35 @@
   .trkn { display: flex; align-items: baseline; gap: 8px; } .trkbar { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; margin: 10px 0 12px; } .trkbar i { display: block; height: 100%; background: var(--tint); border-radius: 4px; transition: width .4s var(--ease); }
   .trkb { display: flex; gap: 8px; } .trkx { flex: 1; height: 34px; border: 0; border-radius: 10px; background: var(--fill); color: var(--text); font: inherit; font-size: 20px; font-weight: 600; cursor: pointer; } .trkx:hover { background: color-mix(in srgb, var(--tint) 14%, var(--fill)); } .trkx:active { transform: scale(.96); }
   .wsm.trkw .trkx { height: 28px; font-size: 17px; } .wsm.trkw .big { margin: 2px 0 6px; } .trkrow .txt { min-width: 0; }
+  /* background editor */
+  .bgthumb { position: relative; width: 64px; height: 40px; border: 0; padding: 0; border-radius: 8px; background: var(--fill) center / cover; box-shadow: inset 0 0 0 .5px var(--sep); cursor: pointer; } .bgpen { position: absolute; right: 4px; bottom: 4px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; display: grid; place-items: center; font-size: 11px; } .bgpen svg { width: 12px; height: 12px; }
+  .bged { gap: 18px; align-items: center; flex-wrap: wrap; } .set .row .bgprev, .bgprev { flex: none !important; width: 120px; height: 72px; border-radius: 12px; box-shadow: inset 0 0 0 .5px var(--sep); flex: none; }
+  .bgslots { display: flex; gap: 10px; } .bgslot { display: grid; justify-items: center; gap: 4px; font-size: var(--fs-caption); color: var(--sub); position: relative; cursor: pointer; } .bgslot.off input { opacity: .35; } .bgslot .bgcol { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; }
+  .bgcol::-webkit-color-swatch-wrapper { padding: 0; } .bgcol::-webkit-color-swatch { border: 0; border-radius: 50%; } .bgx { position: absolute; top: -4px; right: -6px; width: 18px; height: 18px; border-radius: 50%; border: 0; background: var(--card); box-shadow: 0 0 0 .5px var(--sep); color: var(--sub); font-size: 12px; line-height: 1; cursor: pointer; padding: 0; }
+  .bgblends { display: flex; gap: 8px; margin-left: auto; } .bgbl { display: grid; justify-items: center; gap: 4px; border: 0; background: none; padding: 4px; border-radius: 10px; cursor: pointer; color: var(--sub); font: inherit; font-size: var(--fs-caption); } .bgbl i { width: 46px; height: 32px; border-radius: 8px; box-shadow: inset 0 0 0 .5px var(--sep); } .bgbl.on { color: var(--text); font-weight: 600; } .bgbl.on i { box-shadow: 0 0 0 2px var(--tint); }
+  .bgdrop.drag { outline: 2px dashed var(--tint); outline-offset: -4px; border-radius: 10px; }
+  /* editing a widget or a stack */
+  .popw.dim { background: rgba(0,0,0,.28); } .pop.wmod { width: 380px; padding-bottom: 12px; }
+  .wprev { display: flex; justify-content: center; align-items: flex-start; padding: 16px 16px 6px; pointer-events: none; overflow: hidden; } .wprev .gt { flex: none; }
+  .wszs { display: flex; justify-content: center; gap: 10px; padding: 8px 16px 6px; } .wsz { display: grid; justify-items: center; gap: 4px; border: 0; background: none; color: var(--sub); padding: 6px 8px; border-radius: 10px; cursor: pointer; font: inherit; font-size: var(--fs-caption); }
+  .wsz.on { color: var(--tint); font-weight: 600; background: color-mix(in srgb, var(--tint) 10%, transparent); } .wsz:disabled { opacity: .35; cursor: default; }
+  .wset { border-top: .5px solid var(--sep); margin-top: 6px; } .wfoot { display: flex; gap: 8px; padding: 10px 16px 0; align-items: center; }
+  .sedl { display: grid; gap: 8px; padding: 12px 16px 6px; } .sedr { display: grid; grid-template-columns: 18px 96px minmax(0, 1fr) 28px; align-items: center; gap: 10px; background: var(--card2); border-radius: 12px; padding: 8px 10px; position: relative; }
+  .sedr.cur { box-shadow: inset 0 0 0 1.5px var(--tint); } .sedr.drag { z-index: 3; box-shadow: 0 10px 28px var(--sh-4); }
+  .sgrip { color: var(--ph); cursor: grab; touch-action: none; display: grid; place-items: center; } .sgrip:active { cursor: grabbing; }
+  .sthumb { width: 96px; overflow: hidden; border-radius: 8px; pointer-events: auto; cursor: pointer; } .sthumb .gt { pointer-events: none; }
+  .sname { font-size: var(--fs-sub); font-weight: 600; } .sminus { width: 24px; height: 24px; border-radius: 50%; border: 0; background: var(--red); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; padding: 0; }
+  .ctxsep { height: .5px; background: var(--sep); margin: 4px 6px; } .ctxm button.danger { color: var(--red); }
+  .card.rcart { display: flex; flex-direction: column; } .rcart.szB .rart { margin-top: 8px; } .rcart.szM .rart { margin-top: 2px; } .rcart.szS .rart { margin: 4px 2px; }
+  .attcard .attw { margin-top: 10px; } .gt.sz-S .attcard .attw { margin-top: 0; }
+  .lped { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; padding: 12px 14px 14px; border-top: .5px solid var(--sep); }
+  .lpprev { position: relative; border-radius: 10px; overflow: hidden; box-shadow: inset 0 0 0 .5px var(--sep); height: 520px; background: #fff; }
+  .lpprev iframe { position: absolute; left: 0; top: 0; width: 250%; height: 250%; border: 0; transform: scale(.4); transform-origin: 0 0; pointer-events: none; }
+  .lpprev:hover iframe { pointer-events: auto; }
+  .lpfields { display: grid; gap: 8px; align-content: start; } .lprow { display: grid; gap: 4px; } .lprow.sub { margin-top: -4px; } .lpl { font-size: 12px; color: var(--sub); }
+  .lprow .txt { width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; } .lprow textarea.txt { resize: vertical; line-height: 1.4; padding: 7px 9px; }
+  .lpbtns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+  .sdt[data-s=lamp] .sdv img { background: var(--well, var(--card2)); } .sdv img { display: block; width: 100%; aspect-ratio: 40 / 64; object-fit: cover; border-radius: 9px; }
 </style>
 <script src="changelog.js"></script>
 </head>
@@ -811,7 +842,7 @@
 <script>
 'use strict';
 const IC = { more: '<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>', plus: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-const BUILD = 'd9.9 (12/17)';
+const BUILD = 'd10.0 (12/17)';
 // little pictures of each sidebar option, for settings → appearance → sidebar
 const SIDE_PIC = {
   frog: '<svg viewBox="0 0 40 64"><defs><linearGradient id="sdfg" x2="0" y2="1"><stop offset="0" stop-color="#9DBAD8"/><stop offset="1" stop-color="#E6ECEA"/></linearGradient></defs><rect width="40" height="64" rx="7" fill="url(#sdfg)"/><path d="M0 51h40v6a7 7 0 0 1-7 7H7a7 7 0 0 1-7-7z" fill="#8FB0B0"/><path d="M3 64C3 52 4 40 5 33M8 64c0-10 1-20 2-26" stroke="#6A7E58" stroke-width="1.2" fill="none"/><ellipse cx="5" cy="36" rx="1.6" ry="4" fill="#7A5236"/><ellipse cx="28" cy="57" rx="11" ry="2.6" fill="#5C8C62"/><ellipse cx="29" cy="52" rx="7" ry="5" fill="#6A9E54"/><ellipse cx="25" cy="49" rx="5" ry="3.4" fill="#6A9E54"/><circle cx="25" cy="45.6" r="2.1" fill="#6A9E54"/><circle cx="25" cy="45.6" r="1.4" fill="#E2C24E"/><circle cx="24.7" cy="45.7" r=".6" fill="#111"/><g fill="#2A2A2A"><circle cx="11" cy="14" r=".9"/><circle cx="20" cy="9" r=".9"/><circle cx="31" cy="20" r=".9"/></g><g transform="translate(17 27)"><ellipse cx="-2.4" cy="-1" rx="2.6" ry="2" fill="#D2587E"/><ellipse cx="2.4" cy="-1" rx="2.6" ry="2" fill="#D2587E"/><ellipse cx="-1.8" cy="1.6" rx="1.6" ry="1.3" fill="#B84A6C"/><ellipse cx="1.8" cy="1.6" rx="1.6" ry="1.3" fill="#B84A6C"/></g></svg>',
@@ -1294,7 +1325,7 @@ function renderAll() {
   if (CLOUD() && data && Setup.needed(data)) Setup.open(setupOpts());   // a new account: the welcome walkthrough (setup.js)
   if (data && data.needsTerm) { $('v-' + VIEW).innerHTML = ''; return; }
   subnav(); try { sideWheel(); brandColor(); placePill(); termBar(); } catch (x) {}
-  try { socialTick(); } catch (x) {}
+  try { socialTick(); sheetClip(); } catch (x) {}
   const fn = { dash: renderDash, sheet: renderSheet, grades: renderGrades, att: renderAtt, settings: renderSettings, course: renderCourse }[VIEW];
   const v = $('v-' + VIEW);
   if (VIEW === 'course' && !COURSE) VIEW = 'settings';
@@ -1302,11 +1333,11 @@ function renderAll() {
   const ae = document.activeElement, keep = ae && ae.dataset && ae.dataset.k ? { k: ae.dataset.k, s: ae.selectionStart, e: ae.selectionEnd } : null;
   if (keep && ae.isConnected && v.contains(ae) && !(VIEW === 'sheet' && SF.gs)) {   // typing: update everything around the focused box without replacing it, so the iPad keyboard doesn't reset
     const tmp = document.createElement('div'); fn(tmp);
-    if (morphKeep(v, tmp, ae)) { if (VIEW === 'course') rulesPreview(); growBars(); countUp(); return; }
+    if (morphKeep(v, tmp, ae)) { if (VIEW === 'course') rulesPreview(); growBars(); countUp(); try { Pad.mount(v); } catch (x) {} return; }
     v.replaceChildren(...tmp.childNodes);
   } else { try { fn(v); } catch (e) { console.error('drawing ' + VIEW, e); v.innerHTML = `<div class="empty pagefail">couldn’t show this page<button class="btn sm" data-act="reload">reload</button></div>`; } }
   if (VIEW === 'course') try { rulesPreview(); } catch (e) { console.error(e); }
-  growBars(); countUp();
+  growBars(); countUp(); try { Pad.mount(v); lpHook(); } catch (x) { console.error(x); }
   if (keep) { const el = v.querySelector('[data-k="' + CSS.escape(keep.k) + '"]'); if (el) { el.focus(); try { el.setSelectionRange(keep.s, keep.e); } catch (x) {} } }
   requestAnimationFrame(fitWx);
 }
@@ -1427,9 +1458,9 @@ function accountHtml(grp, rw) {
     const inv = A.invite ? `<div class="row ainv"><span class="grow">${esc(A.invite.email)} ${A.invite.already ? 'was already invited' : 'is invited'}. send them the how-to:</span>${invSend(A.invite.email, A.invite.name, A.invite.school, true)}<button class="btn sm" data-act="inv-copy" data-e="${esc(A.invite.email)}" data-s="${esc(A.invite.school || '')}" data-n="${esc(A.invite.name || '')}">copy the email</button></div>` : '';
     const list = (A.users || []).map(u => { const nm = u.name || u.email.split('@')[0], ini = nm.trim()[0] || '?';
       return `<div class="row frow${u.paused ? ' paused' : ''}"><span class="fav">${u.photo ? `<img src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer">` : `<b style="background:${colorFor(u.email)}">${esc(ini.toUpperCase())}</b>`}</span><span class="frn"><b>${esc(nm)}</b><span class="muted">${esc(u.email)}</span></span><span class="frs"><span class="sctag">${esc((SCHOOLS[u.school] || SCHOOLS.ncsu).name)}</span>${u.note ? `<span class="muted">${esc(u.note)}</span>` : ''}</span><span class="frt muted">${u.paused ? '<span class="pzt">paused</span>' : u.seen ? 'last here ' + dayLabel(D0(u.seen)) + ', ' + fmtT(u.seen) : u.emailed ? 'emailed ' + dayLabel(D0(u.emailed)) + ', not here yet' : 'not here yet'}</span><span class="fra">${invSend(u.email, nm.split(' ')[0], u.school, false)}<button class="btn sm" data-act="acct-pause" data-e="${esc(u.email)}" data-p="${u.paused ? '' : '1'}">${u.paused ? 'resume' : 'pause'}</button><button class="btn sm${A.del === u.email ? ' danger' : ''}" data-act="acct-del" data-e="${esc(u.email)}">${A.del === u.email ? 'remove?' : 'remove'}</button></span></div>`; }).join('');
-    fr = grp('invites', `<div class="row"><span>invite</span><input class="txt" id="inv-name" placeholder="first name" autocomplete="off" spellcheck="false" style="max-width:130px"><input class="grow txt" id="inv-email" type="email" placeholder="${A.school === 'unc' ? 'the gmail they’ll sign in with' : 'friend@ncsu.edu'}" autocomplete="off" spellcheck="false"><select class="txt" id="inv-school" data-k="inv-school" aria-label="school" style="max-width:110px">${Object.values(SCHOOLS).map(x => `<option value="${x.id}"${(A.school || 'ncsu') === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select><button class="btn tint" data-act="invite"${A.busy ? ' disabled' : ''}>invite</button></div>${A.err ? `<div class="loaderr">${esc(A.err)}</div>` : ''}${inv}` +
+    fr = grp('invites', `<div class="row frow invrow"><span class="fav"><b class="favadd">${IC.plus}</b></span><input class="txt" id="inv-name" placeholder="first name" autocomplete="off" spellcheck="false"><select class="txt" id="inv-school" data-k="inv-school" aria-label="school">${Object.values(SCHOOLS).map(x => `<option value="${x.id}"${(A.school || 'ncsu') === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select><input class="txt" id="inv-email" type="email" placeholder="${A.school === 'unc' ? 'the gmail they’ll sign in with' : 'friend@ncsu.edu'}" autocomplete="off" spellcheck="false"><span class="fra"><button class="btn tint" data-act="invite"${A.busy ? ' disabled' : ''}>invite</button></span></div>${A.err ? `<div class="loaderr">${esc(A.err)}</div>` : ''}${inv}` +
       (A.loading ? '<div class="row"><span class="muted">–</span></div>' : list || '<div class="row"><span class="muted">no one yet. invite someone by the email of their google account.</span></div>')) +
-      grp('schools', `<div class="row"><span class="grow">unc can ask for an invite on the front page</span><label class="sw"><input type="checkbox" data-unc="1"${A.unc ? ' checked' : ''}${A.unc == null ? ' disabled' : ''}><i></i></label></div><div class="row"><span class="muted">you can invite unc students any time; this only adds unc to the front page’s form and the sign-in screen.</span></div>`);
+      grp('landing page', `<div class="row"><span class="grow">unc can ask for an invite on the front page</span><label class="sw"><input type="checkbox" data-unc="1"${A.unc ? ' checked' : ''}${A.unc == null ? ' disabled' : ''}><i></i></label></div><div class="row"><span class="blurb muted">you can invite unc students any time; this only adds unc to the front page’s form and the sign-in screen.</span></div>` + lpEditor());
     // asked from the home page's "ask for an invite" form
     if ((A.reqs || []).length) fr = grp('asked for an invite', A.reqs.map(q => `<div class="row"><span class="grow"><b>${esc(q.name)}</b> <span class="muted">${esc(q.email)}${q.school === 'unc' ? ' · gmail ' + esc(q.gmail) : ''}</span>${q.school === 'unc' ? ' <span class="sctag">unc</span>' : ''}</span><span class="muted">${q.t ? dayLabel(D0(q.t)) : ''}</span><button class="btn sm tint" data-act="rq-yes" data-e="${esc(q.email)}" data-g="${esc(q.gmail || '')}" data-s="${esc(q.school || 'ncsu')}" data-n="${esc(q.name)}"${A.busy ? ' disabled' : ''}>invite</button><button class="btn sm" data-act="rq-no" data-e="${esc(q.email)}">dismiss</button></div>`).join('')) + fr;
   }
@@ -1756,11 +1787,11 @@ function demoMoodle() {
 const GW = 8, GH = 2;
 const WSZ = { B: [2, 2], M: [2, 1], S: [1, 1] }, WSZN = { B: 'big', M: 'medium', S: 'small' };
 const WDEF = { wheel: ['week wheel', 'B'], next: ['next up', 'BMS'], ann: ['announcements', 'BM'], moodle: ['integrations', 'BM'], completion: ['completion', 'BM'],
-  budget: ['food budget', 'MS'], weather: ['weather', 'BMS'], countdown: ['countdown', 'BMS'], grades: ['grades', 'B'], tracker: ['tracker', 'BMS'], race: ['weekly race', 'BMS'], letters: ['letters', 'BM'], news: ['campus news', 'BM'] };
+  budget: ['food budget', 'MS'], weather: ['weather', 'BMS'], countdown: ['countdown', 'BMS'], grades: ['grades', 'B'], tracker: ['tracker', 'BMS'], race: ['weekly race', 'BMS'], letters: ['letters', 'BMS'], att: ['attendance', 'BMS'], news: ['campus news', 'BM'] };
 const GARL = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>', GARR = GARL.replace('M15 6l-6 6 6 6', 'M9 6l6 6-6 6');
 let GARON = store.get('desk-stackarrows', false); document.documentElement.classList.toggle('garon', !!GARON);   // stacked widgets: arrows always showing (settings › widgets)
 const GIU = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>', GID = GIU.replace('M6 15l6-6 6 6', 'M6 9l6 6 6-6');
-const WORDER = ['wheel', 'next', 'ann', 'moodle', 'grades', 'completion', 'countdown', 'weather', 'budget', 'tracker', 'race', 'letters', 'news'];   // the food budget: sam's from his sheet, everyone else's from their semester amount
+const WORDER = ['wheel', 'next', 'ann', 'moodle', 'grades', 'completion', 'att', 'countdown', 'weather', 'budget', 'tracker', 'race', 'letters', 'news'];   // the food budget: sam's from his sheet, everyone else's from their semester amount
 const wName = w => w.w === 'countdown' ? cdTitle(cdCfg(w)) : w.w === 'tracker' ? ((trkList().find(x => x.id === w.tid) || {}).name || WDEF[w.w][0]) : WDEF[w.w][0];
 function gridDefault() {   // what the dashboard looked like before the grid, so nothing moves on day one
   const md = !!(MD && (MD.connected || (MD.rows || []).length)), up = md ? ['next', 'ann', 'moodle'] : CLOUD() && !KEY ? ['next', 'moodle', 'ann'] : ['next'], at = Math.max(0, up.indexOf(typeof UPSLOT === 'string' ? UPSLOT : 'next'));   // moodle tiles once moodle is connected; a friend gets them from the start, where they offer to connect it
@@ -1810,6 +1841,8 @@ function gridHtml(ctx) {
   let cells = '';
   if (GEDIT) for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (gFits(x, y, 'S')) cells += `<button class="gcell" style="${pos(x, y, 'S')}" data-act="gadd" data-x="${x}" data-y="${y}" aria-label="add a widget">${IC.plus}</button>`;
   const un = MD ? { ann: annPosts().filter(p => !mdSt('p:' + p.id).r).length, moodle: mdQueue().length } : {};
+  GRID.tiles.forEach(t => { const i = t.ws.findIndex(x => x.w === 'letters' && padFriend(x) && Pad.fresh(padFriend(x).email)); if (i < 0) return; un.letters = (un.letters || 0) + 1;   // a friend drew something: the stack turns to the pad (once per drawing)
+    const f = padFriend(t.ws[i]), at = ((Social.data() || {}).pads || {})[f.email].at, k = 'wheel-pad-rot-' + t.id; if (t.ws.length > 1 && localStorage.getItem(k) !== String(at)) { t.at = i; try { localStorage.setItem(k, String(at)); } catch (e) {} } });
   const tall = {};   // id → 'gd' grows down, 'gu' grows up, 'sd' gives up its top, 'su' gives up its bottom
   GRID.tiles.forEach(t => { if (t.s !== 'M' || t.ws.length > 1 || t.ws[0].w !== 'completion') return;
     const o = GRID.tiles.find(x => x !== t && x.s === 'M' && x.x === t.x && Math.abs(x.y - t.y) === 1); if (!o) return;
@@ -1827,13 +1860,17 @@ const RACE_EMPTY = 'add friends in settings › friends, and race them to finish
 function raceRows() { const S = Social.data(), off = Social.raceOff(); if (!S || !S.race) return null;
   return S.race.filter(r => r.me || !off.includes(r.email)).sort((a, b) => (a.place || 99) - (b.place || 99) || (b.pct == null ? -1 : b.pct) - (a.pct == null ? -1 : a.pct) || (a.me ? -1 : 1)); }
 const MEDAL = p => p ? `<span class="rcmed m${Math.min(p, 4)}" title="${['', 'first', 'second', 'third'][p] || p + 'th'} to finish">${p}</span>` : '';
-function raceHtml(s) { const R = raceRows(), head = `<div class="ct">weekly race</div>`;
-  if (!Social.ready()) return `<div class="card rcw2">${head}<div class="muted">sign in to race your friends.</div></div>`;
-  if (!R) return `<div class="card rcw2">${head}<div class="muted">–</div></div>`;
-  if (R.length < 2) return `<div class="card rcw2">${head}<div class="muted rcempty">${RACE_EMPTY}</div><button class="btn sm" data-act="friends-go">add friends</button></div>`;
-  if (s === 'S') { const i = R.findIndex(r => r.me), me = R[i]; return `<div class="card wsm rcw2"><div class="ct">race</div><div class="big">#${i + 1}<span class="rcof">of ${R.length}</span></div><div class="muted">you’re at ${me.pct == null ? '–' : me.pct + '%'}</div></div>`; }
-  const top = R[0].pct;
-  return `<div class="card rcw2">${head}<div class="rcl">${R.slice(0, s === 'M' ? 3 : 7).map(r => `<div class="rcr${r.me ? ' me' : ''}"><span class="rcn">${MEDAL(r.place)}${esc(r.name)}${!r.place && r.pct != null && r.pct === top && top > 0 ? ' <span class="rclead" title="in the lead">•</span>' : ''}</span><span class="rcb"><i style="width:${r.pct || 0}%"></i></span><span class="rcp">${r.pct == null ? '–' : r.pct + '%'}</span></div>`).join('')}</div></div>`; }
+function raceHtml(s, w) { const R = raceRows(), st = (w && w.rstyle) || 'track';
+  if (!Social.ready()) return `<div class="card rcw2"><div class="ct">weekly race</div><div class="muted">sign in to race your friends.</div></div>`;
+  if (!R) return `<div class="card rcw2"><div class="ct">weekly race</div><div class="muted">–</div></div>`;
+  if (R.length < 2) return `<div class="card rcw2${s === 'S' ? ' wsm' : ''}"><div class="ct">weekly race</div><button class="btn sm" data-act="friends-go" style="margin-top:6px">add friends</button></div>`;
+  return `<div class="card rcw2 rcart sz${s}${s === 'S' ? ' wsm' : ''}">${s === 'S' ? '' : '<div class="ct">weekly race</div>'}${RaceArt.html(R, st, s)}</div>`; }
+// letters: one sketchpad shared with one friend (shared.js Pad). which friend is this widget's setting
+const padFriend = w => { const F = Social.friends(); return F.find(f => f.email === (w && w.with)) || F[0] || null; };
+function padHtml(s, w) { const head = t => s === 'S' ? '' : `<div class="ct padwho">${t}</div>`;
+  if (!Social.ready()) return `<div class="card ltw">${head('letters')}<div class="muted">sign in to share a sketchpad with a friend.</div></div>`;
+  const f = padFriend(w); if (!f) return `<div class="card ltw${s === 'S' ? ' wsm' : ''}">${head('letters')}<button class="btn sm" data-act="friends-go" style="margin-top:6px">add friends</button></div>`;
+  return `<div class="card ltw padcard${s === 'S' ? ' wsm' : ''}">${head(`${RaceArt.av ? RaceArt.av({ name: f.name, email: f.email, photo: f.photo }) : ''}<span>${esc(f.name)}</span>`)}<div class="padw" data-with="${esc(f.email)}"></div></div>`; }
 function lettersList() { const S = Social.data(); return (S && S.letters) || []; }
 function lettersHtml(s) { const L = lettersList(), head = `<div class="ct ltct"><span>letters</span>${Social.ready() ? `<button class="btn sm" data-act="lt-write">write</button>` : ''}</div>`;
   if (!Social.ready()) return `<div class="card ltw">${head}<div class="muted">sign in to send letters to friends.</div></div>`;
@@ -1855,7 +1892,7 @@ let FRQ = { busy: false, err: '', msg: '' };
 function friendsHtml(grp, rw) { const S = Social.data(), F = (S && S.friends) || [], off = Social.raceOff(), sc = e => { const f = F.find(x => x.email === e); return f && f.school === 'unc' ? 'unc' : 'nc state'; };
   if (!Social.ready()) return rw('1fr', grp('friends', '<div class="row"><span class="muted">sign in with google to add friends. (settings › account)</span></div>'));
   if (S && S.err === 'signin' && !(S.friends || []).length) return rw('1fr', grp('friends', `<div class="row"><span class="grow">${KEY ? 'friends find you by your google email. connect it once and this page fills in.' : 'google needs you to sign in again.'}</span><button class="btn sm tint" data-act="gsignin">${KEY ? 'use my google account' : 'reconnect google'}</button></div>`));
-  const add = grp('add a friend', `<div class="row"><input class="grow txt" id="fr-email" type="email" placeholder="their email, at either school" autocomplete="off" spellcheck="false"><button class="btn tint" data-act="fr-add"${FRQ.busy ? ' disabled' : ''}>send request</button></div>${FRQ.err ? `<div class="loaderr">${esc(FRQ.err)}</div>` : FRQ.msg ? `<div class="row"><span class="muted">${esc(FRQ.msg)}</span></div>` : ''}<div class="row"><span class="muted">they’ll see your request next time they open the app. friends see your weekly completion % in their race, and can send you letters. nothing else.</span></div>`);
+  const add = grp('add a friend', `<div class="row"><input class="grow txt" id="fr-email" type="email" placeholder="their email, at either school" autocomplete="off" spellcheck="false"><button class="btn tint" data-act="fr-add"${FRQ.busy ? ' disabled' : ''}>send request</button></div>${FRQ.err ? `<div class="loaderr">${esc(FRQ.err)}</div>` : FRQ.msg ? `<div class="row"><span class="muted">${esc(FRQ.msg)}</span></div>` : ''}<div class="row"><span class="blurb muted">they’ll see your request next time they open the app. friends see your weekly completion % in their race, and can send you letters. nothing else.</span></div>`);
   const ins = F.filter(f => f.state === 'in'), outs = F.filter(f => f.state === 'out'), ok = F.filter(f => f.state === 'ok');
   const who = f => `<span class="frn"><b>${esc(f.name)}</b><span class="muted">${esc(f.email)} · ${sc(f.email)}</span></span>`;
   let h = (ins.length ? grp('asking to be friends', ins.map(f => `<div class="row">${who(f)}<span class="grow"></span><button class="btn sm tint" data-act="fr-ok" data-e="${esc(f.email)}">accept</button><button class="btn sm" data-act="fr-rm" data-e="${esc(f.email)}">decline</button></div>`).join('')) : '') +
@@ -1914,8 +1951,10 @@ function wHtml(w, s, ctx) {
   if (k === 'weather') return weatherSized(s);
   if (k === 'countdown') return countdownHtml(w, s);
   if (k === 'tracker') return trackerHtml(w, s);
-  if (k === 'race') return raceHtml(s);
-  if (k === 'letters') return lettersHtml(s);
+  if (k === 'race') return raceHtml(s, w);
+  if (k === 'letters') return padHtml(s, w);
+  if (k === 'att') { const at = (data && data.attendance) || [], td = D0(Date.now()), L = at.map(x => ({ code: x.code, label: esc(spaceCode(x.code)), n: x.dates.length, today: x.dates.some(z => D0(z) === td), color: colorFor(x.code), ink: ink(colorFor(x.code)) }));
+    return `<div class="card attcard">${s === 'S' ? '' : '<div class="ct">attendance</div>'}${L.length ? AttW.html(L, s, 'data-act="att-today" data-code') : '<div class="muted">–</div>'}</div>`; }
   if (k === 'news') return newsHtml2(s);
   return '<div class="card"><span class="muted">–</span></div>';
 }
@@ -2009,8 +2048,10 @@ function wSettings(w) {   // '' when a widget has nothing to set
   const k = w.w;
   if (k === 'countdown') return cdRows(w);
   if (k === 'news') return newsSettings();
+  if (k === 'budget') return KEY ? '<div class="row"><span class="muted">your food budget comes from your sheet.</span></div>' : `<div class="row"><span>for the semester</span><span class="budin">$<input class="txt" data-bud="1" inputmode="decimal" placeholder="1000" value="${(data && data.account && data.account.budget) || ''}" style="max-width:90px" aria-label="food budget for the semester"></span></div>`;
   if (k === 'tracker') { const T = trkList(); return (T.length ? `<div class="row"><span>shows</span><select class="txt" data-trkw="1">${T.map(t => `<option value="${esc(t.id)}"${t.id === w.tid ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>` : '') + '<div class="row"><span>your trackers</span><button class="btn sm" data-act="trk-go">settings › widgets</button></div>'; }
-  if (k === 'race') return '<div class="row"><span>who’s in it</span><button class="btn sm" data-act="friends-go">settings › friends</button></div>';
+  if (k === 'letters') { const F = Social.friends(), cur = padFriend(w); return F.length ? `<div class="row"><span>shared with</span><select class="sel" data-act="pad-with">${F.map(f => `<option value="${esc(f.email)}"${cur && cur.email === f.email ? ' selected' : ''}>${esc(f.name)}</option>`).join('')}</select></div><div class="row"><span>friends</span><button class="btn sm" data-act="friends-go">settings › friends</button></div>` : '<div class="row"><span>no friends yet</span><button class="btn sm" data-act="friends-go">add friends</button></div>'; }
+  if (k === 'race') return `<div class="row"><span>look</span><span class="seg">${RaceArt.styles.map(([v, l]) => `<button class="${(w.rstyle || 'track') === v ? 'on' : ''}" data-act="race-style" data-v="${v}">${l}</button>`).join('')}</span></div><div class="row"><span>who’s in it</span><button class="btn sm" data-act="friends-go">settings › friends</button></div>`;
   if (k === 'next') return calList().length > 1 ? popBody('cal') : '';
   if (k === 'ann' || k === 'moodle') return `<div class="row"><span>${k === 'ann' ? 'forums' : 'links and archive'}</span><button class="btn sm" data-act="go-mdset">settings › moodle</button></div>`;
   if (k === 'grades') return `<div class="row"><span>show grades</span><label class="sw"><input type="checkbox" data-gs="1"${showGrades ? ' checked' : ''}><i></i></label></div>`;
@@ -2034,6 +2075,32 @@ function gTileBody() {
 }
 const gCan = (k, t) => WDEF[k][1].includes(t.s) && !t.ws.some(z => z.w === 'wheel') && k !== 'wheel' && (MULTI(k) || !t.ws.some(z => z.w === k));   // can widget k join stack t?
 const wAllowed = () => true;
+// ---------- editing one widget, and a stack, the way an iphone does it ----------
+const GPENIC = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+const GSTACKIC = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="12" rx="2.5"/><path d="M7 5h10M9 2.5h6"/></svg>';
+const GARRIC = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><path d="M16.5 13.5v6M13.5 16.5h6"/></svg>';
+const SZPIC = s => { const [w, h] = WSZ[s]; return `<svg viewBox="0 0 30 30" width="30" height="30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="6" fill="none" stroke="currentColor" stroke-opacity=".25"/><rect x="${s === 'S' ? 8 : 4}" y="${s === 'B' ? 4 : 10}" width="${w === 2 ? 22 : 14}" height="${h === 2 ? 22 : 10}" rx="3.5" fill="currentColor"/></svg>`; };
+function weditBody() { const T = gTile(GSEL); if (!T) return ''; const w = gCur(T), sizes = WDEF[w.w][1].split(''), set = wSettings(w);
+  setTimeout(() => { const box = $('wprev'), src = document.querySelector(`#wgrid .gt[data-t="${T.id}"]`); if (!box || !src) return; const c = src.cloneNode(true); c.querySelectorAll('.gar, .gdots, .grz, .gbadge').forEach(x => x.remove()); c.classList.remove('sel'); c.style.cssText = `width:${src.offsetWidth}px;height:${src.offsetHeight}px;grid-area:auto`; const k = Math.min(1, 320 / src.offsetWidth, 200 / src.offsetHeight); box.style.height = src.offsetHeight * k + 'px'; c.style.transform = `scale(${k})`; c.style.transformOrigin = 'top center'; box.innerHTML = ''; box.appendChild(c); }, 0);
+  return `<div class="wprev" id="wprev" aria-hidden="true"></div>` +
+    (sizes.length > 1 ? `<div class="wszs">${sizes.map(s => `<button class="wsz${T.s === s ? ' on' : ''}" data-act="gsize" data-s="${s}"${T.s !== s && !gFits(T.x, T.y, s, T.id) ? ' disabled title="no room for that size here"' : ''} aria-pressed="${T.s === s}">${SZPIC(s)}<span>${WSZN[s]}</span></button>`).join('')}</div>` : '') +
+    (set ? `<div class="wset">${set}</div>` : '') +
+    `<div class="wfoot">${T.ws.length > 1 ? `<button class="btn sm" data-act="gm-stack">edit stack</button>` : ''}<span class="grow"></span><button class="btn sm danger" data-act="grm" data-all="${T.ws.length > 1 ? '0' : '1'}">remove</button></div>`; }
+function seditBody() { const T = gTile(GSEL); if (!T) return ''; const adds = WORDER.filter(k => gCan(k, T) && (MULTI(k) || !gHas(k)));
+  setTimeout(() => { T.ws.forEach((w, i) => { const box = document.querySelector(`#sedl [data-si="${i}"] .sthumb`), src = document.querySelector(`#wgrid .gt[data-t="${T.id}"]`); if (!box || !src) return;
+    const c = document.createElement('div'); c.className = `gt sz-${T.s}`; c.style.cssText = `width:${src.offsetWidth}px;height:${src.offsetHeight}px`; try { c.innerHTML = wHtml(w, T.s, null); } catch (e) { c.innerHTML = '<div class="card"></div>'; } const k = 96 / src.offsetWidth; box.style.height = src.offsetHeight * k + 'px'; c.style.transform = `scale(${k})`; c.style.transformOrigin = 'top left'; box.appendChild(c); }); }, 0);
+  return `<div class="sedl" id="sedl">${T.ws.map((w, i) => `<div class="sedr${i === (T.at || 0) ? ' cur' : ''}" data-si="${i}"><span class="sgrip" title="drag to reorder" aria-label="drag to reorder">${SGRIP}</span><div class="sthumb" data-act="gshow" data-i="${i}"></div><span class="sname">${esc(wName(w))}</span><button class="sminus" data-act="grmi" data-i="${i}" aria-label="remove ${esc(wName(w))}">−</button></div>`).join('')}</div>` +
+    (adds.length ? `<div class="row"><span>add a widget</span><select class="txt" data-gstackadd="${T.id}" aria-label="add a widget to this stack"><option value="">choose</option>${adds.map(k => `<option value="${k}">${esc(WDEF[k][0])}</option>`).join('')}</select></div>` : '') +
+    `<div class="row"><span>arrows on stacks</span><label class="sw"><input type="checkbox" data-garon="1"${GARON ? ' checked' : ''}><i></i></label></div>`; }
+const SGRIP = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
+// drag a row by its grip to reorder the stack
+document.addEventListener('pointerdown', e => { const g = e.target.closest && e.target.closest('#sedl .sgrip'); if (!g) return; e.preventDefault(); const row = g.closest('.sedr'), list = row.parentElement, T = gTile(GSEL); if (!T) return;
+  row.classList.add('drag'); const y0 = e.clientY; let moved = 0;
+  const mv = ev => { row.style.transform = `translateY(${ev.clientY - y0}px)`; const rows = [...list.children].filter(x => x !== row), mid = row.getBoundingClientRect().top + row.offsetHeight / 2; let before = null; for (const x of rows) { const r = x.getBoundingClientRect(); if (mid < r.top + r.height / 2) { before = x; break; } }
+    const cur = [...list.children].indexOf(row), want = before ? [...list.children].indexOf(before) - (cur < [...list.children].indexOf(before) ? 1 : 0) : list.children.length - 1; if (want !== cur) { const prevTop = row.getBoundingClientRect().top; list.insertBefore(row, before); moved = 1; row.style.transform = `translateY(${ev.clientY - y0 - (row.getBoundingClientRect().top - prevTop) + (prevTop - row.getBoundingClientRect().top) * 0}px)`; } };
+  const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); row.classList.remove('drag'); row.style.transform = '';
+    if (moved) { const order = [...list.children].map(x => +x.dataset.si), cur = gCur(T); T.ws = order.map(i => T.ws[i]); T.at = T.ws.indexOf(cur); gsave(); renderAll(); renderPop(); } };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up); });
 function gPlusBody() {
   const ks = WORDER.filter(k => (MULTI(k) || !gHas(k)) && wAllowed(k));
   return ks.length ? ks.map(k => `<button class="row prow" data-act="gpick" data-w="${k}"><span>${esc(WDEF[k][0])}</span><span class="muted">${WDEF[k][1].split('').map(s => WSZN[s]).join(', ')}</span></button>`).join('') : '<div class="row"><span class="muted">every widget is out</span></div>';
@@ -2074,6 +2141,8 @@ function gAct(act, t) {   // edit-mode buttons; true when handled
       [T.ws[i], T.ws[j]] = [T.ws[j], T.ws[i]]; T.at = T.ws.indexOf(cur); gsave(); renderAll(); renderPop(); } return true;
     case 'gout': if (T) { const i = +t.dataset.i, spot = gFree(T.s, null); if (!spot) { toast('no room for it on the grid'); return true; }
       const [w] = T.ws.splice(i, 1); T.at = Math.min(T.at || 0, T.ws.length - 1); GRID.tiles.push({ id: gNewId(), x: spot.x, y: spot.y, s: T.s, ws: [w], at: 0 }); gsave(); renderAll(); renderPop(); } return true;
+    case 'gm-stack': openPop('sedit'); return true;
+    case 'grmi': if (T) { const i = +t.dataset.i, cur = gCur(T); T.ws.splice(i, 1); if (!T.ws.length) { GRID.tiles = GRID.tiles.filter(x => x !== T); GSEL = null; gsave(); closePop(); renderAll(); return true; } T.at = Math.max(0, T.ws.indexOf(cur)); if (T.at < 0) T.at = 0; gsave(); renderAll(); if (T.ws.length < 2) openPop('wedit'); else renderPop(); } return true;
     case 'grm': if (T) { if (t.dataset.all === '1' || T.ws.length < 2) { GRID.tiles = GRID.tiles.filter(x => x !== T); GSEL = null; gsave(); closePop(); }
       else { T.ws.splice(T.at || 0, 1); T.at = Math.min(T.at || 0, T.ws.length - 1); gsave(); renderAll(); renderPop(); } } return true;
     case 'greset': GRID = gridDefault(); gsave(); renderAll(); toast('widgets back to the start'); return true;
@@ -2129,7 +2198,7 @@ function gAct(act, t) {   // edit-mode buttons; true when handled
   const end = () => {
     if (!d) return; const x = d; d = null; clear(); x.el.classList.remove('drag', 'rsz'); x.el.style.transform = '';
     const t = gTile(x.id); if (!t) return;
-    if (!x.moved) { if (GPLACE) { if (!gPlace(t)) toast('it can’t go in that stack'); return; } GSEL = t.id; openPop('gtile', x.el); renderAll(); return; }
+    if (!x.moved) { if (GPLACE) { if (!gPlace(t)) toast('it can’t go in that stack'); return; } GSEL = t.id; openPop(t.ws.length > 1 ? 'sedit' : 'wedit'); renderAll(); return; }
     HOLDT = Date.now();   // the click that ends a drag doesn't count
     if (x.drop && x.drop.stack) { const o = gTile(x.drop.stack); o.ws = o.ws.concat(t.ws); o.at = o.ws.length - t.ws.length + (t.at || 0); GRID.tiles = GRID.tiles.filter(z => z !== t); }
     else if (x.drop) { t.x = x.drop.x; t.y = x.drop.y; if (x.drop.size) t.s = x.drop.size; }
@@ -2336,7 +2405,9 @@ document.addEventListener('contextmenu', e => {
     m.innerHTML = `<button data-addday="${day.dataset.day}">${IC.plus}<span>add assignment</span></button>`; document.body.appendChild(m); const r = m.getBoundingClientRect();
     m.style.left = Math.min(e.clientX, innerWidth - r.width - 8) + 'px'; m.style.top = Math.min(e.clientY, innerHeight - r.height - 8) + 'px'; return; }
   const gt = VIEW === 'dash' && !GEDIT && e.target.closest && !e.target.closest('a, input, textarea, .mdr') && e.target.closest('.gt[data-t]');
-  if (gt) { ctxClose(); e.preventDefault(); GSEL = gt.dataset.t; openPop('gtile', gt); renderAll(); return; }   // right-click a widget: edit it and its stack
+  if (gt) { ctxClose(); e.preventDefault(); const T = gTile(gt.dataset.t); if (!T) return; const w = gCur(T), m = document.createElement('div'); m.id = 'ctxm'; m.className = 'ctxm'; m.dataset.t = T.id;   // right-click a widget: the options, like holding one on an iphone
+    m.innerHTML = `<button data-gm="edit">${GPENIC}<span>edit ${esc(wName(w))}</span></button>` + (T.ws.length > 1 ? `<button data-gm="stack">${GSTACKIC}<span>edit stack</span></button>` : '') + `<button data-gm="arrange">${GARRIC}<span>arrange widgets</span></button><div class="ctxsep"></div><button data-gm="remove" class="danger"><span>${T.ws.length > 1 ? 'remove ' + esc(wName(w)) : 'remove widget'}</span></button>`;
+    document.body.appendChild(m); const r = m.getBoundingClientRect(); m.style.left = Math.min(e.clientX, innerWidth - r.width - 8) + 'px'; m.style.top = Math.min(e.clientY, innerHeight - r.height - 8) + 'px'; return; }
   const mr = e.target.closest && e.target.closest('.mdr[data-k]');
   if (mr) { ctxClose(); e.preventDefault(); const m = document.createElement('div'); m.id = 'ctxm'; m.className = 'ctxm';
     m.innerHTML = (mr.dataset.url ? `<button data-u="${esc(mr.dataset.url)}">${MI.ext}<span>open in ${p.src}</span></button>` : '') + `<button data-march="${esc(mr.dataset.k)}">${MI.arch}<span>archive</span></button>`;
@@ -2348,12 +2419,26 @@ document.addEventListener('contextmenu', e => {
   m.style.left = Math.min(e.clientX, innerWidth - r.width - 8) + 'px'; m.style.top = Math.min(e.clientY, innerHeight - r.height - 8) + 'px';
 });
 document.addEventListener('mousedown', e => {
-  const b = e.target.closest && e.target.closest('#ctxm button'); if (b) { e.preventDefault(); if (b.dataset.march) { const id = 'i:' + b.dataset.march; ctxClose(); mdSet(id, Object.assign({}, mdSt(id), { arch: 1 })); toast('archived', () => mdSet(id, Object.assign({}, mdSt(id), { arch: 0 }))); return; } if (b.dataset.addday) { const day = +b.dataset.addday, el = document.querySelector(`.day[data-day="${day}"]`); ctxClose(); openAdd(day, el); return; } window.open(b.dataset.u, '_blank', 'noopener'); ctxClose(); return; }
+  const b = e.target.closest && e.target.closest('#ctxm button'); if (b && b.dataset.gm) { e.preventDefault(); const id = b.closest('#ctxm').dataset.t, T = gTile(id); ctxClose(); if (!T) return; GSEL = id;
+    if (b.dataset.gm === 'edit') openPop('wedit'); else if (b.dataset.gm === 'stack') openPop('sedit'); else if (b.dataset.gm === 'arrange') { GEDIT = true; renderAll(); }
+    else { const nm = wName(gCur(T)), snap = JSON.stringify(GRID); if (T.ws.length > 1) { T.ws.splice(T.at || 0, 1); T.at = Math.min(T.at || 0, T.ws.length - 1); } else GRID.tiles = GRID.tiles.filter(x => x !== T); gsave(); renderAll(); toast('removed ' + nm, () => { GRID = JSON.parse(snap); gsave(); renderAll(); }); }
+    return; }
+  if (b) { e.preventDefault(); if (b.dataset.march) { const id = 'i:' + b.dataset.march; ctxClose(); mdSet(id, Object.assign({}, mdSt(id), { arch: 1 })); toast('archived', () => mdSet(id, Object.assign({}, mdSt(id), { arch: 0 }))); return; } if (b.dataset.addday) { const day = +b.dataset.addday, el = document.querySelector(`.day[data-day="${day}"]`); ctxClose(); openAdd(day, el); return; } window.open(b.dataset.u, '_blank', 'noopener'); ctxClose(); return; }
   if (!(e.target.closest && e.target.closest('#ctxm'))) ctxClose();
   if ((e.ctrlKey || e.metaKey) && e.button === 0) { const mr = e.target.closest && e.target.closest('.mdr[data-url]'); if (mr && mr.dataset.url) { e.preventDefault(); e.stopPropagation(); window.open(mr.dataset.url, '_blank', 'noopener'); return; } }
   if ((e.ctrlKey || e.metaKey) && e.button === 0 && VIEW === 'sheet') { const u = rowUrl(e.target); if (u) { e.preventDefault(); window.open(u, '_blank', 'noopener'); } }
 }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') ctxClose(); }); addEventListener('scroll', ctxClose, true);
+// the sheet's rows stop at the bottom of the sticky header: with a see-through background they used to show above it while scrolling (sam, 12/17)
+function sheetClip() { if (VIEW !== 'sheet') return; const st = document.querySelector('#main .stick'), b = document.querySelector('#main .grid.b'); if (!st || !b) return;
+  const cut = Math.max(0, st.getBoundingClientRect().bottom - b.getBoundingClientRect().top); b.style.clipPath = cut > 0 ? `inset(${cut}px -40px 0 -40px)` : ''; }
+// drop a picture (a file, or an image dragged from another tab) on settings › appearance to make it the background
+const bgDropOk = () => VIEW === 'settings' && SSEC === 'appearance';
+document.addEventListener('dragover', e => { if (!bgDropOk()) return; const dt = e.dataTransfer; if (!dt || ![...dt.types].some(t => t === 'Files' || t === 'text/uri-list')) return; e.preventDefault(); dt.dropEffect = 'copy'; const z = $('bgdrop'); if (z) z.classList.add('drag'); });
+document.addEventListener('dragleave', e => { if (e.relatedTarget && document.documentElement.contains(e.relatedTarget)) return; const z = $('bgdrop'); if (z) z.classList.remove('drag'); });
+document.addEventListener('drop', e => { if (!bgDropOk()) return; const dt = e.dataTransfer; if (!dt) return; e.preventDefault(); const z = $('bgdrop'); if (z) z.classList.remove('drag');
+  const f = [...(dt.files || [])].find(x => /^image\//.test(x.type)); if (f) { Bg.upload(f).then(renderAll, x => toast(String(x.message || x))); return; }
+  const u = (dt.getData('text/uri-list') || dt.getData('text/plain') || '').split('\n')[0].trim(); if (/^https:\/\//.test(u)) Bg.fromUrl(u).then(renderAll, x => toast(String(x.message || x))); });
 function renderSheet(v) {
   const A = data.assignments, T = today(), ws = weekStart(Date.now()), nws = addDays(ws, 7);
   if (SF.f === 'done') SF.f = 'all';   // "done" folded into "all" (12/13)
@@ -2593,7 +2678,7 @@ function renderCourse(v) {
       <div class="card"><div class="ct">grading</div><div class="regrid">${f('grade by', sel('head.grade by', R.head['grade by'], ['weights', 'points']))}${f('entered as', sel('head.entered as', R.head['entered as'], ['percent', 'points']))}${f('final from', sel('head.final from', R.head['final from'] || 'percent', ['percent', 'grade points']))}
         ${f('round to', inp('head.round to', R.head['round to']))}${f('pass at', inp('head.pass at', R.head['pass at']))}${f('drop lowest across', inp('head.drop lowest across', R.head['drop lowest across']))}</div></div>
     </div>
-    <div class="card sec"><div class="ct">cutoffs</div><div class="recut r12">${RL.map(L => f(L, inp('cut.' + L, R.cut[L]).replace('<input ', `<input placeholder="${({ 'A+': 97, A: 93, 'A-': 90, 'B+': 87, B: 83, 'B-': 80, 'C+': 77, C: 73, 'C-': 70, 'D+': 67, D: 63, 'D-': 60 })[L] || ''}" `))).join('')}</div><p class="muted" style="margin:8px 0 0;font-size:var(--fs-sub)">empty boxes use the usual scale shown in grey. type a number only if the syllabus says otherwise.</p></div>
+    <div class="card sec"><div class="ct">cutoffs</div><div class="recut r12">${RL.map(L => f(L, inp('cut.' + L, R.cut[L]).replace('<input ', `<input placeholder="${({ 'A+': 97, A: 93, 'A-': 90, 'B+': 87, B: 83, 'B-': 80, 'C+': 77, C: 73, 'C-': 70, 'D+': 67, D: 63, 'D-': 60 })[L] || ''}" `))).join('')}</div><p class="blurb muted" style="margin:8px 0 0;font-size:var(--fs-sub)">empty boxes use the usual scale shown in grey. type a number only if the syllabus says otherwise.</p></div>
     <div class="card sec"><div class="ct">categories</div><div class="tscroll"><table class="cats ctab"><thead><tr><th>category</th><th class="n">score</th><th class="n">graded</th><th>type</th><th>weight</th><th>items</th><th>combine by</th><th>drop</th><th>score map</th><th>until graded</th><th>options</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
       <div class="readd"><button class="btn" data-act="re-add" data-k="cat">${IC.plus} category</button><button class="btn" data-act="re-add" data-k="extra">${IC.plus} extra credit</button></div></div>
     <div class="card sec"><div class="ct">how it’s calculated</div><ol class="trace" id="re-trace"></ol></div></div></div>`;
@@ -2611,6 +2696,15 @@ function saveRules() {
 // wheel2 (sidebar): always this week's rings, no numbers or labels; rings grow when something is checked off and spin when you scroll or change pages
 let SIDE = store.get('desk-side', 'wheel'),   // the plain wheel unless you pick another; a fresh start gets it too
     LAMP = null, NAT = null, NATK = '', SIDEOFF = 0, SIDEFRESH = false;
+// the sidebar picker shows each scene as it really looks: drawn once per theme, off screen, with a sample week, then kept as a picture
+const SIDESHOT = {};
+function sidePic(k) { const lamp = k === 'lamp'; if (k === 'wheel' || (lamp ? !window.Lamp : !window.Nature)) return SIDE_PIC[k]; const key = k + ':' + THEME;
+  if (SIDESHOT[key]) return `<img src="${SIDESHOT[key]}" alt="">`;
+  if (SIDESHOT[key] !== 0) { SIDESHOT[key] = 0; setTimeout(() => { try { const cv = document.createElement('canvas'); cv.style.cssText = 'position:fixed;left:-2000px;top:0;width:170px;height:272px'; document.body.appendChild(cv);
+    const n = lamp ? Lamp.create(cv) : Nature.create(cv, k), wk = [['a', 4, 3, '#4F7F86'], ['b', 5, 4, '#8C5A7A'], ['c', 3, 2, '#A0742F'], ['d', 2, 1, '#5E7A56']].map(([c, n2, d, color]) => ({ c, n: n2, d, color }));
+    n.setTheme(THEME); n.setStill(true); n.setWeek(wk, true, 7);
+    requestAnimationFrame(() => requestAnimationFrame(() => { try { n.setWeek(wk, false, 7); SIDESHOT[key] = cv.toDataURL('image/png'); } catch (e) {} cv.remove(); const el = document.querySelector(`.sdt[data-s="${k}"] .sdv`); if (el && SIDESHOT[key]) el.innerHTML = `<img src="${SIDESHOT[key]}" alt="">`; })); } catch (e) {} }, 0); }
+  return SIDE_PIC[k]; }
 const SIDES = [['wheel', 'wheel'], ['lamp', 'lamp'], ['fireflies', 'fireflies'], ['pond', 'pond'], ['tree', 'tree'], ['frog', 'frog'], ['pebbles', 'pebbles']];
 if (!SIDES.some(x => x[0] === SIDE)) SIDE = 'wheel';   // what sits under the logo: the wheel or the lamp; SIDEOFF: which week it shows (0 = this one), set by its invisible corners
 function sideWheel() {
@@ -2683,6 +2777,7 @@ function spinWheel2(kick) {
   SPIN.raf = requestAnimationFrame(step);
 }
 (() => { let y = 0; const m = $('main'); if (!m) return; y = m.scrollTop;
+  m.addEventListener('scroll', sheetClip, { passive: true });
   m.addEventListener('scroll', () => { const d = m.scrollTop - y; y = m.scrollTop; if (Math.abs(d) < 200) { const k = Math.min(Math.abs(d), 120) / 300; if (SIDE === 'lamp' && LAMP) LAMP.kick(k); else if (SIDE !== 'wheel' && NAT) NAT.kick(k); else spinWheel2(d * .022); } }, { passive: true }); })();
 ;(() => { let d = null;   // the sidebar wheel: drag sideways to spin its rings, click to give them a push
   document.addEventListener('pointerdown', e => { const w = e.target.closest && e.target.closest('#swheel'); if (!w) return; d = { x: e.clientX, lx: e.clientX, moved: false }; w.setPointerCapture(e.pointerId); w.style.cursor = 'grabbing'; });
@@ -2784,7 +2879,7 @@ function setPaneHtml() {
   if (SSEC === 'appearance') {
     h = rw('minmax(0,2fr) minmax(0,1fr)', grp('theme', `<div class="thms">${THEMES.map(([k, l, bg, card, tint]) => `<button class="thm${THEME === k ? ' on' : ''}" data-act="theme" data-t="${k}" aria-label="${l}">
         <span class="thv" style="background:${bg}"><i class="ts" style="background:${card}"></i><i class="tc" style="background:${card}"><b style="background:${ACC || tint}"></b></i><i class="tc t2" style="background:${card}"></i></span><span class="thl">${l}</span></button>`).join('')}</div>`), grp('accent and motion', `<div class="row"><span>accent</span><div class="accs"><button class="acc${!ACC ? ' on' : ''}" data-act="accent" data-c="" title="theme" aria-label="theme color" style="background:${THEMES.find(x => x[0] === THEME)[4]}"></button><i class="accsep"></i>${ACCENTS.map(([c, l]) => `<button class="acc${ACC === c ? ' on' : ''}" data-act="accent" data-c="${c}" title="${l}" aria-label="${l}" style="background:${c}"></button>`).join('')}
-        <label class="acc any${ACC && !ACCENTS.some(x => x[0] === ACC) ? ' on' : ''}" title="any color" style="${ACC && !ACCENTS.some(x => x[0] === ACC) ? '--acc:' + ACC : ''}"><input type="color" id="acc-any" value="${ACC || '#3B82F6'}" aria-label="any color"></label></div></div><div class="row"><span>motion</span>${sw('data-mo="all"', MO.all)}</div><div class="row"><span>help bubbles (?)</span>${sw('data-helpq="1"', document.documentElement.classList.contains('helpon'))}</div>${isOwner() ? `<div class="row"><span>google sheets tab icon</span>${sw('data-fav="1"', FAV === 'sheets')}</div>` : ''}`)) + rw('1fr', grp('sidebar', `<div class="sdts">${SIDES.map(([k, l]) => `<button class="sdt${SIDE === k ? ' on' : ''}" data-act="side" data-s="${k}" aria-pressed="${SIDE === k}" aria-label="${l}"><span class="sdv">${SIDE_PIC[k]}</span><span class="thl">${l}</span></button>`).join('')}</div>`)) + bgHtml() + motionHtml() + a11yHtml();
+        <label class="acc any${ACC && !ACCENTS.some(x => x[0] === ACC) ? ' on' : ''}" title="any color" style="${ACC && !ACCENTS.some(x => x[0] === ACC) ? '--acc:' + ACC : ''}"><input type="color" id="acc-any" value="${ACC || '#3B82F6'}" aria-label="any color"></label></div></div><div class="row"><span>motion</span>${sw('data-mo="all"', MO.all)}</div><div class="row"><span>help bubbles (?)</span>${sw('data-helpq="1"', document.documentElement.classList.contains('helpon'))}</div>${isOwner() ? `<div class="row"><span>google sheets tab icon</span>${sw('data-fav="1"', FAV === 'sheets')}</div>` : ''}`)) + rw('1fr', grp('sidebar', `<div class="sdts">${SIDES.map(([k, l]) => `<button class="sdt${SIDE === k ? ' on' : ''}" data-act="side" data-s="${k}" aria-pressed="${SIDE === k}" aria-label="${l}"><span class="sdv">${sidePic(k)}</span><span class="thl">${l}</span></button>`).join('')}</div>`)) + bgHtml() + motionHtml() + a11yHtml();
   }
   function a11yHtml() { const a = a11yGet();
     return rw('1fr', grp('accessibility', `<div class="egrid">
@@ -2792,24 +2887,28 @@ function setPaneHtml() {
       <div class="row"><span class="fx">higher contrast</span>${sw('data-a11y="contrast"', a.contrast)}</div>
       <div class="row"><span class="fx">focus rings and underlines</span>${sw('data-a11y="focus"', a.focus)}</div>
       <div class="row"><span class="fx">patterns on charts</span>${sw('data-a11y="pat"', a.pat)}</div></div>`)); }
-  function bgHtml() { const b = Bg.get(), pic = b.kind === 'pic', has = !!b.kind, pct = (v, mx) => `--p:${Math.round(v / mx * 100)}%`;
-    setTimeout(() => { const t = $('bgthumb'), i = $('bgimg'); if (t && i) { t.style.backgroundImage = i.style.backgroundImage; t.style.backgroundColor = i.style.backgroundColor; } }, 0);
-    const sw = Bg.presets().map(([id, cs, st]) => { const P = Bg.paint(cs, st); return `<button class="${b.kind === 'color' && b.preset === id ? 'on' : ''}" data-act="bg-preset" data-id="${id}" title="${id}" aria-label="${id}" style="background-color:${P.color};background-image:${P.image === 'none' ? 'none' : P.image}"></button>`; }).join('');
-    const cu = b.kind === 'color' && !b.preset;
-    return rw('1fr', grp('background', `<div class="row"><span class="grow">picture<span class="muted" style="display:block;font-size:var(--fs-sub)">behind the whole app, on this computer only.</span></span><span class="bgrow">${pic ? `<span class="bgthumb" id="bgthumb"></span>` : ''}<input class="txt" id="bg-url" placeholder="paste an image link" value="${esc(b.url || '')}" autocomplete="off" spellcheck="false" style="width:200px"><label class="btn sm">upload<input type="file" id="bg-file" accept="image/*" hidden></label>${pic ? '<button class="btn sm" data-act="bg-crop">crop</button>' : ''}${has ? '<button class="btn sm" data-act="bg-clear">remove</button>' : ''}</span></div>
-      <div class="row"><span class="grow">colours</span><span class="bgsw">${sw}<button class="${cu ? 'on' : ''}" data-act="bg-custom" title="your own" aria-label="your own colours" style="background:conic-gradient(#E0675A, #E8C24A, #6DBF7B, #5B9BD8, #9A78D8, #E0675A)"></button></span></div>
-      ${cu ? `<div class="row"><span class="grow">your colours</span><span class="bgrow">${[0, 1, 2].map(i => `<input type="color" class="bgcol" data-bgc="${i}" value="${b.colors[i] || '#ffffff'}" aria-label="colour ${i + 1}"${i && !b.colors[i] ? ' style="opacity:.45"' : ''}>`).join('')}<span class="seg">${[['solid', 'one'], ['fade', 'fade'], ['glow', 'glow']].map(([v, l]) => `<button class="${b.style === v ? 'on' : ''}" data-act="bg-style" data-v="${v}">${l}</button>`).join('')}</span></span></div>` : ''}
-      <div class="row"><span class="grow">blur<span class="muted" style="display:block;font-size:var(--fs-sub)">for a picture</span></span><input type="range" class="bgr" id="bg-blur" min="0" max="24" step="1" value="${b.blur || 0}" style="${pct(b.blur || 0, 24)}"${pic ? '' : ' disabled'} aria-label="blur"></div>
-      <div class="row"><span class="grow">glass<span class="muted" style="display:block;font-size:var(--fs-sub)">widgets, cards and the sheet, from solid to see-through.</span></span><input type="range" class="bgr" id="bg-glass" min="0" max="100" step="1" value="${b.glass || 0}" style="${pct(b.glass || 0, 100)}"${has ? '' : ' disabled'} aria-label="glass"></div>`)); }
+  function bgHtml() { const b = Bg.get(), pic = b.kind === 'pic', has = !!b.kind, cu = b.kind === 'color' && !b.preset, pct = (v, mx) => `--p:${Math.round(v / mx * 100)}%`, th = THEMES.find(x => x[0] === THEME);
+    setTimeout(() => { const t = $('bgthumb'), i = $('bgimg'); if (t && i) t.style.backgroundImage = i.style.backgroundImage; }, 0);
+    const tile = (cs, st) => { const P = Bg.paint(cs, st); return `background-color:${P.color};background-image:${P.image === 'none' ? 'none' : P.image}`; };
+    const sw = `<button class="${!has ? 'on' : ''}" data-act="bg-clear" title="theme" aria-label="the theme’s own background" style="background:${th ? th[2] : 'var(--bg)'}"></button><i class="accsep"></i>` +
+      Bg.presets().map(([id, cs, st]) => `<button class="${b.kind === 'color' && b.preset === id ? 'on' : ''}" data-act="bg-preset" data-id="${id}" title="${id}" aria-label="${id}" style="${tile(cs, st)}"></button>`).join('') +
+      `<button class="${cu ? 'on' : ''}" data-act="bg-custom" title="your own" aria-label="your own colors" style="background:conic-gradient(#E0675A, #E8C24A, #6DBF7B, #5B9BD8, #9A78D8, #E0675A)"></button>`;
+    const cs = b.colors.slice(); const live = [cs[0], cs[1] || '', cs[2] || ''];
+    const editor = cu ? `<div class="row bged"><span class="bgprev" style="${tile(live, b.style)}"></span><span class="bgslots">${[0, 1, 2].map(i => `<label class="bgslot${i && !live[i] ? ' off' : ''}"><input type="color" class="bgcol" data-bgc="${i}" value="${live[i] || '#ffffff'}" aria-label="color ${i + 1}"><span>${i ? (live[i] ? `color ${i + 1}` : `+ color ${i + 1}`) : 'color 1'}</span>${i && live[i] ? `<button class="bgx" data-act="bg-cdel" data-i="${i}" aria-label="remove color ${i + 1}">×</button>` : ''}</label>`).join('')}</span>
+      <span class="bgblends">${[['solid', 'solid'], ['fade', 'fade'], ['glow', 'glow']].map(([v, l]) => `<button class="bgbl${b.style === v ? ' on' : ''}" data-act="bg-style" data-v="${v}" aria-pressed="${b.style === v}"><i style="${tile(v === 'solid' ? live : live[1] ? live : [live[0], '#ffffff'], v)}"></i><span>${l}</span></button>`).join('')}</span></div>` : '';
+    return rw('1fr', grp('background', `<div class="row"><span class="grow hlab">colors</span><span class="bgsw">${sw}</span></div>${editor}
+      <div class="row bgdrop" id="bgdrop"><span class="grow hlab">picture</span><span class="bgrow">${pic ? `<button class="bgthumb" id="bgthumb" data-act="bg-crop" title="move or zoom the picture" aria-label="edit the picture"><span class="bgpen">${GPENIC}</span></button>` : ''}<input class="txt" id="bg-url" placeholder="paste an image link, or drop one here" value="${esc(b.url || '')}" autocomplete="off" spellcheck="false" style="width:240px"><label class="btn sm">upload<input type="file" id="bg-file" accept="image/*" hidden></label>${DrivePick.ready() || isOwner() ? `<button class="btn sm" data-act="bg-drive" title="choose a picture from google drive">google drive</button>` : ''}</span></div>
+      ${pic ? `<div class="row"><span class="grow">blur</span><input type="range" class="bgr" id="bg-blur" min="0" max="24" step="1" value="${b.blur || 0}" style="${pct(b.blur || 0, 24)}" aria-label="blur"></div>` : ''}
+      ${has ? `<div class="row"><span class="grow">glass<span class="blurb">widgets, cards and the sheet, from solid to see-through.</span></span><input type="range" class="bgr" id="bg-glass" min="0" max="100" step="1" value="${b.glass || 0}" style="${pct(b.glass || 0, 100)}" aria-label="glass"></div>` : ''}`)); }
   function motionHtml() { return rw('1fr', grp('effects', `<div class="egrid">${MOTION_LIST.map(([k, l]) => `<div class="row${MO.all ? '' : ' mo-sub'}"><span class="fx">${l}</span>${sw(`data-mo="${k}"`, MO[k])}</div>`).join('')}</div>`)); }
   if (SSEC === 'appearance') { /* built above */ } else if (SSEC === 'widgets') {
     const cl = calList();
     const cds = []; GRID.tiles.forEach(t => t.ws.forEach(w => { if (w.w === 'countdown') cds.push(w); })); if (!cds.length) cds.push({ w: 'countdown', id: 'cd0' });
-    const lay = `<div class="row"><span>arrange widgets</span><button class="btn sm" data-act="gedit-go">edit</button></div><div class="row"><span class="grow">arrows on stacks<span class="muted" style="display:block;font-size:var(--fs-sub)">always show the arrows and dots on stacked widgets, not just when you point at them.</span></span>${sw('data-garon="1"', GARON)}</div><div class="row"><span>start over</span><button class="btn sm" data-act="greset">reset layout</button></div>`;
+    const lay = `<div class="row"><span>arrange widgets</span><button class="btn sm" data-act="gedit-go">edit</button></div><div class="row"><span class="grow">arrows on stacks<span class="blurb">always show the arrows and dots on stacked widgets, not just when you point at them.</span></span>${sw('data-garon="1"', GARON)}</div><div class="row"><span>start over</span><button class="btn sm" data-act="greset">reset layout</button></div>`;
     const gs = [grp('greeting', popBody('greet')), grp('layout', lay)].concat(cds.map(w => grp(cds.length > 1 ? 'countdown · ' + esc(cdTitle(cdCfg(w))) : 'countdown', cdRows(w))),
-      CLOUD() ? [grp('google calendar', Cloud.has('cal') ? `<div class="row"><span>connected<span class="muted" style="display:block;font-size:var(--fs-sub)">next up shows your events. the app only reads them.</span></span><button class="btn sm" data-act="cal-off">disconnect</button></div>`
+      CLOUD() ? [grp('google calendar', Cloud.has('cal') ? `<div class="row"><span>connected<span class="blurb">next up shows your events. the app only reads them.</span></span><button class="btn sm" data-act="cal-off">disconnect</button></div>`
         : `<div class="row"><span class="grow" style="display:block;line-height:1.5">${Cloud.wanted('cal') ? 'google needs you to allow the calendar again: press connect.' : 'show your google calendar events in next up. google asks you to allow it, then brings you back. the app only reads your calendar.'}</span><button class="btn sm tint" data-act="cal-on">connect</button></div>`)] : [],
-      cl.length > 1 ? [grp('next up · calendars', popBody('cal'))] : [], [grp('weather', wSettings({ w: 'weather' })), grp('grades', wSettings({ w: 'grades' }))], [grp('trackers', trackersSettings())], KEY ? [] : [grp('food budget', `<div class="row"><span class="grow">for the semester<span class="muted" style="display:block;font-size:var(--fs-sub)">spread evenly to your last exam; the widget shows what should be left each week.</span></span><span class="budin">$<input class="txt" id="bud-amt" data-bud="1" inputmode="decimal" placeholder="1000" value="${(data && data.account && data.account.budget) || ''}" style="max-width:90px"></span></div>`)]);
+      cl.length > 1 ? [grp('next up · calendars', popBody('cal'))] : [], [grp('weather', wSettings({ w: 'weather' })), grp('grades', wSettings({ w: 'grades' }))], [grp('trackers', trackersSettings())], KEY ? [] : [grp('food budget', `<div class="row"><span class="grow">for the semester<span class="blurb">spread evenly to your last exam; the widget shows what should be left each week.</span></span><span class="budin">$<input class="txt" id="bud-amt" data-bud="1" inputmode="decimal" placeholder="1000" value="${(data && data.account && data.account.budget) || ''}" style="max-width:90px"></span></div>`)]);
     h = ''; for (let i = 0; i < gs.length; i += 2) h += rw('1fr 1fr', gs[i], gs[i + 1] || '');
   } else if (SSEC === 'moodle') {
     if (!MD && !MDLOAD && !MDERR) setTimeout(loadMoodle, 0);
@@ -2830,7 +2929,7 @@ function setPaneHtml() {
         <li><b>sign in to moodle:</b> <button class="link" data-act="md-launch">open moodle ↗</button>. it ends on a page that says <b>click here if the app does not open</b>.</li>
         <li><b>copy that link:</b> right-click it, then copy link address. (if your browser asks to open an app, press cancel.)</li>
         <li><b>paste it above</b> and press connect. (the 32-letter key works too.)</li></ol>
-        <span class="muted">moodle stays read-only: nothing here ever changes it. stuck? say so in settings › feedback.</span></div></div>`));
+        <span class="blurb muted">moodle stays read-only: nothing here ever changes it. stuck? say so in settings › feedback.</span></div></div>`));
     const counts = {}; if (d) d.posts.forEach(p => counts[p.forum] = (counts[p.forum] || 0) + 1);
     const forums = !d ? '<div class="row"><span class="muted">–</span></div>' : Object.keys(byC).sort((a, b) => (mdCourseOk(b) - mdCourseOk(a)) || a.localeCompare(b)).map(code => byC[code].map(f =>
       `<div class="row"><span>${mdCode(code)} ${esc(f.title)} <span class="muted">${counts[f.id] || 0}</span></span><label class="sw"><input type="checkbox" data-mdf="${esc(f.id)}"${forumOn(f) ? ' checked' : ''}><i></i></label></div>`).join('')).join('');
@@ -2860,7 +2959,7 @@ function setPaneHtml() {
     h = `<div class="srw fbrow" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="scell">${grp(isOwner() ? 'notes' : 'your feedback', (ns.length ? '' : `<div class="row"><span class="muted">${isOwner() ? 'no notes yet' : 'nothing sent yet. write a note below and press add; it goes straight to the person who builds the app.'}</span></div>`) + ns.map(n => `<div class="row"><span class="ntx">${esc(n.x)}</span><button class="btn sm" data-act="note-rm" data-k="${esc(noteKey(n))}">remove</button></div>`).join('') +
         `<div class="row nnew"><input class="grow txt" id="note-in" data-k="note-in" maxlength="300" autocomplete="off" aria-label="new note" placeholder="${isOwner() ? 'a note for the morning task' : 'what’s confusing, broken or missing?'}"><button class="btn tint" data-act="note-add">add</button>${ns.length ? '<button class="btn" data-act="note-copy">copy list</button>' : ''}</div>`)}</div>` +
       (window.newsFor && window.newsFor(isOwner()).length ? `<div class="scell scroll">${grp('what’s new', `<div class="news">${newsHtml()}</div>`)}</div>` : '') + '</div>';
-    if (CLOUD()) h = `<p class="muted fbnote">feedback about the app goes here: anything confusing, broken or missing, or an idea. (for notes about your classes, add a to-do or an assignment instead.)</p>` + h;
+    if (CLOUD()) h = `<p class="blurb muted fbnote">feedback about the app goes here: anything confusing, broken or missing, or an idea. (for notes about your classes, add a to-do or an assignment instead.)</p>` + h;
     if (isOwner() && !DEMO) h += friendFbHtml(grp);
   } else if (SSEC === 'account') {
     h = accountHtml(grp, rw);
@@ -2994,7 +3093,7 @@ function pastBody() {
        <div class="row"><span>points</span><input class="txt" id="past-points" inputmode="decimal" value="${esc(PAST.points)}" placeholder="like 251.33"></div>
        <div class="row"><span>or cum gpa</span><input class="txt" id="past-gpa" inputmode="decimal" value="${esc(PAST.gpa)}" placeholder="like 3.927"></div>`;
   const ok = PAST.mode === 'tr' ? PAST.res && PAST.res.terms.length : +PAST.hours > 0 && (+PAST.points > 0 || +PAST.gpa > 0);
-  return tabs + body + `<p class="muted pasth">mypack shows gpa capped at 4.000. the app shows that as “unweighted”, next to the gpa with a+ counted as 4.333.</p>
+  return tabs + body + `<p class="blurb muted pasth">mypack shows gpa capped at 4.000. the app shows that as “unweighted”, next to the gpa with a+ counted as 4.333.</p>
     <div class="sxact">${PAST.err ? `<span class="reerr" style="margin-right:auto">${esc(PAST.err)}</span>` : ''}<button class="btn tint" data-act="past-go"${ok && !PAST.busy ? '' : ' disabled'}>${PAST.busy ? 'adding…' : PAST.mode === 'tr' && PAST.res && PAST.res.terms.length ? 'add ' + PAST.res.terms.length + ' semester' + (PAST.res.terms.length === 1 ? '' : 's') : 'add'}</button></div>`;
 }
 async function pastGo() {
@@ -3197,7 +3296,8 @@ function openPop(k, from) { POP = k; let w = $('popw'); if (!w) { w = document.c
     pop.style.left = x + 'px'; pop.style.top = y + 'px'; pop.style.setProperty('--ox', '0px'); pop.style.setProperty('--oy', '0'); }
   else if (r) { const W = pop.offsetWidth, H = pop.offsetHeight, below = r.bottom + 6 + H < innerHeight - 12, x = Math.max(12, Math.min(r.right - W, innerWidth - W - 12)), y = below ? r.bottom + 6 : Math.max(12, r.top - 6 - H);
     pop.style.left = x + 'px'; pop.style.top = y + 'px'; pop.style.setProperty('--ox', (r.right - x - 24) + 'px'); pop.style.setProperty('--oy', below ? '0' : '100%'); }
-  else { pop.style.left = (innerWidth - pop.offsetWidth) / 2 + 'px'; pop.style.top = k === 'past' ? '6vh' : '18vh'; }
+  else { pop.style.left = (innerWidth - pop.offsetWidth) / 2 + 'px'; pop.style.top = k === 'past' ? '6vh' : k === 'wedit' || k === 'sedit' ? Math.max(24, (innerHeight - pop.offsetHeight) / 2 - 40) + 'px' : '18vh'; }
+  w.classList.toggle('dim', k === 'wedit' || k === 'sedit');
   pop.style.animation = 'none'; void pop.offsetWidth; pop.style.animation = ''; }
 let MDPK = null;
 function mdPickBody() {
@@ -3218,6 +3318,8 @@ function addBody() {
 }
 function addSave() { if (!ADDD) return; if (!String(ADDD.f.n).trim()) { const n = document.querySelector('#pop [data-ad="n"]'); if (n) n.focus(); return; } const id = ADDD.id; ADDD = null; POP = null; const w = $('popw'); if (w) w.classList.remove('on'); saveDraft(id); }
 document.addEventListener('input', e => { if (e.target.id === 'bg-glass') Bg.set('glass', +e.target.value); if (e.target.id === 'bg-blur') Bg.set('blur', +e.target.value); if (e.target.id === 'lt-text') { LT.text = e.target.value; const n = $('lt-n'); if (n) n.textContent = (500 - LT.text.length) + ' left'; } });   // glass changes as you drag
+document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.lpk; if (!k || !LPE.v) return; LPE.v[k] = e.target.value; const fr = $('lp-frame'); if (fr) fr.contentWindow.postMessage({ lp: { [k]: e.target.value }, at: k }, location.origin); });
+document.addEventListener('focusin', e => { const k = e.target.dataset && e.target.dataset.lpk, fr = k && $('lp-frame'); if (fr) fr.contentWindow.postMessage({ at: k }, location.origin); });   // the preview follows the box you're in
 document.addEventListener('input', e => { const id = e.target.id;
   if (id === 'past-pdf') { const f = e.target.files && e.target.files[0]; if (!f) return; PAST.busy = true; PAST.err = ''; PAST.res = null; renderPop();
     f.arrayBuffer().then(b => Import.uncTranscriptPdf(b)).then(r => { PAST.res = r; }).catch(x => { PAST.err = 'couldn’t read that pdf: ' + String(x && x.message || x); }).finally(() => { PAST.busy = false; renderPop(); }); return; }
@@ -3237,6 +3339,8 @@ function popBody(k) {
   if (k === 'new') return newsHtml();
   if (k === 'gtile') return gTileBody();
   if (k === 'letter' || k === 'write') return letterBody();
+  if (k === 'wedit') return weditBody();
+  if (k === 'sedit') return seditBody();
   if (k === 'gadd') return gAddBody();
   if (k === 'gplus') return gPlusBody();
   const opt = (val, l) => `<option value="${val}"${CD.mode === val ? ' selected' : ''}>${l}</option>`;
@@ -3302,8 +3406,8 @@ function asgBody() {
     <div class="aeft"><button class="btn aedel" data-act="ae-del">delete</button><button class="btn tint" data-act="popdone">done</button></div></div>`;
 }
 function renderPop() {
-  const box = $('pop'); if (!box || !POP) return; box.classList.toggle('asg', POP === 'asg'); box.classList.toggle('paste', POP === 'paste' || POP === 'past'); box.classList.toggle('smore', POP === 'sheetmore'); const body = popBody(POP);
-  box.innerHTML = `<div class="pophd"><span>${(POP === 'asg' ? (a => a ? `<b style="color:${ink(colorFor(a.c))}">${esc(spaceCode(a.c))}</b>` : '')(asgCur()) : ({ greet: 'greeting', cal: 'calendars', cd: 'countdown', var: 'variable', new: 'what’s new', paste: 'import assignments', gadd: 'add a widget', gplus: 'add a widget', addasg: 'add assignment', sheetmore: 'sheet', letter: (l => l ? 'letter from ' + esc(l.name) : 'letter')(lettersList().find(x => x.id === LT.id)), write: 'write a letter', past: 'earlier semesters', mdpick: 'link to', gtile: (t => t ? esc(wName(gCur(t))) : '')(gTile(GSEL)) })[POP])}</span>${POP === 'asg' || POP === 'addasg' ? '' : `<button class="link" data-act="popdone">${POP === 'paste' ? 'cancel' : 'done'}</button>`}</div><div class="set popset">${body}</div>`;
+  const box = $('pop'); if (!box || !POP) return; box.classList.toggle('wmod', POP === 'wedit' || POP === 'sedit'); box.classList.toggle('asg', POP === 'asg'); box.classList.toggle('paste', POP === 'paste' || POP === 'past'); box.classList.toggle('smore', POP === 'sheetmore'); const body = popBody(POP);
+  box.innerHTML = `<div class="pophd"><span>${(POP === 'asg' ? (a => a ? `<b style="color:${ink(colorFor(a.c))}">${esc(spaceCode(a.c))}</b>` : '')(asgCur()) : ({ greet: 'greeting', cal: 'calendars', cd: 'countdown', var: 'variable', new: 'what’s new', paste: 'import assignments', gadd: 'add a widget', gplus: 'add a widget', addasg: 'add assignment', sheetmore: 'sheet', letter: (l => l ? 'letter from ' + esc(l.name) : 'letter')(lettersList().find(x => x.id === LT.id)), wedit: (t => t ? esc(wName(gCur(t))) : '')(gTile(GSEL)), sedit: 'edit stack', write: 'write a letter', past: 'earlier semesters', mdpick: 'link to', gtile: (t => t ? esc(wName(gCur(t))) : '')(gTile(GSEL)) })[POP])}</span>${POP === 'asg' || POP === 'addasg' ? '' : `<button class="link" data-act="popdone">${POP === 'paste' ? 'cancel' : 'done'}</button>`}</div><div class="set popset">${body}</div>`;
 }
 // ===================== events =====================
 function mdAdd(it) {   // the add-assignment row, filled in from moodle; the type is left for Sam
@@ -3362,6 +3466,10 @@ function startAdd(after) {
   if (after == null) $('main').scrollTop = 0;
   setTimeout(() => { const n = document.querySelector(`[data-draft="${d.id}"][data-df="n"]`); if (n) { n.focus(); if (after != null) n.scrollIntoView({ block: 'center' }); } }, 30);
 }
+// back from google with drive permission for a background: open the picker where they left off
+setTimeout(() => { if (!DrivePick.resume()) return; SSEC = 'appearance'; go('settings'); renderAll(); DrivePick.pick().then(f => Bg.upload(f)).then(() => { renderAll(); toast('background from google drive'); }, e => { if (e) toast(String(e.message || e)); }); }, 1200);
+// arranging widgets: a click on the empty background finishes, like tapping the wallpaper on an iphone ("done" still works)
+document.addEventListener('click', e => { if (!GEDIT || VIEW !== 'dash' || POP) return; const x = e.target; if (!x.closest || x.closest('.gt, .gcell, .head, button, a, input, select, .pop, #ctxm, .side')) return; if (!x.closest('#main')) return; GEDIT = false; GPLACE = null; renderAll(); });
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-act],[data-view]'); if (!t) return;
   { const ae = document.activeElement; if (ae && ae.tagName === 'INPUT' && ae !== t && ae.closest && ae.closest('#v-settings') && t.closest('#v-settings')) ae.blur(); }   // Safari keeps focus in the box on a button click, which would hold back the settings re-render
@@ -3436,11 +3544,13 @@ document.addEventListener('click', e => {
     case 'bud-set': SSEC = 'widgets'; go('settings'); renderAll(); setTimeout(() => { const i = $('bud-amt'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); } }, 50); return;
     case 'bg-clear': Bg.clear().then(renderAll); return;
     case 'bg-preset': Bg.preset(t.dataset.id).then(renderAll); return;
+    case 'bg-cdel': { const b = Bg.get(), cs = b.colors.slice(), k = +t.dataset.i; cs[k] = ''; if (k === 1 && cs[2]) { cs[1] = cs[2]; cs[2] = ''; } Bg.colors(cs).then(renderAll); return; }
     case 'bg-custom': { const b = Bg.get(); Bg.colors(b.kind === 'color' ? b.colors.slice() : ['#E9E2D3', '#C9D6C3', ''], b.kind === 'color' ? b.style : 'fade').then(renderAll); return; }
     case 'bg-style': { const b = Bg.get(); Bg.colors(b.colors, t.dataset.v).then(renderAll); return; }
     case 'bg-crop': Bg.cropper(renderAll); return;
     case 'acct-pause': { const e = t.dataset.e, p = !!t.dataset.p, u = (ACCT.users || []).find(x => x.email === e); if (u) u.paused = p; renderAll();
       post({ action: 'user_pause', email: e, paused: p }).then(() => toast(p ? 'paused. they can’t open the app until you resume them.' : 'resumed')).catch(x => { if (u) u.paused = !p; toast(String(x.message || x)); renderAll(); }); return; }
+    case 'race-style': { const T2 = gTile(GSEL), x = T2 && gCur(T2); if (x && x.w === 'race') { x.rstyle = t.dataset.v; gsave(); renderAll(); renderPop(); } return; }
     case 'trk-go': closePop(); SSEC = 'widgets'; go('settings'); renderAll(); return;
     case 'trk-add': { const id = t.dataset.id, d = +t.dataset.d, T = trkList(), x = T.find(y => y.id === id); if (!x) return; x.left = Math.max(0, Math.round((x.left + d) * 100) / 100); renderAll();
       post({ action: 'tracker_add', id, delta: d }).catch(e => { x.left = Math.max(0, x.left - d); toast(String(e.message || e)); renderAll(); }); return; }
@@ -3538,6 +3648,13 @@ document.addEventListener('click', e => {
     case 'sort': { STAY.clear(); const s = t.dataset.s; if (SF.sort === s) SF.dir = -SF.dir; else { SF.sort = s; SF.dir = 1; } saveSF(); return renderAll(); }
     case 'outof': if (POP === 'sheetmore') setTimeout(renderPop, 0); SF.out = !SF.out; if (SF.gs) { SF.gs = false; $('v-sheet').innerHTML = ''; fitGs(); } saveSF(); return renderAll();
     case 'wi-reset': return openCourse(WI.code);
+    case 'bg-drive': { DrivePick.pick().then(f => Bg.upload(f)).then(() => { renderAll(); toast('background from google drive'); }, e => { if (e) toast(String(e.message || e)); }); return; }
+    case 'lp-save': { LPE.busy = true; renderAll(); post({ action: 'landing_set', landing: LPE.v }).then(() => { LPE.busy = false; renderAll(); toast('front page saved'); }).catch(() => { LPE.busy = false; renderAll(); toast('couldn’t save the front page'); }); return; }
+    case 'lp-reset': { ask('put back the front page’s original words?', 'put back').then(ok => { if (!ok) return; LPE.busy = true; renderAll(); post({ action: 'landing_set', landing: {} }).then(() => { try { localStorage.removeItem('wheel-landing'); } catch (e) {} LPE = { v: null, busy: false }; const fr = $('lp-frame'); renderAll(); if (fr) fr.contentWindow.location.reload(); toast('the original words are back'); }).catch(() => { LPE.busy = false; renderAll(); }); }); return; }
+    case 'att-today': { const code = t.dataset.code, x = data.attendance.find(y => y.code === code); if (!x) return; const td = D0(Date.now()), d = ymd(td), i = x.dates.findIndex(z => D0(z) === td);   // the widget: one tap logs today, a second takes it back
+      if (i >= 0) { const ms = x.dates.splice(i, 1)[0]; changed(); absPost(x, code, d, ms, false); toast(spaceCode(code) + ' absence taken back'); return; }
+      x.dates.push(td); changed(); absPost(x, code, d, td, true); const b = document.querySelector(`.attc[data-code="${CSS.escape(code)}"]`); if (b) b.classList.add('attp');
+      toast(spaceCode(code) + ' absence added for today', () => { const j = x.dates.indexOf(td); if (j >= 0) { x.dates.splice(j, 1); changed(); absPost(x, code, d, td, false); } }); return; }
     case 'abs-add': { const code = t.dataset.code, d = $('abs-' + code).value; if (!d) return; const x = data.attendance.find(y => y.code === code), ms = fromYmd(d); if (x.dates.some(z => D0(z) === ms)) return; x.dates.push(ms); changed();
       absPost(x, code, d, ms, true); return; }
     case 'abs-rm': { const code = t.dataset.code, d = t.dataset.d, x = data.attendance.find(y => y.code === code), i = x.dates.findIndex(z => D0(z) === fromYmd(d)); if (i < 0) return; const ms = x.dates.splice(i, 1)[0]; changed();
@@ -3556,6 +3673,16 @@ document.addEventListener('click', e => {
   }
 });
 // an absence added or removed here (already changed on screen); a failed save puts it back and offers try again
+// ---------- the front page's words: edited here, previewed live in a small copy of the page, saved for everyone (backend Accounts.gs landingSet_) ----------
+let LPE = { v: null, busy: false };
+const LPF = [['h', 'headline', 60], ['i', 'intro', 300, 2], ['f1h', 'feature 1', 60], ['f1p', '', 300, 2], ['f2h', 'feature 2', 60], ['f2p', '', 300, 2], ['f3h', 'feature 3', 60], ['f3p', '', 300, 2], ['wh', 'why i built it', 120], ['wl', 'the letter', 2400, 7]];
+function lpEditor() { const v = LPE.v || {};
+  const f = ([k, l, max, rows]) => `<div class="lprow${l ? '' : ' sub'}"><span class="lpl">${l}</span>${rows ? `<textarea class="txt" rows="${rows}" maxlength="${max}" data-lpk="${k}"${LPE.v ? '' : ' disabled'}>${esc(v[k] || '')}</textarea>` : `<input class="txt" maxlength="${max}" data-lpk="${k}" value="${esc(v[k] || '')}"${LPE.v ? '' : ' disabled'}>`}</div>`;
+  return `<div class="lped"><div class="lpprev"><iframe id="lp-frame" src="index.html?preview=1" title="front page preview" tabindex="-1" loading="lazy"></iframe></div><div class="lpfields">${LPF.map(f).join('')}
+    <div class="lpbtns"><button class="btn sm" data-act="lp-reset"${LPE.busy ? ' disabled' : ''}>back to the original words</button><button class="btn sm tint" data-act="lp-save"${LPE.busy || !LPE.v ? ' disabled' : ''}>save</button></div></div></div>`; }
+function lpHook() {}
+addEventListener('message', e => { const fr = $('lp-frame'); if (e.origin !== location.origin || !e.data || !e.data.lpready || !fr || e.source !== fr.contentWindow) return;   // the preview finished loading
+  try { if (!LPE.v) { LPE.v = fr.contentWindow.LPread(); renderAll(); } else fr.contentWindow.postMessage({ lp: LPE.v }, location.origin); } catch (x) {} });
 function absPost(x, code, d, ms, add) {
   post({ action: add ? 'absence_add' : 'absence_remove', className: code, date: d }).catch(() => {
     if (add) x.dates.splice(x.dates.indexOf(ms), 1); else x.dates.push(ms); changed();
@@ -3605,6 +3732,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'acc-any') { ACC = t.value; store.set('desk-accent', ACC); applyAccent(); renderAll(); return; }
+  if (t.dataset && t.dataset.act === 'pad-with') { const T2 = gTile(GSEL), x = T2 && gCur(T2); if (x && x.w === 'letters') { x.with = t.value; gsave(); renderAll(); renderPop(); } return; }
   if (t.dataset && t.dataset.helpq) { store.set('wheel-help', t.checked); helpOn(t.checked); return; }
   if (t.dataset && t.dataset.fav) { FAV = t.checked ? 'sheets' : 'app'; store.set('desk-fav', FAV); $('fav').href = FAV === 'sheets' ? 'https://ssl.gstatic.com/docs/spreadsheets/spreadsheets-2026-v3.ico' : 'favicon-desktop.png?v=5'; return; }
   if (t.dataset && t.dataset.a11y) { a11ySet(t.dataset.a11y, t.checked); renderAll(); return; }

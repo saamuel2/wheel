@@ -296,6 +296,6 @@
       .finally(() => { pulling = null; });
   }
 
-  root.Cloud = { paused: () => !!((ls.get('wheel-ginv', null) || {}).paused), has, grant, revoke, wanted, takeAfter, calendar, sheetsCopy, clearCal: () => { CALC = null; }, configured, user, tokenOk, connect, signOut, lastError, invited, call, sync, ready, state: () => STATE, on: f => listeners.push(f), pending: () => OPS.length, _apply: apply, _read: read, _reset: () => { DOC = null; OPS = []; META = {}; } };
+  root.Cloud = { token: () => (tokenOk() && tok().token) || '', paused: () => !!((ls.get('wheel-ginv', null) || {}).paused), has, grant, revoke, wanted, takeAfter, calendar, sheetsCopy, clearCal: () => { CALC = null; }, configured, user, tokenOk, connect, signOut, lastError, invited, call, sync, ready, state: () => STATE, on: f => listeners.push(f), pending: () => OPS.length, _apply: apply, _read: read, _reset: () => { DOC = null; OPS = []; META = {}; } };
   if (user()) { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); }); addEventListener('online', () => sync()); }
 })(typeof window !== 'undefined' ? window : globalThis);

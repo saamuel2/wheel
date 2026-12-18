@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-src https://docs.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-src https://docs.google.com https://drive.google.com https://content.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -660,7 +660,7 @@
   /* your own background (shared.js Bg) */
   #bgimg { position: fixed; inset: -30px; z-index: -1; background: center / cover no-repeat; pointer-events: none; display: none; }
   #bgimg::after { content: ''; position: absolute; inset: 0; background: var(--bg); }
-  html.hasbg #bgimg { display: block; } html.hasbg :is(.grp, .foot, h1, .ptitle, .greet, .sec-h) { text-shadow: 0 0 8px var(--bgo), 0 0 2px var(--bgo); } html.hasbg body { background: transparent; }
+  html.hasbg #bgimg { display: block; } html.hasbg :is(h1, .greet, .ptitle) { color: var(--ptext, inherit); } html.hasbg :is(.grp, .foot, .sec-h) { color: var(--psub, inherit); } html.hasbg body { background: transparent; }
   html.glass :is(.group, .pt, .pcard, .tile, .placeholder-card) { -webkit-backdrop-filter: var(--glassb); backdrop-filter: var(--glassb); }
 
   /* weekly race, letters, campus news */
@@ -684,6 +684,11 @@
   .pnr.im { display: grid; grid-template-columns: minmax(0, 1fr) 40px; column-gap: 8px; } .pnr.im .x, .pnr.im .m { grid-column: 1; } .pnr.im img { grid-column: 2; grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 8px; object-fit: cover; }
   .pnimg { width: 54px; height: 54px; border-radius: 10px; object-fit: cover; flex: none; margin-right: 12px; }
   .rcmed { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; font-size: 9.5px; font-weight: 700; color: #fff; margin-right: 4px; vertical-align: 1px; } .rcmed.m1 { background: #C9A34A; } .rcmed.m2 { background: #A3A6A8; } .rcmed.m3 { background: #B57A4F; } .rcmed.m4 { background: var(--ph); }
+  .pbgslot { display: grid; justify-items: center; gap: 2px; } .pbgslot .bgcol { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; margin: 0; } .pbgbl { border: 0; background: none; display: grid; justify-items: center; gap: 2px; padding: 2px; } .pbgbl i { width: 40px; height: 28px; border-radius: 7px; box-shadow: inset 0 0 0 .5px var(--sep); } .pbgbl.on i { box-shadow: 0 0 0 2px var(--tint); }
+  .pbgthumb { position: relative; width: 54px; height: 34px; border: 0; padding: 0; border-radius: 7px; overflow: hidden; margin-right: 10px; flex: none; } .pbgthumb span { position: absolute; inset: 0; background: center / cover; } .pbgthumb b { position: absolute; right: 3px; bottom: 3px; width: 18px; height: 18px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; display: grid; place-items: center; } .pbgthumb b svg { width: 11px; height: 11px; }
+  .prart .rav { --sz: 22px; } .pt.sz-S .prart .rav { --sz: 17px; } .pt.sz-S .prart .rmed { width: 12px; height: 12px; font-size: 8px; line-height: 12px; right: -4px; top: -4px; } .pt.sz-S .rflag { height: 22px; } .prart { position: absolute; left: 10px; right: 10px; top: 30px; bottom: 10px; display: flex; } .pt.sz-S .prart, .prart:first-child { top: 10px; }
+  .ppad { position: absolute; left: 8px; right: 8px; top: 34px; bottom: 8px; display: flex; } .pt.sz-S .ppad { top: 8px; } .ppad .padw { margin-top: 0; } .pt-t.padwho .rav { --sz: 16px; }
+  .pt.sz-S .rpod .rstep { width: 19px; } .pt.sz-S .rpod .rsteps { gap: 2px; } .pt.sz-S .rpod .rblock { font-size: 10px; } .pattw { position: absolute; left: 10px; right: 10px; top: 34px; bottom: 8px; overflow: clip; } .pt.sz-S .pattw, .pt.sz-M .pattw { top: 10px; } .pattw .attc { height: 24px; font-size: 11px; padding: 0 3px 0 8px; gap: 4px; } .pattw .attc b { min-width: 17px; height: 17px; font-size: 10.5px; } .pattw .attw { gap: 4px; } .pt.sz-S .pattw .attc { font-size: 10px; padding: 0 2px 0 6px; gap: 3px; height: 22px; } .pt.sz-S .pattw .attc b { min-width: 15px; height: 15px; font-size: 9.5px; }
 </style>
 <link rel="stylesheet" href="fonts/newsreader.css">
 <script>try{var t=localStorage.getItem('wheel-theme');if(t==null)t='elegant';if(t==='light'||t==='elegant'||t==='moody')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
@@ -1093,7 +1098,7 @@
 
     // --- PHASE 2.3: ASSIGNMENTS, DASHBOARD LIST, UNDO, SETTINGS ---
     const IC = { r: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>', l: '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', p: '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', ext: '<svg class="ic" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>' };   // one icon family (line, rounded, same stroke) instead of text glyphs
-    const BUILD = 'm9.0 (12/17)';
+    const BUILD = 'm9.1 (12/17)';
     const DEMO = /[?&]demo/.test(location.search) || !/github\.io$/.test(location.hostname);
     if (DEMO) setTimeout(() => demoBar(true), 0);
     const helpPref = () => { try { const v = localStorage.getItem('wheel-help'); return v == null ? null : v === '1'; } catch (e) { return null; } };
@@ -1483,16 +1488,17 @@
         // X6: accent and motion, like the desktop (the desktop's effect switches stay desktop-only)
         '<div class="grp">accent</div><div class="group"><div class="task srow pacc">' + [['', 'theme'], ['#3B82F6', 'blue'], ['#3FA66B', 'green'], ['#E08A3C', 'orange'], ['#D2587E', 'pink'], ['#8B6FD6', 'purple']].map(([c, l]) =>
           `<button class="accd${PACC === c ? ' on' : ''}" data-pacc="${c}" aria-label="${l}" title="${l}" style="--a:${c || 'var(--tint0)'}"></button>`).join('') + '</div></div>' +
-        (b => { const pic = b.kind === 'pic', has = !!b.kind, cu = b.kind === 'color' && !b.preset, pct = (v, mx) => `--p:${Math.round(v / mx * 100)}%`;
-          const sw = Bg.presets().map(([id, cs, st]) => { const P = Bg.paint(cs, st); return `<button class="${b.kind === 'color' && b.preset === id ? 'on' : ''}" data-pbgp="${id}" aria-label="${id}" style="background-color:${P.color};background-image:${P.image === 'none' ? 'none' : P.image}"></button>`; }).join('');
+        (b => { const pic = b.kind === 'pic', has = !!b.kind, cu = b.kind === 'color' && !b.preset, pct = (v, mx) => `--p:${Math.round(v / mx * 100)}%`, tile = (cs, st) => { const P = Bg.paint(cs, st); return `background-color:${P.color};background-image:${P.image === 'none' ? 'none' : P.image}`; };
+          const live = [b.colors[0], b.colors[1] || '', b.colors[2] || ''], thbg = ({ light: '#F2F2F7', elegant: '#E5E3DF', moody: '#111111' })[THEME] || '#000000';
+          const sw = `<button class="${!has ? 'on' : ''}" id="pbg-clear" aria-label="the theme’s own background" style="background:${thbg}"></button>` + Bg.presets().map(([id, cs, st]) => `<button class="${b.kind === 'color' && b.preset === id ? 'on' : ''}" data-pbgp="${id}" aria-label="${id}" style="${tile(cs, st)}"></button>`).join('');
+          setTimeout(() => { const t = $('pbgthumb'), i = $('bgimg'); if (t && i) t.style.backgroundImage = i.style.backgroundImage; }, 0);
           return `<div class="grp">background</div><div class="group">
-          <div class="task srow"><input class="sin" id="pbg-url" placeholder="paste an image link" value="${esc(b.url || '')}" autocapitalize="off" spellcheck="false" style="flex:1"><label class="rm" style="color:var(--tint)">upload<input type="file" id="pbg-file" accept="image/*" hidden></label></div>
-          <div class="task srow" style="height:auto;padding-top:10px;padding-bottom:10px"><span class="bgsw" style="flex:1">${sw}<button class="${cu ? 'on' : ''}" data-pbgc="1" aria-label="your own colours" style="background:conic-gradient(#E0675A, #E8C24A, #6DBF7B, #5B9BD8, #9A78D8, #E0675A)"></button></span></div>
-          ${cu ? `<div class="task srow">${[0, 1, 2].map(i => `<input type="color" class="bgcol" data-pbgcol="${i}" value="${b.colors[i] || '#ffffff'}" aria-label="colour ${i + 1}">`).join('')}<select id="pbg-style" class="psel" aria-label="blend" style="margin-left:auto">${[['solid', 'one colour'], ['fade', 'fade'], ['glow', 'glow']].map(([v, l]) => `<option value="${v}"${b.style === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>` : ''}
-          ${pic ? `<div class="task srow"><span class="tg fx">blur</span><input type="range" class="bgr" id="pbg-blur" min="0" max="24" step="1" value="${b.blur || 0}" style="flex:1;${pct(b.blur || 0, 24)}" aria-label="blur"></div><button class="lrow" id="pbg-crop">crop the picture</button>` : ''}
-          ${has ? `<div class="task srow"><span class="tg fx">glass</span><input type="range" class="bgr" id="pbg-glass" min="0" max="100" step="1" value="${b.glass || 0}" style="flex:1;${pct(b.glass || 0, 100)}" aria-label="glass"></div>
-          <button class="lrow" id="pbg-clear" style="color:var(--red)">no background</button>` : ''}</div><div class="foot" style="margin:6px 16px 0">a picture or colours behind the whole app, on this phone only. glass makes widgets and cards see-through.</div>`; })(Bg.get()) +
-        `<div class="grp">motion</div><div class="group"><div class="task srow"><span class="tg fx" style="flex:1">animations</span><label class="sw"><input type="checkbox" id="p-motion"${PMOTION ? ' checked' : ''}><i></i></label></div><div class="task srow"><span class="tg" style="flex:1">help bubbles (?)</span><label class="sw"><input type="checkbox" id="p-help"${document.documentElement.classList.contains('helpon') ? ' checked' : ''}><i></i></label></div></div><div class="foot" style="margin:6px 16px 0">turning animations off also follows your phone’s reduce motion setting.</div>` +
+          <div class="task srow" style="height:auto;padding-top:10px;padding-bottom:10px"><span class="bgsw" style="flex:1">${sw}<button class="${cu ? 'on' : ''}" data-pbgc="1" aria-label="your own colors" style="background:conic-gradient(#E0675A, #E8C24A, #6DBF7B, #5B9BD8, #9A78D8, #E0675A)"></button></span></div>
+          ${cu ? `<div class="task srow" style="height:auto;padding-top:10px;padding-bottom:10px;gap:10px;flex-wrap:wrap">${[0, 1, 2].map(i => `<label class="pbgslot"><input type="color" class="bgcol" data-pbgcol="${i}" value="${live[i] || '#ffffff'}" aria-label="color ${i + 1}"${i && !live[i] ? ' style="opacity:.35"' : ''}><span class="tg">${i && !live[i] ? '+ ' : ''}color ${i + 1}</span></label>`).join('')}<span style="display:flex;gap:6px;margin-left:auto">${['solid', 'fade', 'glow'].map(v => `<button class="pbgbl${b.style === v ? ' on' : ''}" data-pbgst="${v}"><i style="${tile(v === 'solid' ? live : live[1] ? live : [live[0], '#ffffff'], v)}"></i><span class="tg">${v}</span></button>`).join('')}</span></div>` : ''}
+          <div class="task srow">${pic ? `<button class="pbgthumb" id="pbg-crop" aria-label="edit the picture"><span id="pbgthumb"></span><b>${IC.pen || '✎'}</b></button>` : ''}<input class="sin" id="pbg-url" placeholder="paste an image link" value="${esc(b.url || '')}" autocapitalize="off" spellcheck="false" style="flex:1;text-align:left"><label class="rm" style="color:var(--tint)">upload<input type="file" id="pbg-file" accept="image/*" hidden></label>${DrivePick.ready() ? '<button class="rm" id="pbg-drive" style="color:var(--tint)">drive</button>' : ''}</div>
+          ${pic ? `<div class="task srow"><span class="tg fx">blur</span><input type="range" class="bgr" id="pbg-blur" min="0" max="24" step="1" value="${b.blur || 0}" style="flex:1;${pct(b.blur || 0, 24)}" aria-label="blur"></div>` : ''}
+          ${has ? `<div class="task srow"><span class="tg fx">glass</span><input type="range" class="bgr" id="pbg-glass" min="0" max="100" step="1" value="${b.glass || 0}" style="flex:1;${pct(b.glass || 0, 100)}" aria-label="glass"></div>` : ''}</div><div class="foot blurb" style="margin:6px 16px 0">a picture or colors behind the whole app, on this phone only. glass makes widgets and cards see-through.</div>`; })(Bg.get()) +
+        `<div class="grp">motion</div><div class="group"><div class="task srow"><span class="tg fx" style="flex:1">animations</span><label class="sw"><input type="checkbox" id="p-motion"${PMOTION ? ' checked' : ''}><i></i></label></div><div class="task srow"><span class="tg" style="flex:1">help bubbles (?)</span><label class="sw"><input type="checkbox" id="p-help"${document.documentElement.classList.contains('helpon') ? ' checked' : ''}><i></i></label></div></div><div class="foot blurb" style="margin:6px 16px 0">turning animations off also follows your phone’s reduce motion setting.</div>` +
         (a => `<div class="grp">accessibility</div><div class="group">
           <div class="task srow"><span class="tg fx" style="flex:1">text size</span><select id="p-ts" class="psel" aria-label="text size">${[[1, 'normal'], [2, 'large'], [3, 'larger']].map(([v, l]) => `<option value="${v}"${(a.text || 1) === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
           ${[['contrast', 'higher contrast'], ['focus', 'focus rings and underlines'], ['pat', 'patterns on charts']].map(([k, l]) => `<div class="task srow"><span class="tg fx" style="flex:1">${l}</span><label class="sw"><input type="checkbox" data-pa11y="${k}"${a[k] ? ' checked' : ''}><i></i></label></div>`).join('')}</div>`)(a11yGet());
@@ -1583,6 +1589,8 @@
       const sd = t.closest('#plt-send'); if (sd) { const to = sd.dataset.to || ($('plt-to') || {}).value, text = (($('plt-text') || {}).value || '').trim(); if (!to || !text) return; PLT.busy = true; PLT.text = text; renderWpop();
         Social.send(to, text).then(() => { PLT.text = ''; PLT.err = ''; ptoast('sent'); }).catch(x => { PLT.err = String(x.message || x); }).finally(() => { PLT.busy = false; if (WPOP === 'plet') renderWpop(); renderPG(); }); return; } });
     $('w-body').addEventListener('input', e => { if (e.target.id === 'plt-text') PLT.text = e.target.value; });
+    $('w-body').addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-prst]'); if (!b) return; const t = pgTile(PSEL), w = t && pgCur(t); if (w && w.w === 'race') { w.rstyle = b.dataset.prst; pgSave(); renderPG(); renderWpop(); } });
+    $('w-body').addEventListener('change', e => { if (e.target.dataset && e.target.dataset.ppadw) { const t = pgTile(PSEL), w = t && pgCur(t); if (w && w.w === 'letters') { w.with = e.target.value; pgSave(); renderPG(); } return; } if (!e.target.dataset || !e.target.dataset.ptkw) return; const t = pgTile(PSEL), w = t && pgCur(t); if (w && w.w === 'tracker') { w.tid = e.target.value; pgSave(); renderPG(); } });
     $('w-body').addEventListener('change', e => { const t = e.target; if (t.id === 'plt-to') PLT.to = t.value; if (t.dataset && t.dataset.pnws) { const on = Social.newsOn().filter(x => x !== t.dataset.pnws); if (t.checked) on.push(t.dataset.pnws); Social.setNews(on); renderWpop(); } });
     $('w-body').addEventListener('click', e => { if (e.target.closest('#rep-open')) { const id = REPID; closeWpop(); switchTerm(id); } });
     document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#term-back')) { const c = termCur(); if (c) switchTerm(c.id); } });
@@ -1619,8 +1627,8 @@
     // ———— phone widget grid: 4 wide × 3 tall. hold a widget to arrange; swipe a stack to flip it; tap to open ————
     const PGW = 4, PGH = 3, PSZ = { B: [2, 2], M: [2, 1], S: [1, 1] }, PSZN = { B: 'big', M: 'medium', S: 'small' };
     const PDEF = { wheel: ['week wheel', 'B'], next: ['next up', 'BMS'], ann: ['announcements', 'BM'], moodle: ['integrations', 'BM'], completion: ['completion', 'BM'],
-      budget: ['food budget', 'MS'], weather: ['weather', 'BMS'], countdown: ['countdown', 'BMS'], tracker: ['tracker', 'BMS'], race: ['weekly race', 'BMS'], letters: ['letters', 'BM'], news: ['campus news', 'BM'] };
-    const PORDER = ['wheel', 'next', 'ann', 'moodle', 'completion', 'countdown', 'weather', 'budget', 'tracker', 'race', 'letters', 'news'];   // the food budget: sam's from his sheet, everyone else's from their semester amount
+      budget: ['food budget', 'MS'], weather: ['weather', 'BMS'], countdown: ['countdown', 'BMS'], tracker: ['tracker', 'BMS'], race: ['weekly race', 'BMS'], letters: ['letters', 'BMS'], att: ['attendance', 'BMS'], news: ['campus news', 'BM'] };
+    const PORDER = ['wheel', 'next', 'ann', 'moodle', 'completion', 'att', 'countdown', 'weather', 'budget', 'tracker', 'race', 'letters', 'news'];   // the food budget: sam's from his sheet, everyone else's from their semester amount
     let PG = (() => { try { const g = JSON.parse(localStorage.getItem('wheel-grid') || 'null'); if (g && g.v === 1 && Array.isArray(g.tiles)) return g; } catch (e) {} return { v: 1, n: 4, tiles: [{ id: 't1', x: 0, y: 0, s: 'B', ws: [{ w: 'wheel' }], at: 0 }, { id: 't2', x: 2, y: 0, s: 'M', ws: [{ w: 'next' }], at: 0 }, { id: 't3', x: 2, y: 1, s: 'M', ws: [{ w: 'completion' }], at: 0 }] }; })();   // a new phone: the week, next up and how far along each class is
     let PEDIT = false, PSEL = null, PADD = null, PPICK = null, PPOST = null;
     const pgSave = () => { try { localStorage.setItem('wheel-grid', JSON.stringify(PG)); } catch (e) {} };
@@ -1803,7 +1811,9 @@
     function pwHtml(w, s) {
       const k = w.w, now = Date.now(), T = new Date().setHours(0, 0, 0, 0), title = t => s === 'B' ? `<div class="pt-t">${esc(t)}</div>` : '';   // only big widgets get a title on the phone
       if (k === 'wheel') return '<div class="pw-wheel"></div>';
-      if (k === 'race' || k === 'letters' || k === 'news') return pSocialW(k, s, title);
+      if (k === 'race' || k === 'letters' || k === 'news') return pSocialW(k, s, title, w);
+      if (k === 'att') { const at = (appData && appData.attendance) || [], td = AttW.day(Date.now()), L = at.map(x => ({ code: x.code, label: esc(x.code), n: x.dates.length, today: x.dates.some(z => AttW.day(z) === td), color: colorFor(x.code), ink: ink(colorFor(x.code)) }));
+        return (s !== 'B' ? '' : title('attendance')) + (L.length ? `<div class="pattw">${AttW.html(L, s, 'data-patt')}</div>` : '<div class="pm">–</div>'); }
       if (k === 'tracker') return pTrkW(w, s);
       if (k === 'next') {
         const all = nextEv().filter(e => (e.e || e.t) > now).sort((a, b) => a.t - b.t);
@@ -1853,16 +1863,14 @@
     const pMedal = p => p ? `<span class="rcmed m${Math.min(p, 4)}">${p}</span>` : '';
     const pLetters = () => ((Social.data() || {}).letters || []);
     const pNames = () => Object.fromEntries(Social.sources().map(x => [x[0], x[1]]));
-    function pSocialW(k, s, title) {
+    function pSocialW(k, s, title, w) {
       if (!Social.ready()) return title(PDEF[k][0]) + '<div class="pm">sign in to use this</div>';
       if (k === 'race') { const R = pRace(); if (!R) return title('weekly race') + '<div class="pm">–</div>';
         if (R.length < 2) return title('weekly race') + '<div class="pm">add friends in settings › friends</div>';
-        if (s === 'S') { const i = R.findIndex(r => r.me); return `<div class="pt-t">race</div><div class="pv">#${i + 1}<span class="pm" style="display:inline;margin-left:4px">of ${R.length}</span></div><div class="pm">you’re at ${R[i].pct == null ? '–' : R[i].pct + '%'}</div>`; }
-        return title('weekly race') + `<div class="prc">${R.slice(0, s === 'B' ? 6 : 3).map(r => `<div class="prr${r.me ? ' me' : ''}"><span class="n">${pMedal(r.place)}${esc(r.name)}</span><span class="b"><i style="width:${r.pct || 0}%"></i></span><span class="p">${r.pct == null ? '–' : r.pct + '%'}</span></div>`).join('')}</div>`; }
-      if (k === 'letters') { const ins = pLetters().filter(l => l.dir === 'in'), seen = Social.seen(), fresh = seen ? ins.filter(l => !seen.includes(l.id)).map(l => l.id) : [];
-        if (!seen || fresh.length) setTimeout(() => Social.setSeen(ins.map(l => l.id)), 1600);
-        if (!pLetters().length) return title('letters') + '<div class="pm">no letters yet</div>';
-        const L = pLetters(); return title('letters') + `<div class="plt">${L.slice(0, s === 'B' ? 3 : 1).map(l => `<div class="plc${l.read ? '' : ' u'}${fresh.includes(l.id) ? ' fly' : ''}" data-plt="${esc(l.id)}"><div class="h"><b>${l.dir === 'out' ? 'you → ' + esc(l.name) : esc(l.name)}</b><span>${esc(pAgo(l.at))}</span></div><div class="x">${esc(l.text)}</div></div>`).join('')}</div>`; }
+        return title('weekly race') + `<div class="prart">${RaceArt.html(R, (w && w.rstyle) || 'track', s)}</div>`; }
+      if (k === 'letters') { const F = Social.friends(), f = F.find(x => x.email === (w && w.with)) || F[0];   // one sketchpad shared with one friend (shared.js Pad)
+        if (!f) return title('letters') + '<div class="pm">add friends in settings › friends</div>';
+        return (s === 'S' ? '' : `<div class="pt-t padwho">${RaceArt.av({ name: f.name, email: f.email, photo: f.photo })}<span>${esc(f.name)}</span></div>`) + `<div class="ppad"><div class="padw" data-with="${esc(f.email)}"></div></div>`; }
       if (k === 'news') { const N = Social.newsData(), on = Social.newsOn(), nm = pNames(); if (!N) return title('campus news') + '<div class="pm">–</div>';
         const it = (N.items || []).filter(x => on.includes(x.src)).slice(0, s === 'B' ? 4 : 1);
         return title('campus news') + (it.length ? `<div class="pnw">${it.map(x => `<div class="pnr${x.img && s === 'B' ? ' im' : ''}">${x.img && s === 'B' ? `<img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<div class="x">${esc(x.title)}</div><div class="m">${x.author ? esc(x.author.toLowerCase()) + ' · ' : ''}${esc(nm[x.src] || x.src)}</div></div>`).join('')}</div>` : '<div class="pm">nothing new</div>'); }
@@ -1872,7 +1880,7 @@
     function pSocialSheet(body) {   // the sheet a social widget opens; true when it drew one
       const row = (k, inner) => `<div class="task srow"><span>${k}</span>${inner}</div>`;
       if (WPOP === 'prace') { $('w-title').textContent = 'weekly race'; const R = pRace() || [];
-        body.innerHTML = `<div class="group">${R.map(r => `<div class="task srow prr${r.me ? ' me' : ''}"><span class="n">${pMedal(r.place)}${esc(r.name)}</span><span class="b"><i style="width:${r.pct || 0}%"></i></span><span class="p">${r.pct == null ? '–' : r.pct + '%'}</span></div>`).join('') || row('<span class="tg">no friends yet</span>', '')}</div><div class="foot">friends see only this number. the first to finish the week get the podium.</div><div class="group gap-top"><button class="lrow" data-pfr="1">friends</button></div>`; return true; }
+        body.innerHTML = `<div class="group">${R.map(r => `<div class="task srow prr${r.me ? ' me' : ''}"><span class="n">${pMedal(r.place)}${esc(r.name)}</span><span class="b"><i style="width:${r.pct || 0}%"></i></span><span class="p">${r.pct == null ? '–' : r.pct + '%'}</span></div>`).join('') || row('<span class="tg">no friends yet</span>', '')}</div><div class="foot blurb">friends see only this number. the first to finish the week get the podium.</div><div class="group gap-top"><button class="lrow" data-pfr="1">friends</button></div>`; return true; }
       if (WPOP === 'plet') { const L = pLetters(), l = L.find(x => x.id === PLT.id), friends = ((Social.data() || {}).friends || []).filter(f => f.state === 'ok');
         if (l) { $('w-title').textContent = 'letter from ' + l.name; const th = L.filter(x => x.with === l.with).sort((a, b) => a.at - b.at).slice(-8);
           body.innerHTML = `<div class="pthr">${th.map(x => `<div class="pbub ${x.dir}"><div>${esc(x.text)}</div><div class="tg">${x.dir === 'out' ? 'you' : esc(x.name)} · ${esc(pAgo(x.at))}</div></div>`).join('')}</div>
@@ -1909,11 +1917,13 @@
       post({ token: TOKEN, action: 'tracker_add', id, delta: d }).catch(e => { x.left = Math.max(0, x.left - d); ptoast(String(e.message || e)); renderPG(); }); }
     function pTrkSave(L) { if (appData.profile) appData.profile.trackers = L; else if (appData.account) appData.account.trackers = L; renderSettings(); renderPG(); post({ token: TOKEN, action: 'trackers_set', trackers: L }).catch(e => ptoast(String(e.message || e))); }
     function pTrkPage() { const T = pTrk(); return '<div class="grp">trackers</div><div class="group">' + T.map((t, i) => `<div class="task srow"><input class="sin" data-ptk="${i}" data-f="name" value="${esc(t.name)}" maxlength="30" style="flex:1;text-align:left"><input class="sin" data-ptk="${i}" data-f="start" inputmode="decimal" value="${t.start}" style="width:56px" aria-label="start"><input class="sin" data-ptk="${i}" data-f="left" inputmode="decimal" value="${t.left}" style="width:56px" aria-label="left"><button class="rm" data-ptkrm="${i}" style="color:var(--red)">remove</button></div>`).join('') +
-      `<div class="task srow" style="flex-wrap:wrap;gap:8px;height:auto;padding-top:10px;padding-bottom:10px">${[['meal swipes', 150], ['plus swipes', 10], ['dining dollars', 300], ['', 0]].filter(([n]) => !n || !T.some(t => t.name === n)).map(([n, v]) => `<button class="rm" data-ptknew="${n}" data-v="${v}" style="color:var(--tint)">+ ${n || 'your own'}</button>`).join('')}</div></div><div class="foot" style="margin:6px 16px 0">name · start · left. tap − or + on the tracker widget.</div>`; }
+      `<div class="task srow" style="flex-wrap:wrap;gap:8px;height:auto;padding-top:10px;padding-bottom:10px">${[['meal swipes', 150], ['plus swipes', 10], ['dining dollars', 300], ['', 0]].filter(([n]) => !n || !T.some(t => t.name === n)).map(([n, v]) => `<button class="rm" data-ptknew="${n}" data-v="${v}" style="color:var(--tint)">+ ${n || 'your own'}</button>`).join('')}</div></div><div class="foot blurb" style="margin:6px 16px 0">name · start · left. tap − or + on the tracker widget.</div>`; }
     function renderPG() {
       const box = $('pgrid'); if (!box) return; try { pSocialTick(); } catch (x) {}
       pgRotate();
       const un = MD ? { ann: annPosts().filter(p => !mdSt('p:' + p.id).r).length, moodle: mdQueue().length } : {};
+      PG.tiles.forEach(t => { const F = Social.friends(), fo = x => F.find(f => f.email === x.with) || F[0], i = t.ws.findIndex(x => x.w === 'letters' && fo(x) && Pad.fresh(fo(x).email)); if (i < 0) return; un.letters = (un.letters || 0) + 1;   // a friend drew something: the stack turns to the pad, once per drawing
+        const at = ((Social.data() || {}).pads || {})[fo(t.ws[i]).email].at, k = 'wheel-pad-rot-' + t.id; if (t.ws.length > 1 && localStorage.getItem(k) !== String(at)) { t.at = i; try { localStorage.setItem(k, String(at)); } catch (e) {} } });
       const pos = (x, y, s) => { const [w, h] = PSZ[s]; return `grid-column:${x + 1} / span ${w};grid-row:${y + 1} / span ${h}`; };
       let cells = '';
       if (PEDIT) for (let y = 0; y < PGH; y++) for (let x = 0; x < PGW; x++) if (pgFits(x, y, 'S')) cells += `<button class="pcell" style="${pos(x, y, 'S')}" data-pcx="${x}" data-pcy="${y}" aria-label="add a widget">＋</button>`;
@@ -1927,7 +1937,7 @@
       box.innerHTML = cells + tiles + badges;
       const slot = box.querySelector('.pw-wheel'); if (slot && lc) slot.appendChild(lc);
       const cw = (box.clientWidth - 10 * (PGW - 1)) / PGW; if (cw > 0) box.style.setProperty('--cell', cw + 'px');
-      requestAnimationFrame(fitWx);
+      requestAnimationFrame(fitWx); try { Pad.mount(box); } catch (x) { console.error(x); }
     }
     addEventListener('resize', () => { const box = $('pgrid'); if (box) { const cw = (box.clientWidth - 10 * (PGW - 1)) / PGW; if (cw > 0) box.style.setProperty('--cell', cw + 'px'); } });
     function pgEdit(on) { PEDIT = on; PPICK = null; if (!on && WPOP && WPOP[0] === 'p') closeWpop(); renderPG(); if (on) haptic(); }
@@ -1935,12 +1945,15 @@
       PG.tiles.push({ id: pgNewId(), x, y, s, ws: [w], at: 0 }); PPICK = null; pgSave(); renderPG(); return true; }
     function pgTap(t, target) {   // a tap outside edit mode
       const w = pgCur(t);
+      if (w.w === 'att') { const c = target && target.closest && target.closest('[data-patt]'); if (!c) { const it = document.querySelector('.nav-item[data-target="view-attendance"]'); if (it) it.click(); return; } const code = c.dataset.patt, a = appData.attendance.find(x => x.code === code), td = toMs(toStr(Date.now()));   // a chip: today's absence, tap again to take it back
+        if (a && a.dates.includes(td)) { removeAbs(code, td); renderPG(); showUndo(code + ' absence taken back', false); setTimeout(hideUndo, 1800); return; } quickAbs(code); renderPG(); const n = document.querySelector(`.pt[data-t="${t.id}"] [data-patt="${CSS.escape(code)}"]`); if (n) n.classList.add('attp'); return; }
       if (w.w === 'next') return openUpcoming(); if (w.w === 'completion') return openCompletion();
       if (w.w === 'ann') { const r = target && target.closest && target.closest('[data-pp]'); if (r) { const k = 'p:' + r.dataset.pp; PPOST = k; if (!mdSt(k).r) mdSet(k, { r: 1 }); } else PPOST = null; openWpop('pann');
         if (r) setTimeout(() => { const c = document.querySelector(`#w-body .pcard[data-pp="${CSS.escape(r.dataset.pp)}"]`); if (c) c.scrollIntoView({ block: 'start' }); }, 60); return; } if (w.w === 'moodle') return openWpop('pmd');
       if (w.w === 'countdown' || w.w === 'weather' || w.w === 'budget') { PSEL = t.id; return openWpop('pwid'); }
       if (w.w === 'race') return openWpop('prace'); if (w.w === 'news') return openWpop('pnews');
-      if (w.w === 'letters') { const r = target && target.closest && target.closest('[data-plt]'); PLT = { id: r ? r.dataset.plt : '', to: '', text: '', busy: false, err: '' }; if (r) { const l = pLetters().find(x => x.id === PLT.id); if (l && !l.read) Social.read([l.id]); } return openWpop('plet'); }
+      if (w.w === 'letters') { PSEL = t.id; return openWpop('pwid'); }
+      if (w.w === 'letters-old') { const r = target && target.closest && target.closest('[data-plt]'); PLT = { id: r ? r.dataset.plt : '', to: '', text: '', busy: false, err: '' }; if (r) { const l = pLetters().find(x => x.id === PLT.id); if (l && !l.read) Social.read([l.id]); } return openWpop('plet'); }
     }
     function pgRemove(t) { const snap = JSON.stringify(PG), nm = pgW(t.ws[t.at || 0] || t.ws[0]);   // M12: a removed widget can come back
       setTimeout(() => { showFail('removed ' + nm, () => { PG = JSON.parse(snap); pgSave(); renderPG(); hideUndo(); }); $('undo-btn').textContent = 'undo'; }, 0);
@@ -2015,6 +2028,9 @@
             (c.mode === 'ldoc' ? row('date', `<input class="sin" type="date" data-pcdk="ldoc" ${a} value="${esc(c.ldoc || '')}">`) : '') +
             (c.mode === 'custom' ? row('title', `<input class="sin" type="text" data-pcdk="title" ${a} maxlength="40" value="${esc(c.title || '')}">`) + row('date', `<input class="sin" type="date" data-pcdk="date" ${a} value="${esc(c.date || '')}">`) : '') + '</div>'; }
         if (w.w === 'next' && calList().length > 1) h += '<div class="group"><button class="lrow" data-pgo="cal">calendars</button></div>';
+        if (w.w === 'letters') { const F = Social.friends(), cur = F.find(x => x.email === w.with) || F[0]; h += '<div class="grp">letters</div><div class="group">' + (F.length ? row('shared with', `<select class="sel" data-ppadw="1">${F.map(f => `<option value="${esc(f.email)}"${cur && cur.email === f.email ? ' selected' : ''}>${esc(f.name)}</option>`).join('')}</select>`) : row('no friends yet', '')) + '</div>'; }
+        if (w.w === 'race') h += '<div class="grp">look</div><div class="group">' + row('style', `<span class="pseg">${RaceArt.styles.map(([v, l]) => `<button data-prst="${v}" class="${(w.rstyle || 'track') === v ? 'on' : ''}">${l}</button>`).join('')}</span>`) + '</div>';
+        if (w.w === 'tracker' && pTrk().length > 1) h += '<div class="grp">shows</div><div class="group">' + row('tracker', `<select class="sel" data-ptkw="1">${pTrk().map(x => `<option value="${esc(x.id)}"${x.id === w.tid ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>`) + '</div>';
         h += `<div class="group"><button class="lrow delrow" data-prm="1">remove ${t.ws.length > 1 ? esc(pgW(w)) : 'widget'}</button></div>`;
         body.innerHTML = h; return true; }
       if (WPOP === 'pcell' || WPOP === 'pplus') { $('w-title').textContent = 'add a widget';
@@ -2167,13 +2183,13 @@
       if (SPAGE === 'friends') return friendsPage();
       if (SPAGE === 'appearance') return P.th;
       if (SPAGE === 'widgets') return '<div class="group" style="margin-top:0"><button class="lrow" data-parr="1">arrange widgets</button></div>' + P.wg + pTrkPage() +
-        (TOKEN || DEMO ? '' : `<div class="grp">food budget</div><div class="group"><div class="task srow"><span>for the semester</span><span class="tg">$</span><input class="sin" id="bud-amt" inputmode="decimal" placeholder="1000" value="${(appData && appData.account && appData.account.budget) || ''}" style="text-align:right;max-width:110px"></div></div><div class="foot" style="margin:6px 16px 0">spread evenly to your last exam; the widget shows what should be left each week.</div>`) +
+        (TOKEN || DEMO ? '' : `<div class="grp">food budget</div><div class="group"><div class="task srow"><span>for the semester</span><span class="tg">$</span><input class="sin" id="bud-amt" inputmode="decimal" placeholder="1000" value="${(appData && appData.account && appData.account.budget) || ''}" style="text-align:right;max-width:110px"></div></div><div class="foot blurb" style="margin:6px 16px 0">spread evenly to your last exam; the widget shows what should be left each week.</div>`) +
         (CLOUD() ? '<div class="grp">google calendar</div><div class="group"><button class="lrow" id="p-cal" style="color:' + (Cloud.has('cal') ? 'var(--red)' : 'var(--tint)') + '">' + (Cloud.has('cal') ? 'disconnect google calendar' : 'connect google calendar') + '</button></div><div class="foot" style="margin:6px 16px 0">' +
           (Cloud.has('cal') ? 'next up shows your events. the app only reads them, on this phone.' : 'show your google calendar events in next up. google asks you to allow it, then brings you back. the app only reads your calendar.') + '</div>' : '');
       if (SPAGE === 'semesters') return semPage();
       if (SPAGE === 'moodle') return mdPage();
-      if (SPAGE === 'courses') return P.cs.replace('<div class="grp">', '<div class="grp" style="margin-top:0">') + (DEMO || !appData || appData.historyOnly ? '' : '<div class="group gap-top"><button class="lrow" id="c-add">add a course from its syllabus</button></div><div class="foot">an ai reads the syllabus and fills in the course, how it’s graded and its due dates.</div>');
-      if (SPAGE === 'feedback') return (CLOUD() ? '<div class="foot" style="margin:0 16px 10px">feedback about the app goes here: anything confusing, broken or missing, or an idea. (for notes about your classes, add an assignment instead.)</div>' : DEMO ? '<div class="foot" style="margin:0 16px 10px">in the real app, notes here reach the person who builds it. in the demo they stay on this device.</div>' : '<div class="foot" style="margin:0 16px 10px">notes go to your notes tab, and the morning feedback task works through them.</div>') + P.iss.replace('<div class="grp">', '<div class="grp" style="margin-top:0">') + (isOwner() && !DEMO ? ffbPage() : '');
+      if (SPAGE === 'courses') return P.cs.replace('<div class="grp">', '<div class="grp" style="margin-top:0">') + (DEMO || !appData || appData.historyOnly ? '' : '<div class="group gap-top"><button class="lrow" id="c-add">add a course from its syllabus</button></div><div class="foot blurb">an ai reads the syllabus and fills in the course, how it’s graded and its due dates.</div>');
+      if (SPAGE === 'feedback') return (CLOUD() ? '<div class="foot blurb" style="margin:0 16px 10px">feedback about the app goes here: anything confusing, broken or missing, or an idea. (for notes about your classes, add an assignment instead.)</div>' : DEMO ? '<div class="foot blurb" style="margin:0 16px 10px">in the real app, notes here reach the person who builds it. in the demo they stay on this device.</div>' : '<div class="foot blurb" style="margin:0 16px 10px">notes go to your notes tab, and the morning feedback task works through them.</div>') + P.iss.replace('<div class="grp">', '<div class="grp" style="margin-top:0">') + (isOwner() && !DEMO ? ffbPage() : '');
       return P.info.replace('<div class="grp">', '<div class="grp" style="margin-top:0">');
     }
     document.addEventListener('click', e => {
@@ -2839,7 +2855,10 @@
       else if (e.target.dataset && e.target.dataset.pbgcol != null) { const b = Bg.get(), cs = b.colors.slice(); cs[+e.target.dataset.pbgcol] = e.target.value; Bg.colors(cs).then(renderSettings); } });
     $('settings-card').addEventListener('input', e => { if (e.target.id === 'pbg-glass') Bg.set('glass', +e.target.value); if (e.target.id === 'pbg-blur') Bg.set('blur', +e.target.value); });
     $('settings-card').addEventListener('click', e => { const t = e.target; if (t.id === 'pbg-clear') Bg.clear().then(renderSettings);
-      if (t.id === 'pbg-crop') Bg.cropper(renderSettings);
+      const cr = t.closest && t.closest('#pbg-crop'); if (cr) Bg.cropper(renderSettings);
+      if (t.closest && t.closest('#pbg-drive')) DrivePick.pick().then(f => Bg.upload(f)).then(renderSettings, e2 => { if (e2) ptoast(String(e2.message || e2)); });
+      const stb = t.closest && t.closest('[data-pbgst]'); if (stb) { const b = Bg.get(); Bg.colors(b.colors, stb.dataset.pbgst).then(renderSettings); }
+      const clr = t.closest && t.closest('#pbg-clear'); if (clr && t.id !== 'pbg-clear') Bg.clear().then(renderSettings);
       const pp = t.closest && t.closest('[data-pbgp]'); if (pp) Bg.preset(pp.dataset.pbgp).then(renderSettings);
       if (t.closest && t.closest('[data-pbgc]')) { const b = Bg.get(); Bg.colors(b.kind === 'color' ? b.colors.slice() : ['#E9E2D3', '#C9D6C3', ''], b.kind === 'color' ? b.style : 'fade').then(renderSettings); } });
     $('settings-card').addEventListener('change', e => { if (e.target.id === 'bud-amt') post({ action: 'budget_set', amount: e.target.value.trim() || 0 }).then(j => { if (!j.ok) throw new Error(j.error); ptoast('saved'); return fetchData && fetchData(true); }).catch(x => ptoast(String(x.message || x))); });
