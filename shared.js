@@ -669,7 +669,7 @@ const RaceArt = (() => {
   const MED = ['', '#C9A34A', '#A3A6A8', '#B57A4F'];
   const badge = r => r.place && r.place <= 3 ? `<i class="rmed" style="background:${MED[r.place]}">${r.place}</i>` : '';
   function track(R, size) { const lanes = R.slice(0, size === 'B' ? 6 : 3);   // one lane each; finishers stand past the line
-    return `<div class="rart rtrack s${size}">${lanes.map((r, i) => `<div class="rlane" style="top:${(i + .5) / lanes.length * 100}%"><span class="rpos" style="left:${r.place ? 92 : 5 + (r.pct || 0) * .72}%">${av(r)}${badge(r)}</span></div>`).join('')}<i class="rfin"></i></div>`; }
+    return `<div class="rart rtrack s${size}">${lanes.map((r, i) => `<div class="rlane" style="top:${(i + .5) / lanes.length * 100}%"><span class="rpos" style="left:${r.place ? 'calc(100% - var(--rs) / 2 - 4px)' : `calc(var(--rs) / 2 + 4px + ${((r.pct || 0) * .72).toFixed(1)}%)`}">${av(r)}${badge(r)}</span></div>`).join('')}<i class="rfin"></i></div>`; }
   function podium(R, size) { const fin = R.filter(r => r.place).sort((a, b) => a.place - b.place).slice(0, 3), rest = R.filter(r => !fin.includes(r)).slice(0, size === 'B' ? 4 : size === 'M' ? 2 : 0);
     const step = p => { const r = fin.find(x => x.place === p); return `<div class="rstep p${p}"><span class="rtop">${r ? av(r) : '<span class="rav rnone"></span>'}</span><div class="rblock" style="background:${MED[p]}"><b>${p}</b></div></div>`; };
     return `<div class="rart rpod s${size}"><div class="rsteps">${step(2)}${step(1)}${step(3)}</div>${rest.length ? `<div class="rbars">${rest.map(r => `<div class="rbar"><i style="height:${Math.max(4, r.pct || 0)}%"></i>${av(r)}</div>`).join('')}</div>` : ''}</div>`; }
@@ -689,6 +689,7 @@ const RaceArt = (() => {
 .rpos { position: absolute; transform: translate(-50%, -50%); transition: left .7s var(--ease, ease), top .7s var(--ease, ease); }
 .rtrack .rlane { position: absolute; left: 0; right: 0; height: 0; border-top: 1.5px dashed color-mix(in srgb, var(--sub) 35%, transparent); } .rtrack .rlane .rpos { top: 0; }
 .rtrack .rfin { position: absolute; left: 82%; top: 4%; bottom: 4%; width: 6px; border-radius: 2px; background: repeating-conic-gradient(var(--text) 0 25%, transparent 0 50%) 0 0 / 6px 6px; opacity: .65; }
+.rtrack { --rs: 26px; } .rtrack.sS { --rs: 20px; } .rtrack.sB { --rs: 28px; }
 .rtrack.sS .rav, .rmtn.sS .rav, .rpod.sS .rav { --sz: 20px; } .rtrack.sB .rav { --sz: 28px; }
 .rpod { display: flex; align-items: flex-end; gap: 14px; } .rsteps { display: flex; align-items: flex-end; gap: 3px; height: 100%; flex: none; }
 .rstep { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 44px; } .rblock { width: 100%; border-radius: 7px 7px 0 0; display: flex; justify-content: center; padding-top: 4px; box-sizing: border-box; color: #fff; font: 700 13px/1 -apple-system, system-ui, sans-serif; }
