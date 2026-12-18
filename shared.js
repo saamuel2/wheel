@@ -626,7 +626,6 @@ const Social = (() => {
   function setPhoto(file) { return (file ? shrink(file) : Promise.resolve('')).then(p => act({ action: 'my_photo', photo: p })); }
   function myPhoto() { const me = S && S.race && S.race.find(r => r.me); return (S && S.photo) || (me && me.photo) || ''; }
   function demoAct(b) {   // the demo answers on its own, nothing leaves the page
-    if (b.action === 'letter_send') { S.letters.unshift({ id: 'd' + Date.now(), dir: 'out', with: b.to, name: (S.friends.find(f => f.email === b.to) || {}).name || '', text: b.text, at: Date.now(), read: true }); }
     if (b.action === 'letter_read') S.letters.forEach(l => { if ([].concat(b.ids).includes(l.id)) l.read = true; });
     if (b.action === 'my_photo') { S.photo = b.photo; S.mine = !!b.photo; S.race.forEach(r => { if (r.me) r.photo = b.photo; }); }
     if (b.action === 'friend_ok') S.friends.forEach(f => { if (f.email === b.email) f.state = 'ok'; });
@@ -650,7 +649,7 @@ const Social = (() => {
     start, load, news, week, wkKey, on: f => subs.push(f), data: () => S, newsData: () => N, ready: () => !!auth() || DEMO(), sources: () => SRC,
     newsText: link => DEMO() ? Promise.resolve({ ok: true, paras: [] }) : post({ action: 'news_text', link }), newsOn, setNews: ids => { ls.set('wheel-news-src', ids); tell(); }, raceOff, setRace: (email, on) => { const o = raceOff().filter(e => e !== email); if (!on) o.push(email); ls.set('wheel-race-off', o); tell(); },
     add: to => act({ action: 'friend_add', to: String(to || '').trim().toLowerCase() }), accept: email => act({ action: 'friend_ok', email }), remove: email => act({ action: 'friend_remove', email }),
-    send: (to, text) => act({ action: 'letter_send', to, text }), read: ids => { (S && S.letters || []).forEach(l => { if (ids.includes(l.id)) l.read = true; }); tell(); return act({ action: 'letter_read', ids }).catch(() => {}); },
+    read: ids => { (S && S.letters || []).forEach(l => { if (ids.includes(l.id)) l.read = true; }); tell(); return act({ action: 'letter_read', ids }).catch(() => {}); },
     seen: () => ls.get('wheel-letters-seen', null), setSeen: ids => ls.set('wheel-letters-seen', ids),
     raw: body => { if (DEMO()) return Promise.resolve({ ok: true, demo: true }); const a = auth(); if (!a) return Promise.reject(new Error('sign in first')); return post(Object.assign(body, a)).then(j => { if (!j || !j.ok) throw new Error((j && j.error) || 'couldn’t reach the app'); return j; }); },   // the pad talks for itself
     demo: DEMO, friends: () => ((S && S.friends) || []).filter(f => f.state === 'ok'),

@@ -82,7 +82,6 @@ document.addEventListener('change', e => {
   if (t.dataset.bgc != null) { const b = Bg.get(), cs = b.colors.slice(); cs[+t.dataset.bgc] = t.value; Bg.colors(cs).then(renderAll); return; }
   if (t.dataset.nws) { const on = Social.newsOn().filter(x => x !== t.dataset.nws); if (t.checked) on.push(t.dataset.nws); Social.setNews(on); return; }
   if (t.dataset.race) { Social.setRace(t.dataset.race, t.checked); renderAll(); return; }
-  if (t.id === 'lt-to') { LT.to = t.value; return; }
   if (t.dataset.gstackadd != null && t.value) { const T = gTile(t.dataset.gstackadd), k = t.value; if (T && gCan(k, T)) { const w = { w: k }; if (k === 'budget') w.tid = trkNext(); if (k === 'countdown') w.id = 'cd' + Date.now().toString(36); T.ws.push(w); T.at = T.ws.length - 1; gsave(); renderAll(); renderPop(); } return; }
   if (t.dataset.budf) { const f = t.dataset.budf, v = Number(String(t.value).replace(/[$,\s]/g, '')); if (!(v >= 0)) { toast('that isn’t a number'); renderAll(); return; }
     budEdit(wOf(t), x => { if (f === 'start' && (x.left > v || x.left === x.start)) x.left = v; x[f] = v; }); return; }

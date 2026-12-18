@@ -204,7 +204,7 @@ function write_(parse) {
     if (b.action === 'friend_ok') return out_(friendOk_(b));
     if (b.action === 'friend_remove') return out_(friendRemove_(b));
     if (b.action === 'week_set') return out_(weekSet_(b));
-    if (b.action === 'letter_send') return out_(letterSend_(b));
+    if (b.action === 'letter_send') return out_({ ok: false, error: 'letters are gone: write on your shared board instead' });   // private letters removed 12/18; the shared pad is the only way to talk
     if (b.action === 'pad_add') return out_(padAdd_(b));
     if (b.action === 'pad_undo') return out_(padUndo_(b));
     if (b.action === 'pad_erase') return out_(padErase_(b));

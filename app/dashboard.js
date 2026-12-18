@@ -217,15 +217,11 @@
     }
     $('w-done').addEventListener('click', closeWpop);
     $('w-body').addEventListener('click', e => { const t = e.target;
-      const lt = t.closest('[data-plt]'); if (lt && WPOP === 'plet') { PLT = { id: lt.dataset.plt, to: '', text: '', busy: false, err: '' }; const l = pLetters().find(x => x.id === PLT.id); if (l && !l.read) Social.read([l.id]); renderWpop(); $('w-body').scrollTop = 0; return; }
-      if (t.closest('[data-plt-back]')) { PLT = { id: '', to: '', text: '', busy: false, err: '' }; renderWpop(); return; }
       if (t.closest('[data-pfr]')) { closeWpop(); const it = document.querySelector('.nav-item[data-target="view-settings"]'); if (it) it.click(); setTimeout(() => pushPage('friends'), 120); return; }
-      const sd = t.closest('#plt-send'); if (sd) { const to = sd.dataset.to || ($('plt-to') || {}).value, text = (($('plt-text') || {}).value || '').trim(); if (!to || !text) return; PLT.busy = true; PLT.text = text; renderWpop();
-        Social.send(to, text).then(() => { PLT.text = ''; PLT.err = ''; ptoast('sent'); }).catch(x => { PLT.err = String(x.message || x); }).finally(() => { PLT.busy = false; if (WPOP === 'plet') renderWpop(); renderPG(); }); return; } });
-    $('w-body').addEventListener('input', e => { if (e.target.id === 'plt-text') PLT.text = e.target.value; });
+    });
     $('w-body').addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-prst]'); if (!b) return; const t = pgTile(PSEL), w = t && pgCur(t); if (w && w.w === 'race') { w.rstyle = b.dataset.prst; pgSave(); renderPG(); renderWpop(); } });
     $('w-body').addEventListener('change', e => { if (e.target.dataset && e.target.dataset.ppadw) { const t = pgTile(PSEL), w = t && pgCur(t); if (w && w.w === 'letters') { w.with = e.target.value; pgSave(); renderPG(); } return; } if (!e.target.dataset || !e.target.dataset.ptkw) return; const t = pgTile(PSEL), w = t && pgCur(t); if (w && w.w === 'tracker') { w.tid = e.target.value; pgSave(); renderPG(); } });
-    $('w-body').addEventListener('change', e => { const t = e.target; if (t.id === 'plt-to') PLT.to = t.value; if (t.dataset && t.dataset.pnws) { const on = Social.newsOn().filter(x => x !== t.dataset.pnws); if (t.checked) on.push(t.dataset.pnws); Social.setNews(on); renderWpop(); } });
+    $('w-body').addEventListener('change', e => { const t = e.target; if (t.dataset && t.dataset.pnws) { const on = Social.newsOn().filter(x => x !== t.dataset.pnws); if (t.checked) on.push(t.dataset.pnws); Social.setNews(on); renderWpop(); } });
     $('w-body').addEventListener('click', e => { if (e.target.closest('#rep-open')) { const id = REPID; closeWpop(); switchTerm(id); } });
     document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#term-back')) { const c = termCur(); if (c) switchTerm(c.id); } });
     $('w-body').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) { setSlot2(b.dataset.pick); setTimeout(closeWpop, 180); } });

@@ -17,14 +17,6 @@ function padHtml(s, w) { const head = t => s === 'S' ? '' : `<div class="ct padw
   const f = padFriend(w); if (!f) return `<div class="card ltw${s === 'S' ? ' wsm' : ''}">${head('letters')}<button class="btn sm" data-act="friends-go" style="margin-top:6px">add friends</button></div>`;
   return `<div class="card ltw padcard${s === 'S' ? ' wsm' : ''}">${head(`${RaceArt.av ? RaceArt.av({ name: f.name, email: f.email, photo: f.photo }) : ''}<span>${esc(f.name)}</span>`)}<div class="padw" data-with="${esc(f.email)}"></div></div>`; }
 function lettersList() { const S = Social.data(); return (S && S.letters) || []; }
-function lettersHtml(s) { const L = lettersList(), head = `<div class="ct ltct"><span>letters</span>${Social.ready() ? `<button class="btn sm" data-act="lt-write">write</button>` : ''}</div>`;
-  if (!Social.ready()) return `<div class="card ltw">${head}<div class="muted">sign in to send letters to friends.</div></div>`;
-  const ins = L.filter(l => l.dir === 'in'), seen = Social.seen(), fresh = seen ? ins.filter(l => !seen.includes(l.id)).map(l => l.id) : [];
-  if (!seen || fresh.length) setTimeout(() => Social.setSeen(ins.map(l => l.id)), 1600);   // a new letter flies in once
-  if (!L.length) return `<div class="card ltw">${head}<div class="muted rcempty">${(Social.data() && (Social.data().friends || []).some(f => f.state === 'ok')) ? 'no letters yet. write one to a friend.' : 'letters from friends land here. add friends in settings › friends.'}</div></div>`;
-  return `<div class="card ltw">${head}<div class="ltl">${L.slice(0, s === 'M' ? 1 : 4).map(l => `<button class="ltc${l.read ? '' : ' unread'}${fresh.includes(l.id) ? ' fly' : ''}${l.dir === 'out' ? ' out' : ''}" data-act="lt-open" data-id="${esc(l.id)}"><span class="ltenv">${LT_ENV}</span><span class="ltb"><span class="ltm"><b>${l.dir === 'out' ? 'you → ' + esc(l.name) : esc(l.name)}</b><span>${esc(ago(l.at))}</span></span><span class="ltt">${esc(l.text)}</span></span></button>`).join('')}</div></div>`; }
-const LT_ENV = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6.2L20.5 7"/></svg>';
-const ago = t => { const m = Math.round((Date.now() - t) / 60e3); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 24 * 60 ? Math.round(m / 60) + ' hr ago' : dayLabel(D0(t)); };
 function newsHtml2(s) { const N = Social.newsData(), on = Social.newsOn(), names = Object.fromEntries(Social.sources().map(x => [x[0], x[1]])), head = `<div class="ct">campus news</div>`;
   if (!N) return `<div class="card nww">${head}<div class="muted">–</div></div>`;
   const it = (N.items || []).filter(x => on.includes(x.src)).slice(0, s === 'M' ? 2 : 6);
@@ -52,28 +44,15 @@ function friendsHtml(grp, rw) { const S = Social.data(), F = (S && S.friends) ||
   const ins = F.filter(f => f.state === 'in'), outs = F.filter(f => f.state === 'out'), ok = F.filter(f => f.state === 'ok');
   const who = f => `<span class="fav frav">${f.photo ? `<img src="${esc(f.photo)}" alt="" referrerpolicy="no-referrer">` : `<b style="background:${colorFor(f.email)}">${esc(((f.name || f.email || '?')[0] || '?').toUpperCase())}</b>`}</span><span class="frn"><b>${esc(f.name)}</b><span class="muted">${esc(f.email)} · ${sc(f.email)}</span></span>`;
   let h = (ins.length ? grp('asking to be friends', ins.map(f => `<div class="row">${who(f)}<span class="grow"></span><button class="btn sm tint" data-act="fr-ok" data-e="${esc(f.email)}">accept</button><button class="btn sm" data-act="fr-rm" data-e="${esc(f.email)}">decline</button></div>`).join('')) : '') +
-    grp('friends', ok.length ? ok.map(f => `<div class="row">${who(f)}<span class="grow"></span><span class="muted" style="font-size:var(--fs-sub)">in your race</span><label class="sw"><input type="checkbox" data-race="${esc(f.email)}"${off.includes(f.email) ? '' : ' checked'}><i></i></label><button class="btn sm" data-act="lt-write" data-to="${esc(f.email)}">write</button><button class="btn sm${FRQ.del === f.email ? ' danger' : ''}" data-act="fr-rm" data-e="${esc(f.email)}" data-ask="1">${FRQ.del === f.email ? 'remove?' : 'remove'}</button></div>`).join('') : '<div class="row"><span class="muted">no friends yet.</span></div>') +
+    grp('friends', ok.length ? ok.map(f => `<div class="row">${who(f)}<span class="grow"></span><span class="muted" style="font-size:var(--fs-sub)">in your race</span><label class="sw"><input type="checkbox" data-race="${esc(f.email)}"${off.includes(f.email) ? '' : ' checked'}><i></i></label><button class="btn sm${FRQ.del === f.email ? ' danger' : ''}" data-act="fr-rm" data-e="${esc(f.email)}" data-ask="1">${FRQ.del === f.email ? 'remove?' : 'remove'}</button></div>`).join('') : '<div class="row"><span class="muted">no friends yet.</span></div>') +
     (outs.length ? grp('waiting on them', outs.map(f => `<div class="row">${who(f)}<span class="grow"></span><button class="btn sm" data-act="fr-rm" data-e="${esc(f.email)}">cancel</button></div>`).join('')) : '');
   return rw('minmax(0,1fr) minmax(0,1fr)', add, '') + h; }
-// letters: read one, or write one
-let LT = { id: '', to: '', text: '', busy: false, err: '' };
-function letterBody() { const S = Social.data(), L = lettersList(), friends = ((S && S.friends) || []).filter(f => f.state === 'ok');
-  if (POP === 'letter') { const l = L.find(x => x.id === LT.id); if (!l) return '<div class="row"><span class="muted">–</span></div>';
-    const thread = L.filter(x => x.with === l.with).sort((a, b) => a.at - b.at).slice(-6);
-    return `<div class="ltthread">${thread.map(x => `<div class="ltbubble ${x.dir}"><div class="ltt2">${esc(x.text)}</div><div class="muted ltwhen">${x.dir === 'out' ? 'you' : esc(x.name)} · ${esc(ago(x.at))}</div></div>`).join('')}</div>
-      <div class="ltreply"><textarea class="txt" id="lt-text" maxlength="500" rows="3" placeholder="write back to ${esc(l.name)}">${esc(LT.text)}</textarea><div class="row"><span class="muted" id="lt-n">${500 - LT.text.length} left</span><span class="grow"></span><button class="btn tint" data-act="lt-send" data-to="${esc(l.with)}"${LT.busy ? ' disabled' : ''}>send</button></div>${LT.err ? `<div class="loaderr">${esc(LT.err)}</div>` : ''}</div>`; }
-  if (!friends.length) return '<div class="row"><span class="muted">add a friend first, in settings › friends.</span></div>';
-  return `<div class="row"><span>to</span><select class="txt" id="lt-to">${friends.map(f => `<option value="${esc(f.email)}"${LT.to === f.email ? ' selected' : ''}>${esc(f.name)}</option>`).join('')}</select></div><div class="ltreply"><textarea class="txt" id="lt-text" maxlength="500" rows="5" placeholder="a little note">${esc(LT.text)}</textarea><div class="row"><span class="muted" id="lt-n">${500 - LT.text.length} left</span><span class="grow"></span><button class="btn tint" data-act="lt-send"${LT.busy ? ' disabled' : ''}>send</button></div>${LT.err ? `<div class="loaderr">${esc(LT.err)}</div>` : ''}</div>`; }
 function socialAct(t, a) {
   if (a === 'friends-go') { SSEC = 'friends'; go('settings'); renderAll(); return true; }
   if (a === 'fr-add') { const i = $('fr-email'), e = i && i.value.trim(); if (!e) return true; FRQ = { busy: true }; renderAll();
     Social.add(e).then(j => { FRQ = { msg: j.state === 'ok' ? 'you’re friends now.' : 'request sent to ' + e + '.' }; }).catch(x => { FRQ = { err: String(x.message || x) }; }).finally(() => renderAll()); return true; }
   if (a === 'fr-ok') { Social.accept(t.dataset.e).catch(x => toast(String(x.message || x))).finally(renderAll); return true; }
   if (a === 'fr-rm') { const e = t.dataset.e; if (t.dataset.ask && FRQ.del !== e) { FRQ.del = e; renderAll(); return true; } FRQ.del = ''; Social.remove(e).catch(x => toast(String(x.message || x))).finally(renderAll); return true; }
-  if (a === 'lt-open') { LT = { id: t.dataset.id, text: '', busy: false, err: '' }; const l = lettersList().find(x => x.id === LT.id); if (l && !l.read) Social.read([l.id]); openPop('letter'); return true; }
-  if (a === 'lt-write') { LT = { id: '', to: t.dataset.to || '', text: '', busy: false, err: '' }; openPop('write'); return true; }
-  if (a === 'lt-send') { const to = t.dataset.to || ($('lt-to') || {}).value, text = (($('lt-text') || {}).value || '').trim(); if (!to || !text) return true; LT.busy = true; LT.text = text; renderPop();
-    Social.send(to, text).then(() => { LT.text = ''; LT.err = ''; if (POP === 'write') { closePop(); toast('sent'); } }).catch(x => { LT.err = String(x.message || x); }).finally(() => { LT.busy = false; if (POP) renderPop(); renderAll(); }); return true; }
   return false; }
 // started once there's someone signed in (or the demo); the only thing it sends about you is this week's completion %
 let SOC_ON = false;

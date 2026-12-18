@@ -153,7 +153,7 @@ function addBody() {
     <div class="row grm"><button class="btn sm" data-act="ad-cancel">cancel</button><button class="btn sm tint" data-act="ad-save">add</button></div>`;
 }
 function addSave() { if (!ADDD) return; if (!String(ADDD.f.n).trim()) { const n = document.querySelector('#pop [data-ad="n"]'); if (n) n.focus(); return; } const id = ADDD.id; ADDD = null; POP = null; const w = $('popw'); if (w) w.classList.remove('on'); saveDraft(id); }
-document.addEventListener('input', e => { if (e.target.id === 'bg-glass') Bg.set('glass', +e.target.value); if (e.target.id === 'bg-blur') Bg.set('blur', +e.target.value); if (e.target.id === 'lt-text') { LT.text = e.target.value; const n = $('lt-n'); if (n) n.textContent = (500 - LT.text.length) + ' left'; } });   // glass changes as you drag
+document.addEventListener('input', e => { if (e.target.id === 'bg-glass') Bg.set('glass', +e.target.value); if (e.target.id === 'bg-blur') Bg.set('blur', +e.target.value); });   // glass changes as you drag
 document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.lpk; if (!k || !LPE.v) return; LPE.v[k] = e.target.value; const fr = $('lp-frame'); if (fr) fr.contentWindow.postMessage({ lp: { [k]: e.target.value }, at: k }, location.origin); });
 document.addEventListener('focusin', e => { const k = e.target.dataset && e.target.dataset.lpk, fr = k && $('lp-frame'); if (fr) fr.contentWindow.postMessage({ at: k }, location.origin); });   // the preview follows the box you're in
 document.addEventListener('input', e => { const id = e.target.id;
@@ -174,7 +174,6 @@ function popBody(k) {
   if (k === 'paste') return pasteBody();
   if (k === 'new') return newsHtml();
   if (k === 'gtile') return gTileBody();
-  if (k === 'letter' || k === 'write') return letterBody();
   if (k === 'budq') return budQBody();
   if (k === 'wedit') return weditBody();
   if (k === 'sedit') return seditBody();
@@ -244,5 +243,5 @@ function asgBody() {
 }
 function renderPop() {
   const box = $('pop'); if (!box || !POP) return; box.classList.toggle('wmod', POP === 'wedit' || POP === 'sedit'); box.classList.toggle('asg', POP === 'asg'); box.classList.toggle('paste', POP === 'paste' || POP === 'past'); box.classList.toggle('smore', POP === 'sheetmore'); const body = popBody(POP);
-  box.innerHTML = `<div class="pophd"><span>${(POP === 'asg' ? (a => a ? `<b style="color:${ink(colorFor(a.c))}">${esc(spaceCode(a.c))}</b>` : '')(asgCur()) : ({ greet: 'greeting', cal: 'calendars', cd: 'countdown', var: 'variable', new: 'what’s new', paste: 'import assignments', gadd: 'add a widget', gplus: 'add a widget', addasg: 'add assignment', sheetmore: 'sheet', letter: (l => l ? 'letter from ' + esc(l.name) : 'letter')(lettersList().find(x => x.id === LT.id)), wedit: (t => t ? esc(wName(gW(t))) : '')(gTile(GSEL)), sedit: 'edit stack', budq: 'budget', write: 'write a letter', past: 'earlier semesters', mdpick: 'link to', gtile: (t => t ? esc(wName(gCur(t))) : '')(gTile(GSEL)) })[POP])}</span>${POP === 'asg' || POP === 'addasg' ? '' : `<button class="link" data-act="popdone">${POP === 'paste' ? 'cancel' : 'done'}</button>`}</div><div class="set popset">${body}</div>`;
+  box.innerHTML = `<div class="pophd"><span>${(POP === 'asg' ? (a => a ? `<b style="color:${ink(colorFor(a.c))}">${esc(spaceCode(a.c))}</b>` : '')(asgCur()) : ({ greet: 'greeting', cal: 'calendars', cd: 'countdown', var: 'variable', new: 'what’s new', paste: 'import assignments', gadd: 'add a widget', gplus: 'add a widget', addasg: 'add assignment', sheetmore: 'sheet', wedit: (t => t ? esc(wName(gW(t))) : '')(gTile(GSEL)), sedit: 'edit stack', budq: 'budget', write: 'write a letter', past: 'earlier semesters', mdpick: 'link to', gtile: (t => t ? esc(wName(gCur(t))) : '')(gTile(GSEL)) })[POP])}</span>${POP === 'asg' || POP === 'addasg' ? '' : `<button class="link" data-act="popdone">${POP === 'paste' ? 'cancel' : 'done'}</button>`}</div><div class="set popset">${body}</div>`;
 }
