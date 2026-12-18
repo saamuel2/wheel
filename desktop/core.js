@@ -228,7 +228,7 @@ if (!DEMO && cached && authed() && (!TERM || cached.term === TERM)) { data = cac
 
 // ===================== new version → reload into it, keeping the view and scroll (like the phone) =====================
 function smoothReload() {
-  store.set('desk-resume', { v: VIEW, s: $('main').scrollTop, t: Date.now() });
+  store.set('desk-resume', { v: VIEW, s: scroller().scrollTop, t: Date.now() });
   document.body.style.opacity = '0'; setTimeout(() => location.reload(), 230);
 }
 function checkUpdate() {

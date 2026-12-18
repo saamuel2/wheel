@@ -188,7 +188,7 @@ let SLOT = store.get('desk-slot', 'completion'), slotEdit = false, raAll = false
 // an empty state: what this place is for, and the one thing to do next
 const firstHtml = (title, line, act, label, cls) => `<div class="first${cls ? ' ' + cls : ''}"><b>${title}</b><span>${line}</span>${act ? `<button class="btn tint" data-act="${act}">${label}</button>` : ''}</div>`;
 function go(v, fade) {
-  if (v !== 'sheet') TEST = {};
+  if (v !== 'sheet' && Object.keys(TEST).length) { TEST = {}; SHEET_OK = false; }
   if (v === 'extra' || v === 'tasks') v = 'dash';   // the tasks page is gone; RA tasks + to-do live on the dashboard
   if (v === 'course' && typeof data !== 'undefined' && data && !(COURSE && courseList().some(c => c.code === COURSE))) v = 'grades';   // D3: no course picked → grades, not a blank page
   const inSet = x => x === 'settings' || x === 'course', quiet = inSet(v) && inSet(VIEW); if (quiet) fade = false;
@@ -196,7 +196,7 @@ function go(v, fade) {
   VIEW = v; store.set('desk-view', v); document.title = v === 'dash' ? 'assignments' : 'assignments – ' + ({ sheet: 'sheet', grades: 'grades', att: 'attendance', settings: 'settings', course: 'settings' }[v] || v); $('main').classList.remove('gsmode'); if ($('gshost')) $('gshost').classList.remove('on');
   document.querySelectorAll('.nav').forEach(n => n.classList.toggle('on', n.dataset.view === v));
   document.querySelectorAll('.view').forEach(s => { s.classList.toggle('on', s.id === 'v-' + v); s.classList.toggle('fade', fade !== false && s.id === 'v-' + v); });
-  Object.keys(CNT).forEach(k => delete CNT[k]); COUNT0 = true; renderAll(); COUNT0 = false; $('main').scrollTop = 0;
+  Object.keys(CNT).forEach(k => delete CNT[k]); COUNT0 = true; GOING = true; try { renderAll(); } finally { GOING = false; } COUNT0 = false; $('main').scrollTop = 0;
   if (v === 'grades' && mo('donut')) drawDonuts();
   placePill();
 }
@@ -214,7 +214,10 @@ function newTerm() {
     .catch(e => { if (NEWT) { NEWT.busy = false; NEWT.err = String(e.message || e) === 'dates needed' ? 'first day and last day of classes are needed' : String(e.message || e); } renderAll(); });
 }
 function termBar() { const b = $('termbar'); if (!b) return; const on = viewingPast(); b.hidden = !on; if (on) b.innerHTML = `<span>viewing <b>${esc(termNow().name)}</b></span><button class="btn sm" data-act="term-back">back to ${esc(termCur().name)}</button>`; }
+let GOING = false;   // renderAll called by go(): only the page changed, not the data
 function renderAll() {
+  const reuse = GOING && VIEW === 'sheet' && SHEET_OK && SHEET_DAY === today() && !SF.gs && document.querySelector('#v-sheet .sbody');   // switching back to an up-to-date sheet: keep it as it is
+  if (!GOING) SHEET_OK = false;
   if (MD && data && !DEMO) setTimeout(lmsRun, 0);
   if (data && Helper && Helper.has()) setTimeout(helperHello, 0);
   if (!DEMO && !authed()) { document.body.classList.add('signedout'); $('v-' + VIEW).innerHTML = signinHtml(); return; }
@@ -232,7 +235,7 @@ function renderAll() {
     const tmp = document.createElement('div'); fn(tmp);
     if (morphKeep(v, tmp, ae)) { if (VIEW === 'course') rulesPreview(); growBars(); countUp(); try { Pad.mount(v); } catch (x) {} return; }
     v.replaceChildren(...tmp.childNodes);
-  } else { try { fn(v); } catch (e) { console.error('drawing ' + VIEW, e); v.innerHTML = `<div class="empty pagefail">couldn’t show this page<button class="btn sm" data-act="reload">reload</button></div>`; } }
+  } else if (reuse) { sheetMode(); } else { try { fn(v); } catch (e) { console.error('drawing ' + VIEW, e); v.innerHTML = `<div class="empty pagefail">couldn’t show this page<button class="btn sm" data-act="reload">reload</button></div>`; } }
   if (VIEW === 'course') try { rulesPreview(); } catch (e) { console.error(e); }
   growBars(); countUp(); try { Pad.mount(v); lpHook(); } catch (x) { console.error(x); }
   if (keep) { const el = v.querySelector('[data-k="' + CSS.escape(keep.k) + '"]'); if (el) { el.focus(); try { el.setSelectionRange(keep.s, keep.e); } catch (x) {} } }

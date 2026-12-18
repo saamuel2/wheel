@@ -621,6 +621,12 @@
   #ptr { position: fixed; left: 50%; top: 0; z-index: 700; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--sub); background: var(--card); opacity: 0; pointer-events: none; box-shadow: var(--e2); transform: translate(-50%, -8px); }
   #ptr.spin svg { animation: ptrspin .8s linear infinite; } @keyframes ptrspin { to { transform: rotate(360deg); } }
   #main { overscroll-behavior-y: contain; scrollbar-gutter: stable; }
+  /* sheet: the header stays put and the rows scroll in their own box below it, so rows never slide behind a see-through header */
+  #main.sheetmode { overflow: hidden; padding-bottom: 0; display: flex; flex-direction: column; } #main.sheetmode > .view.on { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; }
+  #main.sheetmode .stick { position: static; margin-top: 0; padding-top: 0; background: none; }
+  #main.sheetmode .sbody { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 calc(-32px - var(--sbw, 0px)) 0 -32px; padding: 0 32px 80px; scrollbar-gutter: stable; }   /* --sbw: the page's scrollbar gap, so the rows' scrollbar sits where the page's would and the columns line up with the header */
+  #main.sheetmode #v-sheet .grid.b :is(.cell, .dtin, .chk) { scroll-margin-top: 8px; }
+  @media (max-width: 760px) { #main.sheetmode .sbody { margin: 0 calc(-16px - var(--sbw, 0px)) 0 -16px; padding: 0 16px 60px; } }
   .toast { position: fixed; left: calc(50% + 108px); bottom: 26px; transform: translate(-50%, 20px); background: var(--card2); color: var(--text); padding: 12px 16px 12px 20px; border-radius: var(--r-card);
     box-shadow: var(--e3); display: flex; gap: 12px; align-items: center; opacity: 0; pointer-events: none; transition: opacity var(--dur), transform var(--dur) var(--spring); z-index: 60; font-weight: 600; }
   .toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }

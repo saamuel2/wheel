@@ -6,7 +6,7 @@ function demoData() {   // demo.js: the same made-up semester the phone shows
 // ===================== start =====================
 (function () {
   const r = store.get('desk-resume', null); store.set('desk-resume', null);
-  if (r && Date.now() - r.t < 60000) { VIEW = r.v; go(VIEW, false); setTimeout(() => { $('main').scrollTop = r.s; }, 0); }
+  if (r && Date.now() - r.t < 60000) { VIEW = r.v; SHEET_ALL = r.s > 0; go(VIEW, false); setTimeout(() => { scroller().scrollTop = r.s; }, 0); }
   else go(VIEW);
 })();
 function placePill() {}   // the sidebar pill is gone

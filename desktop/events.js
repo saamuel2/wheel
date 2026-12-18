@@ -2,7 +2,7 @@
 // ===================== events =====================
 function mdAdd(it) {   // the add-assignment row, filled in from moodle; the type is left for Sam
   const d = newDraft(); Object.assign(d.f, { n: it.title, c: it.code, y: '' }); if (it.due) d.f.t = ymd(D0(it.due)); d.md = it.key;
-  if (VIEW !== 'sheet') go('sheet'); else renderAll(); $('main').scrollTop = 0;
+  if (VIEW !== 'sheet') go('sheet'); else renderAll(); scroller().scrollTop = 0;
   setTimeout(() => { const n = document.querySelector(`[data-draft="${d.id}"][data-df="y"]`) || document.querySelector(`[data-draft="${d.id}"][data-df="n"]`); if (n) n.focus(); }, 60);
 }
 function mdApprove(a, it, quiet) {   // the moodle grade, written the way that category counts (quiet: filled in on its own, said all at once)
@@ -53,7 +53,7 @@ function lmsRun() {
 function startAdd(after) {
   const d = newDraft(after);
   if (VIEW !== 'sheet') go('sheet'); else renderAll();
-  if (after == null) $('main').scrollTop = 0;
+  if (after == null) scroller().scrollTop = 0;
   setTimeout(() => { const n = document.querySelector(`[data-draft="${d.id}"][data-df="n"]`); if (n) { n.focus(); if (after != null) n.scrollIntoView({ block: 'center' }); } }, 30);
 }
 // back from google with drive permission for a background: open the picker where they left off

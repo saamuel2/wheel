@@ -85,7 +85,11 @@ document.addEventListener('mousedown', e => {
 }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') ctxClose(); }); addEventListener('scroll', ctxClose, true);
 // the sheet's rows stop at the bottom of the sticky header: with a see-through background they used to show above it while scrolling (sam, 12/17)
-function sheetClip() { if (VIEW !== 'sheet') return; const st = document.querySelector('#main .stick'), b = document.querySelector('#main .grid.b'); if (!st || !b) return;
+let SHEETGEN = 0, SHEET_OK = false, SHEET_DAY = 0, SHEET_ALL = false;   // SHEET_OK: the drawn sheet still matches the data, so switching back to it reuses it
+const SHEET_FIRST = 60, SHEET_STEP = 25;
+function sheetMode() { const m = $('main'); m.classList.toggle('sheetmode', VIEW === 'sheet' && !SF.gs); m.style.setProperty('--sbw', (m.offsetWidth - m.clientWidth) + 'px'); }   // the sheet's rows scroll in their own box under the header, so they never slide behind it
+function scroller() { return (VIEW === 'sheet' && !SF.gs && document.querySelector('#v-sheet .sbody')) || $('main'); }
+function sheetClip() { if (VIEW !== 'sheet' || $('main').classList.contains('sheetmode')) return; const st = document.querySelector('#main .stick'), b = document.querySelector('#main .grid.b'); if (!st || !b) return;
   const cut = Math.max(0, st.getBoundingClientRect().bottom - b.getBoundingClientRect().top); b.style.clipPath = cut > 0 ? `inset(${cut}px -40px 0 -40px)` : ''; }
 // drop a picture (a file, or an image dragged from another tab) on settings › appearance to make it the background
 const bgDropOk = () => VIEW === 'settings' && SSEC === 'appearance';
@@ -124,33 +128,45 @@ function renderSheet(v) {
     ${SF.out ? `<td><input class="cell num" data-draft="${d.id}" data-df="o" data-k="d${d.id}o" value="${esc(d.f.o)}" autocomplete="off"></td>` : ''}<td class="delc"><button class="delbtn" data-act="draft-x" data-draft="${d.id}" aria-label="cancel">${IC.x}</button></td></tr>`;
   let rows = DRAFTS.filter(d => d.after == null || !list.includes(byIdx(d.after))).map(draftRow).join('');
   let lastW = null;
-  list.forEach(a => {
-    if (byCls) { if (a.c !== lastW) { lastW = a.c; rows += `<tr class="wkh"><td colspan="${ncol}" style="color:${ink(colorFor(a.c))}">${gapj(esc(spaceCode(a.c)), courseName(a.c) ? '<span class="muted">' + esc(courseName(a.c)) + '</span>' : '')}</td></tr>`; } }
-    else if (SF.sort === 'due') { const w = weekStart(a.t); if (w !== lastW) { lastW = w; const n = weekNo(w); rows += `<tr class="wkh"><td colspan="${ncol}">${n < 1 ? 'before the semester' : 'week ' + n}${w === ws ? '<span style="margin-left:.6em;font-weight:500">this week</span>' : ''}</td></tr>`; } }
+  const parts = [];   // one entry per assignment (its week header + row), built when drawn so a long sheet opens at once
+  list.forEach(a => { let hd = '';
+    if (byCls) { if (a.c !== lastW) { lastW = a.c; hd += `<tr class="wkh"><td colspan="${ncol}" style="color:${ink(colorFor(a.c))}">${gapj(esc(spaceCode(a.c)), courseName(a.c) ? '<span class="muted">' + esc(courseName(a.c)) + '</span>' : '')}</td></tr>`; } }
+    else if (SF.sort === 'due') { const w = weekStart(a.t); if (w !== lastW) { lastW = w; const n = weekNo(w); hd += `<tr class="wkh"><td colspan="${ncol}">${n < 1 ? 'before the semester' : 'week ' + n}${w === ws ? '<span style="margin-left:.6em;font-weight:500">this week</span>' : ''}</td></tr>`; } }
+    parts.push(() => { let r = hd;
     const i = data.assignments.indexOf(a), col = colorFor(a.c), late = !a.d && a.t < T, k = 'r' + i + '|';
-    rows += `<tr class="row${a.d ? ' done' : ''}${late ? ' late' : ''}${bigType(a.y) ? ' xp' : ''}" style="--c:${col};--ci:${ink(col)}" data-i="${i}">
-      <td class="w36"><button class="ins" data-act="insert" data-i="${i}" aria-label="add a row below">${IC.plus}</button><button class="chk${a.d ? ' on' : ''}" data-act="done">${CHECK}</button></td>
-      <td>${dateCell(a.t, `data-f="t" data-k="${k}t"`)}</td>
-      <td class="nmtd">${(u => u ? `<span class="mmk" title="linked to ${/instructure|canvas/.test(u) ? 'canvas' : 'moodle'} · ctrl+click or right-click to open">${lmsMark(/instructure|canvas/.test(u) ? 'canvas' : 'moodle')}</span>` : '')(mdUrlOf(a))}<input class="cell nm" data-f="n" data-k="${k}n" value="${esc(a.n)}" title="${esc(a.n)}" autocomplete="off"></td>
-      <td><select class="cell cl" data-f="c" data-k="${k}c">${classOptions(a.c)}</select></td>
-      <td><input class="cell ty" data-f="y" data-k="${k}y" value="${esc(a.y)}" autocomplete="off" spellcheck="false"></td>
-      <td class="gtd">${(() => { const tg = tst ? TEST[kOf(a)] : null, none = a.g == null || a.g === '', full = !none && Number(a.g) === fullOf(a);
-        return `<input class="cell num" data-f="g" data-k="${k}g" value="${esc(fmtG(tg != null ? tg : a.g))}" placeholder="–" autocomplete="off">` +
-          (!isExtra(a.c) && none ? `<button class="g100" data-act="g100" tabindex="-1" aria-label="full marks" title="full marks">${TICK}</button>` : ''); })()}</td>
-      ${SF.out ? `<td><input class="cell num" data-f="o" data-k="${k}o" value="${a.o == null ? '' : esc(a.o)}" autocomplete="off"></td>` : ''}<td class="delc"><button class="delbtn" data-act="del" aria-label="delete assignment" title="delete">${IC.x}</button></td></tr>`;
-    DRAFTS.filter(d => d.after === i).forEach(d => { rows += draftRow(d); });
+      r += `<tr class="row${a.d ? ' done' : ''}${late ? ' late' : ''}${bigType(a.y) ? ' xp' : ''}" style="--c:${col};--ci:${ink(col)}" data-i="${i}">
+        <td class="w36"><button class="ins" data-act="insert" data-i="${i}" aria-label="add a row below">${IC.plus}</button><button class="chk${a.d ? ' on' : ''}" data-act="done">${CHECK}</button></td>
+        <td>${dateCell(a.t, `data-f="t" data-k="${k}t"`)}</td>
+        <td class="nmtd">${(u => u ? `<span class="mmk" title="linked to ${/instructure|canvas/.test(u) ? 'canvas' : 'moodle'} · ctrl+click or right-click to open">${lmsMark(/instructure|canvas/.test(u) ? 'canvas' : 'moodle')}</span>` : '')(mdUrlOf(a))}<input class="cell nm" data-f="n" data-k="${k}n" value="${esc(a.n)}" title="${esc(a.n)}" autocomplete="off"></td>
+        <td><select class="cell cl" data-f="c" data-k="${k}c">${classOptions(a.c)}</select></td>
+        <td><input class="cell ty" data-f="y" data-k="${k}y" value="${esc(a.y)}" autocomplete="off" spellcheck="false"></td>
+        <td class="gtd">${(() => { const tg = tst ? TEST[kOf(a)] : null, none = a.g == null || a.g === '', full = !none && Number(a.g) === fullOf(a);
+          return `<input class="cell num" data-f="g" data-k="${k}g" value="${esc(fmtG(tg != null ? tg : a.g))}" placeholder="–" autocomplete="off">` +
+            (!isExtra(a.c) && none ? `<button class="g100" data-act="g100" tabindex="-1" aria-label="full marks" title="full marks">${TICK}</button>` : ''); })()}</td>
+        ${SF.out ? `<td><input class="cell num" data-f="o" data-k="${k}o" value="${a.o == null ? '' : esc(a.o)}" autocomplete="off"></td>` : ''}<td class="delc"><button class="delbtn" data-act="del" aria-label="delete assignment" title="delete">${IC.x}</button></td></tr>`;
+      DRAFTS.filter(d => d.after === i).forEach(d => { r += draftRow(d); });
+      return r; });
   });
   const top = `${sheetHead()}
     <div class="toolbar"><div class="seg">${F.map(f => `<button class="${SF.f === f[0] ? 'on' : ''}" data-act="sf" data-f="${f[0]}">${f[1]}</button>`).join('')}</div>
       <div class="cchips">${classes.map(chip).join('')}</div></div>`;   // search lives in the header now, so six course chips fit on one line
-  if (SF.gs) {   // the real sheet (Assignments, columns A–G) under the same header; the frame is built once so refreshes don't reload it
+  if (SF.gs) { sheetMode();   // the real sheet (Assignments, columns A–G) under the same header; the frame is built once so refreshes don't reload it
     const st = v.querySelector('.stick.gs');
     if (st) st.innerHTML = top; else v.innerHTML = `<div class="stick gs">${top}</div>`;
     gsHost(); fitGs(); return;
   }
+  sheetMode(); const gen = ++SHEETGEN, live0 = v.isConnected && !SHEET_ALL && !justAdded;   // drawing into a detached copy (typing) or after adding a row: draw everything
+  const first = live0 ? SHEET_FIRST : parts.length; SHEET_ALL = false;
+  rows += parts.slice(0, first).map(f => f()).join('');
   v.innerHTML = `<div class="stick">${top}
     <table class="grid h">${colg}<thead><tr>${th}</tr></thead></table></div>
-    <table class="grid b">${colg}<tbody>${rows}${list.length || DRAFTS.length ? '' : `<tr><td colspan="${ncol}" class="empty">${!data.assignments.length ? (data.historyOnly ? 'no assignments' : firstHtml('nothing on the sheet yet', 'bring in the whole semester at once: paste a list, or have an ai read your syllabus. you can also add them one at a time.', 'paste', 'import your assignments')) : ({ upcoming: 'all caught up', grade: 'everything is graded', done: 'nothing done yet', week: 'nothing due this week' }[SF.f] || 'nothing here')}</td></tr>`}</tbody></table>
+    <div class="sbody"><table class="grid b">${colg}<tbody>${rows}${list.length || DRAFTS.length ? '' : `<tr><td colspan="${ncol}" class="empty">${!data.assignments.length ? (data.historyOnly ? 'no assignments' : firstHtml('nothing on the sheet yet', 'bring in the whole semester at once: paste a list, or have an ai read your syllabus. you can also add them one at a time.', 'paste', 'import your assignments')) : ({ upcoming: 'all caught up', grade: 'everything is graded', done: 'nothing done yet', week: 'nothing due this week' }[SF.f] || 'nothing here')}</td></tr>`}</tbody></table></div>
     `;
+  SHEET_OK = true; SHEET_DAY = T;
+  if (first < parts.length) { const tb = v.querySelector('.grid.b tbody'), sb = v.querySelector('.sbody'); let at = first;
+    const more = n => { if (gen !== SHEETGEN || !tb.isConnected || at >= parts.length) return false; tb.insertAdjacentHTML('beforeend', parts.slice(at, at += n).map(f => f()).join('')); return at < parts.length; };
+    const idle = window.requestIdleCallback || (f => setTimeout(f, 30)), tick = () => { if (more(SHEET_STEP)) idle(tick, { timeout: 300 }); };
+    if (sb) sb.addEventListener('scroll', () => { if (sb.scrollTop + sb.clientHeight * 2 > sb.scrollHeight) more(SHEET_STEP * 2); }, { passive: true });
+    idle(tick, { timeout: 300 }); }
   if (justAdded) { const i = data.assignments.indexOf(justAdded); justAdded = null; const r = v.querySelector(`tr[data-i="${i}"]`); if (r) { r.querySelectorAll('td').forEach(td => { td.style.transition = 'background 1.2s'; td.style.background = 'var(--fill)'; }); setTimeout(() => r.querySelectorAll('td').forEach(td => td.style.background = ''), 900); } }
 }
