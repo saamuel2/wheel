@@ -765,6 +765,6 @@
   .lpbtns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
   .sdt[data-s=lamp] .sdv img { background: var(--well, var(--card2)); } .sdv img { display: block; width: 100%; aspect-ratio: 40 / 64; object-fit: cover; border-radius: 9px; }
 
-  .wfrow .fname { gap: 10px; } .wfrow .rav { --sz: 26px; } .wset .sgl { padding-left: 12px; }
+  .wfrow .fname { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; } .wfrow .rav { --sz: 26px; } [data-wt] .sgl { padding-left: 0; margin: 10px 0 2px; } .wset [data-wt] .sgl, .wset > .sgl { padding-left: 12px; } .wset .sgl { padding-left: 12px; }
   .nwdimg { display: block; width: 100%; max-height: 260px; object-fit: cover; border-radius: var(--r-md); margin: 10px 0 4px; }
-  .nwsrc { gap: 8px; }
+  .nwsrc { display: flex; align-items: baseline; gap: 8px; }
