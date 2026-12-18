@@ -184,7 +184,7 @@ function rssItems_(xml) {
     var raw = it.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'), im = /<media:(?:content|thumbnail)[^>]*\burl="([^"]+)"/i.exec(raw) || /<enclosure[^>]*\burl="([^"]+\.(?:jpe?g|png|webp|gif)[^"]*)"/i.exec(raw) || /<img[^>]*\bsrc="([^"]+)"/i.exec(raw), img = im && /^https:\/\//.test(im[1]) ? im[1].slice(0, 500) : '';   // a picture for the card, if the feed has one
     var bm = /<content:encoded[^>]*>([\s\S]*?)<\/content:encoded>/i.exec(it) || /<description[^>]*>([\s\S]*?)<\/description>/i.exec(it) || /<summary[^>]*>([\s\S]*?)<\/summary>/i.exec(it) || /<content[^>]*>([\s\S]*?)<\/content>/i.exec(it);
     var body = bm ? bm[1].replace(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/, '$1') : ''; if (!/</.test(body)) body = body.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');   // the article text, read in the app: plain paragraphs
-    body = body.replace(/<(script|style|figure|figcaption)[\s\S]*?<\/\1>/gi, '').replace(/<\/(p|div|h[1-6]|li|blockquote)>|<br\s*\/?>/gi, '\n').split('\n').map(dec).filter(function (x) { return x.length > 1 && !/^the post .* appeared first on/i.test(x); }).join('\n').slice(0, 2500);
+    body = body.replace(/<(script|style|figure|figcaption)[\s\S]*?<\/\1>/gi, '').replace(/<\/(p|div|h[1-6]|li|blockquote)>|<br\s*\/?>/gi, '\n').split('\n').map(dec).filter(function (x) { return x.length > 1 && !/^the post .* appeared first on/i.test(x); }).join('\n').slice(0, 600);   // just the opening: the drawer reads the rest from the article's page
     if (title && /^https?:\/\//.test(link)) out.push({ title: title.slice(0, 200), author: author.slice(0, 80), link: link, at: when, img: img, body: body }); }
   return out;
 }
@@ -196,6 +196,7 @@ function newsTest() {
     catch (e) { line = 'failed: ' + e.message; }
     Logger.log(s.id + '  ' + u + '\n   ' + line); }); });
   NEWS_.forEach(function (s) { CacheService.getScriptCache().remove('news_' + s.id); });   // so the app fetches fresh next time
+  Logger.log('what the app gets: ' + JSON.stringify(news_({}).sources.map(function (x) { return x.id + (x.ok ? ' ok' : ' NOT ok'); })));
 }
 function newsText_(b) {   // the opening paragraphs of an article, for the drawer (cached a day)
   var link = String(b.link || ''), host = (/^https:\/\/([^\/]+)\//.exec(link) || [])[1] || '', ok = NEWS_.some(function (s) { return s.urls.some(function (u) { return u.indexOf('https://' + host + '/') === 0; }); });
@@ -216,7 +217,8 @@ function news_(b) {
     var next = [];
     batch.forEach(function (s, i) { var r = res[i], items = [];
       try { if (r && r.getResponseCode() === 200) items = rssItems_(r.getContentText()); } catch (e) {}
-      if (items.length) C.put('news_' + s.id, JSON.stringify(items).slice(0, 90000), 1800); else if (s.urls[round + 1]) next.push(s); else C.put('news_' + s.id, '[]', 900); });
+      try { var js = JSON.stringify(items); if (js.length > 60000) js = JSON.stringify(items.map(function (x) { x.body = ''; return x; }));   // the cache holds 100 kB a value: never let one source break the rest
+        if (items.length) C.put('news_' + s.id, js, 1800); else if (s.urls[round + 1]) next.push(s); else C.put('news_' + s.id, '[]', 900); } catch (e) { if (s.urls[round + 1]) next.push(s); } });
     want = next;
   }
   var items = [], sources = NEWS_.map(function (s) { var got = []; try { got = JSON.parse(C.get('news_' + s.id) || '[]'); } catch (e) {}

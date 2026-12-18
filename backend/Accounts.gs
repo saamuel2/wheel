@@ -80,7 +80,7 @@ function userPause_(b) {
 }
 // anyone: is this email invited? (also notes when they were last seen, at most every few hours)
 function invited_(b) {
-  var email = String(b.email || '').trim().toLowerCase(), u = emailOk_(email) ? findInvite_(email) : null, nm = String(b.name || '').trim().slice(0, 60), ph = /^https:\/\/[a-z0-9.-]*googleusercontent\.com\//i.test(String(b.photo || '')) ? String(b.photo).slice(0, 500) : '';
+  var email = String(b.email || '').trim().toLowerCase(), u = emailOk_(email) ? findInvite_(email) : null, nm = String(b.name || '').trim().slice(0, 60), ph = /^https:\/\/[a-z0-9.-]*googleusercontent\.com\//i.test(String(b.photo || '')) ? String(b.photo).slice(0, 2000) : '';   // google's photo links can run past 500 characters; a cut one doesn't load (12/18)
   if (u) { try { if (!(u.seen instanceof Date) || Date.now() - u.seen.getTime() > 15 * 6e4) invitedSheet_().getRange(u.row, 3).setValue(new Date()); if (nm && nm !== u.name) invitedSheet_().getRange(u.row, 6).setValue(nm); if (ph && ph !== u.photo) invitedSheet_().getRange(u.row, 8).setValue(ph); } catch (e) {} }   // their google name, so sam's list says who they are
   if (u && u.paused) return { ok: true, invited: false, paused: true, school: u.school };   // paused by sam
   return { ok: true, invited: !!u, school: u ? u.school : '' };

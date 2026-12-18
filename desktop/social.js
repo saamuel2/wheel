@@ -110,13 +110,13 @@ function budQBody() { const t = BUDQ && trkList().find(x => x.id === BUDQ.id); i
 function budStep(id, delta) { const x = trkList().find(y => y.id === id); if (!x || !delta) return; const was = x.left; x.left = Math.max(0, Math.round((x.left + delta) * 100) / 100); renderAll();
   post({ action: 'tracker_add', id, delta }).catch(e => { x.left = was; toast(String(e.message || e)); renderAll(); }); }
 // one budget's fields: name, dollars or swipes, the semester amount and what's left
-function budRows(i, t) { return `<div class="row"><span>name</span><input class="txt" data-trk="${i}" data-f="name" maxlength="30" value="${esc(t.name)}"></div>` +
+function budRows(i, t, paceOnly) { return `<div class="row"><span>name</span><input class="txt" data-trk="${i}" data-f="name" maxlength="30" value="${esc(t.name)}"></div>` +
   `<div class="row"><span>counts</span><span class="seg">${[['$', 'dollars'], ['n', 'swipes']].map(([v, l]) => `<button class="${(t.unit === '$') === (v === '$') ? 'on' : ''}" data-act="bud-unit" data-i="${i}" data-v="${v}">${l}</button>`).join('')}</span></div>` +
   `<div class="row"><span>for the semester</span><span class="budin">${budUSD(t) ? '$' : ''}<input class="txt" data-trk="${i}" data-f="start" inputmode="decimal" value="${trkFmt(t.start)}" style="max-width:90px" aria-label="amount for the semester"></span></div>` +
-  `<div class="row"><span>left now</span><span class="budin">${budUSD(t) ? '$' : ''}<input class="txt" data-trk="${i}" data-f="left" inputmode="decimal" value="${trkFmt(t.left)}" style="max-width:90px" aria-label="amount left"></span></div>`; }
+  (paceOnly ? '' : `<div class="row"><span>left now</span><span class="budin">${budUSD(t) ? '$' : ''}<input class="txt" data-trk="${i}" data-f="left" inputmode="decimal" value="${trkFmt(t.left)}" style="max-width:90px" aria-label="amount left"></span></div>`); }
 function budSettings(w) { const T = trkList(), i = T.findIndex(x => x.id === w.tid), t = T[i] || (w.tid ? null : T[0]), j = T.indexOf(t);
   return (T.length > 1 ? `<div class="row"><span>budget</span><select class="txt" data-trkw="1">${T.map(x => `<option value="${esc(x.id)}"${x === t ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>` : '') +
-    (t ? budRows(j, t) + `<div class="row"><span>show</span><span class="seg">${[['', 'left + pace'], ['pace', 'pace only']].map(([v, l]) => `<button class="${(w.show || '') === v ? 'on' : ''}" data-act="bud-show" data-v="${v}">${l}</button>`).join('')}</span></div>` : '') +
+    (t ? budRows(j, t, w.show === 'pace') + `<div class="row"><span>show</span><span class="seg">${[['', 'left + pace'], ['pace', 'pace only']].map(([v, l]) => `<button class="${(w.show || '') === v ? 'on' : ''}" data-act="bud-show" data-v="${v}">${l}</button>`).join('')}</span></div>` : '') +
     `<div class="row"><span class="grow muted">${t ? 'another budget' : 'no budget yet'}</span><button class="btn sm" data-act="bud-new">new budget</button></div>`; }
 function trackersSettings() { const T = trkList();
   return T.map((t, i) => `<div class="sgl">${esc(t.name)}</div>` + budRows(i, t) + `<div class="row"><span></span><button class="btn sm danger" data-act="trk-rm" data-i="${i}">remove</button></div>`).join('') +
