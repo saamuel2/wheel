@@ -2,7 +2,7 @@
 // Everyone's own assignments stay in their own Drive. Only this lives here, in hidden tabs of the accounts spreadsheet:
 //   Friends   – who asked whom, and whether it was accepted
 //   Weekly    – each person's completion % for their current week (just the number)
-//   Letters   – short notes between friends, deleted after 30 days
+//   Letters   – (gone 12/18: private letters were removed and the tab wiped; friends talk on their shared pad)
 //   Pads      – the sketchpad two friends share: one row per mark (a line, some text, a small picture), until someone clears it
 // Who is asking: Sam by his key (+ his google email, remembered once), everyone else by their Google sign-in token, checked with Google.
 
@@ -58,9 +58,7 @@ function social_(b) {
   var W = {}; rows_(hidden_('Weekly', WK_HEAD_), 5).forEach(function (r) { W[String(r[0]).toLowerCase()] = { wk: String(r[1]), pct: Number(r[2]), at: r[3] instanceof Date ? r[3].getTime() : 0, fin: r[4] instanceof Date ? r[4].getTime() : 0 }; });
   var race = [E].concat(ok).map(function (e) { var w = W[e], cur = w && w.wk === wk; return { email: e, name: e === E ? 'you' : nameOf_(e), photo: photoOf_(e), pct: cur ? w.pct : null, me: e === E, fin: cur && w.pct >= 100 ? w.fin || w.at : 0 }; });
   var fins = race.filter(function (r) { return r.fin; }).sort(function (a, c) { return a.fin - c.fin; }); fins.forEach(function (r, i) { r.place = i + 1; });   // the podium: who finished the week first
-  var cut = Date.now() - 30 * 864e5, letters = rows_(hidden_('Letters', LT_HEAD_), 6).filter(function (r) { var f = String(r[1]).toLowerCase(), t = String(r[2]).toLowerCase(); return (f === E || t === E) && r[4] instanceof Date && r[4].getTime() > cut; })
-    .map(function (r) { var f = String(r[1]).toLowerCase(), t = String(r[2]).toLowerCase(), o = f === E ? t : f; return { id: String(r[0]), dir: f === E ? 'out' : 'in', with: o, name: nameOf_(o), text: String(r[3]), at: r[4].getTime(), read: !!r[5] || f === E }; })
-    .sort(function (a, c) { return c.at - a.at; }).slice(0, 60);
+  var letters = [];   // private letters are gone (12/18); the shared pads below are how friends talk
   var pads = {}; rows_(hidden_('Pads', PD_HEAD_), 6).forEach(function (r) { var k = String(r[0]), at = r[5] instanceof Date ? r[5].getTime() : 0, ks = k.split('|'); if (ks.indexOf(E) < 0) return; var o = ks[0] === E ? ks[1] : ks[0]; if (!pads[o] || at > pads[o].at) pads[o] = { at: at, by: String(r[2]).toLowerCase() === E ? 'me' : 'them' }; });
   var mine = false; try { mine = me.owner ? !!(readProfile_() || {}).mine : !!(findInvite_(E) || {}).mine; } catch (e) {}
   return { ok: true, me: E, friends: friends, race: race, letters: letters, pads: pads, photo: photoOf_(E), mine: mine };   // photo/mine: your own picture as friends see it, and whether you uploaded it
@@ -154,14 +152,11 @@ function letterSend_(b) {
 }
 function letterRead_(b) {
   var me = me_(b); if (!me) return { ok: false, error: 'signin' };
-  var sh = hidden_('Letters', LT_HEAD_), ids = [].concat(b.ids || b.id || []).map(String);
-  rows_(sh, 6).forEach(function (r) { if (ids.indexOf(String(r[0])) > -1 && String(r[2]).toLowerCase() === me.email && !r[5]) sh.getRange(r.row, 6).setValue(new Date()); });
-  return { ok: true };
+  return { ok: true };   // letters are gone: nothing to mark read
 }
-function cleanLetters_() {   // once a day: letters older than 30 days go
-  var C = CacheService.getScriptCache(); if (C.get('lt_clean')) return; C.put('lt_clean', '1', 86400);
-  var sh = hidden_('Letters', LT_HEAD_), cut = Date.now() - 30 * 864e5, R = rows_(sh, 6);
-  for (var i = R.length - 1; i >= 0; i--) if (!(R[i][4] instanceof Date) || R[i][4].getTime() < cut) sh.deleteRow(R[i].row);
+function cleanLetters_() {   // private letters were removed 12/18: the hidden Letters tab and everything in it goes (sam asked to wipe them)
+  var C = CacheService.getScriptCache(); if (C.get('lt_gone')) return;
+  var ss = accountsSS_(), sh = ss.getSheetByName('Letters'); if (sh) ss.deleteSheet(sh); C.put('lt_gone', '1', 21600);
 }
 
 // ---------- campus news: each source's feed, read every half hour, headlines only ----------
