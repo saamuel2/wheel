@@ -138,6 +138,7 @@ document.addEventListener('click', e => {
     case 'bg-custom': { const b = Bg.get(); Bg.colors(b.kind === 'color' ? b.colors.slice() : ['#E9E2D3', '#C9D6C3', ''], b.kind === 'color' ? b.style : 'fade').then(renderAll); return; }
     case 'bg-style': { const b = Bg.get(); Bg.colors(b.colors, t.dataset.v).then(renderAll); return; }
     case 'bg-crop': Bg.cropper(renderAll); return;
+    case 'bg-use': Bg.use(+t.dataset.s).then(renderAll); return;
     case 'acct-pause': { const e = t.dataset.e, p = !!t.dataset.p, u = (ACCT.users || []).find(x => x.email === e); if (u) u.paused = p; renderAll();
       post({ action: 'user_pause', email: e, paused: p }).then(() => toast(p ? 'paused. they can’t open the app until you resume them.' : 'resumed')).catch(x => { if (u) u.paused = !p; toast(String(x.message || x)); renderAll(); }); return; }
     case 'news-open': if (!GEDIT && newsDrawer(t.dataset.link)) e.preventDefault(); return;

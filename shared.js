@@ -516,19 +516,28 @@ const Bg = (() => {
     return { color: c[0], image: `linear-gradient(160deg, ${c.join(', ')})` }; };
   const db = () => new Promise((ok, no) => { const r = indexedDB.open('wheel-bg', 1); r.onupgradeneeded = () => r.result.createObjectStore('img'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
   const idb = (mode, fn) => db().then(d => new Promise((ok, no) => { const tx = d.transaction('img', mode), q = fn(tx.objectStore('img')); tx.oncomplete = () => ok(q && q.result); tx.onerror = () => no(tx.error); }));
-  let objUrl = '', objStamp = -1;   // the uploaded picture's address, made once per upload (making a new one on every change reloaded the picture: the white flash)
+  const URLS = {};   // stamp → the uploaded picture's address, made once per picture (making a new one on every change reloaded the picture: the white flash)
+  const MAXR = 3, blobKey = st => 'u' + st;
+  async function migrate(o) { if (!o.up || (o.recent && o.recent.length)) return o; try { const b = await idb('readonly', x => x.get('bg')); if (b) { await idb('readwrite', x => { x.put(b, blobKey(o.stamp)); x.delete('bg'); }); o.recent = [o.stamp]; put(o); } } catch (e) {} return o; }   // older saves kept one picture under 'bg'
+  async function urlOf(st) { if (URLS[st]) return URLS[st]; try { const b = await idb('readonly', x => x.get(blobKey(st))); if (b) URLS[st] = URL.createObjectURL(b); } catch (e) {} return URLS[st] || ''; }
+  function keepCrop(o) { if (o.kind === 'pic' && o.up) { o.crops = Object.assign({}, o.crops); o.crops[o.stamp] = o.crop; } }
+  // your last three uploads, newest first: [{ stamp, url, on }]
+  async function recent() { const o = await migrate(get()); const r = []; for (const st of (o.recent || [])) { const u = await urlOf(st); if (u) r.push({ stamp: st, url: u, on: o.kind === 'pic' && o.up && o.stamp === st }); } return r; }
+  async function use(st) { const o = await migrate(get()); if (!(o.recent || []).includes(st)) return apply(); keepCrop(o); Object.assign(o, { kind: 'pic', up: true, url: '', stamp: st, preset: '', crop: Object.assign({}, D0.crop, (o.crops || {})[st]) }); put(o); return apply(); }
   function upload(file) { return new Promise((ok, no) => { if (!file || !/^image\//.test(file.type)) return no(new Error('that isn’t a picture'));
     const img = new Image(), u = URL.createObjectURL(file); img.onload = () => { const k = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
       c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
-      c.toBlob(b => { if (!b) return no(new Error('couldn’t read that picture')); idb('readwrite', s => s.put(b, 'bg')).then(() => { const o = get(); Object.assign(o, { kind: 'pic', up: true, url: '', stamp: Date.now(), crop: Object.assign({}, D0.crop) }); put(o); return apply(); }).then(ok, no); }, 'image/jpeg', .86); };
+      c.toBlob(b => { if (!b) return no(new Error('couldn’t read that picture')); const st = Date.now(); migrate(get()).then(() => idb('readwrite', s => s.put(b, blobKey(st)))).then(() => { const o = get(); keepCrop(o); const r = [st].concat((o.recent || []).filter(x => x !== st)), drop = r.slice(MAXR);
+        o.recent = r.slice(0, MAXR); o.crops = Object.assign({}, o.crops); drop.forEach(x => { delete o.crops[x]; if (URLS[x]) { URL.revokeObjectURL(URLS[x]); delete URLS[x]; } }); if (drop.length) idb('readwrite', s => drop.forEach(x => s.delete(blobKey(x)))).catch(() => {});
+        Object.assign(o, { kind: 'pic', up: true, url: '', stamp: st, preset: '', crop: Object.assign({}, D0.crop) }); put(o); return apply(); }).then(ok, no); }, 'image/jpeg', .86); };
     img.onerror = () => { URL.revokeObjectURL(u); no(new Error('couldn’t read that picture')); }; img.src = u; }); }
   function fromUrl(url) { url = String(url || '').trim(); if (!/^https:\/\/\S+$/i.test(url)) return Promise.reject(new Error('paste a link that starts with https://'));
-    return new Promise((ok, no) => { const im = new Image(); im.onload = () => { const o = get(); Object.assign(o, { kind: 'pic', url, up: false, crop: Object.assign({}, D0.crop) }); put(o); idb('readwrite', s => s.delete('bg')).catch(() => {}); apply().then(ok); }; im.onerror = () => no(new Error('that link didn’t open as a picture')); im.src = url; }); }
-  function clear() { const o = get(); Object.assign(o, { kind: '', url: '', up: false, preset: '' }); put(o); idb('readwrite', s => s.delete('bg')).catch(() => {}); return apply(); }
-  function set(k, v) { const o = get(); o[k] = v; put(o); return apply(); }
-  function preset(id) { const p = PRESETS.find(x => x[0] === id); if (!p) return apply(); const o = get(); Object.assign(o, { kind: 'color', preset: id, colors: [p[1][0], p[1][1] || '', p[1][2] || ''], style: p[2] }); put(o); return apply(); }
-  function colors(cs, style) { const o = get(); Object.assign(o, { kind: 'color', preset: '', colors: cs, style: style || o.style }); put(o); return apply(); }
-  const rgb = s => { const m = /rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)/.exec(s || ''); if (m) return [+m[1], +m[2], +m[3]]; const h = /#([0-9a-f]{6})/i.exec(s || ''); return h ? [1, 3, 5].map(i => parseInt(h[1].slice(i - 1, i + 1), 16)) : null; };
+    return new Promise((ok, no) => { const im = new Image(); im.onload = () => { const o = get(); keepCrop(o); Object.assign(o, { kind: 'pic', url, up: false, crop: Object.assign({}, D0.crop) }); put(o); apply().then(ok); }; im.onerror = () => no(new Error('that link didn’t open as a picture')); im.src = url; }); }
+  function clear() { const o = get(); keepCrop(o); Object.assign(o, { kind: '', url: '', up: false, preset: '' }); put(o); return apply(); }   // your uploads stay in recent()
+  function set(k, v) { const o = get(); o[k] = v; if (k === 'crop') keepCrop(o); put(o); return apply(); }
+  function preset(id) { const p = PRESETS.find(x => x[0] === id); if (!p) return apply(); const o = get(); keepCrop(o); Object.assign(o, { kind: 'color', preset: id, colors: [p[1][0], p[1][1] || '', p[1][2] || ''], style: p[2] }); put(o); return apply(); }
+  function colors(cs, style) { const o = get(); keepCrop(o); Object.assign(o, { kind: 'color', preset: '', colors: cs, style: style || o.style }); put(o); return apply(); }
+  const rgb = s => { const m = /rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)/.exec(s || ''); if (m) return [+m[1], +m[2], +m[3]]; let h = /#([0-9a-f]{6})\b/i.exec(s || ''); if (!h) { const t = /#([0-9a-f]{3})\b/i.exec(s || ''); if (t) h = [0, t[1].replace(/./g, c => c + c)]; } return h ? [1, 3, 5].map(i => parseInt(h[1].slice(i - 1, i + 1), 16)) : null; };   // #fff as well as #ffffff (the light theme's cards are #fff: glass did nothing there)
   let THEMEC = null, THEMEK = '';   // the theme's own colours, read once per theme (reading them meant briefly removing ours)
   function themeCols() { const h = document.documentElement, k = h.getAttribute('data-theme') || 'dark'; if (THEMEC && THEMEK === k) return THEMEC; const st = h.style, keep = {};
     ['--bg', '--bgo', '--card', '--cardo', '--card2', '--glassb'].forEach(x => { keep[x] = st.getPropertyValue(x); st.removeProperty(x); });
@@ -538,7 +547,7 @@ const Bg = (() => {
   let busy = null, toneSrc = '', toneAvg = null;
   async function apply() { const o = get(), h = document.documentElement, st = h.style;
     let src = '';
-    if (o.kind === 'pic') { src = o.url; if (o.up) { if (objStamp !== o.stamp || !objUrl) { try { const b = await idb('readonly', s => s.get('bg')); if (b) { if (objUrl) URL.revokeObjectURL(objUrl); objUrl = URL.createObjectURL(b); objStamp = o.stamp; } } catch (e) {} } src = objUrl; } }
+    if (o.kind === 'pic') { src = o.url; if (o.up) { await migrate(o); src = await urlOf(o.stamp); } }
     const pnt = o.kind === 'color' ? paint(o.colors, o.style) : null, has = !!(src || (pnt && pnt.color));
     let el = document.getElementById('bgimg'); if (has && !el && document.body) { el = document.createElement('div'); el.id = 'bgimg'; el.setAttribute('aria-hidden', 'true'); document.body.append(el); }
     const T = themeCols(), g = has ? Math.max(0, Math.min(100, +o.glass || 0)) / 100 : 0;
@@ -573,7 +582,7 @@ const Bg = (() => {
     fr.addEventListener('pointerup', () => { d = null; }); z.addEventListener('input', () => { c.z = +z.value; draw(); });
     ov.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b && e.target !== ov) return; if (b && b.dataset.x === '1') { set('crop', c).then(() => done && done()); } ov.remove(); }); }
   new MutationObserver(() => apply()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  return { get, set, upload, fromUrl, clear, apply, preset, colors, cropper, presets: () => PRESETS, paint };
+  return { get, set, upload, fromUrl, clear, apply, preset, colors, cropper, recent, use, presets: () => PRESETS, paint };
 })();
 if (document.body) Bg.apply(); else document.addEventListener('DOMContentLoaded', () => Bg.apply());
 

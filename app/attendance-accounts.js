@@ -261,6 +261,7 @@
       const stb = t.closest && t.closest('[data-pbgst]'); if (stb) { const b = Bg.get(); Bg.colors(b.colors, stb.dataset.pbgst).then(renderSettings); }
       const clr = t.closest && t.closest('#pbg-clear'); if (clr && t.id !== 'pbg-clear') Bg.clear().then(renderSettings);
       const pp = t.closest && t.closest('[data-pbgp]'); if (pp) Bg.preset(pp.dataset.pbgp).then(renderSettings);
+      const pu = t.closest && t.closest('[data-pbgu]'); if (pu) Bg.use(+pu.dataset.pbgu).then(renderSettings);
       if (t.closest && t.closest('[data-pbgc]')) { const b = Bg.get(); Bg.colors(b.kind === 'color' ? b.colors.slice() : ['#E9E2D3', '#C9D6C3', ''], b.kind === 'color' ? b.style : 'fade').then(renderSettings); } });
     $('settings-card').addEventListener('change', e => { if (e.target.id === 'bud-amt') post({ action: 'budget_set', amount: e.target.value.trim() || 0 }).then(j => { if (!j.ok) throw new Error(j.error); ptoast('saved'); return fetchData && fetchData(true); }).catch(x => ptoast(String(x.message || x))); });
     $('settings-card').addEventListener('change', e => { if (e.target.id !== 'acct-name' || !appData || !appData.account) return; const n = e.target.value.trim().slice(0, 40); appData.account.name = n; if (appData.profile) appData.profile.name = n; GP.key = ''; setGreeting(); post({ action: 'name_set', name: n }).then(() => ptoast('saved')).catch(() => ptoast('couldn’t save your name')); });

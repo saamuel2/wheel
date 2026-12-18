@@ -708,6 +708,7 @@
   html.glass .drawer .card, html.glass .pop { --card: var(--cardo, #fff); }   /* panels that slide in or pop up stay solid over a see-through background */
   html.glass :is(.card, .day, .ctxm, .cc, .ask, .grid.h, .grid.b, .pophd, .slamp) { -webkit-backdrop-filter: var(--glassb); backdrop-filter: var(--glassb); }
   .bgrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .bgthumb { width: 64px; height: 40px; border-radius: 8px; background: var(--fill) center / cover; box-shadow: inset 0 0 0 .5px var(--sep); flex: none; }
+  .bgrec { display: contents; } .bgthumb.bgold { cursor: pointer; border: 0; padding: 0; opacity: .85; transition: opacity var(--dur-fast); } .bgthumb.bgold:hover { opacity: 1; }   /* earlier uploads, one click to go back */
   .bgcol { width: 34px; height: 30px; border: 0; padding: 0; background: none; cursor: pointer; }
 
   /* weekly race, letters, campus news */
