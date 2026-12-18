@@ -669,7 +669,7 @@ const RaceArt = (() => {
   const MED = ['', '#C9A34A', '#A3A6A8', '#B57A4F'];
   const badge = r => r.place && r.place <= 3 ? `<i class="rmed" style="background:${MED[r.place]}">${r.place}</i>` : '';
   function track(R, size) { const lanes = R.slice(0, size === 'B' ? 6 : 3);   // one lane each; finishers stand past the line
-    return `<div class="rart rtrack s${size}">${lanes.map((r, i) => `<div class="rlane" style="top:${(i + .5) / lanes.length * 100}%"><span class="rpos" style="left:${r.place ? 'calc(100% - var(--rs) / 2 - 4px)' : `calc(var(--rs) / 2 + 4px + ${((r.pct || 0) * .72).toFixed(1)}%)`}">${av(r)}${badge(r)}</span></div>`).join('')}<i class="rfin"></i></div>`; }
+    return `<div class="rart rtrack s${size}">${lanes.map((r, i) => `<div class="rlane" style="top:${(i + .5) / lanes.length * 100}%"><span class="rpos" style="left:${r.place ? 'calc(100% - var(--rs) / 2 - 8px)' : `calc(var(--rs) / 2 + 8px + ${((r.pct || 0) * .72).toFixed(1)}%)`}">${av(r)}${badge(r)}</span></div>`).join('')}<i class="rfin"></i></div>`; }
   function podium(R, size) { const fin = R.filter(r => r.place).sort((a, b) => a.place - b.place).slice(0, 3), rest = R.filter(r => !fin.includes(r)).slice(0, size === 'B' ? 4 : size === 'M' ? 2 : 0);
     const step = p => { const r = fin.find(x => x.place === p); return `<div class="rstep p${p}"><span class="rtop">${r ? av(r) : '<span class="rav rnone"></span>'}</span><div class="rblock" style="background:${MED[p]}"><b>${p}</b></div></div>`; };
     return `<div class="rart rpod s${size}"><div class="rsteps">${step(2)}${step(1)}${step(3)}</div>${rest.length ? `<div class="rbars">${rest.map(r => `<div class="rbar"><i style="height:${Math.max(4, r.pct || 0)}%"></i>${av(r)}</div>`).join('')}</div>` : ''}</div>`; }
@@ -679,7 +679,7 @@ const RaceArt = (() => {
   function mountain(R, size) { const first = R.find(r => r.place === 1), people = R.slice(0, size === 'S' ? 4 : size === 'M' ? 5 : 7);
     const pts = HILL.map(p => p.join(',')).join(' ');
     return `<div class="rart rmtn s${size}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100 L0 92 L16 87 L30 73 L44 61 L58 42 L74 24 L86 40 L100 58 L100 100 Z" class="rhill"/><path d="M66 33 L74 24 L80 32 L76 31 L72 35 Z" class="rsnow"/><polyline points="${pts}" class="rpath"/></svg>
-      ${first ? `<span class="rflag" style="left:74%;top:24%;--c:${hue(first.email || first.name)}"></span>` : ''}${people.map(r => { let [x, y] = on(r.place ? 1 : (r.pct || 0) / 100); if (r.place > 1) { const k = r.place - 1, side = k % 2 ? 1 : -1, step = Math.ceil(k / 2); x += side * step * (size === 'S' ? 13 : 9); y += step * (side > 0 ? 14 : 12); } return `<span class="rpos" style="left:${x}%;top:${y}%">${av(r)}${badge(r)}</span>`; }).join('')}</div>`; }   // later finishers gather just below the summit, either side
+      ${first ? `<span class="rflag" style="left:74%;top:24%;--c:${hue(first.email || first.name)}"></span>` : ''}${people.map(r => { let [x, y] = on(r.place ? 1 : (r.pct || 0) / 100); if (r.place > 1) { const k = r.place - 1, side = k % 2 ? 1 : -1, step = Math.ceil(k / 2); x += side * step * (size === 'S' ? 13 : 9); y += step * (side > 0 ? 14 : 12); } return `<span class="rpos" style="left:calc(var(--rs) / 2 + 6px + (100% - var(--rs) - 12px) * ${(x / 100).toFixed(3)});top:calc(var(--rs) * .82 + 4px + (100% - var(--rs) - 8px) * ${(y / 100).toFixed(3)})">${av(r)}${badge(r)}</span>`; }).join('')}</div>`; }   // whole avatars stay inside the card, a little in from its edges   // later finishers gather just below the summit, either side
   const css = `
 .rart { position: relative; width: 100%; flex: 1; min-height: 0; }
 .rav { --sz: 26px; position: relative; display: inline-grid; place-items: center; width: var(--sz); height: var(--sz); border-radius: 50%; background: var(--c); color: #fff; overflow: hidden; flex: none; box-shadow: 0 0 0 2px var(--card); }
@@ -689,7 +689,7 @@ const RaceArt = (() => {
 .rpos { position: absolute; transform: translate(-50%, -50%); transition: left .7s var(--ease, ease), top .7s var(--ease, ease); }
 .rtrack .rlane { position: absolute; left: 0; right: 0; height: 0; border-top: 1.5px dashed color-mix(in srgb, var(--sub) 35%, transparent); } .rtrack .rlane .rpos { top: 0; }
 .rtrack .rfin { position: absolute; left: 82%; top: 4%; bottom: 4%; width: 6px; border-radius: 2px; background: repeating-conic-gradient(var(--text) 0 25%, transparent 0 50%) 0 0 / 6px 6px; opacity: .65; }
-.rtrack { --rs: 26px; } .rtrack.sS { --rs: 20px; } .rtrack.sB { --rs: 28px; }
+.rtrack, .rmtn { --rs: 26px; } .rtrack.sS, .rmtn.sS { --rs: 20px; } .rtrack.sB { --rs: 28px; }
 .rtrack.sS .rav, .rmtn.sS .rav, .rpod.sS .rav { --sz: 20px; } .rtrack.sB .rav { --sz: 28px; }
 .rpod { display: flex; align-items: flex-end; gap: 14px; } .rsteps { display: flex; align-items: flex-end; gap: 3px; height: 100%; flex: none; }
 .rstep { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 44px; } .rblock { width: 100%; border-radius: 7px 7px 0 0; display: flex; justify-content: center; padding-top: 4px; box-sizing: border-box; color: #fff; font: 700 13px/1 -apple-system, system-ui, sans-serif; }
