@@ -106,7 +106,7 @@
   .stage .md em { font-style: normal; font-weight: 700; color: var(--c); }
   .stage .md span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .stage .md small { color: var(--sub); font-size: 11px; }
-  .stage .cb { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .stage .cb { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; }
   .stage .cb div { text-align: center; font-size: 11px; color: var(--sub); line-height: 1.15; }
   .stage .cb .b { display: block; height: 54px; border-radius: 6px; background: var(--c2); position: relative; overflow: hidden; margin-bottom: 4px; }
   .stage .cb .b i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--c); border-radius: 6px; transition: height .7s cubic-bezier(.3,.8,.2,1); }
@@ -152,7 +152,7 @@
   .stage .pev i { height: 16px; background: var(--c); border-radius: 2px; }
   .stage .pev b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .stage .pev span { color: var(--sub); }
-  .stage .pbars { padding: 10px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .stage .pbars { padding: 10px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
   .stage .pbars .b { border-radius: 7px; background: var(--c2); position: relative; overflow: hidden; }
   .stage .pbars .b i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--c); transition: height .7s cubic-bezier(.3,.8,.2,1); }
   .stage .pbars .b u { position: absolute; inset: 4px 0; writing-mode: vertical-rl; transform: rotate(180deg); text-decoration: none; display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 700; color: #fff; }
@@ -376,7 +376,8 @@
     { k: 'ma241', name: 'calculus iii', col: '#4F7F86', g: '91.46', L: 'A-', base: 50 },
     { k: 'bio183', name: 'intro bio', col: '#3F7A5C', g: '86.39', L: 'B', base: 47 },
     { k: 'eng210', name: 'tech writing', col: '#A0627A', g: '90', L: 'A-', base: 44 },
-    { k: 'mus101', name: 'music theory', col: '#6A5A8C', g: '100', L: 'S', base: 53 }];
+    { k: 'mus101', name: 'music theory', col: '#6A5A8C', g: '100', L: 'S', base: 53 },
+    { k: 'ch222', name: 'organic lab', col: '#8C5A7A', g: '88.60', L: 'B+', base: 60 }];
   const tint = c => c + '33';
   const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'], DATE = n => '10/' + (18 + n), TODAY = 3;
   // week 9 of the demo semester
@@ -386,7 +387,8 @@
     { n: 'Quiz 5', c: 2, y: 'QZ', d: 3 },
     { n: 'Exam 2', c: 1, y: 'EX', d: 3 },
     { n: 'WebAssign 9', c: 1, y: 'HW', d: 4 },
-    { n: 'Draft 3', c: 3, y: 'ES', d: 5 }];
+    { n: 'Draft 3', c: 3, y: 'ES', d: 5 },
+    { n: 'Lab report 8', c: 5, y: 'LR', d: 4 }];
   const TICK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const $$ = s => [...document.querySelectorAll(s)];
   let hinted = true;

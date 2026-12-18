@@ -20,7 +20,7 @@ function gridDefault() {   // what the dashboard looked like before the grid, so
     { id: 't4', x: 4, y: 1, s: 'M', ws: [{ w: 'countdown', id: 'cd0' }], at: 0 },
     { id: 't5', x: 6, y: 0, s: 'B', ws: [{ w: 'grades' }], at: 0 }] };
 }
-let GRID = (g => g && g.v === 1 && Array.isArray(g.tiles) ? g : gridDefault())(store.get('desk-grid', null)), GEDIT = false, GSEL = null, GADD = null, GPLACE = null;   // GPLACE: a widget picked from the + button, waiting for a spot
+let GRID = (g => g && g.v === 1 && Array.isArray(g.tiles) ? g : gridDefault())(store.get('desk-grid', null) || (/[?&]demo/.test(location.search) && window.DemoGrids ? JSON.parse(JSON.stringify(DemoGrids.desk)) : null)), GEDIT = false, GSEL = null, GADD = null, GPLACE = null;   // GPLACE: a widget picked from the + button, waiting for a spot
 GRID.tiles.forEach(t => { if (!WSZ[t.s]) t.s = 'B'; t.ws.forEach(w => { if (w.w === 'tracker') w.w = 'budget'; }); });   // the extra size is gone; trackers and the food budget are one widget now (12/18)
 const gsave = () => store.set('desk-grid', GRID);
 const gTile = id => GRID.tiles.find(t => t.id === id);
