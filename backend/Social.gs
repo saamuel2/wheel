@@ -76,6 +76,7 @@ function padMark_(m) {   // keep only what a mark needs, and keep it small
   if (!m || typeof m !== 'object') return null; var n = function (v) { v = Math.round(Number(v)); return v >= 0 && v <= 1000 ? v : null; };
   if (m.k === 'l') { var p = [].concat(m.p || []).slice(0, 1200).map(n); if (p.length < 2 || p.some(function (v) { return v === null; })) return null; return { k: 'l', p: p, w: Math.max(1, Math.min(4, Number(m.w) || 2)), e: !!m.e }; }
   if (m.k === 't') { var t = String(m.t || '').slice(0, 140); if (!t.trim() || n(m.x) === null || n(m.y) === null) return null; return { k: 't', t: t, x: n(m.x), y: n(m.y) }; }
+  if (m.k === 's') { var v = String(m.v || ''); if (!(/^st:[a-z]{2,12}$/.test(v) || (v.length <= 16 && !/[<>"&]/.test(v) && v.trim()))) return null; var z = Math.round(Number(m.z)); if (!(z >= 30 && z <= 700) || n(m.x) === null || n(m.y) === null) return null; return { k: 's', v: v, x: n(m.x), y: n(m.y), z: z }; }   // an emoji stamp or a drawn sticker
   if (m.k === 'i') { var s = String(m.s || ''); if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(s) || s.length > 45000) return null; if ([m.x, m.y, m.w, m.h].some(function (v) { return n(v) === null; })) return null; return { k: 'i', s: s, x: n(m.x), y: n(m.y), w: n(m.w), h: n(m.h) }; }
   return null; }
 function padGet_(b) {
@@ -91,6 +92,12 @@ function padAdd_(b) {
   { var sh = hidden_('Pads', PD_HEAD_), now = new Date(), ids = [], rows = M.map(function (m) { var id = Utilities.getUuid().slice(0, 10); ids.push(id); var k = m.k; return [f.key, id, f.me.email, k, JSON.stringify(m), now]; });
     if (rows_(sh, 1).filter(function (r) { return String(r[0]) === f.key; }).length + rows.length > 800) return { ok: false, error: 'the pad is full. clear it to keep drawing' };
     sh.getRange(sh.getLastRow() + 1, 1, rows.length, 6).setValues(rows); return { ok: true, ids: ids, v: padVer_(f.key, now.getTime()) }; }   // write_ already holds the lock
+}
+function padEdit_(b) {   // the move tool: your own mark, moved or resized (same kind, new position)
+  var f = padFriend_(b); if (f.err) return f.err; var id = String(b.id || ''), m = padMark_(b.mark); if (!m) return { ok: false, error: 'couldn’t move that' };
+  var sh = hidden_('Pads', PD_HEAD_), R = rows_(sh, 4).filter(function (r) { return String(r[0]) === f.key && String(r[1]) === id && String(r[2]).toLowerCase() === f.me.email && String(r[3]) === m.k; });
+  if (!R.length) return { ok: false, error: 'you can only move your own marks' }; sh.getRange(R[0].row, 5).setValue(JSON.stringify(m));
+  return { ok: true, v: padVer_(f.key, Date.now()) };
 }
 function padErase_(b) {   // the eraser: take whole marks off the pad you share (a stroke, a picture or text, whoever made it)
   var f = padFriend_(b); if (f.err) return f.err; var ids = (Array.isArray(b.ids) ? b.ids : []).map(String).slice(0, 200), sh = hidden_('Pads', PD_HEAD_);
@@ -162,8 +169,8 @@ var NEWS_ = [
   { id: 'nubian', name: 'the nubian message', school: 'ncsu', kind: 'student', urls: ['https://thenubianmessage.com/feed/'] },
   { id: 'wknc', name: 'wknc 88.1', school: 'ncsu', kind: 'outlet', urls: ['https://wknc.org/feed/'] },
   { id: 'ncsunews', name: 'nc state news', school: 'ncsu', kind: 'official', urls: ['https://news.ncsu.edu/feed/'] },
-  { id: 'dth', name: 'the daily tar heel', school: 'unc', kind: 'student', urls: ['https://www.dailytarheel.com/plugin/feeds/all.xml', 'https://www.dailytarheel.com/section/news.xml', 'https://www.dailytarheel.com/feed'] },
-  { id: 'carolinareview', name: 'carolina review', school: 'unc', kind: 'outlet', urls: ['https://carolinareview.org/feed/', 'https://www.carolinareview.org/feed/'] },
+  { id: 'dth', name: 'the daily tar heel', school: 'unc', kind: 'student', urls: ['https://www.dailytarheel.com/feed', 'https://www.dailytarheel.com/section/news.xml'] },
+  { id: 'carolinareview', name: 'carolina review', school: 'unc', kind: 'outlet', urls: ['https://carolinareviewonline.org/feed/', 'https://www.carolinareviewonline.org/feed/', 'https://carolinareviewonline.org/rss'] },
   { id: 'thewell', name: 'the well', school: 'unc', kind: 'official', urls: ['https://www.unc.edu/feed/'] }
 ];
 function rssItems_(xml) {

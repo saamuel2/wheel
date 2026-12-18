@@ -18,3 +18,10 @@ if git rev-parse HEAD~1 >/dev/null 2>&1; then
     echo "::error file=sw.js::app files changed but the service worker's CACHE name didn't — bump wheel-shell-vN so phones pick up the new build"; exit 1; fi
 fi
 echo "static checks passed"
+
+# every local script and stylesheet in a page carries ?v=<that page's build>, so a new page never runs old files (run tools/release.py)
+for page in desktop.html app.html; do
+  v=$(grep -oE "const BUILD = '[a-z]?[0-9.]+" "$page" | sed "s/.*'//")
+  bad=$(grep -oE '(src|href)="[^"h/][^"]*\.(js|css)[^"]*"' "$page" | grep -v "?v=$v\"" || true)
+  [ -z "$bad" ] || { echo "::error file=$page::files not stamped with ?v=$v (run python3 tools/release.py): $bad"; exit 1; }
+done

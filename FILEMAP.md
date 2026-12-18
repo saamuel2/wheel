@@ -47,7 +47,7 @@ Where things are. Read this first, then grep; read only line ranges.
 
 ## Shared scripts (both apps, loaded before the page scripts)
 - engine.js: grading engine (built from engine/, see engine/README.md); sheetrules.js: grades-tab blocks to engine rules
-- shared.js: code both apps share word for word (weather drawings, countdown, holidays, course codes, Social)
+- shared.js: code both apps share word for word (weather drawings, countdown, holidays, course codes, Social, Pad: the letters pad with pen, eraser, text, pictures, emoji stamps, drawn stickers STICK, move/resize)
 - cloud.js: friends' accounts in their own google drive; invite.js: invitation email; setup.js: welcome walkthrough; tour.js: guided tour
 - lms.js: reads moodle/canvas (helper/lms.js must be an exact copy; run helper/build.sh); import.js: pasted schedules
 - demo.js: demo semester; changelog.js: what's new; lamp.js, nature.js: sidebar scenes; qr.js: qr codes
@@ -57,4 +57,5 @@ Where things are. Read this first, then grep; read only line ranges.
 - backend/*.gs: apps script backend (Code, Grades, Moodle, Accounts, Social), deployed by .github/workflows/apps-script.yml
 - helper/: chrome helper extension (helper.zip is built by helper/build.sh)
 - engine/: grading engine source and tests
+- tools/release.py: every release: sets BUILD, bumps sw CACHE, stamps script/css tags with ?v=<build>
 - tests/static.sh: parse checks, helper copy check, sw cache bump check; tests/smoke.js: both apps in demo mode, every page, errors + a11y

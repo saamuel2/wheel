@@ -206,6 +206,7 @@ function write_(parse) {
     if (b.action === 'pad_add') return out_(padAdd_(b));
     if (b.action === 'pad_undo') return out_(padUndo_(b));
     if (b.action === 'pad_erase') return out_(padErase_(b));
+    if (b.action === 'pad_edit') return out_(padEdit_(b));
     if (b.action === 'pad_clear') return out_(padClear_(b));
     if (b.action === 'letter_read') return out_(letterRead_(b));
     if (!who_(b)) return out_({ ok: false, error: 'bad token' });
