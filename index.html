@@ -11,24 +11,19 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://saamuel2.github.io/wheel/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#E5E3DF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
-<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#E5E3DF">
+<meta name="color-scheme" content="light">
 <link rel="icon" type="image/png" href="favicon-desktop.png?v=5">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="fonts/newsreader.css">
 <style>
-  /* every setting for this page, in one place: the app's elegant theme by day, its moody theme at night */
+  /* every setting for this page, in one place: the app's elegant theme only */
   :root {
     --bg: #E5E3DF; --card: #F4F3F0; --card2: #ECEAE6; --text: #183C40; --sub: #4F5F55; --tint: #2F6B4A; --line: rgba(24,60,64,.14); --fill: rgba(24,60,64,.07);
     --shadow: 0 24px 60px rgba(24,60,64,.16); --ring-track: rgba(24,60,64,.1);
     --c1: #426345; --c2: #4F7F86; --c3: #8C5A7A;   /* course colours, as the app draws them */
     --serif: "Newsreader", Georgia, serif; --sans: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif;
     --width: 1080px; --radius: 18px;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #111111; --card: #1B1B1B; --card2: #232323; --text: #E6DCC8; --sub: #A3A3A3; --tint: #9DB27F; --line: rgba(255,255,255,.12); --fill: rgba(255,255,255,.07);
-      --shadow: 0 24px 60px rgba(0,0,0,.5); --ring-track: rgba(255,255,255,.1); --c1: #6E9A62; --c2: #6FA0A6; --c3: #B07D9C; }
   }
 
   * { box-sizing: border-box; }
@@ -38,7 +33,7 @@
   .wrap { max-width: var(--width); margin: 0 auto; padding: 0 24px; }
   h1, h2, h3 { font-family: var(--serif); font-weight: 500; letter-spacing: -.01em; margin: 0; }
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 22px; border-radius: 12px; font: 600 16px var(--sans); text-decoration: none; border: 0; background: var(--fill); color: var(--text); cursor: pointer; }
-  .btn.tint { background: var(--tint); color: #fff; } @media (prefers-color-scheme: dark) { .btn.tint { color: #111; } }
+  .btn.tint { background: var(--tint); color: #fff; }
   .btn:focus-visible, input:focus-visible, .ck:focus-visible { outline: 2px solid var(--tint); outline-offset: 3px; }
 
   header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
@@ -139,7 +134,7 @@
     <h1 data-lp="h">assignments</h1>
     <p data-lp="i">an all-in-one tracker for your assignments, grades and gpa, on desktop and mobile. stay on track all semester.</p>
     <div class="cta"><a class="btn tint open" href="desktop.html">sign in</a><a class="btn demo" href="desktop.html?demo=1">try the demo</a></div>
-    <p class="note">invite only for now. not invited yet? <a href="#ask">ask for an invite</a>.</p>
+    <p class="note">invite only for now. <a href="#ask">ask for an invite</a>.</p>
   </section>
 
   <div class="stage" id="stage" aria-label="the app on a computer and a phone. tick an assignment and the wheel fills in.">
@@ -188,7 +183,7 @@
 
   <section id="ask">
     <div class="ask rise">
-      <div><div class="kick">invite only, for now</div><h2>ask for an invite</h2><p id="askp">it’s a small test with friends this spring. leave your name and email, and i’ll send you a how-to when there’s room.</p></div>
+      <div><div class="kick">invite only, for now</div><h2>ask for an invite</h2><p id="askp">it’s a small test with friends this spring, leave your name and email and i’ll send you an email when there’s room</p></div>
       <form id="askf" novalidate>
         <label class="fld">your name<input name="name" autocomplete="name" required maxlength="60" placeholder="first and last"></label>
         <div class="fld" id="askschool" hidden>school<div class="seg2" role="radiogroup" aria-label="school"><label><input type="radio" name="school" value="ncsu" checked><span>nc state</span></label><label><input type="radio" name="school" value="unc"><span>unc</span></label></div></div>
@@ -204,7 +199,7 @@
 
   <footer>
     <span>assignments · made by sam at nc state</span>
-    <nav aria-label="footer"><a href="privacy.html">privacy</a><a href="https://github.com/saamuel2/wheel">source</a></nav>
+    <nav aria-label="footer"><a href="privacy.html">privacy</a></nav>
   </footer>
 </div>
 <script>
