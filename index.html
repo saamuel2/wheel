@@ -55,11 +55,16 @@
   .desk .bar i { width: 1cqw; height: 1cqw; border-radius: 50%; background: rgba(24,60,64,.16); } .desk .bar span { margin-left: 1.6cqw; font-size: 1.05cqw; color: var(--sub); }
   .stage .fit { position: relative; overflow: hidden; } .stage .fit > .px { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
   .desk .fit { aspect-ratio: 1440 / 690; } .desk .px { width: 1440px; height: 690px; }
-  /* the phone: an iphone 16 pro, slim bezel; it covers half of the desktop's grades card */
-  .phone { position: absolute; right: 0; bottom: 0; width: 23.5cqw; aspect-ratio: 418 / 890; container-type: inline-size; border-radius: 17% / 7.8%; z-index: 2;
-    background: linear-gradient(145deg, #4a4a4e, #1c1c1e 30%, #2a2a2d 70%, #4a4a4e); box-shadow: inset 0 0 0 1.5px #8d8d93, inset 0 0 0 3px #111, 0 28px 56px rgba(24,60,64,.3);
+  /* the phone: an iphone 16 pro in black titanium (71.5 x 149.6 mm): dark titanium band, thin black bezel, side buttons. it covers half of the desktop's grades card */
+  .phone { position: absolute; right: 0; bottom: 0; width: 23.5cqw; aspect-ratio: 71.5 / 149.6; container-type: inline-size; border-radius: 17.6% / 8.4%; z-index: 2;
+    background: linear-gradient(155deg, #57565a 0%, #2b2a2d 9%, #1a191b 40%, #141415 62%, #2b2a2d 90%, #4d4c50 100%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), inset 0 0 0 2px #0c0c0d, 0 2px 4px rgba(0,0,0,.25), 0 30px 60px rgba(24,60,64,.28);
     transform: translateY(calc((1 - var(--p)) * 140px)) rotate(calc((1 - var(--p)) * 6deg)); will-change: transform; }
-  .stage .phone .fit { position: absolute; inset: 1.9cqw; border-radius: 13.4cqw; background: var(--bg); } .phone .px { width: 390px; height: 848px; }
+  .phone::before { content: ""; position: absolute; inset: 1.4cqw; border-radius: 16.2cqw; background: #050505; box-shadow: inset 0 0 0 .3cqw #000; }
+  .phone > i { position: absolute; width: 1.1cqw; border-radius: .5cqw; background: linear-gradient(90deg, #39383b, #1c1b1d 60%, #2c2b2e); }
+  .phone .bl { left: -.9cqw; } .phone .br { right: -.9cqw; }
+  .phone .act { top: 18%; height: 7cqw; } .phone .vu { top: 25.5%; height: 13cqw; } .phone .vd { top: 33.5%; height: 13cqw; } .phone .pwr { top: 27%; height: 20cqw; } .phone .cam { top: 57%; height: 14cqw; border-radius: .4cqw; background: linear-gradient(90deg, #2a292c, #0e0e0f 70%, #262528); }
+  .stage .phone .fit { position: absolute; inset: 3.7cqw; border-radius: 13.6cqw; background: var(--bg); } .phone .px { width: 390px; height: 848px; }
   .stage .desk .fit { aspect-ratio: 1440 / 690; }
   .stage .desk .px { width: 1440px; height: 690px; }
   .stage .D { display: grid; grid-template-columns: 215px 1fr; height: 100%; font-size: 15px; }
@@ -226,7 +231,7 @@
 
   @media (max-width: 760px) {
     header nav a.hide-s { display: none; } .hero { padding-top: 26px; } .hero p { font-size: 19px; }
-    .stage { margin-top: 18px; margin-bottom: 60px; padding-bottom: 10cqw; } .desk { width: 84cqw; } .phone { width: 27cqw; }
+    .stage { margin: 18px 0 60px; padding-bottom: 0; } .desk { display: none; } .phone { position: relative; width: 66cqw; margin: 0 auto; right: auto; bottom: auto; }   /* a phone sees only the iphone */
     .feats, .why, .ask { grid-template-columns: 1fr; } .ask { padding: 26px; } .why h2, .ask h2 { font-size: 34px; } .letter { font-size: 20px; }
   }
 </style>
@@ -280,7 +285,7 @@
       </div></div>
     </div>
 
-    <div class="phone"><div class="fit"><div class="px">
+    <div class="phone"><i class="bl act"></i><i class="bl vu"></i><i class="bl vd"></i><i class="br pwr"></i><i class="br cam"></i><div class="fit"><div class="px">
       <div class="P">
         <div class="stat"><span>1:41</span><span class="isl"></span><span class="bat"></span></div>
         <div class="gr" data-greet>good afternoon</div>
