@@ -96,7 +96,10 @@ function setPaneHtml() {
     const gs = [grp('greeting', popBody('greet')), grp('layout', lay)].concat(cds.map(w => grp(cds.length > 1 ? 'countdown · ' + esc(cdTitle(cdCfg(w))) : 'countdown', cdRows(w))),
       CLOUD() ? [grp('google calendar', Cloud.has('cal') ? `<div class="row"><span>connected<span class="blurb">next up shows your events. the app only reads them.</span></span><button class="btn sm" data-act="cal-off">disconnect</button></div>`
         : `<div class="row"><span class="grow" style="display:block;line-height:1.5">${Cloud.wanted('cal') ? 'google needs you to allow the calendar again: press connect.' : 'show your google calendar events in next up. google asks you to allow it, then brings you back. the app only reads your calendar.'}</span><button class="btn sm tint" data-act="cal-on">connect</button></div>`)] : [],
-      cl.length > 1 ? [grp('next up · calendars', popBody('cal'))] : [], [grp('weather', wSettings({ w: 'weather' })), grp('grades', wSettings({ w: 'grades' }))], [grp('budgets', trackersSettings())]);
+      cl.length > 1 ? [grp('next up · calendars', popBody('cal'))] : [], [grp('weather', wSettings({ w: 'weather' })), grp('grades', wSettings({ w: 'grades' }))],
+      // every budget, race and letters widget on the dashboard, with the same controls as its popup (edits show up in both places)
+      ...['budget', 'race', 'letters'].map(k => { const L = wAll(k); return L.map((x, n) => grp(WDEF[k][0] + (L.length > 1 ? ' · ' + (n + 1) : ''), wBox(x, wSettings(x.w)))); }),
+      gHas('news') ? [grp('campus news', newsSettings())] : []);
     h = ''; for (let i = 0; i < gs.length; i += 2) h += rw('1fr 1fr', gs[i], gs[i + 1] || '');
   } else if (SSEC === 'moodle') {
     if (!MD && !MDLOAD && !MDERR) setTimeout(loadMoodle, 0);

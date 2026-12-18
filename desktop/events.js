@@ -131,7 +131,7 @@ document.addEventListener('click', e => {
     case 'rq-yes': { const e = t.dataset.e, sc = t.dataset.s || 'ncsu', who = sc === 'unc' ? t.dataset.g : e, nm = String(t.dataset.n || '').trim().split(/\s+/)[0].toLowerCase(); ACCT.busy = true; ACCT.err = ''; renderAll();   // unc: the gmail they'll sign in with, their unc.edu kept as a note
       post({ action: 'invite', email: who, school: sc, note: sc === 'unc' ? e : '', name: String(t.dataset.n || '').trim().toLowerCase() }).then(j => { ACCT.invite = Object.assign({}, j, { name: nm, school: sc }); ACCT.users = null; ACCT.reqs = (ACCT.reqs || []).filter(q => q.email !== e); }).catch(x => { ACCT.err = String(x.message || x); }).finally(() => { ACCT.busy = false; renderAll(); }); return; }
     case 'rq-no': { const e = t.dataset.e; ACCT.reqs = (ACCT.reqs || []).filter(q => q.email !== e); renderAll(); post({ action: 'request_dismiss', email: e }).catch(() => toast('couldn’t dismiss that')); return; }
-    case 'bud-set': SSEC = 'widgets'; go('settings'); renderAll(); setTimeout(() => { const i = $('bud-amt'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); } }, 50); return;
+
     case 'bg-clear': Bg.clear().then(renderAll); return;
     case 'bg-preset': Bg.preset(t.dataset.id).then(renderAll); return;
     case 'bg-cdel': { const b = Bg.get(), cs = b.colors.slice(), k = +t.dataset.i; cs[k] = ''; if (k === 1 && cs[2]) { cs[1] = cs[2]; cs[2] = ''; } Bg.colors(cs).then(renderAll); return; }
@@ -141,13 +141,14 @@ document.addEventListener('click', e => {
     case 'acct-pause': { const e = t.dataset.e, p = !!t.dataset.p, u = (ACCT.users || []).find(x => x.email === e); if (u) u.paused = p; renderAll();
       post({ action: 'user_pause', email: e, paused: p }).then(() => toast(p ? 'paused. they can’t open the app until you resume them.' : 'resumed')).catch(x => { if (u) u.paused = !p; toast(String(x.message || x)); renderAll(); }); return; }
     case 'news-open': if (!GEDIT && newsDrawer(t.dataset.link)) e.preventDefault(); return;
-    case 'pad-pick': { const T2 = gTile(GSEL), x = T2 && gW(T2); if (x && x.w === 'letters') { x.with = t.dataset.e; gsave(); renderAll(); renderPop(); } return; }
-    case 'race-style': { const T2 = gTile(GSEL), x = T2 && gW(T2); if (x && x.w === 'race') { x.rstyle = t.dataset.v; gsave(); renderAll(); renderPop(); } return; }
-    case 'bud-new': { const id = Math.random().toString(36).slice(2, 10), T2 = gTile(GSEL), w = T2 && POP === 'wedit' && gW(T2); trkSave(trkList().concat([{ id, name: 'budget', unit: '$', start: 0, left: 0 }])); if (w && w.w === 'budget') { w.tid = id; gsave(); renderPop(); } else if (!w) { GRID.tiles.forEach(x => x.ws.forEach(z => { if (z.w === 'budget' && !z.tid) z.tid = id; })); gsave(); } return; }
+    case 'pad-pick': { const x = wOf(t); if (x && x.w === 'letters') { x.with = t.dataset.e; gsave(); renderAll(); if (POP) renderPop(); } return; }
+    case 'race-style': { const x = wOf(t); if (x && x.w === 'race') { x.rstyle = t.dataset.v; gsave(); renderAll(); if (POP) renderPop(); } return; }
+
     case 'bud-step': { const x = trkList().find(y => y.id === t.dataset.id); if (!x) return; if (!budUSD(x)) return budStep(x.id, +t.dataset.d); BUDQ = { id: x.id, d: +t.dataset.d }; openPop('budq', t); setTimeout(() => { const i = $('budq'); if (i) i.focus(); }, 30); return; }
     case 'bud-apply': { const v = Number(String(($('budq') || {}).value || '').replace(/[$,\s]/g, '')); if (!(v > 0) || !BUDQ) { toast('type an amount'); return; } budStep(BUDQ.id, BUDQ.d * Math.round(v * 100) / 100); BUDQ = null; closePop(); return; }
-    case 'bud-unit': { const L = trkList().map(x => Object.assign({}, x)), x = L[+t.dataset.i]; if (!x) return; x.unit = t.dataset.v === '$' ? '$' : 'n'; trkSave(L); if (POP) renderPop(); return; }
-    case 'bud-show': { const T2 = gTile(GSEL), w = T2 && gW(T2); if (w && w.w === 'budget') { w.show = t.dataset.v || undefined; gsave(); renderAll(); renderPop(); } return; }
+    case 'bud-unit': budEdit(wOf(t), x => { x.unit = t.dataset.v === '$' ? '$' : 'n'; }); if (POP) renderPop(); return;
+    case 'bud-show': { const w = wOf(t); if (w && w.w === 'budget') { w.show = t.dataset.v || undefined; gsave(); renderAll(); if (POP) renderPop(); } return; }
+    case 'bud-setup': { const T2 = gTile(t.dataset.wt); if (!T2) return; GSEL = T2.id; GWI = +t.dataset.wi || 0; GEDIT = true; renderAll(); openPop('wedit'); return; }
     case 'trk-go': closePop(); SSEC = 'widgets'; go('settings'); renderAll(); return;
     case 'trk-add': { const id = t.dataset.id, d = +t.dataset.d, T = trkList(), x = T.find(y => y.id === id); if (!x) return; x.left = Math.max(0, Math.round((x.left + d) * 100) / 100); renderAll();
       post({ action: 'tracker_add', id, delta: d }).catch(e => { x.left = Math.max(0, x.left - d); toast(String(e.message || e)); renderAll(); }); return; }

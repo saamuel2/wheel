@@ -91,35 +91,34 @@ function budPace(t) {   // what should be left by the end of this week: the seme
   const w0 = weekStart(st), N = Math.max(1, Math.ceil((addDays(weekStart(en), 7) - w0) / (7 * 864e5))), k = Math.floor((weekStart(Date.now()) - w0) / (7 * 864e5)) + 1, per = t.start / N;
   return { left: Math.max(0, Math.min(t.start, t.start - per * Math.max(0, Math.min(N, k)))), per, by: Math.min(en, addDays(weekStart(Date.now()), 6)), over: k > N, before: k < 1 };
 }
-function budgetW(w, s) { const T = trkList(), t = T.find(x => x.id === w.tid) || (w.tid ? null : T[0]);
-  if (!t) return `<div class="card trkw${s === 'S' ? ' wsm' : ''}"><div class="ct">budget</div><div class="emptyw"><button class="link" data-act="bud-new">set one up</button></div></div>`;
+const budOf = w => { const T = trkList(); let t = T.find(x => x.id === w.tid); if (!t && !w.tid) { const id = trkNext(), used = GRID.tiles.some(g => g.ws.some(z => z !== w && z.w === 'budget' && z.tid === id)); t = !used && T.find(x => x.id === id); if (t) { w.tid = t.id; gsave(); } } return t || null; };   // each budget widget has its own; an older widget adopts one nobody else uses
+function budgetW(w, s) { const t = budOf(w);
+  if (!t || !t.start) return `<div class="card trkw${s === 'S' ? ' wsm' : ''}"><div class="ct">budget</div><div class="emptyw"><button class="link" data-act="bud-setup" data-wt="${esc(gTileOf(w))}" data-wi="${gIdxOf(w)}">set it up</button></div></div>`;
   const P = budPace(t), paceOnly = w.show === 'pace', main = paceOnly ? (P ? P.left : t.start) : t.left, id = esc(t.id);
   const btn = paceOnly ? '' : `<span class="trkb"><button class="trkx" data-act="bud-step" data-id="${id}" data-d="-1" aria-label="${budUSD(t) ? 'spent some' : 'one less'}">−</button><button class="trkx" data-act="bud-step" data-id="${id}" data-d="1" aria-label="${budUSD(t) ? 'added some' : 'one more'}">+</button></span>`;
   const big = `<span class="big">${budUSD(t) ? '$' + cnt('bud' + t.id + (paceOnly ? 'p' : ''), main, Math.round(main) !== main ? 2 : 0) : Math.round(main)}</span>`;   // swipes just change; dollars roll
-  if (s === 'S') return `<div class="card wsm trkw"><div class="ct">budget</div>${big}<div class="muted one">${esc(t.name)}</div>${btn}</div>`;
-  const f = t.start ? Math.max(0, Math.min(1, t.left / t.start)) : 0, pf = P && t.start ? P.left / t.start : null, diff = P ? t.left - P.left : 0;
-  const line = paceOnly ? (P ? `should be left ${byDay(P.by, dayLabel)}` : '–') : P ? `${budAmt(t, Math.abs(diff), true)} ${diff >= 0 ? 'ahead' : 'behind'} · should be ${budAmt(t, P.left, true)}` : `of ${budAmt(t, t.start, true)}`;
+  const f = t.start ? Math.max(0, Math.min(1, t.left / t.start)) : 0, pf = P && t.start ? P.left / t.start : null, diff = P ? t.left - P.left : 0, unit = budUSD(t) ? '' : ' swipes';
+  const line = paceOnly ? (P ? `should be left ${byDay(P.by, dayLabel)}` : '–') : P ? `${budAmt(t, Math.abs(diff), true)}${unit} ${diff >= 0 ? 'ahead' : 'behind'}` : `of ${budAmt(t, t.start, true)}${unit}`;
+  if (s === 'S') return `<div class="card wsm trkw"><div class="ct">budget</div>${big}<div class="muted one">${paceOnly ? 'should be left' : budUSD(t) ? 'left' : 'swipes left'}</div>${btn}</div>`;
   const bar = paceOnly ? '' : `<div class="trkbar"><i style="width:${(f * 100).toFixed(1)}%"></i>${pf != null ? `<b class="trkpace" style="left:${(pf * 100).toFixed(1)}%" title="where you should be"></b>` : ''}</div>`;
-  const per = s === 'B' && P ? `<div class="muted">${budAmt(t, P.per, true)} a week · ${budAmt(t, t.start, true)} for the semester</div>` : '';
-  return s === 'B' ? `<div class="card trkw trkbig"><div class="ct">budget</div><div class="trkn">${big}<span class="muted one">${esc(t.name)}</span></div><div class="muted one trkln">${line}</div>${per}${bar}${btn}</div>`
-    : `<div class="card trkw trkmed"><div class="ct">budget</div><div class="trkn">${big}${btn}</div><div class="muted one trkln">${esc(t.name)}${paceOnly ? ' · ' + line : P ? ` · ${budAmt(t, Math.abs(diff), true)} ${diff >= 0 ? 'ahead' : 'behind'}` : ` · of ${budAmt(t, t.start, true)}`}</div>${bar}</div>`; }   // medium: − / + sit beside the number
+  if (s === 'B') return `<div class="card trkw trkbig"><div class="ct">budget</div><div class="trkn">${big}</div><div class="muted one trkln">${line}${!paceOnly && P ? ' · should be ' + budAmt(t, P.left, true) : ''}</div>${P ? `<div class="muted">${budAmt(t, P.per, true)}${unit} a week · ${budAmt(t, t.start, true)}${unit} for the semester</div>` : ''}${bar}${btn}</div>`;
+  return `<div class="card trkw trkmed"><div class="ct">budget</div><div class="trkn">${big}${btn}</div><div class="muted one trkln">${line}</div>${bar}</div>`; }
+const gTileOf = w => (GRID.tiles.find(g => g.ws.includes(w)) || {}).id || '', gIdxOf = w => { const g = GRID.tiles.find(x => x.ws.includes(w)); return g ? g.ws.indexOf(w) : 0; };
 // the popup that − / + opens for a dollar budget: how much did you spend (or add)?
 let BUDQ = null;
 function budQBody() { const t = BUDQ && trkList().find(x => x.id === BUDQ.id); if (!t) return '';
-  return `<div class="row"><span>${BUDQ.d < 0 ? 'spent' : 'added'}</span><span class="budin">$<input class="txt" id="budq" inputmode="decimal" placeholder="0.00" style="max-width:110px" aria-label="amount" autofocus></span></div><div class="row"><span class="muted">${esc(t.name)}: $${trkFmt(t.left)} left</span><button class="btn sm tint" data-act="bud-apply">${BUDQ.d < 0 ? 'subtract' : 'add'}</button></div>`; }
+  return `<div class="row"><span>${BUDQ.d < 0 ? 'spent' : 'added'}</span><span class="budin">$<input class="txt" id="budq" inputmode="decimal" placeholder="0.00" style="max-width:110px" aria-label="amount" autofocus></span></div><div class="row"><span class="muted">$${trkFmt(t.left)} left</span><button class="btn sm tint" data-act="bud-apply">${BUDQ.d < 0 ? 'subtract' : 'add'}</button></div>`; }
 function budStep(id, delta) { const x = trkList().find(y => y.id === id); if (!x || !delta) return; const was = x.left; x.left = Math.max(0, Math.round((x.left + delta) * 100) / 100); renderAll();
   post({ action: 'tracker_add', id, delta }).catch(e => { x.left = was; toast(String(e.message || e)); renderAll(); }); }
-// one budget's fields: name, dollars or swipes, the semester amount and what's left
-function budRows(i, t, paceOnly) { return `<div class="row"><span>name</span><input class="txt" data-trk="${i}" data-f="name" maxlength="30" value="${esc(t.name)}"></div>` +
-  `<div class="row"><span>counts</span><span class="seg">${[['$', 'dollars'], ['n', 'swipes']].map(([v, l]) => `<button class="${(t.unit === '$') === (v === '$') ? 'on' : ''}" data-act="bud-unit" data-i="${i}" data-v="${v}">${l}</button>`).join('')}</span></div>` +
-  `<div class="row"><span>for the semester</span><span class="budin">${budUSD(t) ? '$' : ''}<input class="txt" data-trk="${i}" data-f="start" inputmode="decimal" value="${trkFmt(t.start)}" style="max-width:90px" aria-label="amount for the semester"></span></div>` +
-  (paceOnly ? '' : `<div class="row"><span>left now</span><span class="budin">${budUSD(t) ? '$' : ''}<input class="txt" data-trk="${i}" data-f="left" inputmode="decimal" value="${trkFmt(t.left)}" style="max-width:90px" aria-label="amount left"></span></div>`); }
-function budSettings(w) { const T = trkList(), i = T.findIndex(x => x.id === w.tid), t = T[i] || (w.tid ? null : T[0]), j = T.indexOf(t);
-  return (T.length > 1 ? `<div class="row"><span>budget</span><select class="txt" data-trkw="1">${T.map(x => `<option value="${esc(x.id)}"${x === t ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>` : '') +
-    (t ? budRows(j, t, w.show === 'pace') + `<div class="row"><span>show</span><span class="seg">${[['', 'left + pace'], ['pace', 'pace only']].map(([v, l]) => `<button class="${(w.show || '') === v ? 'on' : ''}" data-act="bud-show" data-v="${v}">${l}</button>`).join('')}</span></div>` : '') +
-    `<div class="row"><span class="grow muted">${t ? 'another budget' : 'no budget yet'}</span><button class="btn sm" data-act="bud-new">new budget</button></div>`; }
-function trackersSettings() { const T = trkList();
-  return T.map((t, i) => `<div class="sgl">${esc(t.name)}</div>` + budRows(i, t) + `<div class="row"><span></span><button class="btn sm danger" data-act="trk-rm" data-i="${i}">remove</button></div>`).join('') +
-    `<div class="row"><span class="grow muted">${T.length ? 'add another' : 'dollars or swipes for the semester, spread over its weeks'}</span><button class="btn sm" data-act="bud-new">new budget</button></div>`; }
+// a budget's settings (the same in its popup and in settings › widgets): dollars or swipes, the semester amount, what's left, what it shows
+function budSettings(w) { const t = budOf(w) || { unit: '$', start: 0, left: 0 }, pace = w.show === 'pace', cur = budUSD(t) ? '$' : '';
+  return `<div class="row"><span>counts</span><span class="seg">${[['$', 'dollars'], ['n', 'swipes']].map(([v, l]) => `<button class="${(t.unit === '$') === (v === '$') ? 'on' : ''}" data-act="bud-unit" data-v="${v}">${l}</button>`).join('')}</span></div>` +
+    `<div class="row"><span>for the semester</span><span class="budin">${cur}<input class="txt" data-budf="start" inputmode="decimal" value="${t.start ? trkFmt(t.start) : ''}" placeholder="0" style="max-width:90px" aria-label="amount for the semester"></span></div>` +
+    (pace ? '' : `<div class="row"><span>left now</span><span class="budin">${cur}<input class="txt" data-budf="left" inputmode="decimal" value="${trkFmt(t.left)}" style="max-width:90px" aria-label="amount left"></span></div>`) +
+    `<div class="row"><span>show</span><span class="seg">${[['', 'left + pace'], ['pace', 'pace only']].map(([v, l]) => `<button class="${(w.show || '') === v ? 'on' : ''}" data-act="bud-show" data-v="${v}">${l}</button>`).join('')}</span></div>`; }
+function budEdit(w, f) {   // change one field of this widget's budget, making the budget the first time
+  if (!w) return; const L = trkList().map(x => Object.assign({}, x)); let x = L.find(y => y.id === budOf(w)?.id);
+  if (!x) { x = { id: Math.random().toString(36).slice(2, 10), name: 'budget', unit: '$', start: 0, left: 0 }; L.push(x); w.tid = x.id; gsave(); }
+  f(x); trkSave(L); }
 function trkSave(list) { const keep = trkList().slice(); if (data.profile) data.profile.trackers = list; else if (data.account) data.account.trackers = list; renderAll();
   return post({ action: 'trackers_set', trackers: list }).then(j => { if (j && j.trackers && data.profile) data.profile.trackers = j.trackers; renderAll(); }).catch(e => { if (data.profile) data.profile.trackers = keep; toast(String(e.message || e)); renderAll(); }); }
