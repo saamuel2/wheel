@@ -618,7 +618,7 @@ const Social = (() => {
     lastPct = { wk, pct, t: Date.now() }; ls.set('wheel-social-pct', lastPct); if (S && S.race) { const m = S.race.find(r => r.me); if (m) m.pct = pct; }
     if (DEMO() || !auth()) return; clearTimeout(week.t); week.t = setTimeout(() => post(Object.assign({ action: 'week_set', wk, pct }, auth())).catch(() => {}), 4000); }
   // campus news
-  const SRC = [['technician', 'technician', 'ncsu'], ['nubian', 'the nubian message', 'ncsu'], ['wknc', 'wknc 88.1', 'ncsu'], ['ncsunews', 'nc state news', 'ncsu'], ['dth', 'the daily tar heel', 'unc'], ['carolinareview', 'carolina review', 'unc'], ['thewell', 'the well', 'unc']];
+  const SRC = [['technician', 'technician', 'ncsu'], ['nubian', 'the nubian message', 'ncsu'], ['wknc', 'wknc 88.1', 'ncsu'], ['ncsunews', 'nc state news', 'ncsu'], ['dth', 'the daily tar heel', 'unc'], ['thewell', 'the well', 'unc']];
   const school = () => (typeof schoolId === 'function' ? schoolId() : 'ncsu');
   const newsOn = () => { const o = ls.get('wheel-news-src', null); return o || SRC.filter(s => s[2] === school()).map(s => s[0]); };   // your school's sources until you choose
   function news(force) { if (nbusy) return nbusy; if (!force && N && Date.now() - N.t < 20 * 60e3) return Promise.resolve(N);
@@ -627,7 +627,7 @@ const Social = (() => {
   let timer = null; function start() { if (timer) return; load(); news(); timer = setInterval(() => { if (document.visibilityState === 'visible') { load(); news(); } }, 90e3); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); }); }
   return {
     start, load, news, week, wkKey, on: f => subs.push(f), data: () => S, newsData: () => N, ready: () => !!auth() || DEMO(), sources: () => SRC,
-    newsOn, setNews: ids => { ls.set('wheel-news-src', ids); tell(); }, raceOff, setRace: (email, on) => { const o = raceOff().filter(e => e !== email); if (!on) o.push(email); ls.set('wheel-race-off', o); tell(); },
+    newsText: link => DEMO() ? Promise.resolve({ ok: true, paras: [] }) : post({ action: 'news_text', link }), newsOn, setNews: ids => { ls.set('wheel-news-src', ids); tell(); }, raceOff, setRace: (email, on) => { const o = raceOff().filter(e => e !== email); if (!on) o.push(email); ls.set('wheel-race-off', o); tell(); },
     add: to => act({ action: 'friend_add', to: String(to || '').trim().toLowerCase() }), accept: email => act({ action: 'friend_ok', email }), remove: email => act({ action: 'friend_remove', email }),
     send: (to, text) => act({ action: 'letter_send', to, text }), read: ids => { (S && S.letters || []).forEach(l => { if (ids.includes(l.id)) l.read = true; }); tell(); return act({ action: 'letter_read', ids }).catch(() => {}); },
     seen: () => ls.get('wheel-letters-seen', null), setSeen: ids => ls.set('wheel-letters-seen', ids),
@@ -715,7 +715,7 @@ const Pad = (() => {
   const seen = () => ls.get('wheel-pad-seen', {}); const subs = [];
   const tell = () => subs.forEach(f => { try { f(); } catch (e) {} });
   const st = em => P[em] || (P[em] = Object.assign({ marks: [], v: 0, tool: 'pen' }, ls.get('wheel-pad-' + em, {}), { busy: null }));
-  const save = (em) => { const s = st(em); const keep = s.marks.filter(m => m.k !== 'i' || JSON.stringify(s.marks).length < 1.5e6); ls.set('wheel-pad-' + em, { marks: keep, v: s.v }); };
+  const save = (em) => { const s = st(em); const keep = s.marks.filter(m => m.k !== 'i' || JSON.stringify(s.marks).length < 1.5e6); ls.set('wheel-pad-' + em, { marks: keep, v: s.v, edits: s.edits || {}, gone: s.gone || [] }); };
   // colours: "you" = the theme tint; "them" = the tint turned partway round the colour wheel, at the same strength
   function cols(el) { const cs = getComputedStyle(el || document.documentElement), t = (cs.getPropertyValue('--tint') || '#2F6B4A').trim(), txt = (cs.getPropertyValue('--text') || '#000').trim();
     const c = document.createElement('canvas').getContext('2d'); c.fillStyle = t; const hx = c.fillStyle; if (!/^#/.test(hx)) return { me: t, them: '#B5562F', ink: txt };
@@ -743,7 +743,7 @@ const Pad = (() => {
   const stickURI = k => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${STICK[k] || ''}</svg>`);
   const EMOJI = ['😂', '😭', '🥹', '😍', '😎', '🤯', '😴', '🥳', '👀', '🙏', '💪', '👏', '❤️', '💚', '🔥', '✨', '⭐', '🎉', '☕', '📚', '✏️', '🧬', '🌱', '🐺'];
   const EFONT = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-  function draw(em) { Object.values(V).forEach(v => { if (v.em === em) drawV(v); }); }
+  const RAF = {}; function draw(em) { if (RAF[em]) return; RAF[em] = requestAnimationFrame(() => { RAF[em] = 0; Object.values(V).forEach(v => { if (v.em === em) drawV(v); }); }); }   // at most once a frame, however fast the pointer moves
   function drawV(v) { const em = v.em, s = st(em), cv = v.cv; if (!cv || !cv.isConnected) return; const x = cv.getContext('2d'), C = cols(cv), { k, ox, oy } = geo(cv);
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.setTransform(k, 0, 0, k, ox, oy); x.lineCap = 'round'; x.lineJoin = 'round';
     [...s.marks, ...(s.live ? [s.live] : [])].forEach(m => { const c = m.by === 'them' ? C.them : C.me;
@@ -751,17 +751,30 @@ const Pad = (() => {
       else if (m.k === 't') { x.fillStyle = c; x.font = '600 46px -apple-system, system-ui, sans-serif'; x.textBaseline = 'top'; String(m.t).split('\n').forEach((ln, i) => x.fillText(ln, m.x, m.y + i * 56)); }
       else if (m.k === 's') { if (m.v.startsWith('st:')) { const i = img(stickURI(m.v.slice(3))); if (i.complete && i.naturalWidth) x.drawImage(i, m.x, m.y, m.z, m.z); } else { x.font = `${Math.round(m.z * .86)}px ${EFONT}`; x.textBaseline = 'top'; x.fillText(m.v, m.x, m.y + m.z * .04); } }
       else if (m.k === 'i') { const i = img(m.s); if (i.complete && i.naturalWidth) { x.save(); x.beginPath(); x.roundRect ? x.roundRect(m.x, m.y, m.w, m.h, 14) : x.rect(m.x, m.y, m.w, m.h); x.clip(); x.drawImage(i, m.x, m.y, m.w, m.h); x.restore(); } } });
-    const sel = v.sel && s.marks.includes(v.sel) ? v.sel : null; if (sel) { const b = box(sel); x.save(); x.setLineDash([12, 9]); x.lineWidth = 3; x.strokeStyle = C.me; x.strokeRect(b.x - 8, b.y - 8, b.w + 16, b.h + 16); x.setLineDash([]);
+    const sel = v.sel ? s.marks.find(m => m === v.sel || (m.id && m.id === v.sel.id)) : null; if (sel) { const b = box(sel); x.save(); x.setLineDash([12, 9]); x.lineWidth = 3; x.strokeStyle = C.me; x.strokeRect(b.x - 8, b.y - 8, b.w + 16, b.h + 16); x.setLineDash([]);
       if (sizable(sel)) { x.fillStyle = C.me; x.beginPath(); x.arc(b.x + b.w + 8, b.y + b.h + 8, 24, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(b.x + b.w + 8, b.y + b.h + 8, 10, 0, 7); x.fill(); } x.restore(); } }
   const api = (b) => Social.raw(b);
+  // your changes land on the pad at once and are saved together a moment after you stop (adds, moves, erases), so drawing never waits on the network
+  const pending = s => s.flushing || s.marks.some(m => m.pend) || Object.keys(s.edits || {}).length || (s.gone || []).length;
+  const busyHere = em => Object.values(V).some(v => v.em === em && (v.drag || v.gone)) || !!st(em).live;
+  function queue(em) { const s = st(em); s.touch = Date.now(); save(em); clearTimeout(s.qt); s.qt = setTimeout(() => flush(em), 2500); }
+  function flush(em) { const s = st(em); if (Social.demo()) { s.marks.forEach(m => { delete m.pend; }); s.edits = {}; s.gone = []; save(em); return; }
+    if (busyHere(em) || Date.now() - (s.touch || 0) < 2000) { clearTimeout(s.qt); s.qt = setTimeout(() => flush(em), 1200); return; }
+    if (s.flushing || !pending(s)) return; s.flushing = true;
+    const adds = s.marks.filter(m => m.pend), eids = Object.keys(s.edits || {}).filter(id => s.marks.some(m => m.id === id && !m.pend)), gone = (s.gone || []).slice(); s.edits = {}; s.gone = [];
+    const plain = m => { const o = Object.assign({}, m); ['by', 'tmp', 'at', 'id', 'pend'].forEach(k => delete o[k]); return o; };
+    let p = Promise.resolve();
+    if (adds.length) p = p.then(() => api({ action: 'pad_add', with: em, marks: adds.map(plain) })).then(j => { adds.forEach((m, i) => { m.id = j.ids[i]; delete m.pend; }); });
+    eids.forEach(id => { p = p.then(() => { const m = s.marks.find(x => x.id === id); return m ? api({ action: 'pad_edit', with: em, id, mark: plain(m) }) : null; }); });
+    if (gone.length) p = p.then(() => api({ action: 'pad_erase', with: em, ids: gone }));
+    p.then(() => { s.flushing = false; s.v = 0; save(em); if (pending(s)) queue(em); else pull(em); })
+      .catch(e => { s.flushing = false; eids.forEach(id => { s.edits[id] = 1; }); s.gone = gone.concat(s.gone); save(em); flash(em, 'couldn’t save: ' + (e.message || e)); }); }
   function pull(em, quiet) { const s = st(em); if (s.busy || Social.demo()) return s.busy || Promise.resolve();
-    return s.busy = api({ action: 'pad_get', with: em, since: s.v }).then(j => { if (!j.same) { s.marks = (j.marks || []).concat(s.marks.filter(m => m.tmp)); s.v = j.v; save(em); draw(em); tell(); } }).catch(() => {}).finally(() => { s.busy = null; }); }
-  function push(em, ms) { const s = st(em); ms.forEach(m => { m.by = 'me'; m.tmp = true; m.at = Date.now(); s.marks.push(m); }); draw(em); markSeen(em);
-    if (Social.demo()) { ms.forEach(m => { delete m.tmp; m.id = 'd' + Math.random().toString(36).slice(2); }); return; }
-    api({ action: 'pad_add', with: em, marks: ms.map(m => { const o = Object.assign({}, m); delete o.by; delete o.tmp; delete o.at; return o; }) })
-      .then(j => { ms.forEach((m, i) => { delete m.tmp; m.id = j.ids[i]; }); s.v = 0; pull(em); }).catch(e => { s.marks = s.marks.filter(m => !ms.includes(m)); draw(em); flash(em, e.message); }); }
+    if (pending(s) || busyHere(em) || Date.now() - (s.touch || 0) < 3000) return Promise.resolve();
+    return s.busy = api({ action: 'pad_get', with: em, since: s.v }).then(j => { if (!j.same && !pending(s) && !busyHere(em)) { s.marks = j.marks || []; s.v = j.v; save(em); draw(em); tell(); } }).catch(() => {}).finally(() => { s.busy = null; }); }
+  function push(em, ms) { const s = st(em); ms.forEach(m => { m.by = 'me'; m.pend = true; m.at = Date.now(); m.id = 'L' + Math.random().toString(36).slice(2, 10); s.marks.push(m); }); draw(em); markSeen(em); queue(em); }
   function flash(em, msg) { const w = (Object.values(V).find(v => v.em === em && v.wrap.isConnected) || {}).wrap; if (!w) return; let t = w.querySelector('.padmsg'); if (!t) { t = document.createElement('div'); t.className = 'padmsg'; w.appendChild(t); } t.textContent = msg; clearTimeout(t.t); t.t = setTimeout(() => t.remove(), 3500); }
-  function undo(em) { const s = st(em), m = [...s.marks].reverse().find(x => x.by === 'me'); if (!m) return; s.marks = s.marks.filter(x => x !== m); draw(em); if (!Social.demo() && m.id) api({ action: 'pad_undo', with: em, id: m.id }).then(() => { s.v = 0; }).catch(() => {}); save(em); }
+  function undo(em) { const s = st(em), m = [...s.marks].reverse().find(x => x.by === 'me'); if (!m) return; s.marks = s.marks.filter(x => x !== m); draw(em); if (!m.pend && m.id) { s.gone = (s.gone || []).concat([m.id]); if (s.edits) delete s.edits[m.id]; } queue(em); }
   // the eraser: anything the pointer passes over goes, whole (a stroke, a picture, a line of text), yours or theirs
   function box(m) { if (m.k === 's') return { x: m.x, y: m.y, w: m.z, h: m.z }; if (m.k === 'i') return { x: m.x, y: m.y, w: m.w, h: m.h };
     if (m.k === 't') { const ls = String(m.t).split('\n'); return { x: m.x, y: m.y, w: Math.max(...ls.map(l => l.length)) * 26, h: ls.length * 56 }; }
@@ -772,8 +785,7 @@ const Pad = (() => {
     const m = Object.assign({}, o); if (k) { if (m.k === 's') m.z = Math.max(30, Math.min(700, Math.round(o.z * k))); else { const w = Math.max(40, Math.min(1000, o.w * k)), h = o.h * w / o.w; m.w = Math.round(w); m.h = Math.round(Math.min(1000, h)); } return m; }
     const b = box(o), ddx = Math.max(-b.x, Math.min(1000 - b.x - b.w, dx)), ddy = Math.max(-b.y, Math.min(1000 - b.y - b.h, dy));
     if (m.k === 'l') m.p = o.p.map((v, i) => cl(v + (i % 2 ? ddy : ddx))); else { m.x = cl(o.x + ddx); m.y = cl(o.y + ddy); } return m; }
-  function editDone(em, o, m) { const s = st(em), i = s.marks.indexOf(m); save(em); if (Social.demo() || !m.id) return; const d = Object.assign({}, m); ['by', 'tmp', 'at', 'id'].forEach(k => delete d[k]);
-    api({ action: 'pad_edit', with: em, id: m.id, mark: d }).then(j => { s.v = 0; }).catch(e => { if (i >= 0 && s.marks[i] === m) s.marks[i] = o; draw(em); flash(em, e.message); }); }
+  function editDone(em, o, m) { const s = st(em); if (!m.pend && m.id) (s.edits = s.edits || {})[m.id] = 1; queue(em); }
   function hit(m, x, y) { const r = 22;
     if (m.k === 's') return x >= m.x - r && x <= m.x + m.z + r && y >= m.y - r && y <= m.y + m.z + r;
     if (m.k === 'i') return x >= m.x - r && x <= m.x + m.w + r && y >= m.y - r && y <= m.y + m.h + r;
@@ -782,9 +794,8 @@ const Pad = (() => {
     for (let i = 0; i < p.length; i += 2) { const ax = p[i], ay = p[i + 1], bx = i + 3 < p.length ? p[i + 2] : ax, by = i + 3 < p.length ? p[i + 3] : ay, dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)) : 0;
       if (Math.hypot(x - (ax + t * dx), y - (ay + t * dy)) <= lim) return true; } return false; }
   function eraseAt(em, x, y, gone) { const s = st(em), out = s.marks.filter(m => hit(m, x, y)); if (!out.length) return; out.forEach(m => gone.push(m)); s.marks = s.marks.filter(m => !out.includes(m)); draw(em); }
-  function eraseDone(em, gone) { if (!gone.length) return; save(em); const ids = gone.map(m => m.id).filter(Boolean); if (Social.demo() || !ids.length) return;
-    api({ action: 'pad_erase', with: em, ids }).then(j => { st(em).v = 0; pull(em); }).catch(e => { const s = st(em); s.marks = s.marks.concat(gone); draw(em); flash(em, e.message); }); }
-  function clear(em) { const s = st(em); s.marks = []; draw(em); save(em); if (!Social.demo()) api({ action: 'pad_clear', with: em }).then(j => { s.v = j.v; }).catch(e => flash(em, e.message)); }
+  function eraseDone(em, gone) { if (!gone.length) return; const s = st(em), ids = gone.filter(m => !m.pend && m.id).map(m => m.id); s.gone = (s.gone || []).concat(ids); ids.forEach(id => { if (s.edits) delete s.edits[id]; }); queue(em); }
+  function clear(em) { const s = st(em); s.marks = []; s.edits = {}; s.gone = []; clearTimeout(s.qt); draw(em); save(em); if (!Social.demo()) api({ action: 'pad_clear', with: em }).then(j => { s.v = j.v; }).catch(e => flash(em, e.message)); }
   function markSeen(em) { const o = seen(); o[em] = Date.now(); ls.set('wheel-pad-seen', o); }
   // a picture: shrunk to fit 360px and saved as a small jpeg (the backend keeps pictures under ~45 kB)
   function addPic(em, file) { if (!file || !/^image\//.test(file.type)) return; const r = new FileReader(); r.onload = () => { const i = new Image(); i.onload = () => {
@@ -817,13 +828,13 @@ const Pad = (() => {
     cv.addEventListener('pointerdown', e => { if (w.closest('.edit, .pedit') || e.button) return; e.stopPropagation(); e.preventDefault();
       if (v.tool === 'text') { const [x, y] = pt(e); typeAt(v, x, y, e); return; }
       if (v.tool === 'stamp' || v.tool === 'sticker') { if (!v.pick) { pick.hidden = false; return; } const [x, y] = pt(e), z = v.pick.startsWith('st:') ? 200 : 130; push(em, [{ k: 's', v: v.pick, x: cl(Math.min(1000 - z, x - z / 2)), y: cl(Math.min(1000 - z, y - z / 2)), z }]); save(em); return; }
-      if (v.tool === 'move') { const [x, y] = pt(e), mine = s.marks.filter(m => m.by === 'me' && !m.tmp && !m.e), cur = v.sel && mine.includes(v.sel) ? v.sel : null;
+      if (v.tool === 'move') { const [x, y] = pt(e), mine = s.marks.filter(m => m.by === 'me' && !m.e), cur = v.sel ? mine.find(q => q === v.sel || (q.id && q.id === v.sel.id)) || null : null;
         let rz = false, m = null; if (cur && sizable(cur)) { const b = box(cur); rz = Math.hypot(x - (b.x + b.w + 8), y - (b.y + b.h + 8)) < 34; if (rz) m = cur; }
         if (!m) m = [...mine].reverse().find(q => hit(q, x, y)) || null; v.sel = m; drawV(v); if (!m) return;
         cv.setPointerCapture(e.pointerId); const b = box(m); v.drag = { m, o: Object.assign({}, m, m.p ? { p: m.p.slice() } : {}), x, y, rz, d0: Math.max(1, b.w) }; return; }
       cv.setPointerCapture(e.pointerId); if (v.tool === 'erase') { v.gone = []; const [x, y] = pt(e); eraseAt(em, x, y, v.gone); return; } s.live = { k: 'l', p: pt(e), w: 2, by: 'me' }; draw(em); });
     cv.addEventListener('pointermove', e => { if (v.drag) { e.stopPropagation(); const D = v.drag, [x, y] = pt(e), i = s.marks.indexOf(D.m); if (i < 0) { v.drag = null; return; }
-        const n = D.rz ? moved(D.o, 0, 0, Math.max(.2, (D.d0 + (x - D.x)) / D.d0)) : moved(D.o, x - D.x, y - D.y); n.id = D.o.id; n.by = 'me'; s.marks[i] = n; D.m = n; v.sel = n; draw(em); return; }
+        const n = D.rz ? moved(D.o, 0, 0, Math.max(.2, (D.d0 + (x - D.x)) / D.d0)) : moved(D.o, x - D.x, y - D.y); n.id = D.o.id; n.by = 'me'; if (D.o.pend) n.pend = true; s.marks[i] = n; D.m = n; v.sel = n; draw(em); return; }
       if (v.gone) { e.stopPropagation(); const [x, y] = pt(e); eraseAt(em, x, y, v.gone); return; } if (!s.live) return; e.stopPropagation(); const [x, y] = pt(e), p = s.live.p; if (Math.hypot(x - p[p.length - 2], y - p[p.length - 1]) < 4) return; if (p.length < 2400) p.push(x, y); draw(em); });
     const end = () => { if (v.drag) { const D = v.drag; v.drag = null; if (D.m !== D.o && JSON.stringify(D.m) !== JSON.stringify(D.o)) editDone(em, D.o, D.m); return; } if (v.gone) { const g = v.gone; v.gone = null; eraseDone(em, g); return; } if (!s.live) return; const m = s.live; s.live = null; if (m.p.length > 1200) m.p.length = 1200; push(em, [m]); save(em); };
     cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
@@ -837,7 +848,7 @@ const Pad = (() => {
   function demoSeed(em) { const s = st(em); if (s.seeded) return; s.seeded = true; if (s.marks.length) return; const wave = []; for (let i = 0; i <= 40; i++) wave.push(120 + i * 16, 640 + Math.round(Math.sin(i / 4) * 40));
     s.marks = [{ k: 't', t: 'chem exam: survived', x: 140, y: 250, by: 'them' }, { k: 'l', p: wave, w: 2, by: 'them' }, { k: 'l', p: [700, 380, 760, 330, 820, 380, 760, 450, 700, 380], w: 2, by: 'me' }]; }
   let poll = null; function mount(root) { const els = [...(root || document).querySelectorAll('.padw[data-with]')], live = new Set();
-    els.forEach((el, n) => { const em = el.dataset.with; if (!em) return; live.add(em); if (Social.demo()) demoSeed(em); const vk = el.dataset.key || em + '#' + n, w = build(em, vk); if (w.parentNode !== el) el.appendChild(w); size(V[vk]);
+    els.forEach((el, n) => { const em = el.dataset.with; if (!em) return; live.add(em); if (Social.demo()) demoSeed(em); const vk = el.dataset.key || em + '#' + n, w = build(em, vk); if (w.parentNode !== el) el.appendChild(w); size(V[vk]); if (pending(st(em)) && !st(em).qt) queue(em);
       if (el.offsetParent) markSeen(em); });
     if (!poll && live.size) poll = setInterval(() => { if (document.visibilityState !== 'visible') return; document.querySelectorAll('.padw[data-with]').forEach(el => { if (el.offsetParent) pull(el.dataset.with); }); }, 7000);   // quick while a pad is on screen
     live.forEach(em => pull(em)); }

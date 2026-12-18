@@ -170,7 +170,6 @@ var NEWS_ = [
   { id: 'wknc', name: 'wknc 88.1', school: 'ncsu', kind: 'outlet', urls: ['https://wknc.org/feed/'] },
   { id: 'ncsunews', name: 'nc state news', school: 'ncsu', kind: 'official', urls: ['https://news.ncsu.edu/feed/'] },
   { id: 'dth', name: 'the daily tar heel', school: 'unc', kind: 'student', urls: ['https://www.dailytarheel.com/feed', 'https://www.dailytarheel.com/section/news.xml'] },
-  { id: 'carolinareview', name: 'carolina review', school: 'unc', kind: 'outlet', urls: ['https://carolinareviewonline.org/feed/', 'https://www.carolinareviewonline.org/feed/', 'https://carolinareviewonline.org/rss'] },
   { id: 'thewell', name: 'the well', school: 'unc', kind: 'official', urls: ['https://www.unc.edu/feed/'] }
 ];
 function rssItems_(xml) {
@@ -197,6 +196,16 @@ function newsTest() {
     catch (e) { line = 'failed: ' + e.message; }
     Logger.log(s.id + '  ' + u + '\n   ' + line); }); });
   NEWS_.forEach(function (s) { CacheService.getScriptCache().remove('news_' + s.id); });   // so the app fetches fresh next time
+}
+function newsText_(b) {   // the opening paragraphs of an article, for the drawer (cached a day)
+  var link = String(b.link || ''), host = (/^https:\/\/([^\/]+)\//.exec(link) || [])[1] || '', ok = NEWS_.some(function (s) { return s.urls.some(function (u) { return u.indexOf('https://' + host + '/') === 0; }); });
+  if (!ok) return { ok: false, error: 'not a campus news link' };
+  var C = CacheService.getScriptCache(), key = 'nt_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, link)), hit = C.get(key); if (hit) return { ok: true, paras: JSON.parse(hit) };
+  var r = UrlFetchApp.fetch(link, { muteHttpExceptions: true, followRedirects: true, headers: { 'User-Agent': 'Mozilla/5.0 (assignments app; campus news widget)' } }); if (r.getResponseCode() !== 200) return { ok: false, error: 'couldn’t open the article' };
+  var html = r.getContentText(), main = (/<article[\s\S]*?<\/article>/i.exec(html) || /<main[\s\S]*?<\/main>/i.exec(html) || [html])[0].replace(/<(script|style|figure|figcaption|aside|nav|header|footer|form)[\s\S]*?<\/\1>/gi, '');
+  var dec = function (x) { return x.replace(/<[^>]+>/g, '').replace(/&#(\d+);/g, function (_, n) { return String.fromCharCode(+n); }).replace(/&#x([0-9a-f]+);/gi, function (_, n) { return String.fromCharCode(parseInt(n, 16)); }).replace(/&quot;/g, '"').replace(/&apos;|&#039;|&rsquo;/g, '’').replace(/&lsquo;/g, '‘').replace(/&ldquo;/g, '“').replace(/&rdquo;/g, '”').replace(/&mdash;/g, '—').replace(/&ndash;/g, '–').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(); };
+  var paras = [], re = /<p[\s>][\s\S]*?<\/p>/gi, m, len = 0; while ((m = re.exec(main)) && paras.length < 8 && len < 2500) { var t = dec(m[0]); if (t.length > 40) { paras.push(t); len += t.length; } }
+  C.put(key, JSON.stringify(paras), 86400); return { ok: true, paras: paras };
 }
 function news_(b) {
   var C = CacheService.getScriptCache(), want = NEWS_.filter(function (s) { return !C.get('news_' + s.id); }), now = Date.now();

@@ -182,7 +182,8 @@ function read_(p) {
 function doPost(e) {
   var b; try { b = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'bad request' }); }
   if (b && b.action === 'read') return read_(b);   // reads skip the write lock
-  if (b && b.action === 'news') return out_(news_(b));   // campus news (Social.gs): headlines only, cached, no lock
+  if (b && b.action === 'news') return out_(news_(b));
+  if (b && b.action === 'news_text') { try { return out_(newsText_(b)); } catch (err) { return out_({ ok: false, error: 'couldn’t open the article' }); } }   // an article's opening, for the drawer   // campus news (Social.gs): headlines only, cached, no lock
   if (b && b.action === 'pad_get') { try { return out_(padGet_(b)); } catch (err) { return out_({ ok: false, error: String(err) }); } }   // the shared sketchpad: a read, polled while it's on screen
   if (b && b.action === 'social') { try { return out_(social_(b)); } catch (err) { return out_({ ok: false, error: String(err) }); } }   // friends, the race and letters: a read
   return write_(function () { return b; });

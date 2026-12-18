@@ -35,10 +35,14 @@ function newsDrawer(link) {   // an article in the drawer, the way an announceme
   const names = Object.fromEntries(Social.sources().map(y => [y[0], y[1]])), ext = `<a class="mdlink" href="${esc(x.link)}" target="_blank" rel="noopener">${IC.ext}<span>open in a new tab</span></a>`;
   dr.dataset.md = ''; dr.innerHTML = `<div class="dhd"><h2>${esc(x.title)}</h2><button class="iconbtn x" data-act="close" aria-label="close">${IC.x}</button></div>
     <div class="mdd"><div class="mh"><b>${esc(names[x.src] || x.src)}</b>${x.author ? `<span>${esc(x.author.toLowerCase())}</span>` : ''}${x.at ? `<span>${esc(ago(x.at))}</span>` : ''}<span class="grow"></span><a class="link" href="${esc(x.link)}" target="_blank" rel="noopener">open in a new tab ${IC.ext}</a></div>
-    ${x.img ? `<img class="nwdimg" src="${esc(x.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<div class="mdmsg">${String(x.body || '').split('\n').filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('')}</div>${ext}</div>`;
-  $('scrim').classList.add('on'); dr.classList.add('on'); dr.scrollTop = 0; return true; }
+    ${x.img ? `<img class="nwdimg" src="${esc(x.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<div class="mdmsg" id="nwtext">${NWTXT[x.link] ? NWTXT[x.link].map(p => `<p>${esc(p)}</p>`).join('') : String(x.body || '').split('\n').filter(Boolean).slice(0, 2).map(p => `<p>${esc(p)}</p>`).join('') + '<p class="muted">loading the article…</p>'}</div>${ext}</div>`;
+  $('scrim').classList.add('on'); dr.classList.add('on'); dr.scrollTop = 0;
+  if (!NWTXT[x.link]) Social.newsText(x.link).then(j => { const ps = j && j.ok && j.paras && j.paras.length ? j.paras : String(x.body || '').split('\n').filter(Boolean); NWTXT[x.link] = ps; const box = $('nwtext'); if (box && dr.classList.contains('on')) box.innerHTML = ps.length ? ps.map(p => `<p>${esc(p)}</p>`).join('') : '<p class="muted">this site only shares the headline.</p>'; })
+    .catch(() => { const box = $('nwtext'); if (box) box.innerHTML = String(x.body || '').split('\n').filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('') || '<p class="muted">couldn’t load the article.</p>'; });
+  return true; }
+const NWTXT = {};
 function newsSettings() { const on = Social.newsOn(), N = Social.newsData(), st = Object.fromEntries(((N && N.sources) || []).map(x => [x.id, x.ok]));
-  return Social.sources().map(([id, name, sc]) => `<div class="row"><span class="grow">${esc(name)} <span class="muted" style="font-size:var(--fs-sub)">${sc === 'unc' ? 'unc' : 'nc state'}${st[id] === false ? ' · can’t be reached right now' : ''}</span></span><label class="sw"><input type="checkbox" data-nws="${id}"${on.includes(id) ? ' checked' : ''}><i></i></label></div>`).join(''); }
+  return Social.sources().map(([id, name, sc]) => `<div class="row"><span class="grow nwsrc">${esc(name)}<span class="muted" style="font-size:var(--fs-sub)">${sc === 'unc' ? 'unc' : 'nc state'}${st[id] === false ? ' · can’t be reached right now' : ''}</span></span><label class="sw"><input type="checkbox" data-nws="${id}"${on.includes(id) ? ' checked' : ''}><i></i></label></div>`).join(''); }
 // settings › friends
 let FRQ = { busy: false, err: '', msg: '' };
 function friendsHtml(grp, rw) { const S = Social.data(), F = (S && S.friends) || [], off = Social.raceOff(), sc = e => { const f = F.find(x => x.email === e); return f && f.school === 'unc' ? 'unc' : 'nc state'; };
@@ -91,7 +95,7 @@ function budgetW(w, s) { const T = trkList(), t = T.find(x => x.id === w.tid) ||
   if (!t) return `<div class="card trkw${s === 'S' ? ' wsm' : ''}"><div class="ct">budget</div><div class="emptyw"><button class="link" data-act="bud-new">set one up</button></div></div>`;
   const P = budPace(t), paceOnly = w.show === 'pace', main = paceOnly ? (P ? P.left : t.start) : t.left, id = esc(t.id);
   const btn = paceOnly ? '' : `<span class="trkb"><button class="trkx" data-act="bud-step" data-id="${id}" data-d="-1" aria-label="${budUSD(t) ? 'spent some' : 'one less'}">−</button><button class="trkx" data-act="bud-step" data-id="${id}" data-d="1" aria-label="${budUSD(t) ? 'added some' : 'one more'}">+</button></span>`;
-  const big = `<span class="big">${budUSD(t) ? '$' : ''}${cnt('bud' + t.id + (paceOnly ? 'p' : ''), main, budUSD(t) && Math.round(main) !== main ? 2 : 0)}</span>`;
+  const big = `<span class="big">${budUSD(t) ? '$' + cnt('bud' + t.id + (paceOnly ? 'p' : ''), main, Math.round(main) !== main ? 2 : 0) : Math.round(main)}</span>`;   // swipes just change; dollars roll
   if (s === 'S') return `<div class="card wsm trkw"><div class="ct">budget</div>${big}<div class="muted one">${esc(t.name)}</div>${btn}</div>`;
   const f = t.start ? Math.max(0, Math.min(1, t.left / t.start)) : 0, pf = P && t.start ? P.left / t.start : null, diff = P ? t.left - P.left : 0;
   const line = paceOnly ? (P ? `should be left ${byDay(P.by, dayLabel)}` : '–') : P ? `${budAmt(t, Math.abs(diff), true)} ${diff >= 0 ? 'ahead' : 'behind'} · should be ${budAmt(t, P.left, true)}` : `of ${budAmt(t, t.start, true)}`;
