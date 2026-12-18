@@ -87,9 +87,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') ctxClose(); 
 // the sheet's rows stop at the bottom of the sticky header: with a see-through background they used to show above it while scrolling (sam, 12/17)
 let SHEETGEN = 0, SHEET_OK = false, SHEET_DAY = 0, SHEET_ALL = false;   // SHEET_OK: the drawn sheet still matches the data, so switching back to it reuses it
 const SHEET_FIRST = 60, SHEET_STEP = 25;
-function sheetMode() { const m = $('main'); m.classList.toggle('sheetmode', VIEW === 'sheet' && !SF.gs); m.style.setProperty('--sbw', (m.offsetWidth - m.clientWidth) + 'px'); }   // the sheet's rows scroll in their own box under the header, so they never slide behind it
+function sheetMode() { const m = $('main'), v = $('v-sheet'), w = (m.offsetWidth - m.clientWidth) + 'px'; if (v) v.classList.toggle('rows', !SF.gs); if (m.style.getPropertyValue('--sbw') !== w) m.style.setProperty('--sbw', w); }   // the sheet's rows scroll in their own box under the header, so they never slide behind it
 function scroller() { return (VIEW === 'sheet' && !SF.gs && document.querySelector('#v-sheet .sbody')) || $('main'); }
-function sheetClip() { if (VIEW !== 'sheet' || $('main').classList.contains('sheetmode')) return; const st = document.querySelector('#main .stick'), b = document.querySelector('#main .grid.b'); if (!st || !b) return;
+function sheetClip() { if (VIEW !== 'sheet' || !SF.gs) return; const st = document.querySelector('#main .stick'), b = document.querySelector('#main .grid.b'); if (!st || !b) return;
   const cut = Math.max(0, st.getBoundingClientRect().bottom - b.getBoundingClientRect().top); b.style.clipPath = cut > 0 ? `inset(${cut}px -40px 0 -40px)` : ''; }
 // drop a picture (a file, or an image dragged from another tab) on settings › appearance to make it the background
 const bgDropOk = () => VIEW === 'settings' && SSEC === 'appearance';

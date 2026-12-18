@@ -173,7 +173,7 @@ function loadEvents(fresh) {
   apiGet({ part: 'events', fresh: fresh ? 1 : 0 }).then(r => {
     evFetching = false; if (!r || r.error || !r.events) return;
     EVT = { events: r.events, calendars: r.calendars }; store.set('desk-ev', EVT);
-    if (data) { data.events = r.events; data.calendars = r.calendars; if (!editing()) { try { renderAll(); } catch (e) {} } }
+    if (data) { data.events = r.events; data.calendars = r.calendars; if (!editing()) { const ok = SHEET_OK; try { renderAll(); } catch (e) {} if (VIEW !== 'sheet') SHEET_OK = ok; } }   // calendar events don’t change the sheet: keep it ready
   }).catch(() => { evFetching = false; });
 }
 let AFTER_DONE = false;

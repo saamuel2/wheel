@@ -280,7 +280,7 @@ function spinWheel2(kick) {
   m.addEventListener('scroll', sheetClip, { passive: true });
   const kick = e => { const t = e.target === document ? m : e.target; if (t !== m && !(t.classList && t.classList.contains('sbody'))) return; const d = t.scrollTop - y; y = t.scrollTop; if (Math.abs(d) < 200) { const k = Math.min(Math.abs(d), 120) / 300; if (SIDE === 'lamp' && LAMP) LAMP.kick(k); else if (SIDE !== 'wheel' && NAT) NAT.kick(k); else spinWheel2(d * .022); } };
   document.addEventListener('scroll', kick, { capture: true, passive: true });   // the page, or the sheet's own row box
-  m.addEventListener('wheel', e => { if (!m.classList.contains('sheetmode') || e.target.closest('.sbody')) return; const sb = document.querySelector('#v-sheet .sbody'); if (sb) sb.scrollTop += e.deltaY; }, { passive: true }); })();   // wheel over the sheet's header still scrolls the rows
+  m.addEventListener('wheel', e => { if (VIEW !== 'sheet' || SF.gs || e.target.closest('.sbody')) return; const sb = document.querySelector('#v-sheet .sbody'); if (sb) sb.scrollTop += e.deltaY; }, { passive: true }); })();   // wheel over the sheet's header still scrolls the rows
 ;(() => { let d = null;   // the sidebar wheel: drag sideways to spin its rings, click to give them a push
   document.addEventListener('pointerdown', e => { const w = e.target.closest && e.target.closest('#swheel'); if (!w) return; d = { x: e.clientX, lx: e.clientX, moved: false }; w.setPointerCapture(e.pointerId); w.style.cursor = 'grabbing'; });
   document.addEventListener('pointermove', e => { if (!d) return; const dx = e.clientX - d.lx; d.lx = e.clientX; if (Math.abs(e.clientX - d.x) > 4) d.moved = true; if (d.moved) spinWheel2(dx * .12); });
