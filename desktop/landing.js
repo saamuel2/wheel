@@ -1,7 +1,7 @@
 'use strict';
 // ---------- the front page's words: edited here, previewed live in a small copy of the page, saved for everyone (backend Accounts.gs landingSet_) ----------
 let LPE = { v: null, busy: false };
-const LPF = [['h', 'headline', 60], ['i', 'intro', 300, 2], ['f1h', 'feature 1', 60], ['f1p', '', 300, 2], ['f2h', 'feature 2', 60], ['f2p', '', 300, 2], ['f3h', 'feature 3', 60], ['f3p', '', 300, 2], ['wh', 'why i built it', 120], ['wl', 'the letter', 2400, 7]];
+const LPF = [['h', 'headline', 60], ['i', 'intro', 300, 2], ['f1h', 'feature 1', 60], ['f1p', '', 300, 2], ['f2h', 'feature 2', 60], ['f2p', '', 300, 2], ['f3h', 'feature 3', 60], ['f3p', '', 300, 2], ['wh', 'why', 120], ['wl', 'the letter', 2400, 7]];
 function lpEditor() { const v = LPE.v || {};
   const f = ([k, l, max, rows]) => `<div class="lprow${l ? '' : ' sub'}"><span class="lpl">${l}</span>${rows ? `<textarea class="txt" rows="${rows}" maxlength="${max}" data-lpk="${k}"${LPE.v ? '' : ' disabled'}>${esc(v[k] || '')}</textarea>` : `<input class="txt" maxlength="${max}" data-lpk="${k}" value="${esc(v[k] || '')}"${LPE.v ? '' : ' disabled'}>`}</div>`;
   return `<div class="lped"><div class="lpprev"><iframe id="lp-frame" src="index.html?preview=1" title="front page preview" tabindex="-1" loading="lazy"></iframe></div><div class="lpfields">${LPF.map(f).join('')}

@@ -47,46 +47,155 @@
   .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
   .note { font-size: 15px; color: var(--sub); margin: 0; } .note a { color: var(--tint); }
 
-  /* ---------- the stage: a computer and a phone, both live: tick something off and the wheel fills on both ---------- */
-  .stage { position: relative; margin: 30px 0 22px; container-type: inline-size; perspective: 1600px; --p: 1; padding-bottom: 6cqw; }
-  .try { font-size: 15px; color: var(--sub); margin: 0 0 90px; text-align: center; } .try b { color: var(--text); font-weight: 600; }
-  .desk { width: 77cqw; aspect-ratio: 16 / 10.4; background: var(--bg); border-radius: 1.6cqw; box-shadow: var(--shadow), 0 0 0 1px var(--line); overflow: hidden; container-type: inline-size;
+  /* ---------- the stage: the real desktop dashboard and phone app (demo semester), drawn at the app's own sizes and scaled to fit. tick one off: the wheels fill on both, each tick a little bigger than the last ---------- */
+  .stage { position: relative; margin: 30px 0 90px; container-type: inline-size; perspective: 1600px; --p: 1; padding-bottom: 4cqw; --track: rgba(24,60,64,.09); }
+  .desk { width: 87cqw; border-radius: 1.3cqw; overflow: hidden; background: var(--bg); box-shadow: var(--shadow), 0 0 0 1px var(--line);
     transform-origin: 50% 100%; transform: rotateX(calc((1 - var(--p)) * 20deg)) translateY(calc((1 - var(--p)) * 50px)) scale(calc(.92 + var(--p) * .08)); will-change: transform; }
-  .desk .bar { height: 4.4cqw; display: flex; align-items: center; gap: .9cqw; padding: 0 1.6cqw; background: var(--card2); border-bottom: 1px solid var(--line); }
-  .desk .bar i { width: 1.1cqw; height: 1.1cqw; border-radius: 50%; background: var(--line); } .desk .bar span { margin-left: 2cqw; font-size: 1.2cqw; color: var(--sub); }
-  .desk .in { display: grid; grid-template-columns: 17cqw 1fr; height: calc(100% - 4.4cqw); }
-  .desk .side { padding: 2.2cqw 1.6cqw; display: grid; align-content: start; gap: .5cqw; border-right: 1px solid var(--line); }
-  .desk .side .lg { display: flex; align-items: center; gap: .8cqw; font-weight: 700; font-size: 1.7cqw; margin-bottom: 1.6cqw; } .desk .side .lg svg { width: 2.2cqw; height: 2.2cqw; }
-  .desk .side .nv { font-size: 1.35cqw; color: var(--sub); padding: .6cqw .8cqw; border-radius: .8cqw; } .desk .side .nv.on { background: var(--card); color: var(--text); font-weight: 600; }
-  .desk .main { padding: 2.4cqw 2.6cqw; display: grid; grid-template-rows: auto 1fr; gap: 1.8cqw; min-height: 0; }
-  .desk .gr { font-family: var(--serif); font-size: 3.4cqw; line-height: 1; }
-  .desk .cards { display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 1.6cqw; min-height: 0; }
-  .card { background: var(--card); border-radius: 1.4cqw; padding: 1.6cqw; min-width: 0; }
-  .desk .ct { font-size: 1.15cqw; font-weight: 600; color: var(--sub); margin-bottom: .9cqw; }
-  .wheel { display: block; width: 100%; height: auto; } .wheel .t { stroke: var(--ring-track); } .wheel .a { transition: stroke-dashoffset .7s cubic-bezier(.3,.8,.2,1); }
-  .wheel text { fill: var(--text); font-family: var(--serif); text-anchor: middle; } .wheel .sm { font-family: var(--sans); fill: var(--sub); }
-  .lst { display: grid; gap: .5cqw; } .row { display: flex; align-items: center; gap: 1cqw; padding: .55cqw 0; border-top: 1px solid var(--line); } .row:first-child { border-top: 0; }
-  .ck { flex: none; width: 1.9cqw; height: 1.9cqw; border-radius: 50%; border: .2cqw solid var(--c); background: transparent; padding: 0; cursor: pointer; display: grid; place-items: center; transition: background .2s, transform .15s; }
-  .ck svg { width: 70%; height: 70%; opacity: 0; transform: scale(.4); transition: opacity .2s, transform .3s cubic-bezier(.3,1.6,.5,1); } .done .ck { background: var(--c); } .done .ck svg { opacity: 1; transform: none; }
-  .ck:active { transform: scale(.88); }
-  .row .n { font-size: 1.25cqw; line-height: 1.25; min-width: 0; } .row .n b { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .2s; } .row .n span { color: var(--sub); font-size: 1.05cqw; }
-  .done .n b { color: var(--sub); text-decoration: line-through; text-decoration-color: var(--line); }
-  .row .n span em { font-style: normal; font-weight: 700; color: var(--c); }
-  .bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1cqw; height: 72%; align-items: end; } .bars div { display: grid; gap: .5cqw; text-align: center; font-size: 1cqw; color: var(--sub); }
-  .bars .b { height: 10cqw; border-radius: .8cqw; background: var(--fill); position: relative; overflow: hidden; } .bars .b i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--c); transition: height .7s cubic-bezier(.3,.8,.2,1); border-radius: .8cqw; }
-  /* the phone: an iphone 16 pro, slim bezel, dynamic island; its screen is the app's phone dashboard */
-  .phone { position: absolute; right: 0; bottom: 0; width: 25cqw; aspect-ratio: 418 / 890; container-type: inline-size; border-radius: 17% / 7.8%;
+  .desk .bar { height: 3.4cqw; display: flex; align-items: center; gap: .8cqw; padding: 0 1.4cqw; background: var(--card2); border-bottom: 1px solid var(--line); }
+  .desk .bar i { width: 1cqw; height: 1cqw; border-radius: 50%; background: rgba(24,60,64,.16); } .desk .bar span { margin-left: 1.6cqw; font-size: 1.05cqw; color: var(--sub); }
+  .stage .fit { position: relative; overflow: hidden; } .stage .fit > .px { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .desk .fit { aspect-ratio: 1440 / 690; } .desk .px { width: 1440px; height: 690px; }
+  /* the phone: an iphone 16 pro, slim bezel; it covers half of the desktop's grades card */
+  .phone { position: absolute; right: 0; bottom: 0; width: 23.5cqw; aspect-ratio: 418 / 890; container-type: inline-size; border-radius: 17% / 7.8%; z-index: 2;
     background: linear-gradient(145deg, #4a4a4e, #1c1c1e 30%, #2a2a2d 70%, #4a4a4e); box-shadow: inset 0 0 0 1.5px #8d8d93, inset 0 0 0 3px #111, 0 28px 56px rgba(24,60,64,.3);
     transform: translateY(calc((1 - var(--p)) * 140px)) rotate(calc((1 - var(--p)) * 6deg)); will-change: transform; }
-  .phone .scr { position: absolute; inset: 1.9cqw; border-radius: 13.4cqw; background: var(--bg); overflow: hidden; padding: 15cqw 5cqw 5cqw; display: grid; align-content: start; gap: 4cqw; }
-  .phone .island { position: absolute; top: 4.2cqw; left: 50%; translate: -50% 0; width: 30cqw; height: 8.6cqw; border-radius: 99px; background: #000; z-index: 2; }
-  .phone .time { position: absolute; top: 5.6cqw; left: 12cqw; font: 600 4.4cqw var(--sans); color: var(--text); }
-  .phone .gr { font-family: var(--serif); font-size: 9cqw; line-height: 1; }
-  .phone .card { border-radius: 6cqw; padding: 5cqw; } .phone .wk { display: grid; grid-template-columns: 1fr 1fr; gap: 4cqw; align-items: center; }
-  .phone .ct { font-size: 4cqw; font-weight: 600; color: var(--sub); margin-bottom: 2cqw; }
-  .phone .nx { font-size: 3.8cqw; line-height: 1.35; color: var(--sub); } .phone .nx b { color: var(--text); font-weight: 600; display: block; }
-  .phone .ck { width: 7.5cqw; height: 7.5cqw; border-width: .8cqw; } .phone .row { gap: 4cqw; padding: 2.6cqw 0; } .phone .row .n { font-size: 4.6cqw; } .phone .row .n span { font-size: 3.8cqw; }
-  .phone .home { position: absolute; bottom: 3cqw; left: 50%; translate: -50% 0; width: 34cqw; height: 1.3cqw; border-radius: 99px; background: var(--text); opacity: .7; }
+  .stage .phone .fit { position: absolute; inset: 1.9cqw; border-radius: 13.4cqw; background: var(--bg); } .phone .px { width: 390px; height: 848px; }
+  .stage .desk .fit { aspect-ratio: 1440 / 690; }
+  .stage .desk .px { width: 1440px; height: 690px; }
+  .stage .D { display: grid; grid-template-columns: 215px 1fr; height: 100%; font-size: 15px; }
+  .stage .side { border-right: 1px solid var(--line); padding: 26px 12px; display: grid; align-content: start; }
+  .stage .lg { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 22px; padding-left: 12px; letter-spacing: -.01em; }
+  .stage .lg svg { width: 24px; height: 24px; }
+  .stage .swheel { width: 172px; height: 172px; margin: 30px auto 34px; display: block; }
+  .stage .nv { display: flex; align-items: center; gap: 14px; height: 38px; padding: 0 12px; border-radius: 10px; font-size: 15px; color: var(--text); }
+  .stage .nv svg { width: 19px; height: 19px; fill: var(--text); opacity: .85; }
+  .stage .nv.on { background: var(--card); color: var(--tint); }
+  .stage .nv.on svg { fill: var(--tint); opacity: 1; }
+  .stage .main { padding: 22px 42px 0 33px; display: grid; grid-template-rows: auto auto auto 1fr; align-content: start; }
+  .stage .top { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .stage .gr { font-family: var(--serif); font-weight: 500; font-size: 38px; letter-spacing: -.01em; transition: color .4s; }
+  .stage .btns { display: flex; gap: 10px; }
+  .stage .btns span { height: 36px; display: grid; place-items: center; padding: 0 12px; border-radius: 8px; font-weight: 600; font-size: 15px; background: #D3D1CD; }
+  .stage .btns span.t { background: var(--tint); color: #fff; }
+  .stage .grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 137px 137px; gap: 22px 20px; margin-top: 22px; }
+  .stage .w { background: var(--card); border-radius: 14px; padding: 18px; box-shadow: 0 1px 2px rgba(24,60,64,.05); min-width: 0; overflow: hidden; }
+  .stage .w.tall { grid-row: span 2; }
+  .stage .lab { font-size: 13.5px; font-weight: 600; color: var(--sub); display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .stage .lab .q { width: 16px; height: 16px; border-radius: 50%; background: var(--fill); font-size: 10px; display: grid; place-items: center; }
+  .stage .wk { display: grid; justify-items: center; }
+  .stage .wk .lab { width: 100%; justify-content: center; }
+  .stage .wk .lab i { font-style: normal; width: 24px; height: 24px; border-radius: 50%; background: var(--fill); display: grid; place-items: center; font-size: 12px; }
+  .stage .wk .lab { justify-content: space-between; }
+  .stage .bigwheel { width: 186px; height: 186px; margin-top: 6px; overflow: visible; }
+  .stage .keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; font-size: 11.5px; color: var(--sub); margin-top: 12px; }
+  .stage .keys b { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; }
+  .stage .ev { font-size: 12.5px; }
+  .stage .ev .d { color: var(--tint); font-weight: 600; margin: 2px 0 3px; }
+  .stage .ev .e { border-left: 2.5px solid var(--c); padding-left: 7px; margin-bottom: 4px; line-height: 1.3; }
+  .stage .ev .e b { font-weight: 600; display: block; }
+  .stage .ev .e span { color: var(--sub); font-size: 11.5px; }
+  .stage .md { display: grid; gap: 7px; font-size: 12.5px; }
+  .stage .md div { display: grid; grid-template-columns: 7px auto 1fr auto; align-items: center; gap: 7px; }
+  .stage .md i { width: 6px; height: 6px; border-radius: 50%; background: var(--tint); }
+  .stage .md i.r { background: transparent; }
+  .stage .md em { font-style: normal; font-weight: 700; color: var(--c); }
+  .stage .md span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stage .md small { color: var(--sub); font-size: 11px; }
+  .stage .cb { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .stage .cb div { text-align: center; font-size: 11px; color: var(--sub); line-height: 1.15; }
+  .stage .cb .b { display: block; height: 54px; border-radius: 6px; background: var(--c2); position: relative; overflow: hidden; margin-bottom: 4px; }
+  .stage .cb .b i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--c); border-radius: 6px; transition: height .7s cubic-bezier(.3,.8,.2,1); }
+  .stage .cb .b u { position: absolute; left: 0; right: 0; top: 6px; text-decoration: none; color: #fff; font-weight: 700; font-size: 11px; writing-mode: vertical-rl; transform: rotate(180deg); margin: 0 auto; width: 100%; display: grid; place-items: center; }
+  .stage .gl { display: grid; gap: 0; font-size: 13.5px; }
+  .stage .gl div { display: grid; grid-template-columns: 58px 1fr 46px 24px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .stage .gl div:last-child { border: 0; }
+  .stage .gl b { color: var(--c); }
+  .stage .gl span { color: var(--sub); white-space: nowrap; overflow: hidden; }
+  .stage .gl u { text-decoration: none; text-align: right; padding-right: 6px; }
+  .stage .gl strong { font-weight: 700; }
+  .stage .wx { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+  .stage .wx b { font-family: var(--serif); font-weight: 500; font-size: 38px; line-height: 1; }
+  .stage .wx span { display: block; color: var(--sub); font-size: 13px; margin-top: 4px; }
+  .stage .strip-h { display: flex; justify-content: space-between; align-items: center; margin: 30px 0 10px; font-size: 14px; font-weight: 600; color: var(--sub); }
+  .stage .strip-h .r { display: flex; align-items: center; gap: 10px; }
+  .stage .strip-h .r i { font-style: normal; width: 28px; height: 28px; border-radius: 50%; background: #D6D4D0; display: grid; place-items: center; color: var(--text); }
+  .stage .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; }
+  .stage .day { background: #EFEEEA; border-radius: 12px; height: 150px; padding: 12px 12px; position: relative; }
+  .stage .day.today { box-shadow: inset 0 0 0 1.5px #9DB5A6; background: var(--card); }
+  .stage .day .h { font-size: 14px; display: flex; gap: 6px; align-items: baseline; margin-bottom: 9px; }
+  .stage .day .h b { font-weight: 700; }
+  .stage .day .h span { color: var(--sub); font-size: 12.5px; }
+  .stage .day .h em { margin-left: auto; font-style: normal; font-size: 12px; color: var(--sub); opacity: 0; transition: opacity .3s; }
+  .stage .day.alldone .h em { opacity: 1; }
+  .stage .it { display: flex; align-items: center; gap: 7px; font-size: 13px; padding: 3px 0; position: relative; }
+  .stage .it .ck { width: 16px; height: 16px; }
+  .stage .P { height: 100%; position: relative; padding: 0 12px; }
+  .stage .stat { height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 6px 22px 0; font-weight: 600; font-size: 16px; }
+  .stage .stat .isl { position: absolute; top: 11px; left: 50%; translate: -50% 0; width: 124px; height: 36px; border-radius: 99px; background: #000; }
+  .stage .stat .bat { width: 26px; height: 12px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--text); position: relative; }
+  .stage .stat .bat::after { content: ""; position: absolute; inset: 2.5px 5px 2.5px 2.5px; background: var(--text); border-radius: 2px; }
+  .stage .P .gr { font-size: 44px; padding: 14px 0 16px 0; line-height: 1.1; }
+  .stage .prow { display: grid; grid-template-columns: 178px 1fr; gap: 10px; }
+  .stage .pc { background: var(--card); border-radius: 24px; box-shadow: 0 1px 2px rgba(24,60,64,.05); }
+  .stage .pw { height: 178px; padding: 14px 12px 0; }
+  .stage .pw .lab { padding: 0 6px; margin: 0; font-size: 13px; font-weight: 500; color: var(--text); }
+  .stage .pw .lab i { font-style: normal; color: var(--sub); letter-spacing: 8px; }
+  .stage .pw svg { width: 138px; height: 138px; display: block; margin: 2px auto 0; overflow: visible; }
+  .stage .prc { display: grid; gap: 10px; grid-template-rows: 84px 84px; }
+  .stage .pev { padding: 14px 12px; font-size: 12.5px; display: grid; gap: 4px; align-content: start; }
+  .stage .pev div { display: grid; grid-template-columns: 3px 1fr auto; gap: 6px; align-items: center; }
+  .stage .pev i { height: 16px; background: var(--c); border-radius: 2px; }
+  .stage .pev b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stage .pev span { color: var(--sub); }
+  .stage .pbars { padding: 10px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .stage .pbars .b { border-radius: 7px; background: var(--c2); position: relative; overflow: hidden; }
+  .stage .pbars .b i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--c); transition: height .7s cubic-bezier(.3,.8,.2,1); }
+  .stage .pbars .b u { position: absolute; inset: 4px 0; writing-mode: vertical-rl; transform: rotate(180deg); text-decoration: none; display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 700; color: #fff; }
+  .stage .pbars .b u s { text-decoration: none; color: var(--text); }
+  .stage .sec { font-size: 14px; color: var(--sub); letter-spacing: .05em; margin: 18px 16px 8px; }
+  .stage .plist { padding: 2px 16px; }
+  .stage .prow2 { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); position: relative; }
+  .stage .prow2:first-child { border: 0; }
+  .stage .prow2 .ck { width: 24px; height: 24px; }
+  .stage .prow2 .n { font-size: 16.5px; line-height: 1.25; }
+  .stage .prow2 .n small { display: block; font-size: 12.5px; color: var(--sub); }
+  .stage .prow2 .n small em { font-style: normal; font-weight: 700; color: var(--c); margin-right: 5px; }
+  .stage .pdone .prow2 { padding: 8px 0; }
+  .stage .pdone .prow2 .n { font-size: 15.5px; color: var(--sub); }
+  .stage .prow2.enter { animation: enter .45s cubic-bezier(.2,.8,.2,1); }
+  @keyframes enter { from { opacity: 0; transform: translateY(-10px); } }
+  .stage .tabs { position: absolute; left: 10px; right: 10px; bottom: 14px; height: 64px; border-radius: 32px; background: rgba(244,243,240,.72); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 6px 24px rgba(24,60,64,.14), inset 0 0 0 1px rgba(255,255,255,.6); display: grid; grid-template-columns: repeat(5, 1fr); padding: 4px; }
+  .stage .tabs div { display: grid; justify-items: center; align-content: center; gap: 2px; font-size: 10.5px; border-radius: 28px; }
+  .stage .tabs svg { width: 20px; height: 20px; fill: var(--text); }
+  .stage .tabs .on { background: rgba(24,60,64,.07); color: var(--tint); }
+  .stage .tabs .on svg { fill: var(--tint); }
+  .stage .home { position: absolute; bottom: 4px; left: 50%; translate: -50% 0; width: 130px; height: 5px; border-radius: 99px; background: var(--text); opacity: .75; }
+  .stage .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(transparent, var(--bg) 70%); pointer-events: none; }
+  .stage .ck { flex: none; border-radius: 50%; border: 1.5px solid var(--c); background: transparent; padding: 0; cursor: pointer; display: grid; place-items: center; position: relative; transition: background .2s, border-color .2s, transform .15s; }
+  .stage .ck svg { width: 72%; height: 72%; overflow: visible; }
+  .stage .ck path { fill: none; stroke: #fff; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset .25s ease .05s; }
+  .stage .done > .ck { background: var(--c); }
+  .stage .done > .ck path { stroke-dashoffset: 0; }
+  .stage .ck:hover { transform: scale(1.08); }
+  .stage .ck:active { transform: scale(.86); }
+  .stage .ck:focus-visible { outline: 2px solid var(--tint); outline-offset: 3px; }
+  .stage .t { position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stage .day .done .t { color: var(--sub); text-decoration: line-through; }
+  .stage .day .done > .ck { opacity: .55; }
+  .stage .hint > .ck::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--c); animation: pulse 1.6s ease-out infinite; }
+  @keyframes pulse { 0% { transform: scale(.8); opacity: .9; } 100% { transform: scale(1.7); opacity: 0; } }
+  .stage .tip { position: absolute; z-index: 3; white-space: nowrap; background: var(--text); color: #fff; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 99px; pointer-events: none; animation: bob 1.6s ease-in-out infinite; }
+  .stage .tip::after { content: ""; position: absolute; left: 12px; top: 100%; border: 5px solid transparent; border-top-color: var(--text); }
+  .stage .P .tip { font-size: 13px; }
+  @keyframes bob { 50% { transform: translateY(-3px); } }
+  .stage .toast { position: absolute; left: 50%; bottom: 26px; translate: -50% 20px; background: var(--text); color: #fff; font-weight: 600; font-size: 15px; padding: 11px 20px; border-radius: 99px; opacity: 0; transition: opacity .3s, translate .4s cubic-bezier(.2,.9,.3,1.3); pointer-events: none; white-space: nowrap; z-index: 4; }
+  .stage .toast.on { opacity: 1; translate: -50% 0; }
+  .stage .P .toast { bottom: 96px; font-size: 14px; }
+  .stage .wheelwrap { transition: transform .5s cubic-bezier(.2,1.6,.4,1), filter .9s ease; }
+  @keyframes pop { 0% { transform: scale(.7); } 60% { transform: scale(1.22); } 100% { transform: scale(1); } }
+  @keyframes rip { from { transform: scale(1); opacity: .8; } to { transform: scale(2.4); opacity: 0; } }
+  .stage button { font: inherit; color: inherit; }
+  canvas.fx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 10; }
 
   /* ---------- sections ---------- */
   section { padding: 10px 0 70px; }
@@ -113,11 +222,11 @@
   .brand .fill { stroke-dasharray: calc(var(--r, .75) * 157.08) 157.08; }
   .rise { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .8s cubic-bezier(.2,.8,.2,1); } .rise.in { opacity: 1; transform: none; }
   .feats .rise:nth-child(2) { transition-delay: .08s; } .feats .rise:nth-child(3) { transition-delay: .16s; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .desk, .phone { transform: none !important; } .rise { opacity: 1; transform: none; transition: none; } .wheel .a, .bars .b i { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .desk, .phone { transform: none !important; } .rise { opacity: 1; transform: none; transition: none; } .stage *, .stage *::before, .stage *::after { animation: none !important; transition: none !important; } }
 
   @media (max-width: 760px) {
     header nav a.hide-s { display: none; } .hero { padding-top: 26px; } .hero p { font-size: 19px; }
-    .stage { margin-top: 18px; padding-bottom: 14cqw; } .desk { width: 74cqw; } .phone { width: 30cqw; bottom: 0; right: 0; }
+    .stage { margin-top: 18px; margin-bottom: 60px; padding-bottom: 10cqw; } .desk { width: 84cqw; } .phone { width: 27cqw; }
     .feats, .why, .ask { grid-template-columns: 1fr; } .ask { padding: 26px; } .why h2, .ask h2 { font-size: 34px; } .letter { font-size: 20px; }
   }
 </style>
@@ -138,33 +247,64 @@
   </section>
 
   <div class="stage" id="stage" aria-label="the app on a computer and a phone. tick an assignment and the wheel fills in.">
-    <div class="desk" aria-hidden="false">
-      <div class="bar"><i></i><i></i><i></i><span>assignments</span></div>
-      <div class="in">
-        <div class="side"><div class="lg"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="25" fill="none" stroke="var(--tint)" stroke-opacity=".18" stroke-width="13"/><circle cx="32" cy="32" r="25" fill="none" stroke="var(--tint)" stroke-width="13" stroke-linecap="round" stroke-dasharray="117.8 157.08" transform="rotate(-90 32 32)"/><circle cx="32" cy="32" r="6.5" fill="var(--tint)"/></svg>assignments</div>
-          <div class="nv on">dashboard</div><div class="nv">sheet</div><div class="nv">grades</div><div class="nv">attendance</div><div class="nv">settings</div></div>
-        <div class="main"><div class="gr">good morning</div>
-          <div class="cards">
-            <div class="card"><div class="ct">this week</div><svg class="wheel" data-wheel viewBox="0 0 100 100" role="img" aria-label="this week's progress"></svg></div>
-            <div class="card"><div class="ct">still to do</div><div class="lst" data-list="desk"></div></div>
-            <div class="card"><div class="ct">completion</div><div class="bars" data-bars></div></div>
-          </div></div>
-      </div>
+    <div class="desk"><div class="bar"><i></i><i></i><i></i><span>assignments</span></div>
+      <div class="fit"><div class="px">
+        <div class="D">
+          <div class="side">
+            <div class="lg"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="none" stroke="var(--tint)" stroke-opacity=".18" stroke-width="13"/><circle cx="32" cy="32" r="25" fill="none" stroke="var(--tint)" stroke-width="13" stroke-linecap="round" stroke-dasharray="117.8 157.08" transform="rotate(-90 32 32)"/><circle cx="32" cy="32" r="6.5" fill="var(--tint)"/></svg>assignments</div>
+            <div class="wheelwrap"><svg class="swheel" data-wheel="side" viewBox="0 0 200 200"></svg></div>
+            <div class="nv on"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm0 3.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z" fill-rule="evenodd"/></svg>dashboard</div>
+            <div class="nv"><svg viewBox="0 0 24 24"><path d="M3 5h3v3H3zM8 5.5h13v2H8zM3 10.5h3v3H3zM8 11h13v2H8zM3 16h3v3H3zM8 16.5h13v2H8z"/></svg>sheet</div>
+            <div class="nv"><svg viewBox="0 0 24 24"><path d="M12 3 1 9l11 6 9-4.9V17h2V9zM5 13.2v4L12 21l7-3.8v-4L12 17z"/></svg>grades</div>
+            <div class="nv"><svg viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2zM5 9v10h14V9zm2 2h3v3H7zm5 0h3v3h-3z"/></svg>attendance</div>
+            <div class="nv"><svg viewBox="0 0 24 24"><path d="M10.3 2h3.4l.5 2.6 1.7.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.7 2.2.5v3.4l-2.6.5-.8 1.7 1.5 2.2-2.4 2.4-2.2-1.5-1.7.8-.5 2.6h-3.4l-.5-2.6-1.7-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.7L2 13.7v-3.4l2.6-.5.8-1.7-1.5-2.2 2.4-2.4 2.2 1.5 1.7-.8zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z" fill-rule="evenodd"/></svg>settings</div>
+          </div>
+          <div class="main" style="position:relative">
+            <div class="top"><div class="gr" data-greet>good afternoon</div><div class="btns"><span>arrange</span><span class="t">add assignment</span></div></div>
+            <div class="grid">
+              <div class="w tall wk"><div class="lab"><i>‹</i>this week<i>›</i></div><div class="wheelwrap"><svg class="bigwheel" data-wheel="big" viewBox="0 0 200 200"></svg></div><div class="keys" data-keys></div></div>
+              <div class="w"><div class="lab">next up <span class="q">?</span></div>
+                <div class="ev"><div class="d">tomorrow · thu 22</div><div class="e" style="--c:#4F7F86"><b>Office hours (MA 241)</b><span>2:00 pm – 3:00 pm</span></div><div class="e" style="--c:#2F6B4A"><b>Study group</b><span>6:00 pm – 8:00 pm</span></div></div></div>
+              <div class="w"><div class="lab">completion <span class="q">?</span></div><div class="cb" data-bars></div></div>
+              <div class="w tall"><div class="lab">grades <span class="q">?</span></div><div class="gl" data-grades></div></div>
+              <div class="w"><div class="lab">moodle <span class="q">2</span></div>
+                <div class="md"><div style="--c:#426345"><i></i><em>ch201</em><span>Exam 2 moved to Dabney 222</span><small>2h</small></div><div style="--c:#4F7F86"><i></i><em>ma241</em><span>WebAssign 10 is posted</span><small>5h</small></div><div style="--c:#A0627A"><i class="r"></i><em>eng210</em><span>Draft 3 rubric</span><small>1d</small></div></div></div>
+              <div class="w"><div class="lab">weather</div><div class="wx"><div><b>64°</b><span>raleigh · sunny</span><span>h 71° · l 48°</span></div>
+                <svg width="58" height="58" viewBox="0 0 60 60"><g stroke="#C9A85C" stroke-width="3" stroke-linecap="round"><path d="M30 6v6M30 48v6M6 30h6M48 30h6M13 13l4 4M43 43l4 4M13 47l4-4M43 17l4-4"/></g><circle cx="30" cy="30" r="11" fill="#D9B86A"/></svg></div></div>
+            </div>
+            <div class="strip-h"><span>week 9</span><span class="r"><span data-todo></span><i>‹</i><i>›</i></span></div>
+            <div class="strip" data-strip></div>
+            <div class="toast" data-toast="d"></div>
+          </div>
+        </div>
+      </div></div>
     </div>
-    <div class="phone">
-      <div class="island"></div><div class="time">9:41</div>
-      <div class="scr">
-        <div class="gr">good morning</div>
-        <div class="card wk"><svg class="wheel" data-wheel viewBox="0 0 100 100" role="img" aria-label="this week's progress"></svg><div class="nx"><b>next up</b><span data-next></span></div></div>
-        <div class="card"><div class="ct">still to do</div><div class="lst" data-list="phone"></div></div>
+
+    <div class="phone"><div class="fit"><div class="px">
+      <div class="P">
+        <div class="stat"><span>1:41</span><span class="isl"></span><span class="bat"></span></div>
+        <div class="gr" data-greet>good afternoon</div>
+        <div class="prow">
+          <div class="pc pw"><div class="lab">this week <i>‹ ›</i></div><div class="wheelwrap"><svg data-wheel="phone" viewBox="0 0 200 200"></svg></div></div>
+          <div class="prc">
+            <div class="pc pev"><div style="--c:#4F7F86"><i></i><b>Office hours</b><span>thu, 2:00 pm</span></div><div style="--c:#2F6B4A"><i></i><b>Club meeting</b><span>fri, 7:00 pm</span></div></div>
+            <div class="pc pbars" data-pbars></div>
+          </div>
+        </div>
+        <div class="sec">still to do</div>
+        <div class="pc plist" data-plist></div>
+        <div class="sec">done</div>
+        <div class="pc plist pdone" data-pdone></div>
+        <div class="fade"></div>
+        <div class="tabs"><div class="on"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm0 3.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z" fill-rule="evenodd"/></svg>dashboard</div><div><svg viewBox="0 0 24 24"><path d="M3 5h3v3H3zM8 5.5h13v2H8zM3 10.5h3v3H3zM8 11h13v2H8zM3 16h3v3H3zM8 16.5h13v2H8z"/></svg>sheet</div><div><svg viewBox="0 0 24 24"><path d="M12 3 1 9l11 6 9-4.9V17h2V9zM5 13.2v4L12 21l7-3.8v-4L12 17z"/></svg>grades</div><div><svg viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2zM5 9v10h14V9zm2 2h3v3H7zm5 0h3v3h-3z"/></svg>attendance</div><div><svg viewBox="0 0 24 24"><path d="M10.3 2h3.4l.5 2.6 1.7.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.7 2.2.5v3.4l-2.6.5-.8 1.7 1.5 2.2-2.4 2.4-2.2-1.5-1.7.8-.5 2.6h-3.4l-.5-2.6-1.7-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.7L2 13.7v-3.4l2.6-.5.8-1.7-1.5-2.2 2.4-2.4 2.2 1.5 1.7-.8zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z" fill-rule="evenodd"/></svg>settings</div></div>
+        <div class="toast" data-toast="p"></div>
+        <div class="home"></div>
       </div>
-      <div class="home"></div>
-    </div>
+    </div></div></div>
   </div>
-  <p class="try"><b>try it:</b> tick something off on either screen and watch the wheel fill.</p>
 
   <section id="features">
-    <div class="kick">what it does</div>
+    <div class="kick">features</div>
     <div class="feats">
       <div class="feat rise"><h3 data-lp="f1h">your week at a glance</h3><p data-lp="f1p">every assignment has a due date. each ring is one course, and it fills in as you finish out the week.</p></div>
       <div class="feat rise"><h3 data-lp="f2h">your real grades</h3><p data-lp="f2p">each course is graded by the syllabus rules: weights, drops, and attendance. you see where you stand after every assignment, not just at the end.</p></div>
@@ -173,7 +313,7 @@
   </section>
 
   <section class="why" id="why">
-    <div class="rise"><div class="kick">why i built it</div><h2 data-lp="wh">moodle never showed me an actual grade.</h2></div>
+    <div class="rise"><div class="kick">why</div><h2 data-lp="wh">moodle never showed me an actual grade.</h2></div>
     <div class="letter rise" data-lp="wl">
       <p>even at their best, the average course at ncsu isn’t set up to show me an accurate and current grade. paper exams don’t show up until the end and instructors rarely have it set up correctly. nothing shows up on the timeline either.</p>
       <p>i wanted to know how i was doing throughout the semester, not just at the end. i put every assignment into my sheet and let the app do the rest, making it easy to know and defend my grade.</p>
@@ -220,31 +360,148 @@
     document.querySelectorAll('a.demo').forEach(a => a.href = 'app.html?demo=1');
   }
 
-  // ---------- the live screens: one week of made-up assignments, shared by both ----------
+  // ---------- the live screens: week 9 of the demo semester, shared by both ----------
   (function () {
-    const C = [{ code: 'ch201', v: '--c1' }, { code: 'ma241', v: '--c2' }, { code: 'eng210', v: '--c3' }];
-    const A = [
-      { n: 'webassign 12', c: 1, d: 'mon', done: true }, { n: 'problem set 4', c: 0, d: 'tue', done: true }, { n: 'draft 2', c: 2, d: 'wed' },
-      { n: 'webassign 13', c: 1, d: 'wed' }, { n: 'test 2', c: 1, d: 'thu' }, { n: 'quiz 3', c: 0, d: 'fri' }, { n: 'reading log', c: 2, d: 'fri' }];
-    const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-    const R = [44, 33, 22], L = r => 2 * Math.PI * r;
-    function wheel(svg) {
-      if (!svg.firstChild) svg.innerHTML = R.map((r, i) => `<circle class="t" cx="50" cy="50" r="${r}" fill="none" stroke-width="8.5"/><circle class="a" data-i="${i}" cx="50" cy="50" r="${r}" fill="none" stroke-width="8.5" stroke-linecap="round" transform="rotate(-90 50 50)" style="stroke:var(${C[i].v});stroke-dasharray:${L(r)} ${L(r)};stroke-dashoffset:${L(r)}"/>`).join('') + '<text class="p" x="50" y="53" font-size="13"></text><text class="sm" x="50" y="64" font-size="6.5"></text>';
-      C.forEach((c, i) => { const all = A.filter(a => a.c === i), f = all.length ? all.filter(a => a.done).length / all.length : 0; svg.querySelector(`[data-i="${i}"]`).style.strokeDashoffset = L(R[i]) * (1 - f) + (f ? 0.001 : 0); });
-      const d = A.filter(a => a.done).length; svg.querySelector('.p').textContent = Math.round(d / A.length * 100) + '%'; svg.querySelector('.sm').textContent = d + '/' + A.length;
+(function () {
+  
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // the demo semester's courses, in the app's elegant colours
+  const C = [
+    { k: 'ch201', name: 'organic chem', col: '#426345', g: '84.17', L: 'B', base: 52 },
+    { k: 'ma241', name: 'calculus iii', col: '#4F7F86', g: '91.46', L: 'A-', base: 50 },
+    { k: 'bio183', name: 'intro bio', col: '#3F7A5C', g: '86.39', L: 'B', base: 47 },
+    { k: 'eng210', name: 'tech writing', col: '#A0627A', g: '90', L: 'A-', base: 44 },
+    { k: 'mus101', name: 'music theory', col: '#6A5A8C', g: '100', L: 'S', base: 53 }];
+  const tint = c => c + '33';
+  const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'], DATE = n => '10/' + (18 + n), TODAY = 3;
+  // week 9 of the demo semester
+  const A = [
+    { n: 'Listening log 9', c: 4, y: 'PA', d: 1, done: true },
+    { n: 'Problem Set 9', c: 0, y: 'HW', d: 2, done: true },
+    { n: 'Quiz 5', c: 2, y: 'QZ', d: 3 },
+    { n: 'Exam 2', c: 1, y: 'EX', d: 3 },
+    { n: 'WebAssign 9', c: 1, y: 'HW', d: 4 },
+    { n: 'Draft 3', c: 3, y: 'ES', d: 5 }];
+  const TICK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const $$ = s => [...document.querySelectorAll(s)];
+  let hinted = true;
+
+  /* ---- fit the real-size screens into their frames ---- */
+  const fit = () => $$('.fit').forEach(f => { const px = f.firstElementChild; px.style.transform = `scale(${f.clientWidth / px.offsetWidth})`; });
+  new ResizeObserver(fit).observe(document.getElementById('stage')); fit();
+
+  /* ---- the wheel, drawn like the app's (desktop/dashboard.js wheelSvg): one ring per course, pointed tip ---- */
+  const cs = () => C.map((c, i) => i).filter(i => A.some(a => a.c === i));
+  const pct = i => { const m = A.filter(a => a.c === i); return m.filter(a => a.done).length / m.length; };
+  const shown = {};   // per wheel: { p: [ring pcts], t: total pct }
+  function arc(g, p) {
+    if (p >= .999) return `<circle cx="100" cy="100" r="${g.rad}" fill="none" stroke="${g.col}" stroke-width="${g.w}"/>`;
+    if (p <= .001) return '';
+    const t1 = p * 2 * Math.PI, r1 = g.rad - g.w / 2, r2 = g.rad + g.w / 2, tc = Math.max(t1 - Math.min(.41 * g.w / g.rad, t1 * .6), 0), big = tc > Math.PI ? 1 : 0;
+    const P = (r, t) => (100 + r * Math.sin(t)).toFixed(2) + ' ' + (100 - r * Math.cos(t)).toFixed(2);
+    return `<path d="M${P(r2, 0)}A${r2} ${r2} 0 ${big} 1 ${P(r2, tc)}L${P(g.rad, t1)}L${P(r1, tc)}A${r1} ${r1} 0 ${big} 0 ${P(r1, 0)}Z" fill="${g.col}"/>`;
+  }
+  function paint(svg, ps, tot) {
+    const kind = svg.dataset.wheel, list = cs(), R = 96, CUT = kind === 'side' ? .16 : .4, th = Math.min(26, R * (1 - CUT) / list.length), GAP = 2.5;
+    const rings = list.map((ci, j) => ({ rad: R - j * th - th / 2, w: Math.max(th - GAP, 2), col: C[ci].col }));
+    let h = rings.map(g => `<circle cx="100" cy="100" r="${g.rad}" fill="none" stroke="var(--track)" stroke-width="${g.w}"/>`).join('') + rings.map((g, j) => arc(g, ps[j])).join('');
+    const ir = R - list.length * th;
+    if (kind === 'side') h += `<circle cx="100" cy="100" r="${ir - 2}" fill="var(--card)" opacity=".6"/><circle cx="100" cy="100" r="13" fill="var(--card)"/>`;
+    else { h += `<circle cx="100" cy="100" r="${ir - 1}" fill="#FAF9F7"/>`;
+      const done = A.filter(a => a.done).length, shownDone = Math.round(tot * A.length);
+      h += `<text x="100" y="${kind === 'phone' ? 104 : 103}" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="${kind === 'phone' ? 30 : 27}" fill="var(--text)">${Math.round(tot * 100)}%</text><text x="100" y="${kind === 'phone' ? 126 : 122}" text-anchor="middle" font-family="Inter, sans-serif" font-size="${kind === 'phone' ? 13 : 11}" fill="var(--sub)">${shownDone}/${A.length}</text>`; }
+    svg.innerHTML = h;
+  }
+  function wheels(anim) {
+    const target = cs().map(pct), tt = A.filter(a => a.done).length / A.length;
+    $$('[data-wheel]').forEach(svg => {
+      const k = svg.dataset.wheel, s = shown[k] || (shown[k] = { p: target.map(() => 0), t: 0 });
+      if (!anim || calm) { s.p = target.slice(); s.t = tt; paint(svg, s.p, s.t); return; }
+      const p0 = s.p.slice(), t0 = s.t, st = performance.now(), dur = 750;
+      const step = now => { const x = Math.min(1, (now - st) / dur), e = 1 - Math.pow(1 - x, 3);
+        s.p = p0.map((p, i) => p + (target[i] - p) * e); s.t = t0 + (tt - t0) * e; paint(svg, s.p, s.t); if (x < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+  }
+
+  /* ---- everything else ---- */
+  const row = (a, i, cls) => `<div class="${cls}${a.done ? ' done' : ''}" data-k="${i}" style="--c:${C[a.c].col}"><button class="ck" type="button" aria-pressed="${!!a.done}" aria-label="${a.done ? 'mark not done' : 'mark done'}: ${a.n}">${TICK}</button>`;
+  function statics() {
+    document.querySelector('[data-keys]').innerHTML = cs().map(i => `<span><b style="background:${C[i].col}"></b>${C[i].k}</span>`).join('');
+    document.querySelector('[data-grades]').innerHTML = C.map(c => `<div style="--c:${c.col}"><b>${c.k}</b><span>${c.name}</span><u>${c.g}</u><strong>${c.L}</strong></div>`).join('');
+    const dd=document.querySelector('[data-dots]'); if (dd) dd.innerHTML = Array.from({ length: 17 }, (_, i) => `<i class="${i < 10 ? '' : 'o'}"></i>`).join('');
+  }
+  function bars() {
+    const v = i => Math.min(100, C[i].base + A.filter(a => a.c === i && a.done).length * 6);
+    document.querySelector('[data-bars]').innerHTML = C.map((c, i) => `<div style="--c:${c.col};--c2:${tint(c.col)}"><span class="b"><i style="height:${v(i)}%"></i><u>${v(i)}</u></span>${c.k.slice(0, -3)}<br>${c.k.slice(-3)}</div>`).join('');
+    document.querySelector('[data-pbars]').innerHTML = C.map((c, i) => `<span class="b" style="--c:${c.col};--c2:${tint(c.col)}"><i style="height:${v(i)}%"></i><u><span>${c.k.slice(0, -3)}</span><s>${v(i)}</s></u></span>`).join('');
+  }
+  function strip() {
+    document.querySelector('[data-strip]').innerHTML = DAYS.map((d, n) => { const its = A.map((a, i) => [a, i]).filter(([a]) => a.d === n), all = its.length && its.every(([a]) => a.done);
+      return `<div class="day${n === TODAY ? ' today' : ''}${all ? ' alldone' : ''}" data-day="${n}"><div class="h"><b>${d}</b><span>${DATE(n)}</span><em>done</em></div>${its.map(([a, i]) => row(a, i, 'it') + `<span class="t">${a.n}</span></div>`).join('')}</div>`; }).join('');
+  }
+  function phone(moved) {
+    const open = A.map((a, i) => [a, i]).filter(([a]) => !a.done), done = A.map((a, i) => [a, i]).filter(([a]) => a.done);
+    document.querySelector('[data-plist]').innerHTML = open.length ? open.map(([a, i]) => row(a, i, 'prow2') + `<div class="n"><span class="t">${a.n}</span><small><em>${C[a.c].k}</em>${a.y}  ${DAYS[a.d]} ${DATE(a.d)}</small></div></div>`).join('') : '<div class="prow2"><div class="n" style="color:var(--sub);padding:6px 0">nothing left this week.</div></div>';
+    document.querySelector('[data-pdone]').innerHTML = done.map(([a, i]) => row(a, i, 'prow2' + (i === moved ? ' enter' : '')) + `<div class="n"><span class="t">${a.n}</span></div></div>`).join('');
+  }
+  function counts() { const left = A.filter(a => !a.done).length; document.querySelector('[data-todo]').textContent = left + ' to do'; }
+  function hint() {
+    $$('.tip').forEach(t => t.remove()); $$('.hint').forEach(h => h.classList.remove('hint'));
+    if (!hinted) return; const i = A.findIndex(a => !a.done); if (i < 0) return;
+    [['.day [data-k="' + i + '"]', 'tap to check it off'], ['[data-plist] [data-k="' + i + '"]', 'tap to check it off']].forEach(([s, txt]) => {
+      const r = document.querySelector(s); if (!r) return; r.classList.add('hint');
+      const tip = document.createElement('div'); tip.className = 'tip'; tip.textContent = txt; r.appendChild(tip);
+      tip.style.left = '-4px'; tip.style.bottom = 'calc(100% + 8px)'; });
+  }
+  function greet() { const all = A.every(a => a.done); $$('[data-greet]').forEach(g => g.textContent = all ? 'week done!' : 'good afternoon'); }
+
+  /* ---- effects ---- */
+  const cv = document.createElement('canvas'); cv.className = 'fx'; document.body.appendChild(cv); const x = cv.getContext('2d'); let P = [], running = false;
+  function size() { const d = devicePixelRatio || 1; cv.width = innerWidth * d; cv.height = innerHeight * d; x.setTransform(d, 0, 0, d, 0, 0); } size(); addEventListener('resize', size);
+  function loop() { x.clearRect(0, 0, innerWidth, innerHeight); P = P.filter(p => p.life > 0);
+    P.forEach(p => { p.vy += p.g; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life--; x.globalAlpha = Math.min(1, p.life / 30); x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c;
+      if (p.dot) { x.beginPath(); x.arc(0, 0, p.s / 2, 0, 7); x.fill(); } else x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); });
+    x.globalAlpha = 1; if (P.length) requestAnimationFrame(loop); else running = false; }
+  const go = () => { if (!running) { running = true; requestAnimationFrame(loop); } };
+  // the app's confetti (desktop/core.js confetti()): pieces burst out from the rim of a wheel
+  function confetti(el, n, power) {
+    if (calm) return; const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+    const ox = r.left + r.width / 2, oy = r.top + r.height / 2, rad = Math.min(r.width, r.height) / 2, cols = C.map(c => c.col).concat(['#FFD60A']), sc = Math.max(.5, r.width / 186);
+    for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, sp = (3 + Math.random() * 6) * power * sc;
+      P.push({ x: ox + Math.cos(a) * rad * .92, y: oy + Math.sin(a) * rad * .92, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 3 * power * sc, s: (4 + Math.random() * 5) * Math.max(.6, sc), r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[i % cols.length], g: .22 * sc, life: 90 + Math.random() * 20 }); }
+    go();
+  }
+  // a small burst from the checkbox itself, in the course's colour
+  function burst(el, col) {
+    if (calm) return; const r = el.getBoundingClientRect(), ox = r.left + r.width / 2, oy = r.top + r.height / 2;
+    for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2 + Math.random() * .3, sp = 2.2 + Math.random() * 2.2;
+      P.push({ x: ox, y: oy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: 3 + Math.random() * 2.5, r: 0, vr: 0, c: i % 3 ? col : '#FFD60A', g: .06, life: 34 + Math.random() * 10, dot: true }); }
+    go();
+  }
+  let tt = {};
+  function toast(msg) { $$('[data-toast]').forEach(t => { t.textContent = msg; t.classList.add('on'); clearTimeout(tt[t.dataset.toast]); tt[t.dataset.toast] = setTimeout(() => t.classList.remove('on'), 1900); }); }
+
+  /* ---- ticking ---- */
+  function render(moved) { strip(); phone(moved); bars(); counts(); greet(); hint(); }
+  document.getElementById('stage').addEventListener('click', e => {
+    const b = e.target.closest('.ck'); if (!b) return; const r = b.parentElement, i = +r.dataset.k, a = A[i]; a.done = !a.done; hinted = false; $$('.tip').forEach(t => t.remove()); $$('.hint').forEach(h => h.classList.remove('hint'));
+    const fromPhone = !!r.closest('[data-plist], [data-pdone]'), col = C[a.c].col;
+    if (!a.done) { render(); wheels(true); return; }
+    const L = A.filter(z => z.done).length / A.length, all = L === 1;
+    {
+      // progress building: every tick is a little bigger than the last
+      render(i); wheels(true);
+      $$('.wheelwrap').forEach(w => { const glow = 6 + L * 22; w.style.transform = `scale(${1.02 + L * .05})`; w.style.filter = `drop-shadow(0 0 ${glow}px ${col}${L > .7 ? 'aa' : '77'})`;
+        setTimeout(() => { w.style.transform = ''; w.style.filter = ''; }, 380 + L * 400); });
+      const big = $$('[data-wheel="big"], [data-wheel="phone"]');
+      if (all) { setTimeout(() => { big.forEach(w => confetti(w, 120, 1)); confetti(document.querySelector('[data-wheel="side"]'), 60, .8); }, 450); toast('week done. nice work!'); }
+      else { setTimeout(() => big.forEach(w => confetti(w, Math.round(6 + L * L * 50), .45 + L * .45)), 450);
+        const left = A.filter(z => !z.done).length; toast(L < .5 ? `good start · ${left} to go` : L < .8 ? `over halfway · ${left} to go` : 'one more!'); }
     }
-    function list(el, max) {
-      el.innerHTML = A.slice(0, max).map((a, i) => `<div class="row${a.done ? ' done' : ''}" style="--c:var(${C[a.c].v})"><button class="ck" type="button" data-k="${i}" aria-pressed="${a.done}" aria-label="${a.done ? 'mark not done' : 'mark done'}: ${a.n}">${TICK}</button><div class="n"><b>${a.n}</b><span><em>${C[a.c].code}</em> · ${a.d}</span></div></div>`).join('');
-    }
-    function draw() {
-      document.querySelectorAll('[data-wheel]').forEach(wheel);
-      document.querySelectorAll('[data-list]').forEach(el => list(el, el.dataset.list === 'phone' ? 5 : 6));
-      const bars = document.querySelector('[data-bars]'); bars.innerHTML = C.map((c, i) => { const all = A.filter(a => a.c === i), f = all.filter(a => a.done).length / all.length; return `<div style="--c:var(${c.v})"><span class="b"><i style="height:${Math.round(f * 100)}%"></i></span>${c.code}</div>`; }).join('');
-      const nx = A.find(a => !a.done); document.querySelector('[data-next]').textContent = nx ? nx.n + ', ' + nx.d : 'all done this week';
-    }
-    document.getElementById('stage').addEventListener('click', e => { const b = e.target.closest('.ck'); if (!b) return; const k = b.dataset.k, where = b.closest('[data-list]').dataset.list; A[+k].done = !A[+k].done; draw();
-      const again = document.querySelector(`[data-list="${where}"] .ck[data-k="${k}"]`); if (again && document.activeElement !== again && e.detail === 0) again.focus({ preventScroll: true }); });   // keyboard: keep focus on the same row
-    draw();
+  });
+  statics(); render(); wheels(false);
+})();
   })();
 
   // ---------- ask for an invite: name + school email (+ the gmail, for unc) → Sam's list of requests ----------
