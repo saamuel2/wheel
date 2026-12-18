@@ -3,7 +3,7 @@
 // the network is down or takes longer than a few seconds. Photos, fonts and icons never change under the same name:
 // saved copy first. Only this site's own files are handled; the sheet's data (script.google.com) and everything
 // else from other sites pass straight through.
-const CACHE = 'wheel-shell-v87';
+const CACHE = 'wheel-shell-v88';
 const SHELL = ['desktop.html', 'app.html', 'engine.js', 'sheetrules.js', 'lamp.js', 'nature.js', 'changelog.js', 'tokens.css', 'desktop.css', 'app.css', 'fonts/newsreader.css',
   'desktop.webmanifest', 'app.webmanifest', 'demo.js', 'import.js', 'lms.js', 'shared.js', 'cloud.js', 'setup.js', 'invite.js', 'tour.js', 'qr.js', 'index.html', 'privacy.html', 'favicon-desktop.png', 'favicon-desktop.svg', 'icon.png', 'icon-ipad.png',
   'desktop/core.js', 'desktop/actions.js', 'desktop/accounts.js', 'desktop/dashboard.js', 'desktop/moodle.js', 'desktop/grid.js', 'desktop/social.js', 'desktop/widgets.js', 'desktop/drag.js', 'desktop/sheet.js', 'desktop/grades.js', 'desktop/settings.js', 'desktop/semesters.js', 'desktop/newcourse.js', 'desktop/events.js', 'desktop/landing.js', 'desktop/sheetgrid.js', 'desktop/start.js',

@@ -143,15 +143,15 @@ function inviteRequest_(b) {
   if (n >= 3 || all >= 40) return { ok: false, error: 'too many requests today; try again tomorrow' };
   cache.put(k, String(n + 1), 86400); cache.put('rq_all', String(all + 1), 86400);
   requestsSheet_().appendRow([new Date(), name, email, 'new', school, school === 'unc' ? gmail : '']);
-  inviteNotify_(name, email, school, gmail);
+  inviteNotify_(name, email, school, gmail, String(b.ref || '').trim().replace(/\s+/g, ' ').slice(0, 60));
   return { ok: true };
 }
 // an email to Sam for each new invite request. Never blocks the request: if mail can't go (not authorized yet, quota), it's only logged.
-function inviteNotify_(name, email, school, gmail) {
+function inviteNotify_(name, email, school, gmail, ref) {
   var to = ownerEmail_(); if (!to) return;
   try {
     MailApp.sendEmail({ to: to, name: 'assignments', subject: 'invite request: ' + name,
-      body: name + ' asked for an invite.\n\n' + (school === 'unc' ? 'unc' : 'nc state') + ' email: ' + email + (school === 'unc' && gmail ? '\nsigns in with: ' + gmail : '') +
+      body: name + ' asked for an invite.\n\n' + (school === 'unc' ? 'unc' : 'nc state') + ' email: ' + email + (school === 'unc' && gmail ? '\nsigns in with: ' + gmail : '') + '\nheard about it from: ' + (ref || '(left blank)') +
         '\n\ninvite or dismiss them in the app: settings › account › asked for an invite\nhttps://saamuel2.github.io/wheel/desktop.html' });
   } catch (e) { console.warn('invite email not sent: ' + e); }
 }

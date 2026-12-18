@@ -213,7 +213,7 @@
   .letter { font-family: var(--serif); font-size: 22px; line-height: 1.5; } .letter p { margin: 0 0 16px; } .letter .sig { font-size: 20px; color: var(--sub); }
   .ask { background: var(--card); border-radius: 24px; padding: 40px; display: grid; grid-template-columns: 1fr 1.2fr; gap: 36px; align-items: center; }
   .ask p { color: var(--sub); margin: 10px 0 0; }
-  form { display: grid; gap: 12px; } .fld { display: grid; gap: 6px; font-size: 14px; color: var(--sub); } .fld[hidden] { display: none; }
+  form { display: grid; gap: 12px; } .fld { display: grid; gap: 6px; font-size: 14px; color: var(--sub); } .fld[hidden] { display: none; } .fld .opt { opacity: .7; }
   .seg2 { display: inline-flex; background: var(--fill, rgba(128,128,128,.14)); border-radius: 10px; padding: 3px; width: max-content; }   /* school: nc state · unc */
   .seg2 label { cursor: pointer; } .seg2 input { position: absolute; opacity: 0; pointer-events: none; } .seg2 span { display: block; padding: 6px 14px; border-radius: 8px; color: var(--text); font-weight: 600; font-size: 14px; }
   .seg2 input:checked + span { background: var(--card, #fff); box-shadow: 0 1px 3px rgba(0,0,0,.12); } .seg2 input:focus-visible + span { outline: 2px solid var(--tint); }
@@ -334,6 +334,7 @@
         <div class="fld" id="askschool" hidden>school<div class="seg2" role="radiogroup" aria-label="school"><label><input type="radio" name="school" value="ncsu" checked><span>nc state</span></label><label><input type="radio" name="school" value="unc"><span>unc</span></label></div></div>
         <label class="fld"><span id="asklab">ncsu email</span><input name="email" type="email" autocomplete="email" required maxlength="120" placeholder="unityid@ncsu.edu" inputmode="email"></label>
         <label class="fld" id="askgm" hidden>the gmail you’ll sign in with<input name="gmail" type="email" autocomplete="off" maxlength="120" placeholder="you@gmail.com" inputmode="email"></label>
+        <label class="fld"><span>who told you about it? <span class="opt">(optional)</span></span><input name="ref" autocomplete="off" maxlength="60" placeholder="their name"></label>
         <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="cta" style="margin-top:4px"><button class="btn tint" type="submit">ask for an invite</button><a class="btn demo" href="desktop.html?demo=1">try the demo</a></div>
         <p class="msg" id="askmsg" role="status" aria-live="polite"></p>
@@ -526,7 +527,7 @@
       if (school === 'unc') { if (!/^[a-z0-9._%+-]+@unc\.edu$/.test(email)) return say('use your unc email, like onyen@unc.edu', 'err'); if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(gmail) || /@(unc|ncsu)\.edu$/.test(gmail)) return say('add the gmail you’ll sign in with', 'err'); }
       else if (!/^[a-z0-9._%+-]+@ncsu\.edu$/.test(email)) return say('use your ncsu email, like unityid@ncsu.edu', 'err');
       btn.disabled = true; say('sending…');
-      try { const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'invite_request', name, email, school, gmail: school === 'unc' ? gmail : '', website: el.namedItem('website').value }) });
+      try { const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'invite_request', name, email, school, gmail: school === 'unc' ? gmail : '', ref: el.namedItem('ref').value.trim(), website: el.namedItem('website').value }) });
         const j = await r.json(); if (!j.ok) throw new Error(j.error || 'not sent');
         say(j.already === 'invited' ? 'you’re already invited: sign in with ' + (school === 'unc' ? 'that gmail.' : 'that email.') : j.already === 'asked' ? 'you’ve already asked. i’ll be in touch.' : 'thanks! i’ll email you when there’s room.', 'ok'); f.reset(); look();
       } catch (x) { say('couldn’t send that: ' + (x.message || 'no connection') + '.', 'err'); }
