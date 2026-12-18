@@ -2,7 +2,7 @@
 # Static checks (T5, T8): every script parses, inline <script> blocks parse, and a release that changes the
 # app shell also bumps the service worker's cache name (otherwise installed phones keep the old build).
 set -euo pipefail
-for f in *.js backend/*.gs; do [ -f "$f" ] || continue; cp "$f" /tmp/chk.js; node --check /tmp/chk.js || { echo "::error file=$f::does not parse"; exit 1; }; done
+for f in *.js desktop/*.js app/*.js backend/*.gs; do [ -f "$f" ] || continue; cp "$f" /tmp/chk.js; node --check /tmp/chk.js || { echo "::error file=$f::does not parse"; exit 1; }; done
 for f in *.html; do node -e '
   const s = require("fs").readFileSync(process.argv[1], "utf8"); let i = 0;
   for (const m of s.matchAll(/<script>([\s\S]*?)<\/script>/g)) { i++; try { new (require("vm").Script)(m[1]); } catch (e) { console.log(`::error file=${process.argv[1]}::inline script ${i}: ${e.message}`); process.exit(1); } }' "$f"; done
