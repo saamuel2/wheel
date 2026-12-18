@@ -27,8 +27,7 @@
     }
     d.el.style.transform = `translate(${dx}px, ${dy}px)`; clear();
     const under = document.elementFromPoint(e.clientX, e.clientY), ot = under && under.closest('.gt'), o = ot && ot.dataset.t !== d.id ? gTile(ot.dataset.t) : null;
-    const wheel = x => x.ws.some(z => z.w === 'wheel');
-    if (o && o.s === t.s && !wheel(o) && !wheel(t)) { ot.classList.add('stackhit'); d.drop = { stack: o.id }; return; }
+    if (o && o.s === t.s && t.ws.every(z => gCan(z.w, o))) { ot.classList.add('stackhit'); d.drop = { stack: o.id }; return; }
     const c = cellAt(g, e.clientX - d.ox, e.clientY - d.oy);
     if (gFits(c.x, c.y, t.s, t.id)) { d.drop = { x: c.x, y: c.y }; const [w, h] = WSZ[t.s], m = document.createElement('div'); m.id = 'gdrop'; m.className = 'gdrop'; m.style.cssText = `grid-column:${c.x + 1} / span ${w};grid-row:${c.y + 1} / span ${h}`; g.appendChild(m); }
     else d.drop = null;
@@ -36,7 +35,7 @@
   const end = () => {
     if (!d) return; const x = d; d = null; clear(); x.el.classList.remove('drag', 'rsz'); x.el.style.transform = '';
     const t = gTile(x.id); if (!t) return;
-    if (!x.moved) { if (GPLACE) { if (!gPlace(t)) toast('it can’t go in that stack'); return; } GSEL = t.id; openPop(t.ws.length > 1 ? 'sedit' : 'wedit'); renderAll(); return; }
+    if (!x.moved) { if (GPLACE) { if (!gPlace(t)) toast('it can’t go in that stack'); return; } GSEL = t.id; GWI = null; openPop(t.ws.length > 1 ? 'sedit' : 'wedit'); renderAll(); return; }
     HOLDT = Date.now();   // the click that ends a drag doesn't count
     if (x.drop && x.drop.stack) { const o = gTile(x.drop.stack); o.ws = o.ws.concat(t.ws); o.at = o.ws.length - t.ws.length + (t.at || 0); GRID.tiles = GRID.tiles.filter(z => z !== t); }
     else if (x.drop) { t.x = x.drop.x; t.y = x.drop.y; if (x.drop.size) t.s = x.drop.size; }
@@ -120,36 +119,28 @@ function budgetHtml(pen) {
 let cdEdit = false;
 function cdForm() {
   const opt = (v, l) => `<option value="${v}"${CD.mode === v ? ' selected' : ''}>${l}</option>`;
-  return `<div class="cdbody cdf"><select class="txt" data-cd="mode">${opt('ldoc', 'last day of classes')}${opt('exam', 'next exam')}${opt('custom', 'custom day')}</select>` +
+  return `<div class="cdbody cdf"><select class="txt" data-cd="mode">${CDOPTS(opt)}</select>` +
     (CD.mode === 'ldoc' ? `<input class="txt" type="date" data-cd="ldoc" value="${esc(CD.ldoc)}">` : '') +
     (CD.mode === 'custom' ? `<div class="two"><input class="txt" data-cd="title" maxlength="40" value="${esc(CD.title)}"><input class="txt" type="date" data-cd="date" value="${esc(CD.date)}"></div>` : '') +
     '</div>';
 }
-function countdownHtml(w, s) {
-  const C = cdCfg(w);
-  const T = today(), A = data.assignments;
-  let target = NaN, title = '', sub = '', bar = '';
-  if (C.mode === 'exam') {
-    const ahead = A.filter(a => !a.d && /^ex/i.test(a.y) && a.t >= T).sort((x, y) => x.t - y.t);
-    title = 'next exam';
-    if (ahead.length) { target = ahead[0].t; const same = ahead.filter(a => D0(a.t) === D0(target));
-      sub = same.map(a => `<div class="one">${gapj(`<b style="color:${ink(colorFor(a.c))}">${esc(spaceCode(a.c))}</b>`, esc(a.n))}</div>`).join(''); }
-    else sub = 'no exams ahead';
-  } else if (C.mode === 'custom') { target = fromYmd(C.date); title = C.title || 'countdown'; }
-  else {
-    const R = cdRoll(C.ldoc || CD.ldoc, termList(), fromYmd, T); target = R.target; title = R.title;   // the semester's own date unless you picked one; after it, rolls on (D4)
-    if (R.kind === 'ldoc') { const togo = A.filter(a => !a.d && a.t < target + 864e5 && !isExtra(a.c)).length, all = A.filter(a => !isExtra(a.c)).length;
-      sub = !all ? 'no assignments' : togo + ' assignment' + (togo === 1 ? '' : 's') + ' to go'; }
-    else if (R.kind === 'exams') sub = 'classes ended ' + dayLabel(R.from);
-    else if (R.kind === 'next') sub = 'enjoy the break';
-    else sub = isNaN(R.ended) ? 'add next semester in settings' : 'ended ' + dayLabel(R.ended) + ' · add next semester in settings';
-  }
-  const d = Math.round((target - T) / 864e5), t0 = termNow(), st0 = C.mode === 'custom' && C.from ? fromYmd(C.from) : t0 && t0.start ? fromYmd(t0.start) : target - 120 * 864e5;
-  bar = isNaN(target) ? '' : cdDots(Math.min(st0, T), target, s === 'B' ? 20 : 22, s === 'B' ? 7 : 1);
-  const num = isNaN(d) ? (title === 'classes are over' ? 'done' : '–') : d > 1 ? d + ' days' : d === 1 ? '1 day' : d === 0 ? 'today' : 'done', subH = C.mode === 'exam' ? sub : `<div class="one">${esc(sub)}</div>`;
-  if (s === 'S') return `<div class="card wsm cds"><div class="ct">${esc(title)}</div><div class="big">${isNaN(d) ? (title === 'classes are over' ? '✓' : '–') : d > 0 ? d : d === 0 ? 'today' : 'done'}</div>${d > 0 ? `<div class="muted">${d === 1 ? 'day' : 'days'}</div>` : ''}</div>`;
-  if (s === 'B') return `<div class="card vcard cdb"><div class="ct">${esc(title)}</div><div class="cdbody"><div class="big huge">${num}</div><div class="muted cdsub">${subH}</div></div>${bar}</div>`;
-  return `<div class="card vcard cdm"><div class="ct">${esc(title)}</div><div class="cdrow"><span class="big">${num}</span><span class="muted cdsub">${subH}</span></div>${bar}</div>`;
+function cdTarget(C) {   // { target, label } for a countdown: the day it counts to and the line under the number
+  const T = today(), t0 = termNow(), A = (data && data.assignments) || [];
+  if (C.mode === 'exam') { const ahead = A.filter(a => !a.d && /^ex/i.test(a.y) && a.t >= T).sort((x, y) => x.t - y.t);
+    if (!ahead.length) return { target: NaN, done: true, label: 'next exam' };
+    const same = ahead.filter(a => D0(a.t) === D0(ahead[0].t)); return { target: ahead[0].t, label: same.map(a => spaceCode(a.c) + ' ' + a.n).join(' · ') }; }
+  if (C.mode === 'custom') return { target: fromYmd(C.date), label: C.title || '' };
+  if (C.mode === 'exams') return { target: t0 && t0.exams ? fromYmd(t0.exams) : NaN, label: 'last day of exams' };
+  return { target: fromYmd(C.ldoc || (t0 && t0.ldoc) || CD.ldoc), label: 'last day of classes' };
+}
+function countdownHtml(w, s) {   // always titled "countdown"; what it counts to sits under the number; a day that has passed just says done
+  const C = cdCfg(w), T = today(), R = cdTarget(C), target = R.target, d = isNaN(target) ? NaN : Math.round((target - T) / 864e5), over = R.done || d < 0;
+  const t0 = termNow(), st0 = C.mode === 'custom' && C.from ? fromYmd(C.from) : t0 && t0.start ? fromYmd(t0.start) : target - 120 * 864e5;
+  const bar = isNaN(target) || over ? '' : cdDots(Math.min(st0, T), target, s === 'B' ? 20 : 22, s === 'B' ? 7 : 1);
+  const num = over ? 'done' : isNaN(d) ? '–' : d > 1 ? d + ' days' : d === 1 ? '1 day' : 'today', lab = over || !R.label ? '' : `<div class="muted cdsub"><div class="one">${esc(R.label)}</div></div>`;
+  if (s === 'S') return `<div class="card wsm cds"><div class="ct">countdown</div><div class="big">${over ? 'done' : isNaN(d) ? '–' : d > 0 ? d : 'today'}</div>${!over && d > 0 ? `<div class="muted">${d === 1 ? 'day' : 'days'}</div>` : ''}</div>`;
+  if (s === 'B') return `<div class="card vcard cdb"><div class="ct">countdown</div><div class="cdbody"><div class="big huge">${num}</div>${lab}</div>${bar}</div>`;
+  return `<div class="card vcard cdm"><div class="ct">countdown</div><div class="cdstk"><span class="big">${num}</span>${lab}</div>${bar}</div>`;
 }
 function dashGradesHtml() {
   const L = live(); if (!L) return '<div class="card"><div class="ct">grades</div><div class="muted">–</div></div>';

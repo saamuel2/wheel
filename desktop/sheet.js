@@ -75,7 +75,7 @@ document.addEventListener('contextmenu', e => {
 });
 document.addEventListener('mousedown', e => {
   const b = e.target.closest && e.target.closest('#ctxm button'); if (b && b.dataset.gm) { e.preventDefault(); const id = b.closest('#ctxm').dataset.t, T = gTile(id); ctxClose(); if (!T) return; GSEL = id;
-    if (b.dataset.gm === 'edit') openPop('wedit'); else if (b.dataset.gm === 'stack') openPop('sedit'); else if (b.dataset.gm === 'arrange') { GEDIT = true; renderAll(); }
+    GWI = null; if (b.dataset.gm === 'edit') openPop('wedit'); else if (b.dataset.gm === 'stack') openPop('sedit'); else if (b.dataset.gm === 'arrange') { GEDIT = true; renderAll(); }
     else { const nm = wName(gCur(T)), snap = JSON.stringify(GRID); if (T.ws.length > 1) { T.ws.splice(T.at || 0, 1); T.at = Math.min(T.at || 0, T.ws.length - 1); } else GRID.tiles = GRID.tiles.filter(x => x !== T); gsave(); renderAll(); toast('removed ' + nm, () => { GRID = JSON.parse(snap); gsave(); renderAll(); }); }
     return; }
   if (b) { e.preventDefault(); if (b.dataset.march) { const id = 'i:' + b.dataset.march; ctxClose(); mdSet(id, Object.assign({}, mdSt(id), { arch: 1 })); toast('archived', () => mdSet(id, Object.assign({}, mdSt(id), { arch: 0 }))); return; } if (b.dataset.addday) { const day = +b.dataset.addday, el = document.querySelector(`.day[data-day="${day}"]`); ctxClose(); openAdd(day, el); return; } window.open(b.dataset.u, '_blank', 'noopener'); ctxClose(); return; }

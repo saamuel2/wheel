@@ -175,6 +175,7 @@ function popBody(k) {
   if (k === 'new') return newsHtml();
   if (k === 'gtile') return gTileBody();
   if (k === 'letter' || k === 'write') return letterBody();
+  if (k === 'budq') return budQBody();
   if (k === 'wedit') return weditBody();
   if (k === 'sedit') return seditBody();
   if (k === 'gadd') return gAddBody();
@@ -185,9 +186,9 @@ function popBody(k) {
     : k === 'up' ? UPOPTS.map(([k, l]) => `<button class="row prow" data-act="setupslot" data-v="${k}"><span>${l}</span><span class="tick">${UPSLOT === k ? TICK : ''}</span></button>`).join('')
     : k === 'var' ? VOPTS.map(([k, l]) => `<button class="row prow" data-act="setslot" data-v="${k}"><span>${l}</span><span class="tick">${SLOT === k ? TICK : ''}</span></button>`).join('')
     : k === 'cal' ? calList().map(c => `<div class="row"><span><i class="cdot" style="background:${esc(c.col || '#8E8E93')}"></i>${esc(calName(c.name))}</span><label class="sw"><input type="checkbox" data-cal="${esc(calName(c.name))}"${calOn(c.name) ? ' checked' : ''}><i></i></label></div>`).join('')
-    : `<div class="row"><span>show</span><select class="txt" data-cd="mode">${opt('ldoc', 'last day of classes')}${opt('exam', 'next exam')}${opt('custom', 'custom day')}</select></div>` +
+    : `<div class="row"><span>show</span><select class="txt" data-cd="mode">${CDOPTS(opt)}</select></div>` +
       (CD.mode === 'ldoc' ? `<div class="row"><span>date</span><input class="txt" type="date" data-cd="ldoc" value="${esc(CD.ldoc)}"></div>` : '') +
-      (CD.mode === 'custom' ? `<div class="row"><span>title</span><input class="txt" data-cd="title" maxlength="40" value="${esc(CD.title)}"></div><div class="row"><span>date</span><input class="txt" type="date" data-cd="date" value="${esc(CD.date)}"></div>` : '');
+      (CD.mode === 'custom' ? `<div class="row"><span>name</span><input class="txt" data-cd="title" maxlength="40" value="${esc(CD.title)}"></div><div class="row"><span>date</span><input class="txt" type="date" data-cd="date" value="${esc(CD.date)}"></div>` : '');
 }
 // ---------- paste a schedule: one assignment per line (or a pasted table), each needs a date ----------
 let PASTE = null;
@@ -243,5 +244,5 @@ function asgBody() {
 }
 function renderPop() {
   const box = $('pop'); if (!box || !POP) return; box.classList.toggle('wmod', POP === 'wedit' || POP === 'sedit'); box.classList.toggle('asg', POP === 'asg'); box.classList.toggle('paste', POP === 'paste' || POP === 'past'); box.classList.toggle('smore', POP === 'sheetmore'); const body = popBody(POP);
-  box.innerHTML = `<div class="pophd"><span>${(POP === 'asg' ? (a => a ? `<b style="color:${ink(colorFor(a.c))}">${esc(spaceCode(a.c))}</b>` : '')(asgCur()) : ({ greet: 'greeting', cal: 'calendars', cd: 'countdown', var: 'variable', new: 'what’s new', paste: 'import assignments', gadd: 'add a widget', gplus: 'add a widget', addasg: 'add assignment', sheetmore: 'sheet', letter: (l => l ? 'letter from ' + esc(l.name) : 'letter')(lettersList().find(x => x.id === LT.id)), wedit: (t => t ? esc(wName(gCur(t))) : '')(gTile(GSEL)), sedit: 'edit stack', write: 'write a letter', past: 'earlier semesters', mdpick: 'link to', gtile: (t => t ? esc(wName(gCur(t))) : '')(gTile(GSEL)) })[POP])}</span>${POP === 'asg' || POP === 'addasg' ? '' : `<button class="link" data-act="popdone">${POP === 'paste' ? 'cancel' : 'done'}</button>`}</div><div class="set popset">${body}</div>`;
+  box.innerHTML = `<div class="pophd"><span>${(POP === 'asg' ? (a => a ? `<b style="color:${ink(colorFor(a.c))}">${esc(spaceCode(a.c))}</b>` : '')(asgCur()) : ({ greet: 'greeting', cal: 'calendars', cd: 'countdown', var: 'variable', new: 'what’s new', paste: 'import assignments', gadd: 'add a widget', gplus: 'add a widget', addasg: 'add assignment', sheetmore: 'sheet', letter: (l => l ? 'letter from ' + esc(l.name) : 'letter')(lettersList().find(x => x.id === LT.id)), wedit: (t => t ? esc(wName(gW(t))) : '')(gTile(GSEL)), sedit: 'edit stack', budq: 'budget', write: 'write a letter', past: 'earlier semesters', mdpick: 'link to', gtile: (t => t ? esc(wName(gCur(t))) : '')(gTile(GSEL)) })[POP])}</span>${POP === 'asg' || POP === 'addasg' ? '' : `<button class="link" data-act="popdone">${POP === 'paste' ? 'cancel' : 'done'}</button>`}</div><div class="set popset">${body}</div>`;
 }

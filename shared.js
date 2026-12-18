@@ -740,6 +740,16 @@ const Pad = (() => {
       .then(j => { ms.forEach((m, i) => { delete m.tmp; m.id = j.ids[i]; }); s.v = 0; pull(em); }).catch(e => { s.marks = s.marks.filter(m => !ms.includes(m)); draw(em); flash(em, e.message); }); }
   function flash(em, msg) { const w = (Object.values(V).find(v => v.em === em && v.wrap.isConnected) || {}).wrap; if (!w) return; let t = w.querySelector('.padmsg'); if (!t) { t = document.createElement('div'); t.className = 'padmsg'; w.appendChild(t); } t.textContent = msg; clearTimeout(t.t); t.t = setTimeout(() => t.remove(), 3500); }
   function undo(em) { const s = st(em), m = [...s.marks].reverse().find(x => x.by === 'me'); if (!m) return; s.marks = s.marks.filter(x => x !== m); draw(em); if (!Social.demo() && m.id) api({ action: 'pad_undo', with: em, id: m.id }).then(() => { s.v = 0; }).catch(() => {}); save(em); }
+  // the eraser: anything the pointer passes over goes, whole (a stroke, a picture, a line of text), yours or theirs
+  function hit(m, x, y) { const r = 22;
+    if (m.k === 'i') return x >= m.x - r && x <= m.x + m.w + r && y >= m.y - r && y <= m.y + m.h + r;
+    if (m.k === 't') { const ls = String(m.t).split('\n'), w = Math.max(...ls.map(l => l.length)) * 26; return x >= m.x - r && x <= m.x + w + r && y >= m.y - r && y <= m.y + ls.length * 56 + r; }
+    if (m.k !== 'l' || m.e) return false; const p = m.p, lim = r + 9 * (m.w || 2) / 2;
+    for (let i = 0; i < p.length; i += 2) { const ax = p[i], ay = p[i + 1], bx = i + 3 < p.length ? p[i + 2] : ax, by = i + 3 < p.length ? p[i + 3] : ay, dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)) : 0;
+      if (Math.hypot(x - (ax + t * dx), y - (ay + t * dy)) <= lim) return true; } return false; }
+  function eraseAt(em, x, y, gone) { const s = st(em), out = s.marks.filter(m => hit(m, x, y)); if (!out.length) return; out.forEach(m => gone.push(m)); s.marks = s.marks.filter(m => !out.includes(m)); draw(em); }
+  function eraseDone(em, gone) { if (!gone.length) return; save(em); const ids = gone.map(m => m.id).filter(Boolean); if (Social.demo() || !ids.length) return;
+    api({ action: 'pad_erase', with: em, ids }).then(j => { st(em).v = 0; pull(em); }).catch(e => { const s = st(em); s.marks = s.marks.concat(gone); draw(em); flash(em, e.message); }); }
   function clear(em) { const s = st(em); s.marks = []; draw(em); save(em); if (!Social.demo()) api({ action: 'pad_clear', with: em }).then(j => { s.v = j.v; }).catch(e => flash(em, e.message)); }
   function markSeen(em) { const o = seen(); o[em] = Date.now(); ls.set('wheel-pad-seen', o); }
   // a picture: shrunk to fit 360px and saved as a small jpeg (the backend keeps pictures under ~45 kB)
@@ -765,9 +775,9 @@ const Pad = (() => {
     const pt = e => { const r = cv.getBoundingClientRect(), d = cv.width / r.width, { k, ox, oy } = geo(cv); return [Math.max(0, Math.min(1000, Math.round(((e.clientX - r.left) * d - ox) / k))), Math.max(0, Math.min(1000, Math.round(((e.clientY - r.top) * d - oy) / k)))]; };
     cv.addEventListener('pointerdown', e => { if (w.closest('.edit, .pedit') || e.button) return; e.stopPropagation(); e.preventDefault();
       if (v.tool === 'text') { const [x, y] = pt(e); typeAt(v, x, y, e); return; }
-      cv.setPointerCapture(e.pointerId); s.live = { k: 'l', p: pt(e), w: 2, e: v.tool === 'erase', by: 'me' }; draw(em); });
-    cv.addEventListener('pointermove', e => { if (!s.live) return; e.stopPropagation(); const [x, y] = pt(e), p = s.live.p; if (Math.hypot(x - p[p.length - 2], y - p[p.length - 1]) < 4) return; if (p.length < 2400) p.push(x, y); draw(em); });
-    const end = () => { if (!s.live) return; const m = s.live; s.live = null; if (m.p.length > 1200) m.p.length = 1200; push(em, [m]); save(em); };
+      cv.setPointerCapture(e.pointerId); if (v.tool === 'erase') { v.gone = []; const [x, y] = pt(e); eraseAt(em, x, y, v.gone); return; } s.live = { k: 'l', p: pt(e), w: 2, by: 'me' }; draw(em); });
+    cv.addEventListener('pointermove', e => { if (v.gone) { e.stopPropagation(); const [x, y] = pt(e); eraseAt(em, x, y, v.gone); return; } if (!s.live) return; e.stopPropagation(); const [x, y] = pt(e), p = s.live.p; if (Math.hypot(x - p[p.length - 2], y - p[p.length - 1]) < 4) return; if (p.length < 2400) p.push(x, y); draw(em); });
+    const end = () => { if (v.gone) { const g = v.gone; v.gone = null; eraseDone(em, g); return; } if (!s.live) return; const m = s.live; s.live = null; if (m.p.length > 1200) m.p.length = 1200; push(em, [m]); save(em); };
     cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
     return w; }
   function typeAt(v, x, y, e) { const em = v.em, w = v.wrap, wr = w.getBoundingClientRect();

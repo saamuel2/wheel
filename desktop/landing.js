@@ -58,7 +58,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'acc-any') { ACC = t.value; store.set('desk-accent', ACC); applyAccent(); renderAll(); return; }
-  if (t.dataset && t.dataset.act === 'pad-with') { const T2 = gTile(GSEL), x = T2 && gCur(T2); if (x && x.w === 'letters') { x.with = t.value; gsave(); renderAll(); renderPop(); } return; }
+  if (t.dataset && t.dataset.act === 'pad-with') { const T2 = gTile(GSEL), x = T2 && gW(T2); if (x && x.w === 'letters') { x.with = t.value; gsave(); renderAll(); renderPop(); } return; }
   if (t.dataset && t.dataset.helpq) { store.set('wheel-help', t.checked); helpOn(t.checked); return; }
   if (t.dataset && t.dataset.fav) { FAV = t.checked ? 'sheets' : 'app'; store.set('desk-fav', FAV); $('fav').href = FAV === 'sheets' ? 'https://ssl.gstatic.com/docs/spreadsheets/spreadsheets-2026-v3.ico' : 'favicon-desktop.png?v=5'; return; }
   if (t.dataset && t.dataset.a11y) { a11ySet(t.dataset.a11y, t.checked); renderAll(); return; }
@@ -80,11 +80,11 @@ document.addEventListener('change', e => {
   if (t.id === 'bg-glass' || t.id === 'bg-blur') return;   // already set while sliding
   if (t.dataset.bgc != null) { const b = Bg.get(), cs = b.colors.slice(); cs[+t.dataset.bgc] = t.value; Bg.colors(cs).then(renderAll); return; }
   if (t.dataset.nws) { const on = Social.newsOn().filter(x => x !== t.dataset.nws); if (t.checked) on.push(t.dataset.nws); Social.setNews(on); return; }
-  if (t.dataset.race) { Social.setRace(t.dataset.race, t.checked); return; }
+  if (t.dataset.race) { Social.setRace(t.dataset.race, t.checked); renderAll(); return; }
   if (t.id === 'lt-to') { LT.to = t.value; return; }
-  if (t.dataset.gstackadd != null && t.value) { const T = gTile(t.dataset.gstackadd), k = t.value; if (T && gCan(k, T)) { const w = { w: k }; if (k === 'tracker') w.tid = trkNext(); if (k === 'countdown') w.id = 'cd' + Date.now().toString(36); T.ws.push(w); T.at = T.ws.length - 1; gsave(); renderAll(); renderPop(); } return; }
-  if (t.dataset.trk != null) { const L = trkList().map(x => Object.assign({}, x)), x = L[+t.dataset.trk], f = t.dataset.f; if (!x) return; if (f === 'name') x.name = t.value.trim() || 'tracker'; else { const v = Number(String(t.value).replace(/[$,\s]/g, '')); if (!(v >= 0)) { toast('that isn’t a number'); renderAll(); return; } x[f] = v; if (f === 'start' && x.left > v) x.left = v; } trkSave(L); return; }
-  if (t.dataset.trkw) { const T2 = gTile(GSEL), w = T2 && gCur(T2); if (w && w.w === 'tracker') { w.tid = t.value; gsave(); renderAll(); renderPop(); } return; }
+  if (t.dataset.gstackadd != null && t.value) { const T = gTile(t.dataset.gstackadd), k = t.value; if (T && gCan(k, T)) { const w = { w: k }; if (k === 'budget') w.tid = trkNext(); if (k === 'countdown') w.id = 'cd' + Date.now().toString(36); T.ws.push(w); T.at = T.ws.length - 1; gsave(); renderAll(); renderPop(); } return; }
+  if (t.dataset.trk != null) { const L = trkList().map(x => Object.assign({}, x)), x = L[+t.dataset.trk], f = t.dataset.f; if (!x) return; if (f === 'name') x.name = t.value.trim() || 'tracker'; else { const v = Number(String(t.value).replace(/[$,\s]/g, '')); if (!(v >= 0)) { toast('that isn’t a number'); renderAll(); return; } if (f === 'start' && (x.left > v || x.left === x.start)) x.left = v; x[f] = v; } trkSave(L); return; }
+  if (t.dataset.trkw) { const T2 = gTile(GSEL), w = T2 && gW(T2); if (w && w.w === 'budget') { w.tid = t.value; gsave(); renderAll(); renderPop(); } return; }
   if (t.dataset.garon) { GARON = t.checked; store.set('desk-stackarrows', GARON); document.documentElement.classList.toggle('garon', GARON); return; }
   if (t.dataset.bud && data) { const v = t.value.trim(); post({ action: 'budget_set', amount: v || 0 }).then(j => { if (!j.ok) throw new Error(j.error); return load(); }).catch(e => toast(String(e.message || e))); }
   if (t.dataset.acct === 'name' && data && data.account) { const n = t.value.trim().slice(0, 40); data.account.name = n; if (data.profile) data.profile.name = n; GP.key = ''; post({ action: 'name_set', name: n }).then(() => toast('saved')).catch(() => toast('couldn’t save your name')); return; }

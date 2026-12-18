@@ -92,6 +92,11 @@ function padAdd_(b) {
     if (rows_(sh, 1).filter(function (r) { return String(r[0]) === f.key; }).length + rows.length > 800) return { ok: false, error: 'the pad is full. clear it to keep drawing' };
     sh.getRange(sh.getLastRow() + 1, 1, rows.length, 6).setValues(rows); return { ok: true, ids: ids, v: padVer_(f.key, now.getTime()) }; }   // write_ already holds the lock
 }
+function padErase_(b) {   // the eraser: take whole marks off the pad you share (a stroke, a picture or text, whoever made it)
+  var f = padFriend_(b); if (f.err) return f.err; var ids = (Array.isArray(b.ids) ? b.ids : []).map(String).slice(0, 200), sh = hidden_('Pads', PD_HEAD_);
+  rows_(sh, 2).filter(function (r) { return String(r[0]) === f.key && ids.indexOf(String(r[1])) >= 0; }).reverse().forEach(function (r) { sh.deleteRow(r.row); });
+  return { ok: true, v: padVer_(f.key, Date.now()) };
+}
 function padUndo_(b) {   // take back your own last mark
   var f = padFriend_(b); if (f.err) return f.err; var id = String(b.id || ''), sh = hidden_('Pads', PD_HEAD_);
   var R = rows_(sh, 3).filter(function (r) { return String(r[0]) === f.key && String(r[1]) === id && String(r[2]).toLowerCase() === f.me.email; }); if (R.length) sh.deleteRow(R[0].row);
@@ -171,8 +176,20 @@ function rssItems_(xml) {
     var when = Date.parse(tag(it, 'pubDate') || tag(it, 'published') || tag(it, 'updated') || tag(it, 'dc:date')) || 0, title = tag(it, 'title');
     var author = (tag(it, 'dc:creator') || tag(it, 'author') || '').replace(/^by\s+/i, '').replace(/\s*,\s*(staff|senior|assistant|managing|news|sports|culture|opinion|feature|copy|photo)[^,]*$/i, '');
     var raw = it.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'), im = /<media:(?:content|thumbnail)[^>]*\burl="([^"]+)"/i.exec(raw) || /<enclosure[^>]*\burl="([^"]+\.(?:jpe?g|png|webp|gif)[^"]*)"/i.exec(raw) || /<img[^>]*\bsrc="([^"]+)"/i.exec(raw), img = im && /^https:\/\//.test(im[1]) ? im[1].slice(0, 500) : '';   // a picture for the card, if the feed has one
-    if (title && /^https?:\/\//.test(link)) out.push({ title: title.slice(0, 200), author: author.slice(0, 80), link: link, at: when, img: img }); }
+    var bm = /<content:encoded[^>]*>([\s\S]*?)<\/content:encoded>/i.exec(it) || /<description[^>]*>([\s\S]*?)<\/description>/i.exec(it) || /<summary[^>]*>([\s\S]*?)<\/summary>/i.exec(it) || /<content[^>]*>([\s\S]*?)<\/content>/i.exec(it);
+    var body = bm ? bm[1].replace(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/, '$1') : ''; if (!/</.test(body)) body = body.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');   // the article text, read in the app: plain paragraphs
+    body = body.replace(/<(script|style|figure|figcaption)[\s\S]*?<\/\1>/gi, '').replace(/<\/(p|div|h[1-6]|li|blockquote)>|<br\s*\/?>/gi, '\n').split('\n').map(dec).filter(function (x) { return x.length > 1 && !/^the post .* appeared first on/i.test(x); }).join('\n').slice(0, 2500);
+    if (title && /^https?:\/\//.test(link)) out.push({ title: title.slice(0, 200), author: author.slice(0, 80), link: link, at: when, img: img, body: body }); }
   return out;
+}
+// run by hand in the Apps Script editor (choose newsTest, press run, open the log): what each news address answers, without the cache
+function newsTest() {
+  NEWS_.forEach(function (s) { s.urls.forEach(function (u) { var line;
+    try { var r = UrlFetchApp.fetch(u, { muteHttpExceptions: true, followRedirects: true, headers: { 'User-Agent': 'Mozilla/5.0 (assignments app; campus news widget)' } }), txt = r.getContentText(), items = rssItems_(txt);
+      line = r.getResponseCode() + ' · ' + items.length + ' items' + (items[0] ? ' · newest ' + new Date(items[0].at).toDateString() : '') + (items.length ? '' : ' · starts: ' + txt.slice(0, 120).replace(/\s+/g, ' ')); }
+    catch (e) { line = 'failed: ' + e.message; }
+    Logger.log(s.id + '  ' + u + '\n   ' + line); }); });
+  NEWS_.forEach(function (s) { CacheService.getScriptCache().remove('news_' + s.id); });   // so the app fetches fresh next time
 }
 function news_(b) {
   var C = CacheService.getScriptCache(), want = NEWS_.filter(function (s) { return !C.get('news_' + s.id); }), now = Date.now();
@@ -187,7 +204,7 @@ function news_(b) {
     want = next;
   }
   var items = [], sources = NEWS_.map(function (s) { var got = []; try { got = JSON.parse(C.get('news_' + s.id) || '[]'); } catch (e) {}
-    got.filter(function (x) { return !x.at || now - x.at < 21 * 864e5; }).slice(0, 12).forEach(function (x) { items.push({ src: s.id, title: x.title, author: x.author, link: x.link, at: x.at, img: x.img || '' }); });
+    got.filter(function (x) { return !x.at || now - x.at < 21 * 864e5; }).slice(0, 12).forEach(function (x) { items.push({ src: s.id, title: x.title, author: x.author, link: x.link, at: x.at, img: x.img || '', body: x.body || '' }); });
     return { id: s.id, name: s.name, school: s.school, kind: s.kind, ok: got.length > 0 }; });
   items.sort(function (a, c) { return (c.at || 0) - (a.at || 0); });
   return { ok: true, sources: sources, items: items };

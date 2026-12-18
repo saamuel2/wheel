@@ -111,7 +111,7 @@ function readProfile_() { var sh = homeSS_().getSheetByName('Profile'); if (!sh)
   try { tr = JSON.parse(String(v[2] || '[]')) || []; } catch (e) { tr = []; }
   return str_(v[0]) || str_(v[1]) || tr.length ? { name: str_(v[0]), photo: str_(v[1]), trackers: tr } : null; }
 // trackers (swipes, plus swipes, …): a list in the Profile tab's third column, the same shape the friends' apps keep in their Drive file
-function cleanTrackers_(list) { return (Array.isArray(list) ? list : []).slice(0, 12).map(function (t) { var st = Math.max(0, Math.min(100000, Number(t.start) || 0)); return { id: String(t.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 16) || Utilities.getUuid().slice(0, 8), name: String(t.name || '').trim().slice(0, 30) || 'tracker', start: st, left: Math.max(0, Math.min(100000, t.left == null ? st : Number(t.left) || 0)) }; }); }
+function cleanTrackers_(list) { return (Array.isArray(list) ? list : []).slice(0, 12).map(function (t) { var st = Math.max(0, Math.min(100000, Number(t.start) || 0)); return { id: String(t.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 16) || Utilities.getUuid().slice(0, 8), name: String(t.name || '').trim().slice(0, 30) || 'budget', unit: t.unit === '$' ? '$' : 'n', start: st, left: Math.max(0, Math.min(100000, t.left == null ? st : Number(t.left) || 0)) }; }); }
 function trackersSave_(tr) { var ss = homeSS_(), sh = ss.getSheetByName('Profile'); if (!sh) { sh = ss.insertSheet('Profile'); sh.getRange(1, 1, 1, 3).setValues([['name', 'photo', 'trackers']]).setFontWeight('bold'); }
   if (sh.getRange(1, 3).getValue() !== 'trackers') sh.getRange(1, 3).setValue('trackers').setFontWeight('bold'); sh.getRange(2, 3).setValue(JSON.stringify(tr)); return { ok: true, trackers: tr }; }
 function trackersSet_(b) { return trackersSave_(cleanTrackers_(b.trackers)); }
@@ -205,6 +205,7 @@ function write_(parse) {
     if (b.action === 'letter_send') return out_(letterSend_(b));
     if (b.action === 'pad_add') return out_(padAdd_(b));
     if (b.action === 'pad_undo') return out_(padUndo_(b));
+    if (b.action === 'pad_erase') return out_(padErase_(b));
     if (b.action === 'pad_clear') return out_(padClear_(b));
     if (b.action === 'letter_read') return out_(letterRead_(b));
     if (!who_(b)) return out_({ ok: false, error: 'bad token' });

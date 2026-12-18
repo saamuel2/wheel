@@ -29,7 +29,14 @@ function newsHtml2(s) { const N = Social.newsData(), on = Social.newsOn(), names
   if (!N) return `<div class="card nww">${head}<div class="muted">–</div></div>`;
   const it = (N.items || []).filter(x => on.includes(x.src)).slice(0, s === 'M' ? 2 : 6);
   if (!it.length) return `<div class="card nww">${head}<div class="muted rcempty">${on.length ? 'nothing new from your sources this week.' : 'choose sources in this widget’s settings.'}</div></div>`;
-  return `<div class="card nww${s === 'M' ? ' nwm1' : ''}">${head}<div class="nwl">${it.map(x => `<a class="nwi${x.img ? ' hasimg' : ''}" href="${esc(x.link)}" target="_blank" rel="noopener">${x.img ? `<img class="nwimg" src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span class="nwt">${esc(x.title)}</span><span class="nwm">${x.author ? esc(x.author.toLowerCase()) + ' · ' : ''}<b>${esc(names[x.src] || x.src)}</b>${x.at ? ' · ' + esc(ago(x.at)) : ''}</span></a>`).join('')}</div></div>`; }
+  return `<div class="card nww${s === 'M' ? ' nwm1' : ''}">${head}<div class="nwl">${it.map(x => `<a class="nwi${x.img ? ' hasimg' : ''}" href="${esc(x.link)}" target="_blank" rel="noopener" data-act="news-open" data-link="${esc(x.link)}">${x.img ? `<img class="nwimg" src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span class="nwt">${esc(x.title)}</span><span class="nwm">${x.author ? esc(x.author.toLowerCase()) + ' · ' : ''}<b>${esc(names[x.src] || x.src)}</b>${x.at ? ' · ' + esc(ago(x.at)) : ''}</span></a>`).join('')}</div></div>`; }
+function newsDrawer(link) {   // an article in the drawer, the way an announcement opens; the full page is one tap away
+  const N = Social.newsData(), x = N && (N.items || []).find(y => y.link === link), dr = $('drawer'); if (!x || !dr) return false;
+  const names = Object.fromEntries(Social.sources().map(y => [y[0], y[1]])), ext = `<a class="mdlink" href="${esc(x.link)}" target="_blank" rel="noopener">${IC.ext}<span>open in a new tab</span></a>`;
+  dr.dataset.md = ''; dr.innerHTML = `<div class="dhd"><h2>${esc(x.title)}</h2><button class="iconbtn x" data-act="close" aria-label="close">${IC.x}</button></div>
+    <div class="mdd"><div class="mh"><b>${esc(names[x.src] || x.src)}</b>${x.author ? `<span>${esc(x.author.toLowerCase())}</span>` : ''}${x.at ? `<span>${esc(ago(x.at))}</span>` : ''}<span class="grow"></span><a class="link" href="${esc(x.link)}" target="_blank" rel="noopener">open in a new tab ${IC.ext}</a></div>
+    ${x.img ? `<img class="nwdimg" src="${esc(x.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<div class="mdmsg">${String(x.body || '').split('\n').filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('')}</div>${ext}</div>`;
+  $('scrim').classList.add('on'); dr.classList.add('on'); dr.scrollTop = 0; return true; }
 function newsSettings() { const on = Social.newsOn(), N = Social.newsData(), st = Object.fromEntries(((N && N.sources) || []).map(x => [x.id, x.ok]));
   return Social.sources().map(([id, name, sc]) => `<div class="row"><span class="grow">${esc(name)} <span class="muted" style="font-size:var(--fs-sub)">${sc === 'unc' ? 'unc' : 'nc state'}${st[id] === false ? ' · can’t be reached right now' : ''}</span></span><label class="sw"><input type="checkbox" data-nws="${id}"${on.includes(id) ? ' checked' : ''}><i></i></label></div>`).join(''); }
 // settings › friends
@@ -69,18 +76,46 @@ let SOC_ON = false;
 function socialTick() { if (!data || !(authed() || DEMO)) return;
   if (!SOC_ON) { SOC_ON = true; Social.on(() => { const ae = document.activeElement; if (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae.closest('#main')) return; if (VIEW === 'dash' || (VIEW === 'settings' && SSEC === 'friends')) renderAll(); }); Social.start(); }
   const ws = weekStart(Date.now()), we = addDays(ws, 7), wk = (data.assignments || []).filter(a => a.t >= ws && a.t < we && !blankCls(a.c)); Social.week(wk.filter(a => a.d).length, wk.length); }
-// ---------- trackers: swipes, plus swipes, dining dollars… a starting amount and − / + (sam's in his Profile tab, a friend's in their Drive file) ----------
-const MULTI = k => k === 'countdown' || k === 'tracker';
+// ---------- budgets: dollars or swipes for the semester. Spread evenly over its weeks (the pace), with − / + to keep what's left (sam's in his Profile tab, a friend's in their Drive file) ----------
+const MULTI = k => k === 'countdown' || k === 'budget';
 const trkList = () => ((data && ((data.profile && data.profile.trackers) || (data.account && data.account.trackers))) || []);
-const trkNext = () => { const T = trkList(), on = new Set(GRID.tiles.flatMap(t => t.ws.filter(w => w.w === 'tracker').map(w => w.tid))); return (T.find(x => !on.has(x.id)) || T[0] || {}).id || ''; };
+const trkNext = () => { const T = trkList(), on = new Set(GRID.tiles.flatMap(t => t.ws.filter(w => w.w === 'budget').map(w => w.tid))); return (T.find(x => !on.has(x.id)) || T[0] || {}).id || ''; };
 const trkFmt = n => String(Math.round(n * 100) / 100);
-function trackerHtml(w, s) { const T = trkList(), t = T.find(x => x.id === w.tid) || T[0];
-  if (!t) return `<div class="card trkw${s === 'S' ? ' wsm' : ''}"><div class="ct">tracker</div><div class="muted rcempty">count meal swipes, plus swipes or anything with a starting amount.</div><button class="btn sm" data-act="trk-go">add a tracker</button></div>`;
-  const f = t.start ? Math.max(0, Math.min(1, t.left / t.start)) : 0, btn = `<span class="trkb"><button class="trkx" data-act="trk-add" data-id="${esc(t.id)}" data-d="-1" aria-label="one less">−</button><button class="trkx" data-act="trk-add" data-id="${esc(t.id)}" data-d="1" aria-label="one more">+</button></span>`;
-  if (s === 'S') return `<div class="card wsm trkw"><div class="ct">${esc(t.name)}</div><div class="big">${cnt('trk' + t.id, t.left, 0)}</div>${btn}</div>`;
-  return `<div class="card trkw"><div class="ct">${esc(t.name)}</div><div class="trkn"><span class="big">${cnt('trk' + t.id, t.left, 0)}</span><span class="muted">of ${trkFmt(t.start)} left</span></div><div class="trkbar"><i style="width:${(f * 100).toFixed(1)}%"></i></div>${btn}</div>`; }
+const budUSD = t => t.unit === '$', budAmt = (t, n, short) => budUSD(t) ? '$' + (Math.round(n) === n || short ? Math.round(n) : n.toFixed(2)) : Math.round(n) + (short ? '' : ' swipe' + (Math.round(n) === 1 ? '' : 's'));
+function budPace(t) {   // what should be left by the end of this week: the semester amount spread evenly over the semester's weeks
+  const tm = termNow(), st = tm && tm.start ? fromYmd(tm.start) : NaN, en = tm && (tm.exams || tm.ldoc) ? fromYmd(tm.exams || tm.ldoc) : NaN; if (isNaN(st) || isNaN(en) || en <= st) return null;
+  const w0 = weekStart(st), N = Math.max(1, Math.ceil((addDays(weekStart(en), 7) - w0) / (7 * 864e5))), k = Math.floor((weekStart(Date.now()) - w0) / (7 * 864e5)) + 1, per = t.start / N;
+  return { left: Math.max(0, Math.min(t.start, t.start - per * Math.max(0, Math.min(N, k)))), per, by: Math.min(en, addDays(weekStart(Date.now()), 6)), over: k > N, before: k < 1 };
+}
+function budgetW(w, s) { const T = trkList(), t = T.find(x => x.id === w.tid) || (w.tid ? null : T[0]);
+  if (!t) return `<div class="card trkw${s === 'S' ? ' wsm' : ''}"><div class="ct">budget</div><div class="emptyw"><button class="link" data-act="bud-new">set one up</button></div></div>`;
+  const P = budPace(t), paceOnly = w.show === 'pace', main = paceOnly ? (P ? P.left : t.start) : t.left, id = esc(t.id);
+  const btn = paceOnly ? '' : `<span class="trkb"><button class="trkx" data-act="bud-step" data-id="${id}" data-d="-1" aria-label="${budUSD(t) ? 'spent some' : 'one less'}">−</button><button class="trkx" data-act="bud-step" data-id="${id}" data-d="1" aria-label="${budUSD(t) ? 'added some' : 'one more'}">+</button></span>`;
+  const big = `<span class="big">${budUSD(t) ? '$' : ''}${cnt('bud' + t.id + (paceOnly ? 'p' : ''), main, budUSD(t) && Math.round(main) !== main ? 2 : 0)}</span>`;
+  if (s === 'S') return `<div class="card wsm trkw"><div class="ct">budget</div>${big}<div class="muted one">${esc(t.name)}</div>${btn}</div>`;
+  const f = t.start ? Math.max(0, Math.min(1, t.left / t.start)) : 0, pf = P && t.start ? P.left / t.start : null, diff = P ? t.left - P.left : 0;
+  const line = paceOnly ? (P ? `should be left ${byDay(P.by, dayLabel)}` : '–') : P ? `${budAmt(t, Math.abs(diff), true)} ${diff >= 0 ? 'ahead' : 'behind'} · should be ${budAmt(t, P.left, true)}` : `of ${budAmt(t, t.start, true)}`;
+  const bar = paceOnly ? '' : `<div class="trkbar"><i style="width:${(f * 100).toFixed(1)}%"></i>${pf != null ? `<b class="trkpace" style="left:${(pf * 100).toFixed(1)}%" title="where you should be"></b>` : ''}</div>`;
+  const per = s === 'B' && P ? `<div class="muted">${budAmt(t, P.per, true)} a week · ${budAmt(t, t.start, true)} for the semester</div>` : '';
+  return s === 'B' ? `<div class="card trkw trkbig"><div class="ct">budget</div><div class="trkn">${big}<span class="muted one">${esc(t.name)}</span></div><div class="muted one trkln">${line}</div>${per}${bar}${btn}</div>`
+    : `<div class="card trkw trkmed"><div class="ct">budget</div><div class="trkn">${big}${btn}</div><div class="muted one trkln">${esc(t.name)}${paceOnly ? ' · ' + line : P ? ` · ${budAmt(t, Math.abs(diff), true)} ${diff >= 0 ? 'ahead' : 'behind'}` : ` · of ${budAmt(t, t.start, true)}`}</div>${bar}</div>`; }   // medium: − / + sit beside the number
+// the popup that − / + opens for a dollar budget: how much did you spend (or add)?
+let BUDQ = null;
+function budQBody() { const t = BUDQ && trkList().find(x => x.id === BUDQ.id); if (!t) return '';
+  return `<div class="row"><span>${BUDQ.d < 0 ? 'spent' : 'added'}</span><span class="budin">$<input class="txt" id="budq" inputmode="decimal" placeholder="0.00" style="max-width:110px" aria-label="amount" autofocus></span></div><div class="row"><span class="muted">${esc(t.name)}: $${trkFmt(t.left)} left</span><button class="btn sm tint" data-act="bud-apply">${BUDQ.d < 0 ? 'subtract' : 'add'}</button></div>`; }
+function budStep(id, delta) { const x = trkList().find(y => y.id === id); if (!x || !delta) return; const was = x.left; x.left = Math.max(0, Math.round((x.left + delta) * 100) / 100); renderAll();
+  post({ action: 'tracker_add', id, delta }).catch(e => { x.left = was; toast(String(e.message || e)); renderAll(); }); }
+// one budget's fields: name, dollars or swipes, the semester amount and what's left
+function budRows(i, t) { return `<div class="row"><span>name</span><input class="txt" data-trk="${i}" data-f="name" maxlength="30" value="${esc(t.name)}"></div>` +
+  `<div class="row"><span>counts</span><span class="seg">${[['$', 'dollars'], ['n', 'swipes']].map(([v, l]) => `<button class="${(t.unit === '$') === (v === '$') ? 'on' : ''}" data-act="bud-unit" data-i="${i}" data-v="${v}">${l}</button>`).join('')}</span></div>` +
+  `<div class="row"><span>for the semester</span><span class="budin">${budUSD(t) ? '$' : ''}<input class="txt" data-trk="${i}" data-f="start" inputmode="decimal" value="${trkFmt(t.start)}" style="max-width:90px" aria-label="amount for the semester"></span></div>` +
+  `<div class="row"><span>left now</span><span class="budin">${budUSD(t) ? '$' : ''}<input class="txt" data-trk="${i}" data-f="left" inputmode="decimal" value="${trkFmt(t.left)}" style="max-width:90px" aria-label="amount left"></span></div>`; }
+function budSettings(w) { const T = trkList(), i = T.findIndex(x => x.id === w.tid), t = T[i] || (w.tid ? null : T[0]), j = T.indexOf(t);
+  return (T.length > 1 ? `<div class="row"><span>budget</span><select class="txt" data-trkw="1">${T.map(x => `<option value="${esc(x.id)}"${x === t ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>` : '') +
+    (t ? budRows(j, t) + `<div class="row"><span>show</span><span class="seg">${[['', 'left + pace'], ['pace', 'pace only']].map(([v, l]) => `<button class="${(w.show || '') === v ? 'on' : ''}" data-act="bud-show" data-v="${v}">${l}</button>`).join('')}</span></div>` : '') +
+    `<div class="row"><span class="grow muted">${t ? 'another budget' : 'no budget yet'}</span><button class="btn sm" data-act="bud-new">new budget</button></div>`; }
+function trackersSettings() { const T = trkList();
+  return T.map((t, i) => `<div class="sgl">${esc(t.name)}</div>` + budRows(i, t) + `<div class="row"><span></span><button class="btn sm danger" data-act="trk-rm" data-i="${i}">remove</button></div>`).join('') +
+    `<div class="row"><span class="grow muted">${T.length ? 'add another' : 'dollars or swipes for the semester, spread over its weeks'}</span><button class="btn sm" data-act="bud-new">new budget</button></div>`; }
 function trkSave(list) { const keep = trkList().slice(); if (data.profile) data.profile.trackers = list; else if (data.account) data.account.trackers = list; renderAll();
   return post({ action: 'trackers_set', trackers: list }).then(j => { if (j && j.trackers && data.profile) data.profile.trackers = j.trackers; renderAll(); }).catch(e => { if (data.profile) data.profile.trackers = keep; toast(String(e.message || e)); renderAll(); }); }
-function trackersSettings() { const T = trkList();
-  return T.map((t, i) => `<div class="row trkrow"><input class="txt" data-trk="${i}" data-f="name" maxlength="30" value="${esc(t.name)}" aria-label="name" style="flex:1 1 130px;max-width:none"><span class="muted">start</span><input class="txt" data-trk="${i}" data-f="start" inputmode="decimal" value="${trkFmt(t.start)}" style="width:56px;flex:none" aria-label="starting amount"><span class="muted">left</span><input class="txt" data-trk="${i}" data-f="left" inputmode="decimal" value="${trkFmt(t.left)}" style="width:56px;flex:none" aria-label="amount left"><button class="btn sm" data-act="trk-rm" data-i="${i}">remove</button></div>`).join('') +
-    `<div class="row"><span class="grow muted">${T.length ? 'add another' : 'start with an amount, then tap − or + on the widget (computer or phone).'}</span>${[['meal swipes', 150], ['plus swipes', 10], ['dining dollars', 300]].filter(([n]) => !T.some(t => t.name === n)).map(([n, v]) => `<button class="btn sm" data-act="trk-new" data-n="${n}" data-v="${v}">${n}</button>`).join('')}<button class="btn sm" data-act="trk-new" data-n="" data-v="0">your own</button></div>`; }

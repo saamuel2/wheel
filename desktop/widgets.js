@@ -7,10 +7,9 @@ function wHtml(w, s, ctx) {
   if (k === 'next') return s === 'B' ? nextDayHtml() : s === 'M' ? nextUpHtml('', 2) : nextSmallHtml(s);
   if (k === 'ann' || k === 'moodle') return mdBigHtml(k, s);
   if (k === 'completion') return completionHtml('');
-  if (k === 'budget') return s === 'S' ? budgetSmall() : budgetHtml('');
+  if (k === 'budget') return budgetW(w, s);
   if (k === 'weather') return weatherSized(s);
   if (k === 'countdown') return countdownHtml(w, s);
-  if (k === 'tracker') return trackerHtml(w, s);
   if (k === 'race') return raceHtml(s, w);
   if (k === 'letters') return padHtml(s, w);
   if (k === 'att') { const at = (data && data.attendance) || [], td = D0(Date.now()), L = at.map(x => ({ code: x.code, label: esc(spaceCode(x.code)), n: x.dates.length, today: x.dates.some(z => D0(z) === td), color: colorFor(x.code), ink: ink(colorFor(x.code)) }));
@@ -90,9 +89,9 @@ function weatherSized(s) {
 // ———— widget settings: the same rows show in settings › widgets and in the edit-mode popup ————
 function cdRows(w) {
   const c = cdCfg(w), id = w ? w.id : 'cd0', a = `data-cdw="${esc(id)}"`, opt = (v, l) => `<option value="${v}"${c.mode === v ? ' selected' : ''}>${l}</option>`;
-  return `<div class="row"><span>show</span><select class="txt" data-cd="mode" ${a}>${opt('ldoc', 'last day of classes')}${opt('exam', 'next exam')}${opt('custom', 'custom day')}</select></div>` +
+  return `<div class="row"><span>show</span><select class="txt" data-cd="mode" ${a}>${CDOPTS(opt)}</select></div>` +
     (c.mode === 'ldoc' ? `<div class="row"><span>date</span><input class="txt" type="date" data-cd="ldoc" ${a} value="${esc(c.ldoc || '')}"></div>` : '') +
-    (c.mode === 'custom' ? `<div class="row"><span>title</span><input class="txt" data-cd="title" ${a} maxlength="40" value="${esc(c.title || '')}"></div><div class="row"><span>date</span><input class="txt" type="date" data-cd="date" ${a} value="${esc(c.date || '')}"></div>` : '');
+    (c.mode === 'custom' ? `<div class="row"><span>name</span><input class="txt" data-cd="title" ${a} maxlength="40" value="${esc(c.title || '')}"></div><div class="row"><span>date</span><input class="txt" type="date" data-cd="date" ${a} value="${esc(c.date || '')}"></div>` : '');
 }
 function mdForumRows() {
   const d = mdData(); if (!d) return '<div class="row"><span class="muted">–</span></div>';
@@ -108,10 +107,11 @@ function wSettings(w) {   // '' when a widget has nothing to set
   const k = w.w;
   if (k === 'countdown') return cdRows(w);
   if (k === 'news') return newsSettings();
-  if (k === 'budget') return KEY ? '<div class="row"><span class="muted">your food budget comes from your sheet.</span></div>' : `<div class="row"><span>for the semester</span><span class="budin">$<input class="txt" data-bud="1" inputmode="decimal" placeholder="1000" value="${(data && data.account && data.account.budget) || ''}" style="max-width:90px" aria-label="food budget for the semester"></span></div>`;
-  if (k === 'tracker') { const T = trkList(); return (T.length ? `<div class="row"><span>shows</span><select class="txt" data-trkw="1">${T.map(t => `<option value="${esc(t.id)}"${t.id === w.tid ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>` : '') + '<div class="row"><span>your trackers</span><button class="btn sm" data-act="trk-go">settings › widgets</button></div>'; }
-  if (k === 'letters') { const F = Social.friends(), cur = padFriend(w); return F.length ? `<div class="row"><span>shared with</span><select class="sel" data-act="pad-with">${F.map(f => `<option value="${esc(f.email)}"${cur && cur.email === f.email ? ' selected' : ''}>${esc(f.name)}</option>`).join('')}</select></div><div class="row"><span>friends</span><button class="btn sm" data-act="friends-go">settings › friends</button></div>` : '<div class="row"><span>no friends yet</span><button class="btn sm" data-act="friends-go">add friends</button></div>'; }
-  if (k === 'race') return `<div class="row"><span>look</span><span class="seg">${RaceArt.styles.map(([v, l]) => `<button class="${(w.rstyle || 'track') === v ? 'on' : ''}" data-act="race-style" data-v="${v}">${l}</button>`).join('')}</span></div><div class="row"><span>who’s in it</span><button class="btn sm" data-act="friends-go">settings › friends</button></div>`;
+  if (k === 'budget') return budSettings(w);
+  if (k === 'letters') { const F = Social.friends(), cur = padFriend(w); return F.length ? `<div class="sgl">shared with</div>${F.map(f => `<button class="row prow wfrow" data-act="pad-pick" data-e="${esc(f.email)}"><span class="fname">${RaceArt.av(f)}${esc(f.name)}</span><span class="tick">${cur && cur.email === f.email ? TICK : ''}</span></button>`).join('')}<div class="row"><span>friends</span><button class="btn sm" data-act="friends-go">settings › friends</button></div>` : '<div class="row"><span>no friends yet</span><button class="btn sm" data-act="friends-go">add friends</button></div>'; }
+  if (k === 'race') { const F = ((Social.data() || {}).friends || []).filter(f => f.state === 'ok'), off = Social.raceOff();
+    return `<div class="row"><span>look</span><span class="seg">${RaceArt.styles.map(([v, l]) => `<button class="${(w.rstyle || 'track') === v ? 'on' : ''}" data-act="race-style" data-v="${v}">${l}</button>`).join('')}</span></div>` +
+      (F.length ? `<div class="sgl">who’s in it</div>${F.map(f => `<div class="row wfrow"><span class="fname">${RaceArt.av(f)}${esc(f.name)}</span><label class="sw"><input type="checkbox" data-race="${esc(f.email)}"${off.includes(f.email) ? '' : ' checked'} aria-label="${esc(f.name)} in the race"><i></i></label></div>`).join('')}` : '<div class="row"><span>no friends yet</span><button class="btn sm" data-act="friends-go">add friends</button></div>'); }
   if (k === 'next') return calList().length > 1 ? popBody('cal') : '';
   if (k === 'ann' || k === 'moodle') return `<div class="row"><span>${k === 'ann' ? 'forums' : 'links and archive'}</span><button class="btn sm" data-act="go-mdset">settings › moodle</button></div>`;
   if (k === 'grades') return `<div class="row"><span>show grades</span><label class="sw"><input type="checkbox" data-gs="1"${showGrades ? ' checked' : ''}><i></i></label></div>`;
@@ -133,41 +133,53 @@ function gTileBody() {
   return seg + stack + addRow + (set ? `<div class="sgl">${esc(wSetLabel[w.w] || 'settings')}</div>${set}` : '') +
     `<div class="row grm">${t.ws.length > 1 ? `<button class="btn sm danger" data-act="grm" data-all="0">remove ${esc(wName(w))}</button><button class="btn sm danger" data-act="grm" data-all="1">remove stack</button>` : `<button class="btn sm danger" data-act="grm" data-all="1">remove</button>`}</div>`;
 }
-const gCan = (k, t) => WDEF[k][1].includes(t.s) && !t.ws.some(z => z.w === 'wheel') && k !== 'wheel' && (MULTI(k) || !t.ws.some(z => z.w === k));   // can widget k join stack t?
+const gCan = (k, t) => WDEF[k][1].includes(t.s) && (MULTI(k) || !t.ws.some(z => z.w === k));   // can widget k join stack t?
 const wAllowed = () => true;
 // ---------- editing one widget, and a stack, the way an iphone does it ----------
 const GPENIC = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
 const GSTACKIC = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="12" rx="2.5"/><path d="M7 5h10M9 2.5h6"/></svg>';
 const GARRIC = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><path d="M16.5 13.5v6M13.5 16.5h6"/></svg>';
 const SZPIC = s => { const [w, h] = WSZ[s]; return `<svg viewBox="0 0 30 30" width="30" height="30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="6" fill="none" stroke="currentColor" stroke-opacity=".25"/><rect x="${s === 'S' ? 8 : 4}" y="${s === 'B' ? 4 : 10}" width="${w === 2 ? 22 : 14}" height="${h === 2 ? 22 : 10}" rx="3.5" fill="currentColor"/></svg>`; };
-function weditBody() { const T = gTile(GSEL); if (!T) return ''; const w = gCur(T), sizes = WDEF[w.w][1].split(''), set = wSettings(w);
-  setTimeout(() => { const box = $('wprev'), src = document.querySelector(`#wgrid .gt[data-t="${T.id}"]`); if (!box || !src) return; const c = src.cloneNode(true); c.querySelectorAll('.gar, .gdots, .grz, .gbadge').forEach(x => x.remove()); c.classList.remove('sel'); c.style.cssText = `width:${src.offsetWidth}px;height:${src.offsetHeight}px;grid-area:auto`; const k = Math.min(1, 320 / src.offsetWidth, 200 / src.offsetHeight); box.style.height = src.offsetHeight * k + 'px'; c.style.transform = `scale(${k})`; c.style.transformOrigin = 'top center'; box.innerHTML = ''; box.appendChild(c); }, 0);
-  return `<div class="wprev" id="wprev" aria-hidden="true"></div>` +
+function wThumb(box, w, s, wmax, hmax) {   // a scaled-down copy of a widget drawn fresh, fitted inside wmax × hmax
+  const src = document.querySelector(`#wgrid .gt[data-t="${GSEL}"]`); if (!box || !src) return; const W = src.offsetWidth, H = src.offsetHeight;
+  const c = document.createElement('div'); c.className = `gt sz-${s}`; c.style.cssText = `width:${W}px;height:${H}px;position:absolute;left:0;top:0`; const T = gTile(GSEL), live = T && gCur(T) === w && src.querySelector(':scope > .card');
+  if (live) c.appendChild(live.cloneNode(true)); else try { c.innerHTML = wHtml(w, s, null); } catch (e) { c.innerHTML = '<div class="card"></div>'; }
+  const k = Math.min(1, wmax / W, hmax / H); box.style.width = W * k + 'px'; box.style.height = H * k + 'px'; c.style.transform = `scale(${k})`; c.style.transformOrigin = 'top left'; box.innerHTML = ''; box.appendChild(c); }
+function weditBody() { const T = gTile(GSEL); if (!T) return ''; const w = gW(T), sizes = gSizes(T), set = wSettings(w), inStack = T.ws.length > 1, i = T.ws.indexOf(w);
+  setTimeout(() => wThumb($('wprev'), w, T.s, 320, 200), 0);
+  return `<div class="wprev" aria-hidden="true"><span id="wprev"></span></div>` +
     (sizes.length > 1 ? `<div class="wszs">${sizes.map(s => `<button class="wsz${T.s === s ? ' on' : ''}" data-act="gsize" data-s="${s}"${T.s !== s && !gFits(T.x, T.y, s, T.id) ? ' disabled title="no room for that size here"' : ''} aria-pressed="${T.s === s}">${SZPIC(s)}<span>${WSZN[s]}</span></button>`).join('')}</div>` : '') +
     (set ? `<div class="wset">${set}</div>` : '') +
-    `<div class="wfoot">${T.ws.length > 1 ? `<button class="btn sm" data-act="gm-stack">edit stack</button>` : ''}<span class="grow"></span><button class="btn sm danger" data-act="grm" data-all="${T.ws.length > 1 ? '0' : '1'}">remove</button></div>`; }
+    `<div class="wfoot">${inStack ? `<button class="btn sm" data-act="gm-stack">${GWI != null ? IC.l + ' stack' : 'edit stack'}</button>` : ''}<span class="grow"></span><button class="btn sm danger" data-act="${inStack ? 'grmi' : 'grm'}" data-i="${i}" data-all="${inStack ? '0' : '1'}">remove</button></div>`; }
 function seditBody() { const T = gTile(GSEL); if (!T) return ''; const adds = WORDER.filter(k => gCan(k, T) && (MULTI(k) || !gHas(k)));
-  setTimeout(() => { T.ws.forEach((w, i) => { const box = document.querySelector(`#sedl [data-si="${i}"] .sthumb`), src = document.querySelector(`#wgrid .gt[data-t="${T.id}"]`); if (!box || !src) return;
-    const c = document.createElement('div'); c.className = `gt sz-${T.s}`; c.style.cssText = `width:${src.offsetWidth}px;height:${src.offsetHeight}px`; try { c.innerHTML = wHtml(w, T.s, null); } catch (e) { c.innerHTML = '<div class="card"></div>'; } const k = 96 / src.offsetWidth; box.style.height = src.offsetHeight * k + 'px'; c.style.transform = `scale(${k})`; c.style.transformOrigin = 'top left'; box.appendChild(c); }); }, 0);
-  return `<div class="sedl" id="sedl">${T.ws.map((w, i) => `<div class="sedr${i === (T.at || 0) ? ' cur' : ''}" data-si="${i}"><span class="sgrip" title="drag to reorder" aria-label="drag to reorder">${SGRIP}</span><div class="sthumb" data-act="gshow" data-i="${i}"></div><span class="sname">${esc(wName(w))}</span><button class="sminus" data-act="grmi" data-i="${i}" aria-label="remove ${esc(wName(w))}">−</button></div>`).join('')}</div>` +
+  setTimeout(() => T.ws.forEach((w, i) => { const box = document.querySelector(`#sedl [data-si="${i}"] .sthumb > span`); wThumb(box, w, T.s, 64, 40); }), 0);
+  return `<div class="sedl" id="sedl">${T.ws.map((w, i) => `<div class="sedr${i === (T.at || 0) ? ' cur' : ''}" data-si="${i}"><span class="sgrip" title="drag to reorder" aria-label="drag to reorder">${SGRIP}</span><button class="sopen" data-act="gopen" data-i="${i}"><span class="sthumb"><span></span></span><span class="sname">${esc(wName(w))}</span>${WSET_HAS(w) ? `<span class="schev">${IC.r}</span>` : ''}</button><button class="sminus" data-act="grmi" data-i="${i}" aria-label="remove ${esc(wName(w))}">−</button></div>`).join('')}</div>` +
     (adds.length ? `<div class="row"><span>add a widget</span><select class="txt" data-gstackadd="${T.id}" aria-label="add a widget to this stack"><option value="">choose</option>${adds.map(k => `<option value="${k}">${esc(WDEF[k][0])}</option>`).join('')}</select></div>` : '') +
     `<div class="row"><span>arrows on stacks</span><label class="sw"><input type="checkbox" data-garon="1"${GARON ? ' checked' : ''}><i></i></label></div>`; }
+const WSET_HAS = w => true;   // every row opens its widget (size, settings, remove)
 const SGRIP = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
-// drag a row by its grip to reorder the stack
-document.addEventListener('pointerdown', e => { const g = e.target.closest && e.target.closest('#sedl .sgrip'); if (!g) return; e.preventDefault(); const row = g.closest('.sedr'), list = row.parentElement, T = gTile(GSEL); if (!T) return;
-  row.classList.add('drag'); const y0 = e.clientY; let moved = 0;
-  const mv = ev => { row.style.transform = `translateY(${ev.clientY - y0}px)`; const rows = [...list.children].filter(x => x !== row), mid = row.getBoundingClientRect().top + row.offsetHeight / 2; let before = null; for (const x of rows) { const r = x.getBoundingClientRect(); if (mid < r.top + r.height / 2) { before = x; break; } }
-    const cur = [...list.children].indexOf(row), want = before ? [...list.children].indexOf(before) - (cur < [...list.children].indexOf(before) ? 1 : 0) : list.children.length - 1; if (want !== cur) { const prevTop = row.getBoundingClientRect().top; list.insertBefore(row, before); moved = 1; row.style.transform = `translateY(${ev.clientY - y0 - (row.getBoundingClientRect().top - prevTop) + (prevTop - row.getBoundingClientRect().top) * 0}px)`; } };
-  const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); row.classList.remove('drag'); row.style.transform = '';
-    if (moved) { const order = [...list.children].map(x => +x.dataset.si), cur = gCur(T); T.ws = order.map(i => T.ws[i]); T.at = T.ws.indexOf(cur); gsave(); renderAll(); renderPop(); } };
-  addEventListener('pointermove', mv); addEventListener('pointerup', up); });
+// reorder a stack: drag a row by its grip. Rows are all one height, so the others just slide by one row; the popup scrolls when you hold near its edge.
+document.addEventListener('pointerdown', e => { const g = e.target.closest && e.target.closest('#sedl .sgrip'); if (!g) return; e.preventDefault();
+  const row = g.closest('.sedr'), list = row.parentElement, T = gTile(GSEL), box = $('pop'); if (!T || !box) return;
+  const rows = [...list.children], i0 = rows.indexOf(row), h = row.offsetHeight + (parseFloat(getComputedStyle(list).rowGap) || 8), y0 = e.clientY, s0 = box.scrollTop; let to = i0, lastY = e.clientY, raf = 0;
+  try { g.setPointerCapture(e.pointerId); } catch (x) {}
+  list.classList.add('dragging'); row.classList.add('drag');
+  const place = () => { const dy = lastY - y0 + box.scrollTop - s0; to = Math.max(0, Math.min(rows.length - 1, i0 + Math.round(dy / h)));
+    row.style.transform = `translateY(${dy}px)`; rows.forEach((r, j) => { if (r !== row) r.style.transform = j > i0 && j <= to ? `translateY(${-h}px)` : j < i0 && j >= to ? `translateY(${h}px)` : ''; }); };
+  const edge = () => { const r = box.getBoundingClientRect(), v = lastY < r.top + 48 ? -8 : lastY > r.bottom - 48 ? 8 : 0; if (v) { box.scrollTop += v; place(); } raf = requestAnimationFrame(edge); };
+  const mv = ev => { lastY = ev.clientY; place(); };
+  const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); cancelAnimationFrame(raf);
+    row.style.transform = `translateY(${(to - i0) * h}px)`;
+    setTimeout(() => { list.classList.remove('dragging'); rows.forEach(r => { r.style.transform = ''; }); row.classList.remove('drag');
+      if (to !== i0) { const cur = gCur(T), [x] = T.ws.splice(i0, 1); T.ws.splice(to, 0, x); T.at = T.ws.indexOf(cur); gsave(); renderAll(); } renderPop(); }, 140); };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up); raf = requestAnimationFrame(edge); });
 function gPlusBody() {
   const ks = WORDER.filter(k => (MULTI(k) || !gHas(k)) && wAllowed(k));
   return ks.length ? ks.map(k => `<button class="row prow" data-act="gpick" data-w="${k}"><span>${esc(WDEF[k][0])}</span><span class="muted">${WDEF[k][1].split('').map(s => WSZN[s]).join(', ')}</span></button>`).join('') : '<div class="row"><span class="muted">every widget is out</span></div>';
 }
 function gPlace(t) {   // drop the picked widget onto a stack
   const k = GPLACE; if (!k || !gCan(k, t)) return false;
-  const w = { w: k }; if (k === 'tracker') w.tid = trkNext(); if (k === 'countdown') w.id = GRID.tiles.some(x => x.ws.some(z => z.id === 'cd0')) ? 'cd' + Date.now().toString(36) : 'cd0';
+  const w = { w: k }; if (k === 'budget') w.tid = trkNext(); if (k === 'countdown') w.id = GRID.tiles.some(x => x.ws.some(z => z.id === 'cd0')) ? 'cd' + Date.now().toString(36) : 'cd0';
   t.ws.push(w); t.at = t.ws.length - 1; GPLACE = null; gsave(); renderAll(); toast('added to the stack'); return true;
 }
 function gAddBody() {
@@ -180,7 +192,7 @@ function gAddBody() {
 }
 function gPut(k, s) {   // a new tile at the add spot
   const { x, y } = GADD; if (!gFits(x, y, s)) return; GPLACE = null;
-  const w = { w: k }; if (k === 'tracker') w.tid = trkNext(); if (k === 'countdown') w.id = GRID.tiles.some(t => t.ws.some(z => z.id === 'cd0')) ? 'cd' + Date.now().toString(36) : 'cd0';
+  const w = { w: k }; if (k === 'budget') w.tid = trkNext(); if (k === 'countdown') w.id = GRID.tiles.some(t => t.ws.some(z => z.id === 'cd0')) ? 'cd' + Date.now().toString(36) : 'cd0';
   GRID.tiles.push({ id: gNewId(), x, y, s, ws: [w], at: 0 }); gsave(); GADD = null; closePop();
 }
 function gAct(act, t) {   // edit-mode buttons; true when handled
@@ -201,8 +213,9 @@ function gAct(act, t) {   // edit-mode buttons; true when handled
       [T.ws[i], T.ws[j]] = [T.ws[j], T.ws[i]]; T.at = T.ws.indexOf(cur); gsave(); renderAll(); renderPop(); } return true;
     case 'gout': if (T) { const i = +t.dataset.i, spot = gFree(T.s, null); if (!spot) { toast('no room for it on the grid'); return true; }
       const [w] = T.ws.splice(i, 1); T.at = Math.min(T.at || 0, T.ws.length - 1); GRID.tiles.push({ id: gNewId(), x: spot.x, y: spot.y, s: T.s, ws: [w], at: 0 }); gsave(); renderAll(); renderPop(); } return true;
-    case 'gm-stack': openPop('sedit'); return true;
-    case 'grmi': if (T) { const i = +t.dataset.i, cur = gCur(T); T.ws.splice(i, 1); if (!T.ws.length) { GRID.tiles = GRID.tiles.filter(x => x !== T); GSEL = null; gsave(); closePop(); renderAll(); return true; } T.at = Math.max(0, T.ws.indexOf(cur)); if (T.at < 0) T.at = 0; gsave(); renderAll(); if (T.ws.length < 2) openPop('wedit'); else renderPop(); } return true;
+    case 'gm-stack': GWI = null; openPop('sedit'); return true;
+    case 'gopen': if (T && T.ws[+t.dataset.i]) { GWI = +t.dataset.i; openPop('wedit'); } return true;
+    case 'grmi': if (T) { const i = +t.dataset.i, cur = gCur(T), back = GWI != null; GWI = null; T.ws.splice(i, 1); if (!T.ws.length) { GRID.tiles = GRID.tiles.filter(x => x !== T); GSEL = null; gsave(); closePop(); renderAll(); return true; } T.at = Math.max(0, T.ws.indexOf(cur)); if (T.at < 0) T.at = 0; gsave(); renderAll(); if (T.ws.length < 2) openPop('wedit'); else if (back) openPop('sedit'); else renderPop(); } return true;
     case 'grm': if (T) { if (t.dataset.all === '1' || T.ws.length < 2) { GRID.tiles = GRID.tiles.filter(x => x !== T); GSEL = null; gsave(); closePop(); }
       else { T.ws.splice(T.at || 0, 1); T.at = Math.min(T.at || 0, T.ws.length - 1); gsave(); renderAll(); renderPop(); } } return true;
     case 'greset': GRID = gridDefault(); gsave(); renderAll(); toast('widgets back to the start'); return true;

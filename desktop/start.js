@@ -37,6 +37,6 @@ document.addEventListener('mouseover', e => {
   if (!g) { sv.classList.remove('rf'); return; }
   sv.querySelectorAll(`[data-ri="${g.dataset.ri}"]`).forEach(x => x.classList.add('hot')); sv.classList.add('rf');
 });
-document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target || !e.target.id) return; if (e.target.id === 'inv-email') { e.preventDefault(); const b = document.querySelector('[data-act=invite]'); if (b) b.click(); } });
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target || !e.target.id) return; if (e.target.id === 'budq') { e.preventDefault(); const b = document.querySelector('[data-act="bud-apply"]'); if (b) b.click(); return; } if (e.target.id === 'inv-email') { e.preventDefault(); const b = document.querySelector('[data-act=invite]'); if (b) b.click(); } });
 load();
 setTimeout(() => { if (!DEMO && KEY) gsHost(); }, 2000);   // warm up the google sheet so the toggle is instant
