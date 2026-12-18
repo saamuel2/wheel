@@ -156,7 +156,10 @@ function inviteNotify_(name, email, school, gmail) {
   } catch (e) { console.warn('invite email not sent: ' + e); }
 }
 // run once from the Apps Script editor (pick testInviteEmail, press run): Google asks to allow sending email as you, then a test email arrives
-function testInviteEmail() { inviteNotify_('test request', 'test@ncsu.edu', 'ncsu', ''); }
+function testInviteEmail() {
+  ScriptApp.requireScopes(ScriptApp.AuthMode.FULL, ['https://www.googleapis.com/auth/script.send_mail']);   // shows google's "allow" screen for sending email, if it isn't allowed yet
+  MailApp.sendEmail({ to: ownerEmail_() || Session.getEffectiveUser().getEmail(), name: 'assignments', subject: 'invite emails are on', body: 'you\u2019ll get an email like this whenever someone asks for an invite.' });
+}
 // Sam: open requests (newest first), and dismissing one
 function requestsList_() { return { ok: true, requests: requestRows_().filter(function (x) { return x.status === 'new'; }).reverse().map(function (x) { return { t: x.t, name: x.name, email: x.email, school: x.school, gmail: x.gmail }; }) }; }
 function requestDismiss_(b) { var e = String(b.email || '').toLowerCase(); requestRows_().forEach(function (x) { if (x.email === e && x.status === 'new') requestsSheet_().getRange(x.row, 4).setValue('dismissed'); }); return { ok: true }; }
