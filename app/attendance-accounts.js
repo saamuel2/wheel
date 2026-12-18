@@ -265,6 +265,7 @@
       const clr = t.closest && t.closest('#pbg-clear'); if (clr && t.id !== 'pbg-clear') Bg.clear().then(renderSettings);
       const pp = t.closest && t.closest('[data-pbgp]'); if (pp) Bg.preset(pp.dataset.pbgp).then(renderSettings);
       if (t.id === 'myph-x') Social.setPhoto(null).then(() => { renderSettings(); ptoast('back to your google photo'); }, er => ptoast(String(er.message || er)));
+      const prm = t.closest && t.closest('[data-pbgrm]'); if (prm) { Bg.remove(+prm.dataset.pbgrm).then(renderSettings); return; }
       const pu = t.closest && t.closest('[data-pbgu]'); if (pu) Bg.use(+pu.dataset.pbgu).then(renderSettings);
       if (t.closest && t.closest('[data-pbgc]')) { const b = Bg.get(); Bg.colors(b.kind === 'color' ? b.colors.slice() : ['#E9E2D3', '#C9D6C3', ''], b.kind === 'color' ? b.style : 'fade').then(renderSettings); } });
     $('settings-card').addEventListener('change', e => { if (e.target.id === 'bud-amt') post({ action: 'budget_set', amount: e.target.value.trim() || 0 }).then(j => { if (!j.ok) throw new Error(j.error); ptoast('saved'); return fetchData && fetchData(true); }).catch(x => ptoast(String(x.message || x))); });

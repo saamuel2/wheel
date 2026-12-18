@@ -484,7 +484,7 @@ const HELP = {
   const css = '.hq{display:inline-grid;place-items:center;width:17px;height:17px;margin-left:6px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--sub);font:700 11px/1 -apple-system,system-ui,sans-serif;vertical-align:1px;cursor:pointer;position:relative;text-transform:none;letter-spacing:0;flex:none}' +
     '.hq::after{content:"";position:absolute;inset:-8px}.hq:hover,.hq:focus-visible{background:var(--tint);color:#fff}' +
     'h1 .hq{vertical-align:middle;width:20px;height:20px;font-size:12px}' +
-    '.hqpop{position:fixed;z-index:3000;background:var(--card);color:var(--text);border-radius:12px;padding:10px 12px;box-shadow:0 10px 32px rgba(0,0,0,.22),0 0 0 .5px var(--sep);font:14px/1.45 -apple-system,system-ui,sans-serif}' +
+    '.hqpop{position:fixed;z-index:3000;background:var(--cardo,var(--card));color:var(--text);border-radius:12px;padding:10px 12px;box-shadow:0 10px 32px rgba(0,0,0,.22),0 0 0 .5px var(--sep);font:14px/1.45 -apple-system,system-ui,sans-serif}' +
     '.hqpop b{display:block;font-weight:600;margin-bottom:2px;color:var(--tint)}';
   const start = () => { if (!document.getElementById('hq-css')) { const s = document.createElement('style'); s.id = 'hq-css'; s.textContent = css; document.head.appendChild(s); } run();
     let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; run(); }); }).observe(document.body, { childList: true, subtree: true }); };
@@ -523,6 +523,10 @@ const Bg = (() => {
   function keepCrop(o) { if (o.kind === 'pic' && o.up) { o.crops = Object.assign({}, o.crops); o.crops[o.stamp] = o.crop; } }
   // your last three uploads, newest first: [{ stamp, url, on }]
   async function recent() { const o = await migrate(get()); const r = []; for (const st of (o.recent || [])) { const u = await urlOf(st); if (u) r.push({ stamp: st, url: u, on: o.kind === 'pic' && o.up && o.stamp === st }); } return r; }
+  async function remove(st) { const o = await migrate(get()); o.recent = (o.recent || []).filter(x => x !== st); o.crops = Object.assign({}, o.crops); delete o.crops[st];
+    if (URLS[st]) { URL.revokeObjectURL(URLS[st]); delete URLS[st]; } idb('readwrite', x => x.delete(blobKey(st))).catch(() => {});
+    if (o.kind === 'pic' && o.up && o.stamp === st) Object.assign(o, { kind: '', up: false, url: '', preset: '' });   // it was the one showing: back to the theme
+    put(o); return apply(); }
   async function use(st) { const o = await migrate(get()); if (!(o.recent || []).includes(st)) return apply(); keepCrop(o); Object.assign(o, { kind: 'pic', up: true, url: '', stamp: st, preset: '', crop: Object.assign({}, D0.crop, (o.crops || {})[st]) }); put(o); return apply(); }
   function upload(file) { return new Promise((ok, no) => { if (!file || !/^image\//.test(file.type)) return no(new Error('that isn’t a picture'));
     const img = new Image(), u = URL.createObjectURL(file); img.onload = () => { const k = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
@@ -582,7 +586,7 @@ const Bg = (() => {
     fr.addEventListener('pointerup', () => { d = null; }); z.addEventListener('input', () => { c.z = +z.value; draw(); });
     ov.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b && e.target !== ov) return; if (b && b.dataset.x === '1') { set('crop', c).then(() => done && done()); } ov.remove(); }); }
   new MutationObserver(() => apply()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  return { get, set, upload, fromUrl, clear, apply, preset, colors, cropper, recent, use, presets: () => PRESETS, paint };
+  return { get, set, upload, fromUrl, clear, apply, preset, colors, cropper, recent, use, remove, presets: () => PRESETS, paint };
 })();
 if (document.body) Bg.apply(); else document.addEventListener('DOMContentLoaded', () => Bg.apply());
 
