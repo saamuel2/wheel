@@ -639,6 +639,10 @@
   #bgimg::after { content: ''; position: absolute; inset: 0; background: var(--bg); }
   html.hasbg #bgimg { display: block; } html.hasbg :is(h1, .greet, .ptitle) { color: var(--ptext, inherit); } html.hasbg :is(.grp, .foot, .sec-h) { color: var(--psub, inherit); } html.hasbg body { background: transparent; }
   html.glass :is(.group, .pt, .pcard, .tile, .placeholder-card) { -webkit-backdrop-filter: var(--glassb); backdrop-filter: var(--glassb); }
+  /* glass: a fading parent stops frosted cards blurring the picture until the fade ends (sharp, then a snap), so with glass on tabs and pages only slide */
+  html.glass .view { animation-name: gIn; } html.glass .pt.in-r, html.glass [data-slot].in-r { animation-name: gR; } html.glass .pt.in-l, html.glass [data-slot].in-l { animation-name: gL; }
+  html.glass #view-settings.pg-in { animation-name: gPg; } html.glass #view-settings.pg-back { animation-name: gPgB; } html.glass #view-settings.pg-fade { animation: none; }
+  @keyframes gIn { from { transform: translateY(3px); } } @keyframes gR { from { transform: translateX(40px); } } @keyframes gL { from { transform: translateX(-40px); } } @keyframes gPg { from { transform: translateX(36%); } } @keyframes gPgB { from { transform: translateX(-24%); } }
 
   /* weekly race, letters, campus news */
   .prc { display: grid; gap: 7px; margin-top: 4px; } .prr { display: grid !important; grid-template-columns: minmax(0, 64px) minmax(0, 1fr) 36px; gap: 8px; align-items: center; font-size: 13px; }

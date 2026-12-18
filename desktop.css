@@ -665,6 +665,7 @@
   .calbtn, [data-act=abs-rm], .acc { position: relative; } .burst { position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--c, var(--tint)); pointer-events: none; animation: burst .6s cubic-bezier(.2,.8,.3,1) forwards; }
   @keyframes burst { from { transform: scale(.7); opacity: .9; } to { transform: scale(2.6); opacity: 0; border-width: .5px; } }
   html.m-page .view.fade { animation: pagein .34s var(--ease); } @keyframes pagein { from { opacity: 0; transform: translateY(10px); } }
+  html.m-page.glass .view.fade { animation-name: pageslide; } @keyframes pageslide { from { transform: translateY(10px); } }   /* glass: fading the page made it a backdrop root, so frosted cards showed the picture sharp until the fade ended, then snapped */
   html.m-row .grid.b tr.row td { transition: background-color var(--dur-fast); } html.m-row .grid.b tr.row .delbtn { opacity: 0; transition: opacity var(--dur-fast), color var(--dur-fast), background-color var(--dur-fast); }
   html.m-row .grid.b tr.row:hover .delbtn, html.m-row .grid.b tr.row .delbtn:focus { opacity: 1; }
   html:not(.m-row) .grid tr.row:hover td { background: inherit; }
