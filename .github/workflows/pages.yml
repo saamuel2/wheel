@@ -1,0 +1,27 @@
+# Publishes the site to GitHub Pages from a minified build (tools/build.sh), so the served code is hard to read
+# while the repo keeps the readable source. Needs Settings › Pages › Source set to "GitHub Actions".
+name: pages
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['backend/**', 'duty/backend/**', '**.md']
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: bash tools/build.sh
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

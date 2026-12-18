@@ -143,8 +143,20 @@ function inviteRequest_(b) {
   if (n >= 3 || all >= 40) return { ok: false, error: 'too many requests today; try again tomorrow' };
   cache.put(k, String(n + 1), 86400); cache.put('rq_all', String(all + 1), 86400);
   requestsSheet_().appendRow([new Date(), name, email, 'new', school, school === 'unc' ? gmail : '']);
+  inviteNotify_(name, email, school, gmail);
   return { ok: true };
 }
+// an email to Sam for each new invite request. Never blocks the request: if mail can't go (not authorized yet, quota), it's only logged.
+function inviteNotify_(name, email, school, gmail) {
+  var to = ownerEmail_(); if (!to) return;
+  try {
+    MailApp.sendEmail({ to: to, name: 'assignments', subject: 'invite request: ' + name,
+      body: name + ' asked for an invite.\n\n' + (school === 'unc' ? 'unc' : 'nc state') + ' email: ' + email + (school === 'unc' && gmail ? '\nsigns in with: ' + gmail : '') +
+        '\n\ninvite or dismiss them in the app: settings › account › asked for an invite\nhttps://saamuel2.github.io/wheel/desktop.html' });
+  } catch (e) { console.warn('invite email not sent: ' + e); }
+}
+// run once from the Apps Script editor (pick testInviteEmail, press run): Google asks to allow sending email as you, then a test email arrives
+function testInviteEmail() { inviteNotify_('test request', 'test@ncsu.edu', 'ncsu', ''); }
 // Sam: open requests (newest first), and dismissing one
 function requestsList_() { return { ok: true, requests: requestRows_().filter(function (x) { return x.status === 'new'; }).reverse().map(function (x) { return { t: x.t, name: x.name, email: x.email, school: x.school, gmail: x.gmail }; }) }; }
 function requestDismiss_(b) { var e = String(b.email || '').toLowerCase(); requestRows_().forEach(function (x) { if (x.email === e && x.status === 'new') requestsSheet_().getRange(x.row, 4).setValue('dismissed'); }); return { ok: true }; }

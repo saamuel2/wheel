@@ -37,7 +37,7 @@ jobs:
             # the backend reads Moodle on a timer: if the manifest lists its permissions by hand, make sure those two are on it
             if [ -f appsscript.json ] && grep -q Moodle <<< "$*"; then node -e '
               const fs = require("fs"), m = JSON.parse(fs.readFileSync("appsscript.json", "utf8"));
-              if (Array.isArray(m.oauthScopes)) { ["https://www.googleapis.com/auth/script.external_request", "https://www.googleapis.com/auth/script.scriptapp"].forEach(x => { if (!m.oauthScopes.includes(x)) m.oauthScopes.push(x); }); fs.writeFileSync("appsscript.json", JSON.stringify(m, null, 2)); }
+              if (Array.isArray(m.oauthScopes)) { ["https://www.googleapis.com/auth/script.external_request", "https://www.googleapis.com/auth/script.scriptapp", "https://www.googleapis.com/auth/script.send_mail"].forEach(x => { if (!m.oauthScopes.includes(x)) m.oauthScopes.push(x); }); fs.writeFileSync("appsscript.json", JSON.stringify(m, null, 2)); }
               console.log("scopes:", JSON.stringify(m.oauthScopes || "automatic"));'; fi
             # clasp names files .js locally; copy ours over under that name so Apps Script sees the same file
             for f in "$@"; do cp "$GITHUB_WORKSPACE/backend/$f" "${f%.gs}.js"; done

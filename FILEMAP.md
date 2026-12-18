@@ -58,4 +58,5 @@ Where things are. Read this first, then grep; read only line ranges.
 - helper/: chrome helper extension (helper.zip is built by helper/build.sh)
 - engine/: grading engine source and tests
 - tools/release.py: every release: sets BUILD, bumps sw CACHE, stamps script/css tags with ?v=<build>
+- tools/build.sh: builds _site/ (what Pages serves): minified js/css, no backend/tests/tools/engine/helper source/notes. .github/workflows/pages.yml runs it and deploys on every push to main (Pages source = GitHub Actions)
 - tests/static.sh: parse checks, helper copy check, sw cache bump check; tests/smoke.js: both apps in demo mode, every page, errors + a11y
