@@ -15,9 +15,13 @@ function signinHtml() {
 // invite-only: once per day, Sam's backend says whether this google account is on his list
 // Sam signed in with google once (settings › account › photo): his profile photo follows his google one
 let PHSYNC = false;
+// settings › account › photo: upload your own (friends see it in the race and letters) or use your google one
+function myPhotoRow(gu) { const p = Social.myPhoto() || gu.picture || '', mine = Social.mine();
+  return `<div class="row"><span class="grow">photo<span class="blurb">what friends see beside your name in the race and letters.</span></span><span class="phrow"><span class="fav">${p ? `<img src="${esc(p)}" alt="" referrerpolicy="no-referrer">` : `<b style="background:${colorFor(gu.email || 'you')}">${esc(((gu.name || gu.email || 'y')[0] || 'y').toUpperCase())}</b>`}</span>
+    <label class="btn sm">upload<input type="file" id="my-photo" accept="image/*" hidden></label>${mine ? `<button class="btn sm" data-act="myph-x">${gu.picture ? 'use my google photo' : 'remove'}</button>` : !gu.picture && isOwner() ? '<button class="btn sm" data-act="gsignin">use my google photo</button>' : ''}</span></div>`; }
 function photoSync() {
   if (PHSYNC || !isOwner() || DEMO || !data || !window.Cloud) return; const u = Cloud.user(); if (!u || !u.picture) return;
-  PHSYNC = true; if (data.profile && data.profile.photo === u.picture) return;
+  PHSYNC = true; if (data.profile && (data.profile.google || data.profile.photo) === u.picture) return;
   post({ action: 'profile_set', photo: u.picture }).then(j => { if (j.profile) { data.profile = j.profile; renderAll(); } }).catch(() => {});
 }
 function checkInvite() {
@@ -74,9 +78,10 @@ function friendFbHtml(grp) {
 let ACCT = { users: null, loading: false, invite: null, device: null, busy: false, err: '' };
 function accountHtml(grp, rw) {
   if (DEMO) return grp('demo', `<div class="row"><span class="grow">you’re looking at a made-up semester. nothing here is saved, and nothing is real.</span><a class="btn sm tint" href="${/github\.io$/.test(location.hostname) ? './' : 'index.html'}">exit the demo</a></div>`);
-  const A = ACCT, gu = (window.Cloud && Cloud.user()) || {}, you = isOwner() ? grp('you', `<div class="row"><span>signed in with</span><span class="muted">your connection key (owner)</span></div><div class="row"><span>photo</span>${gu.picture ? '<span class="muted">from your google account</span>' : '<button class="btn sm" data-act="gsignin">use my google photo</button>'}</div>`)
+  const A = ACCT, gu = (window.Cloud && Cloud.user()) || {}, you = isOwner() ? grp('you', `<div class="row"><span>signed in with</span><span class="muted">your connection key (owner)</span></div>${myPhotoRow(gu)}`)
     : grp('you', `<div class="row"><span>google account</span><span class="muted">${esc(gu.email || '')}</span></div>
       <div class="row"><span>first name</span><input class="txt" data-acct="name" maxlength="40" autocomplete="off" value="${esc((data && data.account && data.account.name) || '')}"></div>
+      ${myPhotoRow(gu)}
       ${Cloud.state() === 'reconnect' ? '<div class="row"><span>google</span><button class="btn sm tint" data-act="gsignin">reconnect google to save</button></div>' : ''}
       <div class="row"><span>this computer</span><button class="btn sm" data-act="acct-signout">sign out</button></div>
       <div class="row"><span class="grow" style="display:flex;flex-direction:column;gap:2px">start over</span><button class="btn sm${A.wipe ? ' danger' : ''}" data-act="acct-wipe">${A.wipe ? 'erase everything?' : 'start over'}</button></div>`);

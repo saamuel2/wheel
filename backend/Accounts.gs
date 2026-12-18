@@ -28,7 +28,8 @@ function invitedSheet_() {
   }
   if (sh.getRange(1, 4).getValue() !== 'school') sh.getRange(1, 4, 1, 2).setValues([['school', 'note']]).setFontWeight('bold');   // added 12/14: blank school = nc state
   if (sh.getRange(1, 6).getValue() !== 'name') sh.getRange(1, 6, 1, 2).setValues([['name', 'emailed']]).setFontWeight('bold');
-  if (sh.getRange(1, 8).getValue() !== 'photo') sh.getRange(1, 8, 1, 2).setValues([['photo', 'paused']]).setFontWeight('bold');   // added 12/17: their google photo, and whether sam paused them   // added 12/14 night: their name, and when the invite email went out
+  if (sh.getRange(1, 8).getValue() !== 'photo') sh.getRange(1, 8, 1, 2).setValues([['photo', 'paused']]).setFontWeight('bold');
+  if (sh.getRange(1, 10).getValue() !== 'my photo') sh.getRange(1, 10).setValue('my photo').setFontWeight('bold');   // added 12/18: a photo they uploaded themselves (a small jpeg written out as data:…), shown instead of the google one   // added 12/17: their google photo, and whether sam paused them   // added 12/14 night: their name, and when the invite email went out
   return sh;
 }
 // schools (shared.js SCHOOLS has the details): nc state, and unc (a second Google project; they sign in with a personal gmail)
@@ -47,7 +48,7 @@ function landingSet_(b) { var o = {}, src = b.landing || {};
 function schoolsSet_(b) { props_().setProperty('UNC_ON', b.unc ? '1' : '0'); return schools_(); }
 function invitedRows_() {
   var sh = invitedSheet_(), last = sh.getLastRow(); if (last < 2) return [];
-  return sh.getRange(2, 1, last - 1, 9).getValues().map(function (r, i) { return { row: i + 2, email: str_(r[0]).toLowerCase(), invited: r[1], seen: r[2], school: schoolOf_(r[3]), note: str_(r[4]), name: str_(r[5]), emailed: r[6], photo: str_(r[7]), paused: r[8] === true || String(r[8]).toUpperCase() === 'TRUE' }; }).filter(function (u) { return u.email; });
+  return sh.getRange(2, 1, last - 1, 10).getValues().map(function (r, i) { return { row: i + 2, email: str_(r[0]).toLowerCase(), invited: r[1], seen: r[2], school: schoolOf_(r[3]), note: str_(r[4]), name: str_(r[5]), emailed: r[6], photo: str_(r[7]), paused: r[8] === true || String(r[8]).toUpperCase() === 'TRUE', mine: str_(r[9]) }; }).filter(function (u) { return u.email; });
 }
 function findInvite_(email) { var u = null; invitedRows_().forEach(function (x) { if (x.email === email) u = x; }); return u; }
 
@@ -148,6 +149,16 @@ function inviteRequest_(b) {
 function requestsList_() { return { ok: true, requests: requestRows_().filter(function (x) { return x.status === 'new'; }).reverse().map(function (x) { return { t: x.t, name: x.name, email: x.email, school: x.school, gmail: x.gmail }; }) }; }
 function requestDismiss_(b) { var e = String(b.email || '').toLowerCase(); requestRows_().forEach(function (x) { if (x.email === e && x.status === 'new') requestsSheet_().getRange(x.row, 4).setValue('dismissed'); }); return { ok: true }; }
 
+// anyone signed in (sam, or a friend with their google token): their own uploaded photo, or '' to go back to their google one.
+// The app shrinks it to a small square jpeg first, so it fits in a sheet cell and travels with the race and letters like the google link does.
+function myPhoto_(b) {
+  var me = me_(b); if (!me) return { ok: false, error: 'signin' };
+  var p = String(b.photo || ''); if (p && (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p) || p.length > 40000)) return { ok: false, error: 'that picture is too big' };
+  if (!limit_('ph_' + me.email, 40)) return { ok: false, error: 'too many changes today' };
+  if (me.owner) { var sh = homeSS_().getSheetByName('Profile'); if (!sh) { sh = homeSS_().insertSheet('Profile'); sh.getRange(1, 1, 1, 3).setValues([['name', 'photo', 'trackers']]).setFontWeight('bold'); }
+    if (sh.getRange(1, 4).getValue() !== 'my photo') sh.getRange(1, 4).setValue('my photo').setFontWeight('bold'); sh.getRange(2, 4).setValue(p); return { ok: true, photo: p, profile: readProfile_() }; }
+  var u = findInvite_(me.email); if (!u) return { ok: false, error: 'signin' }; invitedSheet_().getRange(u.row, 10).setValue(p); return { ok: true, photo: p };
+}
 // Sam: his profile (Profile tab, row 2: name · photo), e.g. his google photo from the app's "sign in with google"
 function profileSet_(b) {
   var ss = homeSS_(), sh = ss.getSheetByName('Profile');

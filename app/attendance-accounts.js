@@ -176,8 +176,10 @@
     function acctPage() {
       if (DEMO) return '<div class="grp" style="margin-top:0">demo</div><div class="group"><div class="task srow"><span class="tg">you’re looking at a made-up semester. nothing here is saved.</span></div><a class="lrow" href="' + (/github\.io$/.test(location.hostname) ? './' : 'index.html') + '" style="color:var(--tint);text-decoration:none">exit the demo</a></div>';
       const A = ACCT, r = (k, v) => `<div class="task srow"><span>${k}</span><span class="tg">${v}</span></div>`, ac = (appData && appData.account) || {};
-      let h = '<div class="grp" style="margin-top:0">you</div><div class="group">' + (isOwner() ? r('signed in with', 'your connection key') + (((window.Cloud && Cloud.user()) || {}).picture ? r('photo', 'from your google account') : '<button class="lrow" id="g-recon">use my google photo</button>') :
-        r('google account', esc(((window.Cloud && Cloud.user()) || {}).email || '')) + `<div class="task srow"><span>first name</span><input class="sin" id="acct-name" maxlength="40" value="${esc(ac.name || '')}" style="text-align:right"></div>` +
+      const gu = (window.Cloud && Cloud.user()) || {}, ph = Social.myPhoto() || gu.picture || '', mine = Social.mine();   // your photo: upload one (friends see it in the race and letters) or use your google one
+      const phRow = `<div class="task srow"><span class="grow">photo</span><span class="pph">${ph ? `<img src="${esc(ph)}" alt="" referrerpolicy="no-referrer">` : `<b>${esc(((gu.name || gu.email || 'y')[0] || 'y').toUpperCase())}</b>`}</span><label class="rm" style="color:var(--tint)">upload<input type="file" id="my-photo" accept="image/*" hidden></label>${mine ? `<button class="rm" id="myph-x" style="color:var(--tint)">${gu.picture ? 'google' : 'remove'}</button>` : ''}</div>`;
+      let h = '<div class="grp" style="margin-top:0">you</div><div class="group">' + (isOwner() ? r('signed in with', 'your connection key') + phRow + (gu.picture || mine ? '' : '<button class="lrow" id="g-recon">use my google photo</button>') :
+        r('google account', esc(((window.Cloud && Cloud.user()) || {}).email || '')) + `<div class="task srow"><span>first name</span><input class="sin" id="acct-name" maxlength="40" value="${esc(ac.name || '')}" style="text-align:right"></div>` + phRow +
         (Cloud.state() === 'reconnect' ? '<button class="lrow" id="g-recon">reconnect google to save</button>' : '') + '<button class="lrow" id="acct-out" style="color:var(--red)">sign out of this phone</button><button class="lrow" id="acct-wipe" style="color:var(--red)">' + (A.wipe ? 'erase everything? tap again' : 'start over') + '</button>') + '</div>';
       h += '<div class="grp">your data</div><div class="group">' + (CLOUD() ? '<button class="lrow" data-exp="gsheet">make a google sheets copy</button>' : '') + '<button class="lrow" data-exp="xlsx">download .xlsx</button><button class="lrow" data-exp="csv">download .csv</button></div>';
       if (isOwner()) {
@@ -200,7 +202,7 @@
     let PHSYNC = false;
     function photoSync() {
       if (PHSYNC || !isOwner() || DEMO || !appData || !window.Cloud) return; const u = Cloud.user(); if (!u || !u.picture) return;
-      PHSYNC = true; if (appData.profile && appData.profile.photo === u.picture) return;
+      PHSYNC = true; if (appData.profile && (appData.profile.google || appData.profile.photo) === u.picture) return;
       post({ action: 'profile_set', photo: u.picture }).then(j => { if (j.profile) { appData.profile = j.profile; try { renderSettings(); } catch (e) {} } }).catch(() => {});
     }
     function acctSignout() { if (window.Cloud) Cloud.signOut(); INVITED = false; try { localStorage.removeItem('wheel-cache'); } catch (x) {} appData = null; GERR = ''; gate('signin'); }
@@ -250,6 +252,7 @@
       const r = t.closest && t.closest('[data-ptkrm]'); if (r) { const L = pTrk().slice(); L.splice(+r.dataset.ptkrm, 1); pTrkSave(L); } });
     $('settings-card').addEventListener('change', e => { if (e.target.dataset && e.target.dataset.prace) Social.setRace(e.target.dataset.prace, e.target.checked); });
     $('settings-card').addEventListener('change', e => { const id = e.target.id, err = x => ptoast(String(x.message || x));
+      if (id === 'my-photo') { const f = e.target.files && e.target.files[0]; if (f) Social.setPhoto(f).then(() => { renderSettings(); ptoast('photo updated'); }, err); }
       if (id === 'pbg-file') { const f = e.target.files && e.target.files[0]; if (f) Bg.upload(f).then(renderSettings, err); }
       else if (id === 'pbg-url') { const v = e.target.value.trim(); (v ? Bg.fromUrl(v) : Bg.clear()).then(renderSettings, err); }
       else if (id === 'pbg-style') { const b = Bg.get(); Bg.colors(b.colors, e.target.value).then(renderSettings); }
@@ -261,6 +264,7 @@
       const stb = t.closest && t.closest('[data-pbgst]'); if (stb) { const b = Bg.get(); Bg.colors(b.colors, stb.dataset.pbgst).then(renderSettings); }
       const clr = t.closest && t.closest('#pbg-clear'); if (clr && t.id !== 'pbg-clear') Bg.clear().then(renderSettings);
       const pp = t.closest && t.closest('[data-pbgp]'); if (pp) Bg.preset(pp.dataset.pbgp).then(renderSettings);
+      if (t.id === 'myph-x') Social.setPhoto(null).then(() => { renderSettings(); ptoast('back to your google photo'); }, er => ptoast(String(er.message || er)));
       const pu = t.closest && t.closest('[data-pbgu]'); if (pu) Bg.use(+pu.dataset.pbgu).then(renderSettings);
       if (t.closest && t.closest('[data-pbgc]')) { const b = Bg.get(); Bg.colors(b.kind === 'color' ? b.colors.slice() : ['#E9E2D3', '#C9D6C3', ''], b.kind === 'color' ? b.style : 'fade').then(renderSettings); } });
     $('settings-card').addEventListener('change', e => { if (e.target.id === 'bud-amt') post({ action: 'budget_set', amount: e.target.value.trim() || 0 }).then(j => { if (!j.ok) throw new Error(j.error); ptoast('saved'); return fetchData && fetchData(true); }).catch(x => ptoast(String(x.message || x))); });

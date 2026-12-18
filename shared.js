@@ -614,9 +614,17 @@ const Social = (() => {
   }
   function act(body) { if (DEMO()) return Promise.resolve(demoAct(body)); const a = auth(); if (!a) return Promise.reject(new Error('sign in first'));
     return post(Object.assign(body, a)).then(j => { if (!j || !j.ok) throw new Error((j && j.error) || 'couldn’t reach the app'); return load(true).then(() => j); }); }
+  // your profile photo: upload one (shrunk to a small square, so it travels with the race and letters), or null to go back to your google photo
+  function shrink(file) { return new Promise((ok, no) => { if (!file || !/^image\//.test(file.type)) return no(new Error('that isn’t a picture')); const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const n = 160, c = document.createElement('canvas'), k = Math.min(im.naturalWidth, im.naturalHeight); c.width = c.height = n; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, n, n);
+      x.drawImage(im, (im.naturalWidth - k) / 2, (im.naturalHeight - k) / 2, k, k, 0, 0, n, n); URL.revokeObjectURL(u); let q = .85, d = c.toDataURL('image/jpeg', q); while (d.length > 30000 && q > .4) d = c.toDataURL('image/jpeg', q -= .15); ok(d); };   // the middle square
+    im.onerror = () => { URL.revokeObjectURL(u); no(new Error('couldn’t read that picture')); }; im.src = u; }); }
+  function setPhoto(file) { return (file ? shrink(file) : Promise.resolve('')).then(p => act({ action: 'my_photo', photo: p })); }
+  function myPhoto() { const me = S && S.race && S.race.find(r => r.me); return (S && S.photo) || (me && me.photo) || ''; }
   function demoAct(b) {   // the demo answers on its own, nothing leaves the page
     if (b.action === 'letter_send') { S.letters.unshift({ id: 'd' + Date.now(), dir: 'out', with: b.to, name: (S.friends.find(f => f.email === b.to) || {}).name || '', text: b.text, at: Date.now(), read: true }); }
     if (b.action === 'letter_read') S.letters.forEach(l => { if ([].concat(b.ids).includes(l.id)) l.read = true; });
+    if (b.action === 'my_photo') { S.photo = b.photo; S.mine = !!b.photo; S.race.forEach(r => { if (r.me) r.photo = b.photo; }); }
     if (b.action === 'friend_ok') S.friends.forEach(f => { if (f.email === b.email) f.state = 'ok'; });
     if (b.action === 'friend_remove') S.friends = S.friends.filter(f => f.email !== b.email);
     if (b.action === 'friend_add') S.friends.push({ email: b.to, name: b.to.split('@')[0], school: /unc|gmail/.test(b.to) ? 'unc' : 'ncsu', state: 'out' });
@@ -642,6 +650,7 @@ const Social = (() => {
     seen: () => ls.get('wheel-letters-seen', null), setSeen: ids => ls.set('wheel-letters-seen', ids),
     raw: body => { if (DEMO()) return Promise.resolve({ ok: true, demo: true }); const a = auth(); if (!a) return Promise.reject(new Error('sign in first')); return post(Object.assign(body, a)).then(j => { if (!j || !j.ok) throw new Error((j && j.error) || 'couldn’t reach the app'); return j; }); },   // the pad talks for itself
     demo: DEMO, friends: () => ((S && S.friends) || []).filter(f => f.state === 'ok'),
+    setPhoto, myPhoto, mine: () => !!(S && S.mine),   // your own profile photo (upload, or back to google)
   };
 })();
 // the crop window and the background sliders look the same in both apps

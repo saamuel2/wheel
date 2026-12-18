@@ -107,9 +107,9 @@ function pickTerm_(id) {
 }
 function homeSS_() { return SpreadsheetApp.openById(HOME_ID); }
 // your Google name + photo, copied to the home sheet's Profile tab by the "assignments profile" script
-function readProfile_() { var sh = homeSS_().getSheetByName('Profile'); if (!sh) return null; var v = sh.getRange(2, 1, 1, 3).getValues()[0], tr = [];
+function readProfile_() { var sh = homeSS_().getSheetByName('Profile'); if (!sh) return null; var v = sh.getRange(2, 1, 1, 4).getValues()[0], tr = [];
   try { tr = JSON.parse(String(v[2] || '[]')) || []; } catch (e) { tr = []; }
-  return str_(v[0]) || str_(v[1]) || tr.length ? { name: str_(v[0]), photo: str_(v[1]), trackers: tr } : null; }
+  return str_(v[0]) || str_(v[1]) || str_(v[3]) || tr.length ? { name: str_(v[0]), photo: str_(v[3]) || str_(v[1]), google: str_(v[1]), mine: !!str_(v[3]), trackers: tr } : null; }   // photo: the one sam uploaded (column D) if any, else his google one
 // trackers (swipes, plus swipes, …): a list in the Profile tab's third column, the same shape the friends' apps keep in their Drive file
 function cleanTrackers_(list) { return (Array.isArray(list) ? list : []).slice(0, 12).map(function (t) { var st = Math.max(0, Math.min(100000, Number(t.start) || 0)); return { id: String(t.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 16) || Utilities.getUuid().slice(0, 8), name: String(t.name || '').trim().slice(0, 30) || 'budget', unit: t.unit === '$' ? '$' : 'n', start: st, left: Math.max(0, Math.min(100000, t.left == null ? st : Number(t.left) || 0)) }; }); }
 function trackersSave_(tr) { var ss = homeSS_(), sh = ss.getSheetByName('Profile'); if (!sh) { sh = ss.insertSheet('Profile'); sh.getRange(1, 1, 1, 3).setValues([['name', 'photo', 'trackers']]).setFontWeight('bold'); }
@@ -199,6 +199,7 @@ function write_(parse) {
     if (b.action === 'invite_request') return out_(inviteRequest_(b));   // the landing page's "ask for an invite" form
     if (b.action === 'schools') return out_(schools_());                  // which schools can ask (unc is off until sam turns it on)
     // friends, the weekly race and letters (Social.gs): sam by his key, friends by their google sign-in
+    if (b.action === 'my_photo') return out_(myPhoto_(b));   // your own profile photo (Accounts.gs)
     if (b.action === 'friend_add') return out_(friendAdd_(b));
     if (b.action === 'friend_ok') return out_(friendOk_(b));
     if (b.action === 'friend_remove') return out_(friendRemove_(b));

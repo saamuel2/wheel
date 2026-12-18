@@ -19,7 +19,7 @@ function nameOf_(email) {
   if (email === ownerEmail_()) { try { var p = readProfile_(); if (p && p.name) return String(p.name).split(' ')[0].toLowerCase(); } catch (e) {} return 'sam'; }
   var u = findInvite_(email); return u && u.name ? String(u.name).split(' ')[0].toLowerCase() : email.split('@')[0];
 }
-function photoOf_(email) { if (email === ownerEmail_()) { try { var p = readProfile_(); return p && p.photo ? p.photo : ''; } catch (e) { return ''; } } var u = findInvite_(email); return u && u.photo ? u.photo : ''; }   // their google photo, as their app last reported it
+function photoOf_(email) { if (email === ownerEmail_()) { try { var p = readProfile_(); return p && p.photo ? p.photo : ''; } catch (e) { return ''; } } var u = findInvite_(email); return u ? (u.mine || u.photo || '') : ''; }   // the photo they uploaded, else their google photo as their app last reported it
 function schoolOfEmail_(email) { if (email === ownerEmail_()) return 'ncsu'; var u = findInvite_(email); return u ? u.school : 'ncsu'; }
 function member_(email) { if (!email) return false; if (email === ownerEmail_()) return true; var u = findInvite_(email); return !!u && !u.paused; }
 
@@ -62,7 +62,8 @@ function social_(b) {
     .map(function (r) { var f = String(r[1]).toLowerCase(), t = String(r[2]).toLowerCase(), o = f === E ? t : f; return { id: String(r[0]), dir: f === E ? 'out' : 'in', with: o, name: nameOf_(o), text: String(r[3]), at: r[4].getTime(), read: !!r[5] || f === E }; })
     .sort(function (a, c) { return c.at - a.at; }).slice(0, 60);
   var pads = {}; rows_(hidden_('Pads', PD_HEAD_), 6).forEach(function (r) { var k = String(r[0]), at = r[5] instanceof Date ? r[5].getTime() : 0, ks = k.split('|'); if (ks.indexOf(E) < 0) return; var o = ks[0] === E ? ks[1] : ks[0]; if (!pads[o] || at > pads[o].at) pads[o] = { at: at, by: String(r[2]).toLowerCase() === E ? 'me' : 'them' }; });
-  return { ok: true, me: E, friends: friends, race: race, letters: letters, pads: pads };
+  var mine = false; try { mine = me.owner ? !!(readProfile_() || {}).mine : !!(findInvite_(E) || {}).mine; } catch (e) {}
+  return { ok: true, me: E, friends: friends, race: race, letters: letters, pads: pads, photo: photoOf_(E), mine: mine };   // photo/mine: your own picture as friends see it, and whether you uploaded it
 }
 // ---------- the shared sketchpad ----------
 // a mark: { k: 'l' line | 't' text | 'i' picture, ... } – lines are points scaled to 0–1000 so the pad looks the same at any size.

@@ -75,6 +75,7 @@ document.addEventListener('change', e => {
   if (t.dataset.draft && t.dataset.df) { const d = DRAFTS.find(x => x.id === +t.dataset.draft); if (d) d.f[t.dataset.df] = t.value; if (t.dataset.df === 't') { const s = t.parentNode.querySelector('.dtxt'); if (s) s.value = t.value ? dayLabel(fromYmd(t.value)) : ''; } if (t.dataset.df === 'c') t.style.setProperty('--c', colorFor(t.value)); return; }
   if (t.dataset.rc != null) { const tm = termList().find(x => x.id === t.value); if (tm) { RCSEL = tm.id === (data && data.term) ? null : tm.id; loadReport(tm); renderAll(); } return; }
   if (t.dataset.fin && FIN) { const [i, k] = t.dataset.fin.split('.'); FIN.rows[+i][k] = t.value; return renderAll(); }
+  if (t.id === 'my-photo') { const f = t.files && t.files[0]; if (f) Social.setPhoto(f).then(() => { renderAll(); toast('photo updated · friends see it next time their app checks in'); }, e => toast(String(e.message || e))); return; }
   if (t.id === 'bg-file') { const f = t.files && t.files[0]; if (f) Bg.upload(f).then(renderAll, e => toast(String(e.message || e))); return; }
   if (t.id === 'bg-url') { const v = t.value.trim(); (v ? Bg.fromUrl(v) : Bg.clear()).then(renderAll, e => toast(String(e.message || e))); return; }
   if (t.id === 'bg-glass' || t.id === 'bg-blur') return;   // already set while sliding
