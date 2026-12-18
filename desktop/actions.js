@@ -216,7 +216,7 @@ function newTerm() {
 function termBar() { const b = $('termbar'); if (!b) return; const on = viewingPast(); b.hidden = !on; if (on) b.innerHTML = `<span>viewing <b>${esc(termNow().name)}</b></span><button class="btn sm" data-act="term-back">back to ${esc(termCur().name)}</button>`; }
 let GOING = false;   // renderAll called by go(): only the page changed, not the data
 function renderAll() {
-  const reuse = GOING && VIEW === 'sheet' && SHEET_OK && SHEET_DAY === today() && !SF.gs && document.querySelector('#v-sheet .sbody');   // switching back to an up-to-date sheet: keep it as it is
+  const reuse = GOING && VIEW === 'sheet' && SHEET_OK && SHEET_DAY === today() && !SF.gs && document.querySelector('#v-sheet .sbody') && document.querySelector('#v-sheet .grid.b tbody').childElementCount <= 120;   // scrolled far down earlier: start again from a short sheet instead   // switching back to an up-to-date sheet: keep it as it is
   if (!GOING) SHEET_OK = false;
   if (MD && data && !DEMO) setTimeout(lmsRun, 0);
   if (data && Helper && Helper.has()) setTimeout(helperHello, 0);

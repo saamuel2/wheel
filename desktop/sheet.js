@@ -86,7 +86,7 @@ document.addEventListener('mousedown', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') ctxClose(); }); addEventListener('scroll', ctxClose, true);
 // the sheet's rows stop at the bottom of the sticky header: with a see-through background they used to show above it while scrolling (sam, 12/17)
 let SHEETGEN = 0, SHEET_OK = false, SHEET_DAY = 0, SHEET_ALL = false;   // SHEET_OK: the drawn sheet still matches the data, so switching back to it reuses it
-const SHEET_FIRST = 60, SHEET_STEP = 25;
+const SHEET_FIRST = 40, SHEET_STEP = 30;   // rows drawn at first, and per top-up as you scroll (every row in the page slows switching to the sheet)
 function sheetMode() { const m = $('main'), v = $('v-sheet'), w = (m.offsetWidth - m.clientWidth) + 'px'; if (v) v.classList.toggle('rows', !SF.gs); if (m.style.getPropertyValue('--sbw') !== w) m.style.setProperty('--sbw', w); }   // the sheet's rows scroll in their own box under the header, so they never slide behind it
 function scroller() { return (VIEW === 'sheet' && !SF.gs && document.querySelector('#v-sheet .sbody')) || $('main'); }
 function sheetClip() { if (VIEW !== 'sheet' || !SF.gs) return; const st = document.querySelector('#main .stick'), b = document.querySelector('#main .grid.b'); if (!st || !b) return;
@@ -165,8 +165,7 @@ function renderSheet(v) {
   SHEET_OK = true; SHEET_DAY = T;
   if (first < parts.length) { const tb = v.querySelector('.grid.b tbody'), sb = v.querySelector('.sbody'); let at = first;
     const more = n => { if (gen !== SHEETGEN || !tb.isConnected || at >= parts.length) return false; tb.insertAdjacentHTML('beforeend', parts.slice(at, at += n).map(f => f()).join('')); return at < parts.length; };
-    const idle = window.requestIdleCallback || (f => setTimeout(f, 30)), tick = () => { if (more(SHEET_STEP)) idle(tick, { timeout: 300 }); };
-    if (sb) sb.addEventListener('scroll', () => { if (sb.scrollTop + sb.clientHeight * 2 > sb.scrollHeight) more(SHEET_STEP * 2); }, { passive: true });
-    idle(tick, { timeout: 300 }); }
+    const near = () => { while (sb && sb.scrollTop + sb.clientHeight * 2.5 > sb.scrollHeight && more(SHEET_STEP)); };   // keep ~2 screens drawn below what you can see; the rest only when you get near it
+    if (sb) { sb.addEventListener('scroll', near, { passive: true }); requestAnimationFrame(near); } }
   if (justAdded) { const i = data.assignments.indexOf(justAdded); justAdded = null; const r = v.querySelector(`tr[data-i="${i}"]`); if (r) { r.querySelectorAll('td').forEach(td => { td.style.transition = 'background 1.2s'; td.style.background = 'var(--fill)'; }); setTimeout(() => r.querySelectorAll('td').forEach(td => td.style.background = ''), 900); } }
 }
