@@ -71,7 +71,7 @@ function setPaneHtml() {
   }
   function a11yHtml() { const a = a11yGet();
     return rw('1fr', grp('accessibility', `<div class="egrid">
-      <div class="row" style="grid-column:1/-1"><span class="fx">text size</span><span class="seg" style="margin-left:auto">${[[1, 'normal'], [2, 'large'], [3, 'larger']].map(([v, l]) => `<button class="${(a.text || 1) === v ? 'on' : ''}" data-act="a11y-ts" data-v="${v}" aria-pressed="${(a.text || 1) === v}">${l}</button>`).join('')}</span></div>
+      <div class="row" style="grid-column:1/-1"><span class="fx">text size</span><span class="seg" style="margin-left:auto">${[[5, 'smallest'], [4, 'small'], [1, 'normal'], [2, 'large'], [3, 'larger']].map(([v, l]) => `<button class="${(a.text || 1) === v ? 'on' : ''}" data-act="a11y-ts" data-v="${v}" aria-pressed="${(a.text || 1) === v}">${l}</button>`).join('')}</span></div>
       <div class="row"><span class="fx">higher contrast</span>${sw('data-a11y="contrast"', a.contrast)}</div>
       <div class="row"><span class="fx">focus rings and underlines</span>${sw('data-a11y="focus"', a.focus)}</div>
       <div class="row"><span class="fx">patterns on charts</span>${sw('data-a11y="pat"', a.pat)}</div></div>`)); }

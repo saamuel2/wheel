@@ -9,7 +9,7 @@ Where things are. Read this first, then grep; read only line ranges.
 - BUILD lives in the html on purpose: the update check reads it from the page. Bump it there for every release.
 
 ## Styles
-- tokens.css: shared scale for both apps
+- tokens.css: shared scale for both apps Text sizes: data-ts 1 normal, 2 large, 3 larger, 4 small, 5 smallest (4/5 leave widgets alone).
 - desktop.css: all desktop styles
 - app.css: all phone styles
 

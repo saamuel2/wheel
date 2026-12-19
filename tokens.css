@@ -24,4 +24,7 @@ html[data-theme=light], html[data-theme=elegant] { --red: #FF3B30; --green: #34C
 
 /* settings › appearance › accessibility › text size (shared.js sets data-ts): small text grows most, titles a little */
 html[data-ts="2"] { --fs-tab: 11px; --fs-caption: 12.5px; --fs-footnote: 13.5px; --fs-sub: 14.5px; --fs-callout: 15.5px; --fs-body: 16.5px; --fs-headline: 18.5px; --fs-title3: 21px; --fs-title2: 23px; --fs-title1: 29px; }
+html[data-ts="4"] { --fs-tab: 9.5px; --fs-caption: 10.5px; --fs-footnote: 11.5px; --fs-sub: 12.5px; --fs-callout: 13.5px; --fs-body: 14px; --fs-headline: 16px; --fs-title3: 19px; --fs-title2: 21px; --fs-title1: 26px; }   /* small */
+html[data-ts="5"] { --fs-tab: 9px; --fs-caption: 10px; --fs-footnote: 11px; --fs-sub: 12px; --fs-callout: 12.5px; --fs-body: 13px; --fs-headline: 15px; --fs-title3: 18px; --fs-title2: 20px; --fs-title1: 25px; }   /* smallest */
+html[data-ts="4"] #pgrid, html[data-ts="5"] #pgrid, html[data-ts="4"] #wgrid, html[data-ts="5"] #wgrid { --fs-tab: 10px; --fs-caption: 11px; --fs-footnote: 12px; --fs-sub: 13px; --fs-callout: 14px; --fs-body: 15px; --fs-headline: 17px; --fs-title3: 20px; --fs-title2: 22px; --fs-title1: 28px; }   /* the smaller sizes leave widgets as they are */
 html[data-ts="3"] { --fs-tab: 12px; --fs-caption: 14px; --fs-footnote: 15px; --fs-sub: 16px; --fs-callout: 17px; --fs-body: 18px; --fs-headline: 20px; --fs-title3: 22px; --fs-title2: 24px; --fs-title1: 30px; }

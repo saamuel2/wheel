@@ -60,10 +60,10 @@
     function pBudEdit(w, f) { if (!w) return; const L = pTrk().map(x => Object.assign({}, x)), cur = pBudOf(w); let x = cur && L.find(y => y.id === cur.id);   // change this widget's budget, making it the first time
       if (!x) { x = { id: Math.random().toString(36).slice(2, 10), name: 'budget', unit: '$', start: 0, left: 0 }; L.push(x); w.tid = x.id; pgSave(); }
       f(x); pTrkSave(L); }
-    function pBudRows(w) { const t = pBudOf(w) || { unit: '$', start: 0, left: 0 }, pace = w.show === 'pace', row = (k, inner) => `<div class="task srow"><span>${k}</span>${inner}</div>`, cur = pUSD(t) ? '<span class="tg">$</span>' : '';
+    function pBudRows(w) { const t = pBudOf(w) || { unit: '$', start: 0, left: 0 }, pace = w.show === 'pace', row = (k, inner) => `<div class="task srow"><span>${k}</span>${inner}</div>`, cur = '', $p = pUSD(t) ? '$' : '';
       return '<div class="group">' + row('counts', `<span class="pseg">${[['$', 'dollars'], ['n', 'swipes']].map(([v, l]) => `<button data-pbunit="${v}" class="${(t.unit === '$') === (v === '$') ? 'on' : ''}">${l}</button>`).join('')}</span>`) +
-        row('for the semester', `${cur}<input class="sin" data-pbf="start" inputmode="decimal" value="${t.start || ''}" placeholder="0" style="text-align:right;max-width:110px">`) +
-        (pace ? '' : row('left now', `${cur}<input class="sin" data-pbf="left" inputmode="decimal" value="${Math.round(t.left * 100) / 100}" style="text-align:right;max-width:110px">`)) +
+        row('for the semester', `${cur}<input class="sin" data-pbf="start" inputmode="decimal" value="${t.start ? $p + t.start : ''}" placeholder="${$p}0">`) +
+        (pace ? '' : row('left now', `${cur}<input class="sin" data-pbf="left" inputmode="decimal" value="${$p}${$p && t.left % 1 ? t.left.toFixed(2) : Math.round(t.left * 100) / 100}">`)) +
         row('show', `<span class="pseg">${[['', 'left + pace'], ['pace', 'pace only']].map(([v, l]) => `<button data-pbshow="${v}" class="${(w.show || '') === v ? 'on' : ''}">${l}</button>`).join('')}</span>`) + '</div>'; }
     function pTrkAdd(id, d) { const x = pTrk().find(y => y.id === id); if (!x) return; x.left = Math.max(0, Math.round((x.left + d) * 100) / 100); if (typeof haptic === 'function') haptic(); renderPG();
       post({ token: TOKEN, action: 'tracker_add', id, delta: d }).catch(e => { x.left = Math.max(0, x.left - d); ptoast(String(e.message || e)); renderPG(); }); }
@@ -310,3 +310,7 @@
     // stack dots show while you touch the widget area, and fade out a moment after
     (() => { const box = $('pgrid'); if (!box) return; let t = null; const on = () => { box.classList.add('touched'); clearTimeout(t); t = setTimeout(() => box.classList.remove('touched'), 1800); };
       ['pointerdown', 'pointermove', 'touchstart'].forEach(k => box.addEventListener(k, e => { if (k === 'pointermove' && !e.buttons && e.pointerType !== 'touch') return; on(); }, { passive: true })); })();
+
+    // a tap anywhere on a row with one text box types at the end of its value (settings and the widget sheets)
+    document.addEventListener('click', e => { const r = e.target.closest && e.target.closest('#settings-card .task.srow, #w-body .task.srow'); if (!r || e.target.closest('input, select, textarea, button, a, label')) return;
+      const f = r.querySelectorAll('input.sin:not([type=checkbox]):not([type=range]):not([type=date]), textarea'); if (f.length !== 1) return; const i = f[0]; i.focus(); try { const n = i.value.length; i.setSelectionRange(n, n); } catch (x) {} });

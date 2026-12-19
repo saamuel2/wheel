@@ -2,8 +2,8 @@
     let SPAGE = '', SPTOP = 0, SQ = '';   // SQ: what's typed in the settings search
     // settings pages move like an iPhone navigation stack: in from the right, back to the left, and a swipe from the left edge goes back
     function pageAnim(cls) { const v = $('view-settings'); if (!v || !PMOTION) return; v.classList.remove('pg-in', 'pg-back'); void v.offsetWidth; v.classList.add(cls); setTimeout(() => v.classList.remove(cls), 420); }
-    function pushPage(k) { const sc = $('scroll-container'); SPTOP = sc ? sc.scrollTop : 0; SPAGE = k; renderSettings(); if (sc) sc.scrollTop = 0; pageAnim('pg-in'); }
-    function popPage(swiped) { SPAGE = ''; renderSettings(); const sc = $('scroll-container'); if (sc) sc.scrollTop = SPTOP; if (!swiped) pageAnim('pg-back'); }
+    function pushPage(k) { const sc = $('scroll-container'); SPTOP = sc ? sc.scrollTop : 0; SPAGE = k; renderSettings(); if (sc) sc.scrollTop = 0; pageAnim('pg-in'); if (window.setBarUpd) setBarUpd(); }
+    function popPage(swiped) { SPAGE = ''; renderSettings(); const sc = $('scroll-container'); if (sc) sc.scrollTop = SPTOP; if (!swiped) pageAnim('pg-back'); if (window.setBarUpd) setBarUpd(); }
     (function () {
       let x0 = null, y0 = 0, dx = 0, lock = '', v = 0, lx = 0, lt = 0; const W = () => window.innerWidth;
       document.addEventListener('touchstart', e => { const vw = $('view-settings'); x0 = null;
@@ -231,12 +231,14 @@
       return hits.length ? '<div class="group sgroup">' + hits.map(([k, l, c]) => { const m = (SKEYS[k] || '').split(' ').find(x => w.some(y => x.includes(y)) && x !== l); return `<button class="lrow srow2" data-spage="${k}">${stile(k, c)}<span class="sl">${l}${m ? `<span class="tg" style="display:block;font-size:var(--fs-footnote)">${esc(m)}</span>` : ''}</span><span class="push tg">${IC.r}</span></button>`; }).join('') + '</div>' : '<div class="foot" style="margin:18px 16px">no results</div>'; }
     document.addEventListener('input', e => { if (e.target.id !== 'sset-q') return; SQ = e.target.value; const r = $('sset-res'), m = $('sset-main'); if (r) r.innerHTML = SQ.trim() ? sSearch(SQ) : ''; if (m) m.hidden = !!SQ.trim(); });
     document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#sset-res [data-spage]')) { SQ = ''; } }, true);
-    // the bar: once the big title scrolls away, a frosted bar shows the page's name (and ‹ settings inside a page)
-    (() => { const bar = document.createElement('div'); bar.id = 'set-bar'; bar.className = 'setbar'; bar.innerHTML = '<button class="sbk" aria-label="back to settings">‹ settings</button><b></b><span></span>'; document.body.appendChild(bar);
-      const sc = $('scroll-container'), upd = () => { const v = $('view-settings'), on = v && v.classList.contains('active') && sc && sc.scrollTop > 56; bar.classList.toggle('on', !!on);
-        if (on) { const cur = SPAGESf().flat().find(x => x[0] === SPAGE); bar.querySelector('b').textContent = cur ? cur[1] : 'settings'; bar.querySelector('.sbk').style.visibility = cur ? '' : 'hidden'; } };
-      if (sc) sc.addEventListener('scroll', upd, { passive: true }); document.addEventListener('click', () => setTimeout(upd, 30));
-      bar.querySelector('.sbk').addEventListener('click', () => { if (SPAGE) popPage(); setTimeout(upd, 30); }); })();
+    // the bar: inside a page, a round glass ‹ on the left all the time; the page's name fades into the middle once its big title scrolls away
+    (() => { const bar = document.createElement('div'); bar.id = 'set-bar'; bar.className = 'setbar'; bar.innerHTML = '<button class="sbk" aria-label="back to settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b></b><span></span>'; document.body.appendChild(bar);
+      const sc = $('scroll-container'), upd = () => { const v = $('view-settings'), here = !!(v && v.classList.contains('active')), sub = here && !!SPAGE, scr = here && sc && sc.scrollTop > 48;
+        bar.classList.toggle('on', sub || !!scr); bar.classList.toggle('sub', sub); bar.classList.toggle('scr', !!scr); if (v) v.classList.toggle('sub', sub);
+        const cur = SPAGESf().flat().find(x => x[0] === SPAGE); bar.querySelector('b').textContent = cur ? cur[1] : 'settings'; };
+      if (sc) sc.addEventListener('scroll', upd, { passive: true }); document.addEventListener('click', () => setTimeout(upd, 30)); document.addEventListener('touchend', () => setTimeout(upd, 360));
+      const ro = new MutationObserver(() => upd()); const vw = $('view-settings'); if (vw) ro.observe(vw, { attributes: true, attributeFilter: ['class'] });
+      bar.querySelector('.sbk').addEventListener('click', () => { if (SPAGE) popPage(); setTimeout(upd, 30); }); window.setBarUpd = upd; })();
     // tapping settings while you're already in it: back to the main list, or up to the top (like any ios tab)
     (() => { const it = document.querySelector('.nav-item[data-target="view-settings"]'); if (!it) return;
       it.addEventListener('click', () => { const v = $('view-settings'); if (!v || !v.classList.contains('active')) return; const sc = $('scroll-container');
