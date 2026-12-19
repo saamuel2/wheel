@@ -11,7 +11,7 @@
         return title('weekly race') + `<div class="prart">${RaceArt.html(R, (w && w.rstyle) || 'track', s)}</div>`; }
       if (k === 'letters') { const F = Social.friends(), f = F.find(x => x.email === (w && w.with)) || F[0];   // one sketchpad shared with one friend (shared.js Pad)
         if (!f) return title('letters') + '<div class="pm">add friends in settings › friends</div>';
-        return (s === 'S' ? '' : `<div class="pt-t padwho">${RaceArt.av({ name: f.name, email: f.email, photo: f.photo })}<span>${esc(f.name)}</span></div>`) + `<div class="ppad ro"><div class="padw" data-with="${esc(f.email)}"></div></div>`; }
+        return (s === 'S' ? '' : `<div class="pt-t padwho">${RaceArt.av({ name: f.name, email: f.email, photo: f.photo })}<span>${esc(f.name)}</span></div>`) + `<div class="ppad ro"><div class="padw" data-with="${esc(f.email)}" data-mode="ro"></div></div>`; }
       if (k === 'news') { const N = Social.newsData(), on = Social.newsOn(), nm = pNames(); if (!N) return title('campus news') + '<div class="pm">–</div>';
         const it = (N.items || []).filter(x => on.includes(x.src)).slice(0, s === 'B' ? 4 : 1);
         return title('campus news') + (it.length ? `<div class="pnw">${it.map(x => `<div class="pnr${x.img && s === 'B' ? ' im' : ''}" data-plink="${esc(x.link)}">${x.img && s === 'B' ? `<img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<div class="x">${esc(x.title)}</div><div class="m">${x.author ? esc(x.author.toLowerCase()) + ' · ' : ''}${esc(nm[x.src] || x.src)}</div></div>`).join('')}</div>` : '<div class="pm">nothing new</div>'); }
@@ -84,7 +84,8 @@
       const lc = lcolNode(); if (lc && box.contains(lc)) document.querySelector('.hero').prepend(lc);   // park the wheel while the grid redraws
       const badges = PEDIT ? '' : PG.tiles.map(t => { const n = t.ws.reduce((a, x) => a + (un[x.w] || 0), 0);   // the count for the whole stack, whichever widget is on top
         return n ? `<i class="pbadge" style="${pos(t.x, t.y, t.s)}">${n > 9 ? '9+' : n}</i>` : ''; }).join('');
-      box.innerHTML = cells + tiles + badges;
+      const dots = PG.tiles.filter(t => t.ws.length > 1).map(t => `<i class="pdots" style="${pos(t.x, t.y, t.s)}" aria-hidden="true">${t.ws.map((_, i) => `<b class="${i === (t.at || 0) ? 'on' : ''}"></b>`).join('')}</i>`).join('');   // which widget of a stack is showing, just above it
+      box.innerHTML = cells + tiles + badges + dots;
       const slot = box.querySelector('.pw-wheel'); if (slot && lc) slot.appendChild(lc);
       const cw = (box.clientWidth - 10 * (PGW - 1)) / PGW; if (cw > 0) box.style.setProperty('--cell', cw + 'px');
       requestAnimationFrame(fitWx); try { Pad.mount(box); } catch (x) { console.error(x); }
@@ -187,6 +188,11 @@
       if (w.w === 'news') { const N = Social.newsData() || { sources: [] }, on = Social.newsOn(), ok = Object.fromEntries((N.sources || []).map(x => [x.id, x.ok]));
         return '<div class="grp">sources</div><div class="group">' + Social.sources().map(([id, name, sc]) => `<div class="task srow"><span class="pnsrc">${esc(name)}<span class="tg">${sc === 'unc' ? 'unc' : 'nc state'}${ok[id] === false ? ' · can’t be reached' : ''}</span></span><label class="sw"><input type="checkbox" data-pnws="${esc(id)}"${on.includes(id) ? ' checked' : ''}><i></i></label></div>`).join('') + '</div>'; }
       return ''; }
+    // a widget as it would look, scaled into a box `width` wide (the add picker)
+    let PADD2 = null;
+    function pPrev(k, s, width) { const box = $('pgrid'), cw = box ? (box.clientWidth - 10 * (PGW - 1)) / PGW : 80, [a, b] = PSZ[s], W = a * cw + (a - 1) * 10, H = b * cw + (b - 1) * 10, f = Math.min(1, width / W);
+      let inner = ''; try { inner = k === 'wheel' ? '<div class="pprevw"></div>' : k === 'att' ? `${s === 'B' ? '<div class="pt-t">attendance</div>' : ''}<div class="pv">2</div><div class="pm">absences this week</div>` : k === 'letters' ? '<div class="pt-t">letters</div><div class="pprevl"></div>' : k === 'budget' ? `${s === 'B' ? '<div class="pt-t">budget</div>' : ''}<div class="pv">$212</div><div class="pm">$24 ahead</div>` : pwHtml({ w: k, id: k === 'countdown' ? 'cdprev' : undefined, cfg: k === 'countdown' ? { mode: 'ldoc' } : undefined }, s); } catch (e) { inner = ''; }
+      return `<span class="pprev" style="width:${W * f}px;height:${H * f}px"><span class="pt sz-${s} w-${k}" style="width:${W}px;height:${H}px;transform:scale(${f})">${inner}</span></span>`; }
     // ———— the bottom sheets for the grid: a widget's settings, add pickers, announcements, moodle ————
     function pgWpop() {   // true when it drew the sheet
       const body = $('w-body'), row = (k, inner) => `<div class="task srow"><span>${k}</span>${inner}</div>`;
@@ -207,17 +213,20 @@
             : `<div class="pbbtns"><button data-pbstep="-1">− one</button><button data-pbstep="1">+ one</button></div>`);
         if (pUSD(x)) setTimeout(() => { const n = $('pbq'); if (n) n.focus(); }, 380); return true; }
       if (WPOP === 'plet') { const t = pgTile(PSEL), w = t && (pgW2(t)); const F = Social.friends(), f = w && (F.find(x => x.email === w.with) || F[0]);   // letters, full screen
-        $('w-title').textContent = f ? f.name : 'letters'; body.innerHTML = f ? `<div class="pletbig"><div class="padw" data-with="${esc(f.email)}" data-key="sheet-${esc(f.email)}"></div></div>` : '<div class="group"><div class="task srow"><span class="tg">add friends in settings › friends</span></div></div>';
+        $('w-title').textContent = 'letters'; body.innerHTML = f ? `<div class="pletbig"><div class="padw" data-with="${esc(f.email)}" data-key="sheet-${esc(f.email)}" data-mode="full"></div></div>` : '<div class="group"><div class="task srow"><span class="tg">add friends in settings › friends</span></div></div>';
         if (f) setTimeout(() => { try { Pad.mount(body); } catch (x) { console.error(x); } }, 40); return true; }
       if (WPOP === 'pnart') { const N = Social.newsData() || { items: [] }, x = (N.items || []).find(y => y.link === PNART); if (!x) { body.innerHTML = ''; return true; } const nm = pNames();   // an article: its opening, then safari
         $('w-title').textContent = nm[x.src] || 'campus news'; const ps = PNTXT[x.link];
         body.innerHTML = `<div class="pnart"><h3>${esc(x.title)}</h3><div class="tg">${x.author ? esc(x.author.toLowerCase()) + ' · ' : ''}${x.at ? esc(pAgo(x.at)) : ''}</div>${x.img ? `<img src="${esc(x.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<div class="pnx">${ps ? (ps.length ? ps.map(p => `<p>${esc(p)}</p>`).join('') : '<p class="tg">this site only shares the headline.</p>') : String(x.body || '').split('\n').filter(Boolean).slice(0, 2).map(p => `<p>${esc(p)}</p>`).join('') + '<p class="tg">loading the article…</p>'}</div><a class="plink" href="${esc(x.link)}" target="_blank" rel="noopener">${MI.ext}<span>open in safari</span></a></div>`;
         if (!ps) Social.newsText(x.link).then(j => { PNTXT[x.link] = j && j.ok && j.paras && j.paras.length ? j.paras : String(x.body || '').split('\n').filter(Boolean); if (WPOP === 'pnart' && PNART === x.link) renderWpop(); }).catch(() => { PNTXT[x.link] = String(x.body || '').split('\n').filter(Boolean); if (WPOP === 'pnart') renderWpop(); });
         return true; }
-      if (WPOP === 'pcell' || WPOP === 'pplus') { $('w-title').textContent = 'add a widget';
-        const ks = PORDER.filter(k => k === 'countdown' || k === 'tracker' || !pgHas(k));
-        body.innerHTML = '<div class="group">' + (ks.map(k => { if (WPOP === 'pplus') return `<button class="lrow" data-ppick="${k}">${esc(PDEF[k][0])}<span class="tg">${PDEF[k][1].split('').map(s => PSZN[s]).join(', ')}</span></button>`;
-          const ok = PDEF[k][1].split('').filter(s => pgFits(PADD.x, PADD.y, s)); return ok.length ? row(esc(PDEF[k][0]), `<span class="pseg">${ok.map(s => `<button data-pput="${k}" data-ps="${s}">${PSZN[s]}</button>`).join('')}</span>`) : ''; }).join('') || row('<span class="tg">nothing fits here</span>', '')) + '</div>';
+      if (WPOP === 'pplus') { $('w-title').textContent = 'add a widget';   // a grid of cards, each a small live preview
+        const ks = PORDER.filter(k => k === 'countdown' || k === 'budget' || !pgHas(k));
+        body.innerHTML = ks.length ? `<div class="paddg">${ks.map(k => { const s = PDEF[k][1].includes('M') ? 'M' : PDEF[k][1][0]; return `<button class="paddc" data-padd="${k}">${pPrev(k, s, 150)}<span>${esc(PDEF[k][0])}</span></button>`; }).join('')}</div>` : '<div class="group"><div class="task srow"><span class="tg">every widget is on your dashboard</span></div></div>';
+        return true; }
+      if (WPOP === 'padd2') { const k = PADD2.k, s = PADD2.s; $('w-title').textContent = PDEF[k][0];   // one widget: pick its size, then add
+        body.innerHTML = `<div class="padd2">${pPrev(k, s, 300)}</div>` + (PDEF[k][1].length > 1 ? `<div class="padd2s"><span class="pseg">${PDEF[k][1].split('').map(z => `<button data-paddsz="${z}" class="${z === s ? 'on' : ''}">${PSZN[z]}</button>`).join('')}</span></div>` : '') +
+          `<div class="pbbtns"><button data-padd2back="1">back</button><button data-paddgo="1">add widget</button></div>`;
         return true; }
       if (WPOP === 'pann') { $('w-title').textContent = 'announcements';
         const syncRow = `<div class="psync"><span>${MDSYNC ? 'checking moodle…' : 'updated ' + mdWhen()}</span><button class="psyncb${MDSYNC ? ' spin' : ''}" data-psync="1" aria-label="check moodle now">${CLOCK}</button></div>`;
@@ -255,7 +264,10 @@
       if (d.ppadw && t) { const w = pgW2(t); if (w && w.w === 'letters') { w.with = d.ppadw; pgSave(); renderPG(); renderWpop(); } return; }
       if (d.pnart) { PNART = d.pnart; WPOP = 'pnart'; renderWpop(); $('w-body').scrollTop = 0; return; }
       if (d.pgo === 'cal') { WPOP = 'cal'; renderWpop(); return; }
-      if (d.ppick) { PPICK = d.ppick; closeWpop(); renderPG(); ptoast('tap a stack or an empty spot for it'); return; }
+      if (d.padd) { PADD2 = { k: d.padd, s: PDEF[d.padd][1].includes('M') ? 'M' : PDEF[d.padd][1][0] }; WPOP = 'padd2'; renderWpop(); $('w-body').scrollTop = 0; return; }
+      if (d.paddsz && PADD2) { PADD2.s = d.paddsz; renderWpop(); return; }
+      if (d.padd2back) { WPOP = 'pplus'; renderWpop(); return; }
+      if (d.paddgo && PADD2) { const { k, s: z } = PADD2, spot = pgFree(z); if (spot) { pgPut(k, z, spot.x, spot.y); closeWpop(); ptoast('added ' + PDEF[k][0]); } else { PPICK = k; closeWpop(); renderPG(); ptoast('no open spot that size: tap a stack for it'); } return; }
       if (d.pput) { pgPut(d.pput, d.ps, PADD.x, PADD.y); closeWpop(); return; }
       if (d.pread) { const k = 'p:' + d.pread; mdSet(k, mdSt(k).r ? null : { r: 1 }); return; }
       if (d.pkr) { const k = 'i:' + d.pkr, s = mdSt(k); mdSet(k, Object.assign({}, s, { r: s.r ? 0 : 1 })); return; }

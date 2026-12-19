@@ -15,7 +15,7 @@ const padFriend = w => { const F = Social.friends(); return F.find(f => f.email 
 function padHtml(s, w) { const head = t => s === 'S' ? '' : `<div class="ct padwho">${t}</div>`;
   if (!Social.ready()) return `<div class="card ltw">${head('letters')}<div class="muted">sign in to share a sketchpad with a friend.</div></div>`;
   const f = padFriend(w); if (!f) return `<div class="card ltw${s === 'S' ? ' wsm' : ''}">${head('letters')}<button class="btn sm" data-act="friends-go" style="margin-top:6px">add friends</button></div>`;
-  return `<div class="card ltw padcard${s === 'S' ? ' wsm' : ''}">${head(`${RaceArt.av ? RaceArt.av({ name: f.name, email: f.email, photo: f.photo }) : ''}<span>${esc(f.name)}</span>`)}<div class="padw" data-with="${esc(f.email)}"></div></div>`; }
+  return `<div class="card ltw padcard${s === 'S' ? ' wsm' : ''}">${head(`${RaceArt.av ? RaceArt.av({ name: f.name, email: f.email, photo: f.photo }) : ''}<span>${esc(f.name)}</span>`)}<div class="padw" data-with="${esc(f.email)}" data-mode="mini"></div></div>`; }
 function lettersList() { const S = Social.data(); return (S && S.letters) || []; }
 function newsHtml2(s) { const N = Social.newsData(), on = Social.newsOn(), names = Object.fromEntries(Social.sources().map(x => [x[0], x[1]])), head = `<div class="ct">campus news</div>`;
   if (!N) return `<div class="card nww">${head}<div class="muted">–</div></div>`;
@@ -101,3 +101,10 @@ function budEdit(w, f) {   // change one field of this widget's budget, making t
   f(x); trkSave(L); }
 function trkSave(list) { const keep = trkList().slice(); if (data.profile) data.profile.trackers = list; else if (data.account) data.account.trackers = list; renderAll();
   return post({ action: 'trackers_set', trackers: list }).then(j => { if (j && j.trackers && data.profile) data.profile.trackers = j.trackers; renderAll(); }).catch(e => { if (data.profile) data.profile.trackers = keep; toast(String(e.message || e)); renderAll(); }); }
+
+// letters, big: the widget's expand button opens the whole pad in a window over the page (name and every tool on top)
+Pad.onExpand = em => { let o = $('padbig'); if (o) o.remove(); o = document.createElement('div'); o.id = 'padbig'; o.className = 'padbig-scrim';
+  o.innerHTML = `<div class="padbig" role="dialog" aria-label="letters"><button class="iconbtn x padbig-x" aria-label="close">${IC.x}</button><div class="padw" data-with="${esc(em)}" data-key="big-${esc(em)}" data-mode="full"></div></div>`;
+  document.body.appendChild(o); requestAnimationFrame(() => o.classList.add('on')); Pad.mount(o);
+  const close = () => { o.classList.remove('on'); setTimeout(() => o.remove(), 200); removeEventListener('keydown', esc1); }, esc1 = e => { if (e.key === 'Escape') close(); };
+  o.addEventListener('click', e => { if (e.target === o || e.target.closest('.padbig-x')) close(); }); addEventListener('keydown', esc1); };

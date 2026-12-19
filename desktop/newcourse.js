@@ -180,8 +180,7 @@ function popBody(k) {
   if (k === 'gadd') return gAddBody();
   if (k === 'gplus') return gPlusBody();
   const opt = (val, l) => `<option value="${val}"${CD.mode === val ? ' selected' : ''}>${l}</option>`;
-  return k === 'greet' ? `<div class="row"><span>randomize</span><label class="sw"><input type="checkbox" data-gr="rand"${GR.rand ? ' checked' : ''}><i></i></label></div>
-      <div class="row"><span>name</span><input class="txt" data-gr="name" maxlength="20" autocomplete="off" value="${esc(GR.name || '')}" placeholder="${esc(GR.name == null ? grName() : '')}"></div>`
+  return k === 'greet' ? `<div class="row"><span>randomize</span><label class="sw"><input type="checkbox" data-gr="rand"${GR.rand ? ' checked' : ''}><i></i></label></div>`
     : k === 'up' ? UPOPTS.map(([k, l]) => `<button class="row prow" data-act="setupslot" data-v="${k}"><span>${l}</span><span class="tick">${UPSLOT === k ? TICK : ''}</span></button>`).join('')
     : k === 'var' ? VOPTS.map(([k, l]) => `<button class="row prow" data-act="setslot" data-v="${k}"><span>${l}</span><span class="tick">${SLOT === k ? TICK : ''}</span></button>`).join('')
     : k === 'cal' ? calList().map(c => `<div class="row"><span><i class="cdot" style="background:${esc(c.col || '#8E8E93')}"></i>${esc(calName(c.name))}</span><label class="sw"><input type="checkbox" data-cal="${esc(calName(c.name))}"${calOn(c.name) ? ' checked' : ''}><i></i></label></div>`).join('')

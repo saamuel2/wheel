@@ -245,7 +245,7 @@
   .wline { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; } .wline path { fill: var(--tint); opacity: .16; }
   .pb i { position: relative; } .pb i b { position: absolute; left: 50%; top: 4px; translate: -50% 0; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; font-weight: 700; color: var(--cd); font-style: normal; }
   .pb i b.out { top: auto; bottom: 100%; margin-bottom: 2px; }
-  .pt.w-budget > :not(svg) { position: relative; z-index: 1; } .pt.w-countdown .cdots { grid-template-columns: repeat(var(--cols), 6px); gap: 3px; } .pt.w-countdown .cdots i { width: 6px; height: 6px; }
+   .pt.w-countdown .cdots { grid-template-columns: repeat(var(--cols), 6px); gap: 3px; } .pt.w-countdown .cdots i { width: 6px; height: 6px; }
   .pt .coins { right: 10px; bottom: 6px; height: 80%; }
 
   .pt-sync { display: flex; justify-content: flex-end; align-items: center; gap: 4px; height: 14px; margin: -2px 12px 2px 0; font-size: 11px; color: var(--sub); } .pt-sync svg { width: 12px; height: 12px; }
@@ -678,7 +678,7 @@
 .pgrz::after { content: ''; position: absolute; inset: 4px; border: 4px solid var(--text); border-left: 0; border-top: 0; border-bottom-right-radius: 26px; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .35)); }
 .ppad.ro canvas { pointer-events: none; } .ppad.ro .padbar { display: none !important; }   /* letters on the dashboard are for looking; tap opens the big pad */
 #wsheet.full { top: env(safe-area-inset-top, 0px); max-height: none; } #wsheet.full .sh-body { flex: 1; display: flex; flex-direction: column; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
-.pletbig { flex: 1; display: flex; align-items: center; justify-content: center; margin: 4px 12px 0; } .pletbig .padw { width: min(100%, calc(100dvh - 170px)); aspect-ratio: 1; height: auto; border-radius: 18px; overflow: hidden; background: var(--card); }   /* the pad is square on every screen, so both of you see the same drawing */
+.pletbig { flex: 1; display: flex; align-items: center; justify-content: center; margin: 4px 12px 0; } .pletbig .padw { width: min(100%, calc(100dvh - 230px)); flex: none; height: auto; border-radius: 18px; overflow: hidden; margin: 0; }   /* the pad is square on every screen, so both of you see the same drawing */
 .pfw { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; } .pfw .rav { --sz: 28px; position: relative; inset: auto; transform: none; flex: none; }
 .pnsrc { flex: 1; display: flex; align-items: baseline; gap: 8px; color: var(--text); }
 .pbbar { position: relative; height: 6px; border-radius: 3px; background: var(--fill); margin-top: auto; } .pbbar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--tint); } .pbbar b { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--text); opacity: .55; }
@@ -690,3 +690,10 @@
 .psmin { width: 26px; height: 26px; border-radius: 50%; border: 0; background: var(--red); color: #fff; font-size: 18px; line-height: 1; margin-left: 10px; padding: 0; }
 .pnart { padding: 4px 16px 16px; } .pnart h3 { font-family: var(--serif, Georgia, serif); font-size: var(--fs-title3); margin: 4px 0 6px; } .pnart img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 14px; margin: 10px 0 4px; display: block; } .pnx p { line-height: 1.45; margin: 10px 0; } .pnart .plink { margin-top: 8px; }
 button.pnl { width: 100%; border: 0; background: none; font: inherit; text-align: left; display: flex; align-items: center; gap: 10px; }
+#w-body .group + .group, #w-body .psl + .group { margin-top: 22px; }   /* settings, the stack list and the buttons under them are separate groups, with room between */
+.pdots { align-self: start; justify-self: center; display: flex; gap: 4px; margin-top: -8px; z-index: 3; pointer-events: none; padding: 2px 5px; border-radius: 6px; } .pdots b { width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, var(--text) 28%, transparent); } .pdots b.on { background: var(--text); }
+#pgrid.edit .pdots { display: none; }
+.paddg { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; padding: 4px 16px 16px; } .paddc { border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--text); font: inherit; font-size: var(--fs-subhead, 15px); }
+.pprev { position: relative; display: block; pointer-events: none; } .pprev > .pt { position: absolute; left: 0; top: 0; transform-origin: top left; box-shadow: 0 2px 10px rgb(0 0 0 / .08); }
+.pprevw, .pprevl { flex: 1; border-radius: 50%; margin: 10px; border: 14px solid color-mix(in srgb, var(--tint) 40%, transparent); } .pprevl { border-radius: 10px; border: 0; background: color-mix(in srgb, var(--card2, #eee) 70%, transparent); margin: 8px 0 0; }
+.padd2 { display: flex; justify-content: center; padding: 10px 16px 18px; } .padd2s { display: flex; justify-content: center; padding: 0 16px 16px; }

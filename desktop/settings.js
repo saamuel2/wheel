@@ -47,7 +47,7 @@ const SHORTCUTS = [['anywhere', [[kb('1'), '–', kb('5')], 'switch pages'], [[k
 // one flat list of every setting, for search
 function settingsIndex() {
   const out = [['moodle', 'moodle key'], ['moodle', 'forums'], ['moodle', 'archived'], ['appearance', 'theme'], ['appearance', 'accent color'], ['appearance', 'sidebar'], ['account', 'account'], ['account', 'export'], ['account', 'invite a friend'], ['account', 'another device'], ['appearance', 'lamp'], ...(isOwner() ? [['appearance', 'google sheets tab icon']] : []), ['motion', 'motion'], ['motion', 'all motion']].concat(MOTION_LIST.map(([, l]) => ['motion', l]),
-    [['widgets', 'greeting'], ['widgets', 'name'], ['widgets', 'calendars'], ['widgets', 'countdown'], ['widgets', 'layout'], ['widgets', 'weather'], ['widgets', 'forums'], ['feedback', 'notes'], ['semesters', 'semesters'], ['semesters', 'new semester'], ['semesters', 'report card'], ['about', 'what’s new'], ['about', 'build'], ['about', 'privacy'], ['about', 'source'], ['about', 'last synced'], ['about', 'connection key']],
+    [['widgets', 'greeting'], ['widgets', 'calendars'], ['widgets', 'countdown'], ['widgets', 'layout'], ['widgets', 'weather'], ['widgets', 'forums'], ['feedback', 'notes'], ['semesters', 'semesters'], ['semesters', 'new semester'], ['semesters', 'report card'], ['about', 'what’s new'], ['about', 'build'], ['about', 'privacy'], ['about', 'source'], ['about', 'last synced'], ['about', 'connection key']],
     ((data && data.setup) || []).map(x => ['courses', spaceCode(x.code) + ' ' + (x.cfg ? x.cfg.name : '')]),
     SHORTCUTS.flatMap(([, ...rows]) => rows.map(r => ['shortcuts', r[1]])));
   return out;

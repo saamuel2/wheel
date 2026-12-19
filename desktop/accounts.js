@@ -136,7 +136,7 @@ function connectHtml(msg) {
 }
 let FAV = KEY ? store.get('desk-fav', 'sheets') : 'app';   // tab icon: the app's own, or google sheets' (kept for anyone already connected before 12/13/26)
 const GR = Object.assign({ rand: false }, store.get('wheel-greet', {}));   // name: what you typed; until then, the first name on your google account
-const grName = () => String(GR.name != null ? GR.name : ((data && data.profile && data.profile.name) || '').split(/\s+/)[0]).trim().toLowerCase();
+const grName = () => String(((data && data.profile && data.profile.name) || '').split(/\s+/)[0]).trim().toLowerCase();   // the first name the app already has (12/18: no separate greeting name)
 const DOTW = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 let GP = { key: '', text: '' };
 // same greeting as the phone: plain "good morning", or a random one (your name, the weekday, a holiday) when randomize is on

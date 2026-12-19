@@ -16,7 +16,7 @@
     const pgNewId = () => 't' + (PG.n = (PG.n || 2) + 1);
     const pgCan = (k, t) => PDEF[k][1].includes(t.s) && (k === 'countdown' || k === 'budget' || !t.ws.some(z => z.w === k));
     const pgW2 = t => (PWI != null && t.ws[PWI]) || pgCur(t);
-    const cdOf = w => !w || w.id === 'cd0' ? CD : (w.cfg = w.cfg || { mode: 'custom', title: '', date: '', ldoc: CD.ldoc });
+    const cdOf = w => !w || w.id === 'cd0' ? CD : (w.cfg = w.cfg || { mode: 'ldoc', title: '', date: '', ldoc: CD.ldoc });
     const cdName = c => c.mode === 'exam' ? 'next exam' : c.mode === 'exams' ? 'last day of exams' : c.mode === 'custom' ? (c.title || 'custom day') : 'last day of classes';
     const pgW = w => w.w === 'countdown' ? 'countdown · ' + cdName(cdOf(w)) : w.w === 'budget' ? 'budget · ' + ((pTrk().find(x => x.id === w.tid) || {}).unit === '$' ? 'dollars' : 'swipes') : (PDEF[w.w] || [w.w])[0];
     function pgFindW(id) { for (const t of PG.tiles) { const w = t.ws.find(x => x.id === id); if (w) return w; } return null; }

@@ -114,7 +114,7 @@
     function dragDismiss(sh, close) {
       let y0 = null, t0 = 0, dy = 0, lastY = 0, lastT = 0, v = 0, body = null, armed = false, buzzed = false;
       sh.addEventListener('touchstart', e => { body = e.target.closest('.sh-body, .wbody, #w-body, #r-body');
-        if (body && body.scrollTop > 0) { y0 = null; return; } if (e.target.closest('input, textarea, select, .sw')) { y0 = null; return; }
+        if (body && body.scrollTop > 0) { y0 = null; return; } if (e.target.closest('input, textarea, select, .sw, .padw')) { y0 = null; return; }
         y0 = lastY = e.touches[0].clientY; t0 = lastT = performance.now(); dy = 0; v = 0; armed = !body; buzzed = false; }, { passive: true });
       sh.addEventListener('touchmove', e => { if (y0 === null) return; const y = e.touches[0].clientY, now = performance.now(), d = y - y0;
         if (!armed) { if (Math.abs(d) < 6) return; if (d < 0 || (body && body.scrollTop > 0)) { y0 = null; return; } armed = true; }   // pulling up inside the content scrolls it
@@ -169,7 +169,7 @@
       apiSend({ term: termQ(), action: 'note_done', text: it.x, ts: it.t }).catch(() => {});
     }
     const GR = { rand: false };   // name: what you typed; until then, the first name on your google account
-    const grName = () => String(GR.name != null ? GR.name : ((appData && appData.profile && appData.profile.name) || '').split(/\s+/)[0]).trim().toLowerCase();
+    const grName = () => String(((appData && appData.profile && appData.profile.name) || '').split(/\s+/)[0]).trim().toLowerCase();   // the first name the app already has (12/18: no separate greeting name)
     try { Object.assign(GR, JSON.parse(localStorage.getItem('wheel-greet') || '{}')); } catch (e) {}
     const saveGR = () => { try { localStorage.setItem('wheel-greet', JSON.stringify(GR)); } catch (e) {} };
     const DOTW = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
