@@ -99,11 +99,10 @@
       if (w.w === 'att') { const c = target && target.closest && target.closest('[data-patt]'); if (!c) { const it = document.querySelector('.nav-item[data-target="view-attendance"]'); if (it) it.click(); return; } const code = c.dataset.patt, a = appData.attendance.find(x => x.code === code), td = toMs(toStr(Date.now()));   // a chip: today's absence, tap again to take it back
         if (a && a.dates.includes(td)) { removeAbs(code, td); renderPG(); showUndo(code + ' absence taken back', false); setTimeout(hideUndo, 1800); return; } quickAbs(code); renderPG(); const n = document.querySelector(`.pt[data-t="${t.id}"] [data-patt="${CSS.escape(code)}"]`); if (n) n.classList.add('attp'); return; }
       if (w.w === 'next') return openUpcoming(); if (w.w === 'completion') return openCompletion();
-      if (w.w === 'ann') { const r = target && target.closest && target.closest('[data-pp]'); if (r) { const k = 'p:' + r.dataset.pp; PPOST = k; if (!mdSt(k).r) mdSet(k, { r: 1 }); } else PPOST = null; openWpop('pann');
-        if (r) setTimeout(() => { const c = document.querySelector(`#w-body .pcard[data-pp="${CSS.escape(r.dataset.pp)}"]`); if (c) c.scrollIntoView({ block: 'start' }); }, 60); return; } if (w.w === 'moodle') return openWpop('pmd');
+      if (w.w === 'ann') { PPOST = null; return openWpop('pann'); }   // anywhere on a widget with entries opens its full list if (w.w === 'moodle') return openWpop('pmd');
       if (w.w === 'budget') { const b = pBudOf(w); PSEL = t.id; PWI = null; if (!b || !b.start) return openWpop('pwid'); PBQ = { id: b.id, d: 0 }; return openWpop('pbud'); }   // small: opens − / +
       if (w.w === 'countdown' || w.w === 'weather') { PSEL = t.id; PWI = null; return openWpop('pwid'); }
-      if (w.w === 'news') { const r = target && target.closest && target.closest('[data-plink]'); if (r) { PNART = r.dataset.plink; return openWpop('pnart'); } return openWpop('pnews'); }
+      if (w.w === 'news') return openWpop('pnews');
       if (w.w === 'letters') { PSEL = t.id; PWI = null; return openWpop('plet'); }   // race: nothing
     }
     function pgRemove(t) { const snap = JSON.stringify(PG), nm = pgW(t.ws[t.at || 0] || t.ws[0]);   // M12: a removed widget can come back
