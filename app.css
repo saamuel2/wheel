@@ -698,9 +698,6 @@ button.pnl { width: 100%; border: 0; background: none; font: inherit; text-align
 .pprev { position: relative; display: block; pointer-events: none; } .pprev > .pt { position: absolute; left: 0; top: 0; transform-origin: top left; box-shadow: 0 2px 10px rgb(0 0 0 / .08); }
 .pprevw, .pprevl { flex: 1; border-radius: 50%; margin: 10px; border: 14px solid color-mix(in srgb, var(--tint) 40%, transparent); } .pprevl { border-radius: 10px; border: 0; background: color-mix(in srgb, var(--card2, #eee) 70%, transparent); margin: 8px 0 0; }
 .padd2 { display: flex; justify-content: center; padding: 10px 16px 18px; } .padd2s { display: flex; justify-content: center; padding: 0 16px 16px; }
-.ssearch { position: fixed; left: 16px; right: 16px; bottom: calc(max(8px, env(safe-area-inset-bottom) - 20px) + 78px); z-index: 800; display: flex; align-items: center; gap: 8px; padding: 0 16px; height: 48px; border-radius: 24px; color: var(--sub); background: color-mix(in srgb, var(--card) 72%, transparent); backdrop-filter: blur(22px) saturate(1.6); -webkit-backdrop-filter: blur(22px) saturate(1.6); border: .5px solid color-mix(in srgb, var(--text) 12%, transparent); box-shadow: 0 6px 24px rgb(0 0 0 / .14); }
-#view-settings:not(.sub) #settings-card { padding-bottom: 70px; }   /* room for the floating search */
-.ssearch input { flex: 1; min-width: 0; border: 0; background: none; outline: 0; color: var(--text); font: inherit; font-size: 17px; -webkit-appearance: none; } .ssearch input::-webkit-search-cancel-button { -webkit-appearance: none; }
 .setbar { position: fixed; left: 0; right: 0; top: 0; z-index: 900; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: calc(env(safe-area-inset-top, 0px) + 6px) 14px 8px; background: transparent; opacity: 0; pointer-events: none; transition: opacity .2s ease, background .2s ease; }
 .setbar.on { opacity: 1; pointer-events: none; } .setbar.scr { background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6); border-bottom: .5px solid color-mix(in srgb, var(--text) 12%, transparent); }
 .setbar b { font-size: var(--fs-headline); font-weight: 600; color: var(--text); opacity: 0; transition: opacity .2s ease; } .setbar.scr b { opacity: 1; }
@@ -715,5 +712,8 @@ button.pnl { width: 100%; border: 0; background: none; font: inherit; text-align
 .task.srow input.sin[type=date] { -webkit-appearance: none; appearance: none; margin-left: auto; flex: none; max-width: none; height: 34px; padding: 0 11px; border-radius: 8px; background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--text); font-size: var(--fs-body); text-align: center; text-align-last: center; }   /* the ios date pill */
 .task.srow input.sin[type=date]::-webkit-date-and-time-value { text-align: center; }
 body:has(#view-settings.active) #topbar { display: none !important; }   /* settings has its own bar (round ‹ and the page name) */
-#pbg-url, #pfr-email, .sin.iss-in { text-align: left !important; text-align-last: left !important; color: var(--text) !important; margin-left: 0 !important; max-width: none !important; flex: 1 1 0 !important; }   /* boxes with no label type from the left */
-#pbg-url::placeholder, #pfr-email::placeholder, .sin.iss-in::placeholder { text-align: left; }
+#pbg-url, #pfr-email, #inv-email, .sin.iss-in { text-align: left !important; text-align-last: left !important; color: var(--text) !important; margin-left: 0 !important; max-width: none !important; flex: 1 1 0 !important; }   /* boxes with no label type from the left */
+#pbg-url::placeholder, #pfr-email::placeholder, #inv-email::placeholder, .sin.iss-in::placeholder { text-align: left; }
+#w-body .task.srow input.sin[inputmode=decimal] { direction: rtl; text-align: right; }   /* numbers: the cursor starts at the right edge on the first tap */
+.ppad.ro .padw, .ppad.ro .padin { pointer-events: none; }   /* letters on the dashboard: a tap anywhere opens the big pad */
+.pgrid.edit .pt > .wxscene { clip-path: inset(0 round 20px); }   /* the weather picture stays inside its tile in edit mode */

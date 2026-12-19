@@ -100,8 +100,7 @@
         if (a && a.dates.includes(td)) { removeAbs(code, td); renderPG(); showUndo(code + ' absence taken back', false); setTimeout(hideUndo, 1800); return; } quickAbs(code); renderPG(); const n = document.querySelector(`.pt[data-t="${t.id}"] [data-patt="${CSS.escape(code)}"]`); if (n) n.classList.add('attp'); return; }
       if (w.w === 'next') return openUpcoming(); if (w.w === 'completion') return openCompletion();
       if (w.w === 'ann') { PPOST = null; return openWpop('pann'); }   // anywhere on a widget with entries opens its full list if (w.w === 'moodle') return openWpop('pmd');
-      if (w.w === 'budget') { const b = pBudOf(w); PSEL = t.id; PWI = null; if (!b || !b.start) return openWpop('pwid'); PBQ = { id: b.id, d: 0 }; return openWpop('pbud'); }   // small: opens − / +
-      if (w.w === 'countdown' || w.w === 'weather') { PSEL = t.id; PWI = null; return openWpop('pwid'); }
+      if (w.w === 'budget') { const b = pBudOf(w); if (!b || !b.start) return; PSEL = t.id; PWI = null; PBQ = { id: b.id, d: 0 }; return openWpop('pbud'); }   // opens − / + (settings only by holding)
       if (w.w === 'news') return openWpop('pnews');
       if (w.w === 'letters') { PSEL = t.id; PWI = null; return openWpop('plet'); }   // race: nothing
     }
