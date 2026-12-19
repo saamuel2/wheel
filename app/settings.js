@@ -1,5 +1,5 @@
     // ———— settings, organised like ios: a list of sections with icons, each opening its own page ————
-    let SPAGE = '', SPTOP = 0;
+    let SPAGE = '', SPTOP = 0, SQ = '';   // SQ: what's typed in the settings search
     // settings pages move like an iPhone navigation stack: in from the right, back to the left, and a swipe from the left edge goes back
     function pageAnim(cls) { const v = $('view-settings'); if (!v || !PMOTION) return; v.classList.remove('pg-in', 'pg-back'); void v.offsetWidth; v.classList.add(cls); setTimeout(() => v.classList.remove(cls), 420); }
     function pushPage(k) { const sc = $('scroll-container'); SPTOP = sc ? sc.scrollTop : 0; SPAGE = k; renderSettings(); if (sc) sc.scrollTop = 0; pageAnim('pg-in'); }
@@ -91,8 +91,8 @@
         const crs = ((appData && appData.grades && appData.grades.courses) || []).reduce((a, c) => a + (+c.credits > 0 ? +c.credits : 0), 0), t = termNow();
         const sum = { appearance: THEME === 'default' ? 'dark' : THEME, widgets: PG.tiles.length + ' on the dashboard', semesters: t ? t.name : '', moodle: MD && MD.pulled ? 'checked ' + fmtT(MD.pulled) : '', courses: appData && appData.setup ? appData.setup.length + '' : '', feedback: ISS.length ? String(ISS.length) : '', about: BUILD.split(' ')[0], account: isOwner() ? 'owner' : ((appData && appData.account && appData.account.email) || '').split('@')[0] };
         const PF = appData && appData.profile, nm = String((PF && PF.name) || GR.name || '').toLowerCase();
-        return `<div class="group sme"><span class="av">${PF && PF.photo ? `<img src="${esc(PF.photo)}" alt="" data-i="${esc(nm[0] || '')}" referrerpolicy="no-referrer">` : esc(nm[0] || '–')}</span><span><b>${esc(nm || 'you')}</b><span class="tg">${esc(t ? t.name : '')}${crs ? ' · ' + crs + ' hours' : ''}</span></span></div>` +
-          SPAGESf().map(g => '<div class="group sgroup">' + g.map(([k, l, c]) => `<button class="lrow srow2" data-spage="${k}">${stile(k, c)}<span class="sl">${l}</span><span class="push tg">${esc(sum[k] || '')} ${IC.r}</span></button>`).join('') + '</div>').join('');
+        return `<label class="ssearch"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input id="sset-q" type="search" placeholder="search" autocomplete="off" autocapitalize="off" value="${esc(SQ)}" aria-label="search settings"></label><div id="sset-res">${SQ ? sSearch(SQ) : ''}</div><div id="sset-main"${SQ ? ' hidden' : ''}>` + `<div class="group sme"><span class="av">${PF && PF.photo ? `<img src="${esc(PF.photo)}" alt="" data-i="${esc(nm[0] || '')}" referrerpolicy="no-referrer">` : esc(nm[0] || '–')}</span><span><b>${esc(nm || 'you')}</b><span class="tg">${esc(t ? t.name : '')}${crs ? ' · ' + crs + ' hours' : ''}</span></span></div>` +
+          SPAGESf().map(g => '<div class="group sgroup">' + g.map(([k, l, c]) => `<button class="lrow srow2" data-spage="${k}">${stile(k, c)}<span class="sl">${l}</span><span class="push tg">${esc(sum[k] || '')} ${IC.r}</span></button>`).join('') + '</div>').join('') + '</div>';
       }
       if (SPAGE === 'account') return acctPage();
       if (SPAGE === 'friends') return friendsPage();
@@ -221,3 +221,23 @@
       $('tb-title').textContent = item.dataset.target === 'view-dashboard' ? 'dashboard' : document.querySelector('#' + item.dataset.target + ' h1').textContent; document.title = item.dataset.target === 'view-dashboard' ? 'assignments' : 'assignments – ' + $('tb-title').textContent; $('topbar').dataset.v = item.dataset.target;
     }));
 
+
+    // ———— ios touches: search, the bar that appears as you scroll, tap the tab again to go back to the top ————
+    const SKEYS = { account: 'account sign in google email invite name photo start over erase sign out', friends: 'friends add friend race letters requests', appearance: 'appearance theme dark light elegant moody accent color background picture glass motion animations help text size contrast accessibility',
+      widgets: 'widgets greeting calendars arrange dashboard budget countdown race letters news google calendar', semesters: 'semesters gpa report card finish semester new semester grades history', moodle: 'integrations moodle canvas links archive forums announcements',
+      courses: 'courses grading rules weights credit hours colors', feedback: 'feedback notes issues send', about: 'about version build update what’s new' };
+    function sSearch(q) { const all = SPAGESf().flat(), w = q.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      const hits = all.filter(([k, l]) => w.every(x => (l + ' ' + (SKEYS[k] || '')).includes(x)));
+      return hits.length ? '<div class="group sgroup">' + hits.map(([k, l, c]) => { const m = (SKEYS[k] || '').split(' ').find(x => w.some(y => x.includes(y)) && x !== l); return `<button class="lrow srow2" data-spage="${k}">${stile(k, c)}<span class="sl">${l}${m ? `<span class="tg" style="display:block;font-size:var(--fs-footnote)">${esc(m)}</span>` : ''}</span><span class="push tg">${IC.r}</span></button>`; }).join('') + '</div>' : '<div class="foot" style="margin:18px 16px">no results</div>'; }
+    document.addEventListener('input', e => { if (e.target.id !== 'sset-q') return; SQ = e.target.value; const r = $('sset-res'), m = $('sset-main'); if (r) r.innerHTML = SQ.trim() ? sSearch(SQ) : ''; if (m) m.hidden = !!SQ.trim(); });
+    document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#sset-res [data-spage]')) { SQ = ''; } }, true);
+    // the bar: once the big title scrolls away, a frosted bar shows the page's name (and ‹ settings inside a page)
+    (() => { const bar = document.createElement('div'); bar.id = 'set-bar'; bar.className = 'setbar'; bar.innerHTML = '<button class="sbk" aria-label="back to settings">‹ settings</button><b></b><span></span>'; document.body.appendChild(bar);
+      const sc = $('scroll-container'), upd = () => { const v = $('view-settings'), on = v && v.classList.contains('active') && sc && sc.scrollTop > 56; bar.classList.toggle('on', !!on);
+        if (on) { const cur = SPAGESf().flat().find(x => x[0] === SPAGE); bar.querySelector('b').textContent = cur ? cur[1] : 'settings'; bar.querySelector('.sbk').style.visibility = cur ? '' : 'hidden'; } };
+      if (sc) sc.addEventListener('scroll', upd, { passive: true }); document.addEventListener('click', () => setTimeout(upd, 30));
+      bar.querySelector('.sbk').addEventListener('click', () => { if (SPAGE) popPage(); setTimeout(upd, 30); }); })();
+    // tapping settings while you're already in it: back to the main list, or up to the top (like any ios tab)
+    (() => { const it = document.querySelector('.nav-item[data-target="view-settings"]'); if (!it) return;
+      it.addEventListener('click', () => { const v = $('view-settings'); if (!v || !v.classList.contains('active')) return; const sc = $('scroll-container');
+        if (SPAGE) popPage(); else if (sc) sc.scrollTo({ top: 0, behavior: 'smooth' }); }, true); })();
