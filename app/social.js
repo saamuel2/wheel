@@ -306,3 +306,7 @@
       if (!L.length) return '';
       return '<div class="grp">on your dashboard</div><div class="group">' + L.map(x => `<button class="lrow" data-pwopen="${x.t.id}:${x.i}" style="color:var(--text)">${esc(x.w.w === 'countdown' || x.w.w === 'budget' ? pgW(x.w) : PDEF[x.w.w][0])}<span class="push tg">${IC.r}</span></button>`).join('') + '</div>'; }
     $('settings-card').addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pwopen]'); if (!b) return; const [id, i] = b.dataset.pwopen.split(':'); if (!pgTile(id)) return; PSEL = id; PWI = +i; openWpop('pwid'); });
+
+    // stack dots show while you touch the widget area, and fade out a moment after
+    (() => { const box = $('pgrid'); if (!box) return; let t = null; const on = () => { box.classList.add('touched'); clearTimeout(t); t = setTimeout(() => box.classList.remove('touched'), 1800); };
+      ['pointerdown', 'pointermove', 'touchstart'].forEach(k => box.addEventListener(k, e => { if (k === 'pointermove' && !e.buttons && e.pointerType !== 'touch') return; on(); }, { passive: true })); })();
