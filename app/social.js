@@ -103,7 +103,7 @@
         if (a && a.dates.includes(td)) { removeAbs(code, td); renderPG(); showUndo(code + ' absence taken back', false); setTimeout(hideUndo, 1800); return; } quickAbs(code); renderPG(); const n = document.querySelector(`.pt[data-t="${t.id}"] [data-patt="${CSS.escape(code)}"]`); if (n) n.classList.add('attp'); return; }
       if (w.w === 'next') return openUpcoming(); if (w.w === 'completion') return openCompletion();
       if (w.w === 'ann') { PPOST = null; return openWpop('pann'); }   // anywhere on a widget with entries opens its full list if (w.w === 'moodle') return openWpop('pmd');
-      if (w.w === 'budget') { const b = pBudOf(w); if (!b || !b.start) return; if (!pUSD(b)) return pBudLog(b.id, -1); PSEL = t.id; PWI = null; PBQ = { id: b.id, d: -1 }; return openWpop('pbud'); }   // opens − / + (settings only by holding)
+      if (w.w === 'budget') { const b = pBudOf(w); if (!b || !b.start) return; if (!pUSD(b)) return; PSEL = t.id; PWI = null; PBQ = { id: b.id, d: -1, type: true }; return openWpop('pbud'); }   // anywhere else: type an amount   // opens − / + (settings only by holding)
       if (w.w === 'news') return openWpop('pnews');
       if (w.w === 'letters') { PSEL = t.id; PWI = null; return openWpop('plet'); }   // race: nothing
     }
@@ -156,7 +156,7 @@
       const tapNow = (t, target) => {
         if (PPICK) { if (pgCan(PPICK, t)) { const w = { w: PPICK }; if (PPICK === 'countdown') w.id = 'cd' + Date.now().toString(36); t.ws.push(w); t.at = t.ws.length - 1; PPICK = null; pgSave(); renderPG(); ptoast('added to the stack'); } else ptoast('it can’t go in that stack'); return; }
         if (PEDIT) { PSEL = t.id; PWI = null; openWpop(t.ws.length > 1 ? 'pstack' : 'pwid'); return; }
-        const tb = target && target.closest && target.closest('[data-pbud]'); if (tb) { const x = pTrk().find(y => y.id === tb.dataset.pbud); if (!x) return; if (pUSD(x)) { PBQ = { id: x.id, d: +tb.dataset.d, type: +tb.dataset.d > 0 }; openWpop('pbud'); } else pBudLog(x.id, +tb.dataset.d); return; }   // − / +: swipes move by one, dollars ask how much
+        const tb = target && target.closest && target.closest('[data-pbud]'); if (tb) { const x = pTrk().find(y => y.id === tb.dataset.pbud); if (!x) return; if (pUSD(x)) { PBQ = { id: x.id, d: +tb.dataset.d }; openWpop('pbud'); } else pBudLog(x.id, +tb.dataset.d); return; }   // − / + : the quick amounts   // − / +: swipes move by one, dollars ask how much
         pgTap(t, target);
       };
       box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
@@ -208,10 +208,11 @@
         body.innerHTML = `<div class="group psl" id="psl">${t.ws.map((w, i) => `<div class="task srow pslr${i === (t.at || 0) ? ' cur' : ''}" data-si="${i}"><span class="psgrip" aria-label="drag to reorder">⋮⋮</span><button class="psopen" data-popen="${i}">${esc(pgW(w))}<span class="tg">${IC.r}</span></button><button class="psmin" data-prmw="${i}" aria-label="remove">−</button></div>`).join('')}</div>` +
           (adds.length ? `<div class="group"><div class="task srow"><span>add a widget</span><select class="sel" data-pstadd="1"><option value="">choose</option>${adds.map(k => `<option value="${k}">${esc(PDEF[k][0])}</option>`).join('')}</select></div></div>` : '');
         return true; }
-      if (WPOP === 'pbud') { const x = PBQ && pTrk().find(y => y.id === PBQ.id); if (!x) { body.innerHTML = ''; return true; } $('w-title').textContent = 'budget'; const P = pBudPace(x);   // $3 / $5 / $10 come off at once; or type your own
-        if (!PBQ.type) { body.innerHTML = `<div class="pbudq"><div class="pv big">${pAmt(x, x.left)}</div><div class="pm">${P ? 'should have ' + pAmt(x, P.left) : 'left'}</div></div><div class="pbquick">${[3, 5, 10].map(n => `<button data-pbq1="${n}">$${n}</button>`).join('')}<button data-pbqown="1">type your own</button></div>`; return true; }
-        body.innerHTML = `<div class="pbudq"><div class="pm">${pAmt(x, x.left)} left</div><label class="pbtype"><span id="pbshow" class="pv big">$0</span><input id="pbq" inputmode="decimal" autocomplete="off" aria-label="amount"></label></div><div class="pbbtns"><button data-pbq="-1">spent</button><button data-pbq="1">added</button></div>`;
-        setTimeout(() => { const n = $('pbq'); if (n) n.focus(); }, 380); return true; }
+      if (WPOP === 'pbud') { const x = PBQ && pTrk().find(y => y.id === PBQ.id); if (!x) { body.innerHTML = ''; return true; } $('w-title').textContent = 'budget';
+        if (!PBQ.type) { const k = PBQ.d > 0 ? 'added' : 'spent', R = BudRecent.get(k), box = n => `<button data-pbq1="${n}">$${n}</button>`;   // − : $3 / $5 / $10, + : $10 / $20 / $50, then your last three typed amounts
+          body.innerHTML = `<div class="pbudq"><div class="pv big">${pAmt(x, x.left)}</div><div class="pm">${k === 'added' ? 'add' : 'spend'}</div></div><div class="pbquick">${BudRecent.quick(k).map(box).join('')}${[0, 1, 2].map(i => R[i] != null ? box(R[i]) : '<button class="none" disabled>–</button>').join('')}<button data-pbqown="1">type your own</button></div>`; return true; }
+        body.innerHTML = `<div class="pbudq"><div class="pm">${pAmt(x, x.left)} left</div><label class="pbtype"><span id="pbshow" class="pv big">$0</span><input id="pbq" inputmode="decimal" autocomplete="off" aria-label="amount"></label></div><div class="pbbtns">${PBQ.d > 0 && PBQ.fromQuick ? '' : '<button data-pbq="-1">spent</button>'}${PBQ.d < 0 && PBQ.fromQuick ? '' : '<button data-pbq="1">added</button>'}</div>`;
+        setTimeout(() => { const n = $('pbq'); if (n) n.focus(); }, 60); return true; }
       if (WPOP === 'plet') { const t = pgTile(PSEL), w = t && (pgW2(t)); const F = Social.friends(), f = w && (F.find(x => x.email === w.with) || F[0]);   // letters, full screen
         $('w-title').textContent = 'letters'; body.innerHTML = f ? `<div class="pletbig"><div class="padw" data-with="${esc(f.email)}" data-key="sheet-${esc(f.email)}" data-mode="full"></div></div>` : '<div class="group"><div class="task srow"><span class="tg">add friends in settings › friends</span></div></div>';
         if (f) setTimeout(() => { try { Pad.mount(body); } catch (x) { console.error(x); } }, 40); return true; }
@@ -259,9 +260,9 @@
       if (d.popen != null && t) { PWI = +d.popen; WPOP = 'pwid'; renderWpop(); return; }
       if (d.pbunit != null) { pBudEdit(t && pgW2(t), x => { x.unit = d.pbunit === '$' ? '$' : 'n'; }); renderWpop(); return; }
       if (d.pbshow != null && t) { const w = pgW2(t); w.show = d.pbshow || undefined; pgSave(); renderPG(); renderWpop(); return; }
-      if (d.pbq1 && PBQ) { pBudLog(PBQ.id, -Number(d.pbq1)); closeWpop(); return; }
-      if (d.pbqown && PBQ) { PBQ.type = true; renderWpop(); return; }
-      if (d.pbq) { const v = Number(String(($('pbq') || {}).value || '').replace(/[$,\s]/g, '')); if (!(v > 0) || !PBQ) { ptoast('type an amount'); return; } pBudLog(PBQ.id, +d.pbq * Math.round(v * 100) / 100); closeWpop(); return; }
+      if (d.pbq1 && PBQ) { pBudLog(PBQ.id, (PBQ.d > 0 ? 1 : -1) * Number(d.pbq1)); closeWpop(); return; }
+      if (d.pbqown && PBQ) { PBQ.type = true; PBQ.fromQuick = true; renderWpop(); return; }
+      if (d.pbq) { const v = Number(String(($('pbq') || {}).value || '').replace(/[$,\s]/g, '')); if (!(v > 0) || !PBQ) { ptoast('type an amount'); return; } const amt = Math.round(v * 100) / 100; BudRecent.add(+d.pbq > 0 ? 'added' : 'spent', amt); pBudLog(PBQ.id, +d.pbq * amt); closeWpop(); return; }
       if (d.ppadw && t) { const w = pgW2(t); if (w && w.w === 'letters') { w.with = d.ppadw; pgSave(); renderPG(); renderWpop(); } return; }
       if (d.pnart) { PNART = d.pnart; WPOP = 'pnart'; renderWpop(); $('w-body').scrollTop = 0; return; }
       if (d.pgo === 'cal') { WPOP = 'cal'; renderWpop(); return; }

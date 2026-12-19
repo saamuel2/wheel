@@ -719,3 +719,4 @@ body:has(#view-settings.active) #topbar { display: none !important; }   /* setti
 .pgrid.edit .pt > .wxscene { clip-path: inset(0 round 20px); }   /* the weather picture stays inside its tile in edit mode */
 .pbquick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 4px 16px 18px; } .pbquick button { height: 56px; border: 0; border-radius: 14px; background: var(--fill); color: var(--text); font: inherit; font-size: var(--fs-title3); font-weight: 600; } .pbquick button[data-pbqown] { grid-column: 1 / -1; height: 48px; font-size: var(--fs-headline); font-weight: 500; color: var(--tint); }
 .pbtype { position: relative; display: block; margin-top: 6px; } .pbtype .pv { display: block; font-size: 52px; } .pbtype input { position: absolute; inset: 0; opacity: 0; font-size: 16px; caret-color: transparent; }   /* the number you type, big; the real box stays invisible under it */
+.pbquick button.none { color: var(--sub); opacity: .5; }

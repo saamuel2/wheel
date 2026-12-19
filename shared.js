@@ -198,6 +198,10 @@ const lmsName = () => 'integrations';   // the widget's name, whatever it brings
 const a11yDef = () => ({ text: 1, contrast: !!(window.matchMedia && matchMedia('(prefers-contrast: more)').matches), focus: false, pat: false });
 function a11yGet() { try { return Object.assign(a11yDef(), JSON.parse(localStorage.getItem('wheel-a11y') || '{}')); } catch (e) { return a11yDef(); } }
 function a11yApply() { const a = a11yGet(), h = document.documentElement; h.dataset.ts = String(a.text || 1); h.classList.toggle('a-contrast', !!a.contrast); h.classList.toggle('a-focus', !!a.focus); h.classList.toggle('a-pat', !!a.pat); }
+// budget: the last three amounts typed by hand for spending and for adding (this device), shown under the quick amounts
+const BudRecent = { get: k => { try { const o = JSON.parse(localStorage.getItem('wheel-budrecent') || '{}'); return (o[k] || []).slice(0, 3); } catch (e) { return []; } },
+  add: (k, v) => { try { const o = JSON.parse(localStorage.getItem('wheel-budrecent') || '{}'), L = [v].concat((o[k] || []).filter(x => x !== v)).slice(0, 3); o[k] = L; localStorage.setItem('wheel-budrecent', JSON.stringify(o)); } catch (e) {} },
+  quick: k => k === 'added' ? [10, 20, 50] : [3, 5, 10] };
 function a11ySet(k, v) { const a = a11yGet(); a[k] = v; try { localStorage.setItem('wheel-a11y', JSON.stringify(a)); } catch (e) {} a11yApply(); }
 const a11yOn = k => !!a11yGet()[k];
 // gpa chart: with patterns on, each line has its own dash and marker shape (term ●, overall ■, unweighted ▲), not just a colour
