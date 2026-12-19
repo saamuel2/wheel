@@ -283,7 +283,7 @@
     (function () {
       const sh = $('sheet'); dragDismiss(sh, closeSheet);
       if (window.visualViewport) {
-        const f = () => { sh.style.setProperty('--vvh', visualViewport.height + 'px'); sh.style.setProperty('--kb', Math.max(0, window.innerHeight - visualViewport.height - visualViewport.offsetTop) + 'px'); };
+        const f = () => { const r = document.documentElement.style; r.setProperty('--vvh', visualViewport.height + 'px'); r.setProperty('--kb', Math.max(0, window.innerHeight - visualViewport.height - visualViewport.offsetTop) + 'px'); };   // on the page, so every sheet (widget sheets too) sits above the keyboard
         f(); visualViewport.addEventListener('resize', f); visualViewport.addEventListener('scroll', f);
       }
     })();

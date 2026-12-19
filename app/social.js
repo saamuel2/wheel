@@ -103,7 +103,7 @@
         if (a && a.dates.includes(td)) { removeAbs(code, td); renderPG(); showUndo(code + ' absence taken back', false); setTimeout(hideUndo, 1800); return; } quickAbs(code); renderPG(); const n = document.querySelector(`.pt[data-t="${t.id}"] [data-patt="${CSS.escape(code)}"]`); if (n) n.classList.add('attp'); return; }
       if (w.w === 'next') return openUpcoming(); if (w.w === 'completion') return openCompletion();
       if (w.w === 'ann') { PPOST = null; return openWpop('pann'); }   // anywhere on a widget with entries opens its full list if (w.w === 'moodle') return openWpop('pmd');
-      if (w.w === 'budget') { const b = pBudOf(w); if (!b || !b.start) return; if (!pUSD(b)) return; PSEL = t.id; PWI = null; PBQ = { id: b.id, d: -1, type: true }; return openWpop('pbud'); }   // anywhere else: type an amount   // opens − / + (settings only by holding)
+      if (w.w === 'budget') { const b = pBudOf(w); if (!b || !b.start) return; if (!pUSD(b)) return; PSEL = t.id; PWI = null; PBQ = { id: b.id, d: -1, type: true }; openWpop('pbud'); const n = $('pbq'); if (n) n.focus(); return; }   // anywhere else: type an amount   // opens − / + (settings only by holding)
       if (w.w === 'news') return openWpop('pnews');
       if (w.w === 'letters') { PSEL = t.id; PWI = null; return openWpop('plet'); }   // race: nothing
     }
@@ -211,8 +211,8 @@
       if (WPOP === 'pbud') { const x = PBQ && pTrk().find(y => y.id === PBQ.id); if (!x) { body.innerHTML = ''; return true; } $('w-title').textContent = 'budget';
         if (!PBQ.type) { const k = PBQ.d > 0 ? 'added' : 'spent', R = BudRecent.get(k), box = n => `<button data-pbq1="${n}">$${n}</button>`;   // − : $3 / $5 / $10, + : $10 / $20 / $50, then your last three typed amounts
           body.innerHTML = `<div class="pbudq"><div class="pv big">${pAmt(x, x.left)}</div><div class="pm">${k === 'added' ? 'add' : 'spend'}</div></div><div class="pbquick">${BudRecent.quick(k).map(box).join('')}${[0, 1, 2].map(i => R[i] != null ? box(R[i]) : '<button class="none" disabled>–</button>').join('')}<button data-pbqown="1">type your own</button></div>`; return true; }
-        body.innerHTML = `<div class="pbudq"><div class="pm">${pAmt(x, x.left)} left</div><label class="pbtype"><span id="pbshow" class="pv big">$0</span><input id="pbq" inputmode="decimal" autocomplete="off" aria-label="amount"></label></div><div class="pbbtns">${PBQ.d > 0 && PBQ.fromQuick ? '' : '<button data-pbq="-1">spent</button>'}${PBQ.d < 0 && PBQ.fromQuick ? '' : '<button data-pbq="1">added</button>'}</div>`;
-        setTimeout(() => { const n = $('pbq'); if (n) n.focus(); }, 60); return true; }
+        body.innerHTML = `<div class="pbudq"><div class="pm">${pAmt(x, x.left)} left</div><label class="pbtype"><span id="pbshow" class="pv big">$<i class="pbcaret"></i></span><input id="pbq" inputmode="decimal" autocomplete="off" aria-label="amount"></label></div><div class="pbbtns">${PBQ.d > 0 && PBQ.fromQuick ? '' : '<button data-pbq="-1">spent</button>'}${PBQ.d < 0 && PBQ.fromQuick ? '' : '<button data-pbq="1">added</button>'}</div>`;
+        return true; }
       if (WPOP === 'plet') { const t = pgTile(PSEL), w = t && (pgW2(t)); const F = Social.friends(), f = w && (F.find(x => x.email === w.with) || F[0]);   // letters, full screen
         $('w-title').textContent = 'letters'; body.innerHTML = f ? `<div class="pletbig"><div class="padw" data-with="${esc(f.email)}" data-key="sheet-${esc(f.email)}" data-mode="full"></div></div>` : '<div class="group"><div class="task srow"><span class="tg">add friends in settings › friends</span></div></div>';
         if (f) setTimeout(() => { try { Pad.mount(body); } catch (x) { console.error(x); } }, 40); return true; }
@@ -261,7 +261,7 @@
       if (d.pbunit != null) { pBudEdit(t && pgW2(t), x => { x.unit = d.pbunit === '$' ? '$' : 'n'; }); renderWpop(); return; }
       if (d.pbshow != null && t) { const w = pgW2(t); w.show = d.pbshow || undefined; pgSave(); renderPG(); renderWpop(); return; }
       if (d.pbq1 && PBQ) { pBudLog(PBQ.id, (PBQ.d > 0 ? 1 : -1) * Number(d.pbq1)); closeWpop(); return; }
-      if (d.pbqown && PBQ) { PBQ.type = true; PBQ.fromQuick = true; renderWpop(); return; }
+      if (d.pbqown && PBQ) { PBQ.type = true; PBQ.fromQuick = true; renderWpop(); const n = $('pbq'); if (n) n.focus(); return; }
       if (d.pbq) { const v = Number(String(($('pbq') || {}).value || '').replace(/[$,\s]/g, '')); if (!(v > 0) || !PBQ) { ptoast('type an amount'); return; } const amt = Math.round(v * 100) / 100; BudRecent.add(+d.pbq > 0 ? 'added' : 'spent', amt); pBudLog(PBQ.id, +d.pbq * amt); closeWpop(); return; }
       if (d.ppadw && t) { const w = pgW2(t); if (w && w.w === 'letters') { w.with = d.ppadw; pgSave(); renderPG(); renderWpop(); } return; }
       if (d.pnart) { PNART = d.pnart; WPOP = 'pnart'; renderWpop(); $('w-body').scrollTop = 0; return; }
@@ -319,4 +319,4 @@
       const f = r.querySelectorAll('input.sin:not([type=checkbox]):not([type=range]):not([type=date]), textarea'); if (f.length !== 1) return; const i = f[0]; i.focus(); try { const n = i.value.length; i.setSelectionRange(n, n); } catch (x) {} });
 
     // the typed amount shows big, growing from the right like the calculator
-    document.addEventListener('input', e => { if (e.target.id !== 'pbq') return; const v = e.target.value.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1'); if (v !== e.target.value) e.target.value = v; const o = $('pbshow'); if (o) o.textContent = '$' + (v || '0'); });
+    document.addEventListener('input', e => { if (e.target.id !== 'pbq') return; const v = e.target.value.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1'); if (v !== e.target.value) e.target.value = v; const o = $('pbshow'); if (o) o.innerHTML = '$' + esc(v) + '<i class="pbcaret"></i>'; });   // $| as you type, like a real cursor
