@@ -50,13 +50,14 @@
       return { left: Math.max(0, Math.min(t.start, t.start - per * Math.max(0, Math.min(N, k)))), per, by: Math.min(en, wk(Date.now()) + 6 * 864e5) }; }
     function pBudW(w, s) { const t = pBudOf(w), ttl = s === 'B' ? '<div class="pt-t">budget</div>' : '';
       if (!t || !t.start) return ttl + `<div class="pm">${PEDIT ? 'tap to set it up' : 'hold, then tap to set it up'}</div>`;
-      const P = pBudPace(t), pace = w.show === 'pace', main = pace ? (P ? P.left : t.left) : t.left, un = pUSD(t) ? '' : ' swipes';
-      const line = pace ? (P ? 'should be left ' + byDay(P.by, dayLabel) : 'left') : P ? 'should have ' + pAmt(t, P.left) + un : (pUSD(t) ? 'left' : 'swipes left');
+      const P = pBudPace(t), pace = w.show === 'pace', un = pUSD(t) ? '' : ' swipes', now0 = new Date().setHours(0, 0, 0, 0), nx = !P && termsOf().filter(x => x.start && pd(x.start) > now0).sort((a, b) => pd(a.start) - pd(b.start))[0];
+      const main = pace ? (P ? P.left : t.start) : t.left;   // pace only between semesters: all of it, for the semester that's coming
+      const line = pace ? (P ? 'should be left ' + byDay(P.by, dayLabel) : nx ? 'from ' + byDay(pd(nx.start), dayLabel) : 'for the semester') : P ? 'should have ' + pAmt(t, P.left) + un : (pUSD(t) ? 'left' : 'swipes left');
       const btn = pace || s === 'S' ? '' : `<div class="ptb"><button data-pbud="${esc(t.id)}" data-d="-1" aria-label="${pUSD(t) ? 'spent some' : 'one less'}">−</button><button data-pbud="${esc(t.id)}" data-d="1" aria-label="${pUSD(t) ? 'added some' : 'one more'}">+</button></div>`;
       const f = t.start ? Math.max(0, Math.min(1, t.left / t.start)) : 0, pf = P && t.start ? P.left / t.start : null;
       const bar = pace || s !== 'B' ? '' : `<div class="pbbar"><i style="width:${(f * 100).toFixed(1)}%"></i>${pf != null ? `<b style="left:${(pf * 100).toFixed(1)}%"></b>` : ''}</div>`;
       if (s === 'M') return `<div class="pbrow"><div class="pv">${pAmt(t, main)}</div>${btn}</div><div class="pm">${esc(line)}</div>`;   // medium: what's left big, what you should have under it
-      return ttl + `<div class="pv${s === 'B' ? ' big' : ''}">${pAmt(t, main)}</div><div class="pm">${s === 'S' ? (pace ? 'should be left' : pUSD(t) ? 'left' : 'swipes left') : esc(line)}</div>${s === 'B' && P ? `<div class="pm">${pAmt(t, P.per)}${un} a week</div>` : ''}${bar}${btn}`; }
+      return ttl + `<div class="pv${s === 'B' ? ' big' : ''}">${pAmt(t, main)}</div><div class="pm">${s === 'S' ? (pace ? (P ? 'should be left' : 'for the semester') : pUSD(t) ? 'left' : 'swipes left') : esc(line)}</div>${s === 'B' && P ? `<div class="pm">${pAmt(t, P.per)}${un} a week</div>` : ''}${bar}${btn}`; }
     // logging: a dollar amount comes off with one tap ($3 / $5 / $10) or gets typed; a swipe is one tap. each comes with undo.
     function pBudLog(id, delta) { const x = pTrk().find(y => y.id === id); if (!x || !delta) return; pTrkAdd(id, delta);
       showFail((delta < 0 ? (pUSD(x) ? 'spent ' + pAmt(x, -delta) : 'one swipe used') : (pUSD(x) ? 'added ' + pAmt(x, delta) : 'one swipe back')), () => { pTrkAdd(id, -delta); hideUndo(); }); $('undo-btn').textContent = 'undo'; }
