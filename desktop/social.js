@@ -66,7 +66,7 @@ const trkNext = () => { const T = trkList(), on = new Set(GRID.tiles.flatMap(t =
 const trkFmt = n => String(Math.round(n * 100) / 100);
 const budUSD = t => t.unit === '$', budAmt = (t, n, short) => budUSD(t) ? '$' + (Math.round(n) === n || short ? Math.round(n) : n.toFixed(2)) : Math.round(n) + (short ? '' : ' swipe' + (Math.round(n) === 1 ? '' : 's'));
 function budPace(t) {   // what should be left by the end of this week: the semester amount spread evenly over the semester's weeks
-  const tm = termNow(), st = tm && tm.start ? fromYmd(tm.start) : NaN, en = tm && (tm.exams || tm.ldoc) ? fromYmd(tm.exams || tm.ldoc) : NaN; if (isNaN(st) || isNaN(en) || en <= st) return null;
+  const now0 = today(), tm = termList().find(x => x.start && (x.exams || x.ldoc) && fromYmd(x.start) <= now0 && now0 <= fromYmd(x.exams || x.ldoc)), st = tm && tm.start ? fromYmd(tm.start) : NaN, en = tm && (tm.exams || tm.ldoc) ? fromYmd(tm.exams || tm.ldoc) : NaN; if (isNaN(st) || isNaN(en) || en <= st) return null;
   const w0 = weekStart(st), N = Math.max(1, Math.ceil((addDays(weekStart(en), 7) - w0) / (7 * 864e5))), k = Math.floor((weekStart(Date.now()) - w0) / (7 * 864e5)) + 1, per = t.start / N;
   return { left: Math.max(0, Math.min(t.start, t.start - per * Math.max(0, Math.min(N, k)))), per, by: Math.min(en, addDays(weekStart(Date.now()), 6)), over: k > N, before: k < 1 };
 }
@@ -77,7 +77,7 @@ function budgetW(w, s) { const t = budOf(w);
   const btn = paceOnly ? '' : `<span class="trkb"><button class="trkx" data-act="bud-step" data-id="${id}" data-d="-1" aria-label="${budUSD(t) ? 'spent some' : 'one less'}">−</button><button class="trkx" data-act="bud-step" data-id="${id}" data-d="1" aria-label="${budUSD(t) ? 'added some' : 'one more'}">+</button></span>`;
   const big = `<span class="big">${budUSD(t) ? '$' + cnt('bud' + t.id + (paceOnly ? 'p' : ''), main, Math.round(main) !== main ? 2 : 0) : Math.round(main)}</span>`;   // swipes just change; dollars roll
   const f = t.start ? Math.max(0, Math.min(1, t.left / t.start)) : 0, pf = P && t.start ? P.left / t.start : null, diff = P ? t.left - P.left : 0, unit = budUSD(t) ? '' : ' swipes';
-  const line = paceOnly ? (P ? `should be left ${byDay(P.by, dayLabel)}` : '–') : P ? `${budAmt(t, Math.abs(diff), true)}${unit} ${diff >= 0 ? 'ahead' : 'behind'}` : `of ${budAmt(t, t.start, true)}${unit}`;
+  const line = paceOnly ? (P ? `should be left ${byDay(P.by, dayLabel)}` : 'left') : P ? `should have ${budAmt(t, P.left, true)}${unit}` : (budUSD(t) ? 'left' : 'swipes left');   // between semesters: just what's left
   if (s === 'S') return `<div class="card wsm trkw"><div class="ct">budget</div>${big}<div class="muted one">${paceOnly ? 'should be left' : budUSD(t) ? 'left' : 'swipes left'}</div>${btn}</div>`;
   const bar = paceOnly ? '' : `<div class="trkbar"><i style="width:${(f * 100).toFixed(1)}%"></i>${pf != null ? `<b class="trkpace" style="left:${(pf * 100).toFixed(1)}%" title="where you should be"></b>` : ''}</div>`;
   if (s === 'B') return `<div class="card trkw trkbig"><div class="ct">budget</div><div class="trkn">${big}</div><div class="muted one trkln">${line}${!paceOnly && P ? ' · should be ' + budAmt(t, P.left, true) : ''}</div>${P ? `<div class="muted">${budAmt(t, P.per, true)}${unit} a week · ${budAmt(t, t.start, true)}${unit} for the semester</div>` : ''}${bar}${btn}</div>`;
@@ -85,9 +85,11 @@ function budgetW(w, s) { const t = budOf(w);
 const gTileOf = w => (GRID.tiles.find(g => g.ws.includes(w)) || {}).id || '', gIdxOf = w => { const g = GRID.tiles.find(x => x.ws.includes(w)); return g ? g.ws.indexOf(w) : 0; };
 // the popup that − / + opens for a dollar budget: how much did you spend (or add)?
 let BUDQ = null;
-function budQBody() { const t = BUDQ && trkList().find(x => x.id === BUDQ.id); if (!t) return '';
+function budQBody() { const t = BUDQ && trkList().find(x => x.id === BUDQ.id); if (!t) return '';   // $3 / $5 / $10 come off at once; or type your own
+  if (!BUDQ.type) return `<div class="budqk">${[3, 5, 10].map(n => `<button class="btn" data-act="bud-q1" data-v="${n}">$${n}</button>`).join('')}</div><div class="row"><span class="muted">$${trkFmt(t.left)} left</span><button class="link" data-act="bud-own">type your own</button></div>`;
   return `<div class="row"><span>${BUDQ.d < 0 ? 'spent' : 'added'}</span><span class="budin">$<input class="txt" id="budq" inputmode="decimal" placeholder="0.00" style="max-width:110px" aria-label="amount" autofocus></span></div><div class="row"><span class="muted">$${trkFmt(t.left)} left</span><button class="btn sm tint" data-act="bud-apply">${BUDQ.d < 0 ? 'subtract' : 'add'}</button></div>`; }
-function budStep(id, delta) { const x = trkList().find(y => y.id === id); if (!x || !delta) return; const was = x.left; x.left = Math.max(0, Math.round((x.left + delta) * 100) / 100); renderAll();
+function budStep(id, delta, quiet) { const x = trkList().find(y => y.id === id); if (!x || !delta) return; const was = x.left; x.left = Math.max(0, Math.round((x.left + delta) * 100) / 100); renderAll();
+  if (!quiet) toast(delta < 0 ? (budUSD(x) ? 'spent $' + trkFmt(-delta) : 'one swipe used') : (budUSD(x) ? 'added $' + trkFmt(delta) : 'one swipe back'), () => budStep(id, -delta, true));
   post({ action: 'tracker_add', id, delta }).catch(e => { x.left = was; toast(String(e.message || e)); renderAll(); }); }
 // a budget's settings (the same in its popup and in settings › widgets): dollars or swipes, the semester amount, what's left, what it shows
 function budSettings(w) { const t = budOf(w) || { unit: '$', start: 0, left: 0 }, pace = w.show === 'pace', cur = budUSD(t) ? '$' : '';

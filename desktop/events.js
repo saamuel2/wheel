@@ -147,7 +147,9 @@ document.addEventListener('click', e => {
     case 'pad-pick': { const x = wOf(t); if (x && x.w === 'letters') { x.with = t.dataset.e; gsave(); renderAll(); if (POP) renderPop(); } return; }
     case 'race-style': { const x = wOf(t); if (x && x.w === 'race') { x.rstyle = t.dataset.v; gsave(); renderAll(); if (POP) renderPop(); } return; }
 
-    case 'bud-step': { const x = trkList().find(y => y.id === t.dataset.id); if (!x) return; if (!budUSD(x)) return budStep(x.id, +t.dataset.d); BUDQ = { id: x.id, d: +t.dataset.d }; openPop('budq', t); setTimeout(() => { const i = $('budq'); if (i) i.focus(); }, 30); return; }
+    case 'bud-step': { const x = trkList().find(y => y.id === t.dataset.id); if (!x) return; if (!budUSD(x)) return budStep(x.id, +t.dataset.d); BUDQ = { id: x.id, d: +t.dataset.d, type: +t.dataset.d > 0 }; openPop('budq', t); if (BUDQ.type) setTimeout(() => { const i = $('budq'); if (i) i.focus(); }, 30); return; }
+    case 'bud-q1': if (BUDQ) { budStep(BUDQ.id, -Number(t.dataset.v)); BUDQ = null; closePop(); } return;
+    case 'bud-own': if (BUDQ) { BUDQ.type = true; BUDQ.d = -1; renderPop(); setTimeout(() => { const i = $('budq'); if (i) i.focus(); }, 30); } return;
     case 'bud-apply': { const v = Number(String(($('budq') || {}).value || '').replace(/[$,\s]/g, '')); if (!(v > 0) || !BUDQ) { toast('type an amount'); return; } budStep(BUDQ.id, BUDQ.d * Math.round(v * 100) / 100); BUDQ = null; closePop(); return; }
     case 'bud-unit': budEdit(wOf(t), x => { x.unit = t.dataset.v === '$' ? '$' : 'n'; }); if (POP) renderPop(); return;
     case 'bud-show': { const w = wOf(t); if (w && w.w === 'budget') { w.show = t.dataset.v || undefined; gsave(); renderAll(); if (POP) renderPop(); } return; }
