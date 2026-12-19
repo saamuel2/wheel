@@ -142,7 +142,6 @@
       const prow = (k, sum, key) => `<button class="lrow" data-wpop="${key}" style="color:var(--text)">${k}<span class="push tg">${esc(sum)} ${IC.r}</span></button>`;
       const wg = '<div class="grp">widgets</div><div class="group">' + prow('greeting', (GR.rand ? 'random' : 'plain') + (grName() ? ', ' + grName() : ''), 'greet') +
         (cl.length > 1 ? prow('calendars', on + ' of ' + cl.length, 'cal') : '') +
-        prow('countdown', CD.mode === 'exam' ? 'next exam' : CD.mode === 'custom' ? (CD.title || 'custom day') : (t => t.kind === 'ldoc' ? 'last day ' + (isNaN(t.target) ? '–' : dayLabel(t.target)) : t.title)(cdRoll(CD.ldoc, termsOf(), pd, new Date().setHours(0, 0, 0, 0))), 'cd') +
         '</div>';
       const iss = '<div class="grp">' + (isOwner() ? 'notes' : 'your feedback') + '</div><div class="group">' + (ISS.length ? '' : '<div class="task srow"><span class="tg" style="white-space:normal;color:var(--sub)">' + (isOwner() ? 'no notes yet' : 'nothing sent yet. type below and tap add.') + '</span></div>') + ISS.map((i, n) => `<div class="task srow iss-row"><span class="iss">${esc(i.x)}</span><button class="rm" data-rmi="${n}">remove</button></div>`).join('') +
         '<div class="task srow iss-row"><input class="sin iss-in" id="iss-in" autocomplete="off" maxlength="300" aria-label="new feedback" placeholder="' + (isOwner() ? 'a note for the morning task' : 'what’s confusing or broken?') + '" value="' + esc(ISSDRAFT) + '"><button class="iss-add" id="iss-add">add</button></div>' +
@@ -183,7 +182,7 @@
     let wsT = null;
     function setSlot2(v) { SLOT2 = VOPTS.some(o => o[0] === v) ? v : 'weather'; try { localStorage.setItem('wheel-slot', SLOT2); } catch (e) {} renderSide(); renderSettings(); if (WPOP === 'slot') renderWpop(); }
     function openWpop(k) {
-      WPOP = k; renderWpop(); $('w-body').scrollTop = 0; clearTimeout(wsT);
+      WPOP = k; $('wsheet').classList.toggle('full', k === 'plet'); renderWpop(); $('w-body').scrollTop = 0; clearTimeout(wsT);
       $('scrim').style.display = 'block'; $('wsheet').style.display = 'flex'; void $('wsheet').offsetHeight;
       $('scrim').classList.add('show'); $('wsheet').classList.add('show');
     }
@@ -219,8 +218,7 @@
     $('w-body').addEventListener('click', e => { const t = e.target;
       if (t.closest('[data-pfr]')) { closeWpop(); const it = document.querySelector('.nav-item[data-target="view-settings"]'); if (it) it.click(); setTimeout(() => pushPage('friends'), 120); return; }
     });
-    $('w-body').addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-prst]'); if (!b) return; const t = pgTile(PSEL), w = t && pgCur(t); if (w && w.w === 'race') { w.rstyle = b.dataset.prst; pgSave(); renderPG(); renderWpop(); } });
-    $('w-body').addEventListener('change', e => { if (e.target.dataset && e.target.dataset.ppadw) { const t = pgTile(PSEL), w = t && pgCur(t); if (w && w.w === 'letters') { w.with = e.target.value; pgSave(); renderPG(); } return; } if (!e.target.dataset || !e.target.dataset.ptkw) return; const t = pgTile(PSEL), w = t && pgCur(t); if (w && w.w === 'tracker') { w.tid = e.target.value; pgSave(); renderPG(); } });
+    $('w-body').addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-prst]'); if (!b) return; const t = pgTile(PSEL), w = t && pgW2(t); if (w && w.w === 'race') { w.rstyle = b.dataset.prst; pgSave(); renderPG(); renderWpop(); } });
     $('w-body').addEventListener('change', e => { const t = e.target; if (t.dataset && t.dataset.pnws) { const on = Social.newsOn().filter(x => x !== t.dataset.pnws); if (t.checked) on.push(t.dataset.pnws); Social.setNews(on); renderWpop(); } });
     $('w-body').addEventListener('click', e => { if (e.target.closest('#rep-open')) { const id = REPID; closeWpop(); switchTerm(id); } });
     document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#term-back')) { const c = termCur(); if (c) switchTerm(c.id); } });

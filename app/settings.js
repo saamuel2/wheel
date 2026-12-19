@@ -97,8 +97,7 @@
       if (SPAGE === 'account') return acctPage();
       if (SPAGE === 'friends') return friendsPage();
       if (SPAGE === 'appearance') return P.th;
-      if (SPAGE === 'widgets') return '<div class="group" style="margin-top:0"><button class="lrow" data-parr="1">arrange widgets</button></div>' + P.wg + pTrkPage() +
-        (TOKEN || DEMO ? '' : `<div class="grp">food budget</div><div class="group"><div class="task srow"><span>for the semester</span><span class="tg">$</span><input class="sin" id="bud-amt" inputmode="decimal" placeholder="1000" value="${(appData && appData.account && appData.account.budget) || ''}" style="text-align:right;max-width:110px"></div></div><div class="foot blurb" style="margin:6px 16px 0">spread evenly to your last exam; the widget shows what should be left each week.</div>`) +
+      if (SPAGE === 'widgets') return '<div class="group" style="margin-top:0"><button class="lrow" data-parr="1">arrange widgets</button></div>' + P.wg + pWidgetRows() +
         (CLOUD() ? '<div class="grp">google calendar</div><div class="group"><button class="lrow" id="p-cal" style="color:' + (Cloud.has('cal') ? 'var(--red)' : 'var(--tint)') + '">' + (Cloud.has('cal') ? 'disconnect google calendar' : 'connect google calendar') + '</button></div><div class="foot" style="margin:6px 16px 0">' +
           (Cloud.has('cal') ? 'next up shows your events. the app only reads them, on this phone.' : 'show your google calendar events in next up. google asks you to allow it, then brings you back. the app only reads your calendar.') + '</div>' : '');
       if (SPAGE === 'semesters') return semPage();

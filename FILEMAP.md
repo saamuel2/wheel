@@ -40,7 +40,7 @@ Where things are. Read this first, then grep; read only line ranges.
 - app/grid.js: phone widget grid (4 x 3) helpers. Functions: pgFits, pgFree, pgFindW
 - app/moodle.js: moodle on the phone (same snapshot and choices as the desktop). Functions: loadMoodle, mdSync, mdStale, mdRefresh, mdData, mdSet, mdGuess, mdPoints, mdSame, cleanHtml, mdUrlOf, mdApprove
 - app/widgets.js: each widget at each size. Functions: cdInfo, pwHtml
-- app/social.js: friends, race, letters, news, trackers, the grid render and bottom sheets (widget settings, add pickers). Functions: pSocialW, pSocialSheet, friendsPage, pSocialTick, pTrkW, pTrkAdd, pTrkSave, pTrkPage, renderPG, pgEdit, pgPut, pgTap
+- app/social.js: friends, race, letters, news, budgets (one per widget, pace, − / + sheet), the grid render (corner resize, long-press edit) and bottom sheets (widget settings pWset, stack list with drag reorder, full-screen letters, news reader, settings › widgets rows). Functions: pSocialW, pSocialSheet, friendsPage, pSocialTick, pTrkW, pTrkAdd, pTrkSave, pTrkPage, renderPG, pgEdit, pgPut, pgTap
 - app/settings.js: settings pages (ios-style), semesters, gpa chart, grading rules sheet. Functions: pageAnim, pushPage, popPage, gpaSeries, gpaChart, semPage, mdPage, setPage, cutParse, reState, openRules, closeRules
 - app/grades.js: grades tab + class overview, feedback issues, greeting, edit/add/grade sheet. Functions: fixGv, gpaHow, localGrades, renderGrades, chev, donut, openClass, closeClass, dragDismiss, syncIss, mergeIss, askRow
 - app/attendance-accounts.js: attendance tab, accounts (google sign-in, invites, setup), export, startup (fetchData at the end). Functions: renderAtt, openAtt, postAbs, failAbs, addAbs, removeAbs, updAdate, aOk, openAbs, closeAbs, quickAbs, gate

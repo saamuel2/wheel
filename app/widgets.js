@@ -1,13 +1,12 @@
     // ———— each widget at each size ————
-    function cdInfo(c) {
-      const today = new Date().setHours(0, 0, 0, 0), A = appData && appData.assignments; let target = NaN, lab = '', name = '';
-      if (c.mode === 'exam') { const ex = A ? A.filter(a => !a.d && /^ex/i.test(a.y) && a.t >= today).sort((x, y) => x.t - y.t)[0] : null; if (ex) { target = ex.t; lab = spaceCode(ex.c) + ' ' + ex.n; } else lab = A ? 'no exams ahead' : '–'; }
-      else if (c.mode === 'custom') { target = pd(c.date); lab = c.title || 'countdown'; }
-      else { const R = cdRoll(c.ldoc || CD.ldoc, termsOf(), pd, today); target = R.target; name = R.title;   // D4/M6: rolls on once classes end
-        if (R.kind === 'ldoc') { const togo = A ? A.filter(a => !a.d && a.t < target + 864e5).length : null; lab = togo ? togo + ' assignment' + (togo === 1 ? '' : 's') + ' to go' : 'last day of classes'; }
-        else lab = R.kind === 'exams' ? 'classes ended ' + dayLabel(R.from) : R.kind === 'next' ? 'enjoy the break' : 'add next semester in settings'; }
-      const t0 = termNow(), st0 = c.mode === 'custom' && c.from ? pd(c.from) : t0 && t0.start ? pd(t0.start) : target - 120 * 864e5;
-      return { d: Math.round((target - today) / 864e5), lab, target, start: Math.min(st0, today), name };
+    function cdInfo(c) {   // the day a countdown counts to and the line under its number (same as the computer)
+      const today = new Date().setHours(0, 0, 0, 0), A = appData && appData.assignments, t0 = termNow(); let target = NaN, lab = '', done = false;
+      if (c.mode === 'exam') { const ahead = A ? A.filter(a => !a.d && /^ex/i.test(a.y) && a.t >= today).sort((x, y) => x.t - y.t) : []; if (ahead.length) { target = ahead[0].t; lab = ahead.filter(a => D0(a.t) === D0(target)).map(a => spaceCode(a.c) + ' ' + a.n).join(' · '); } else done = !!A; }
+      else if (c.mode === 'custom') { target = pd(c.date); lab = c.title || ''; }
+      else if (c.mode === 'exams') { target = t0 && t0.exams ? pd(t0.exams) : NaN; lab = 'last day of exams'; }
+      else { target = pd(c.ldoc || (t0 && t0.ldoc) || CD.ldoc); lab = 'last day of classes'; }
+      const st0 = c.mode === 'custom' && c.from ? pd(c.from) : t0 && t0.start ? pd(t0.start) : target - 120 * 864e5, d = Math.round((target - today) / 864e5);
+      return { d, lab, target, start: Math.min(st0, today), done: done || d < 0 };
     }
     // no calendar (friends): next up lists what's due instead, so the widget is never empty
     const dueAsEv = () => ((appData && appData.assignments) || []).filter(a => !a.d && a.t >= new Date().setHours(0, 0, 0, 0)).sort((x, y) => x.t - y.t).slice(0, 12).map(a => ({ n: a.n, t: a.t + 86399e3, e: a.t + 86399e3, col: colorFor(a.c), due: a.c }));
@@ -19,7 +18,6 @@
       if (k === 'race' || k === 'letters' || k === 'news') return pSocialW(k, s, title, w);
       if (k === 'att') { const at = (appData && appData.attendance) || [], td = AttW.day(Date.now()), L = at.map(x => ({ code: x.code, label: esc(x.code), n: x.dates.length, today: x.dates.some(z => AttW.day(z) === td), color: colorFor(x.code), ink: ink(colorFor(x.code)) }));
         return (s !== 'B' ? '' : title('attendance')) + (L.length ? `<div class="pattw">${AttW.html(L, s, 'data-patt')}</div>` : '<div class="pm">–</div>'); }
-      if (k === 'tracker') return pTrkW(w, s);
       if (k === 'next') {
         const all = nextEv().filter(e => (e.e || e.t) > now).sort((a, b) => a.t - b.t);
         if (s !== 'B') { const up = all.filter(e => !e.a).slice(0, s === 'S' ? 1 : 2); return title('next up') + (up.length ? up.map(e => evRow(e, now)).join('') : '<div class="pm">nothing coming up</div>'); }
@@ -42,21 +40,17 @@
       if (k === 'completion') { const rows = completionRows();
         return title('completion') + `<div class="pbars p4">${rows.map(r => { const col = colorFor(r.c), code = s === 'B' ? String(r.c) : String(r.c).replace(/\d+$/, '');   // option 4: a full-height track; bold percent at the top, the code at the bottom
           return `<div class="pb4" style="--c:${col};--cd:color-mix(in srgb, ${col} 32%, #000)"><i style="height:${r.p}%"></i><b class="${r.p >= 86 ? 'on' : ''}">${Math.round(r.p)}</b><em class="${r.p >= 14 ? 'on' : ''}">${esc(code)}</em></div>`; }).join('')}</div>`; }   // every label the same style: the bar's own colour, deep on the fill
-      if (k === 'budget') { const W = (appData && appData.weeks) || [], nb = W.find(x => x.t >= T && x.budget != null);
-        if (!nb) return title(s === 'S' ? 'budget' : 'food budget') + (TOKEN ? '<div class="pm">–</div>' : '<div class="pm">set your semester amount in settings › widgets</div>');
-        const v = nb.budget % 1 ? Number(nb.budget).toFixed(2) : nb.budget, top = Math.max(...W.filter(x => x.budget != null).map(x => +x.budget)) || 1, f = Math.max(.08, Math.min(1, nb.budget / top)), y = 84 - f * 44;
-        const art = s === 'S' ? `<svg class="wline" viewBox="0 0 84 84" preserveAspectRatio="none" style="height:100%"><path d="M0 ${y} Q21 ${y - 4} 42 ${y} T84 ${y - 2} V84 H0Z"/></svg>` : coinPile(nb.budget / top);
-        return art + title(s === 'S' ? 'budget' : 'food budget') + `<div class="pv">$${v}</div><div class="pm">${s === 'S' ? 'by ' + DAYS[new Date(nb.t).getDay()] : 'left ' + byDay(nb.t, dayLabel)}</div>`; }
+      if (k === 'budget') return pBudW(w, s);
       if (k === 'weather') {
         if (!WX) return title('weather') + `<div class="pm">${WXFAIL ? '–' : 'loading…'}</div>`;
         const art = wxScene(WX.k, WX.day);   // the icon fills the space right of the numbers, under the title
         if (s === 'S') return title('weather') + `<div class="pwx s"><div class="wxtx"><div class="pv">${WX.t}°</div></div></div>${art}`;
         return title('weather') + `<div class="pwx ${s === 'B' ? 'b' : 'm'}"><div class="wxtx"><div class="pv${s === 'B' ? ' big' : ''}">${WX.t}°</div><div class="wxd"><b>${esc(WXL[WX.k])}</b><span>${WX.hi}° / ${WX.lo}°</span></div></div></div>${art}`;
       }
-      if (k === 'countdown') { const c = cdOf(w), { d, lab, target, start, name: nm2 } = cdInfo(c), name = nm2 || cdName(c), dots = isNaN(target) || s === 'S' ? '' : cdDots(start, target, 15, s === 'B' ? 9 : 1);
-        const num = isNaN(d) ? (name === 'classes are over' ? '✓' : '–') : d > 0 ? d : d === 0 ? 'today' : 'done', unit = d > 0 ? (d === 1 ? 'day' : 'days') : '';
-        if (s === 'S') return `<div class="pv">${num}</div><div class="pm">${unit ? unit + ' · ' : ''}${esc(name)}</div>`;
-        return title(name) + `<div class="pv${s === 'B' ? ' big' : ''}">${num}${unit ? ` <small>${unit}</small>` : ''}</div>${s === 'B' ? '' : `<div class="pm">${esc(name)}</div>`}${s === 'B' ? `<div class="pm wrap">${esc(lab)}</div>` : ''}${dots}`; }
+      if (k === 'countdown') { const c = cdOf(w), { d, lab, target, start, done } = cdInfo(c), dots = done || isNaN(target) || s === 'S' ? '' : cdDots(start, target, 15, s === 'B' ? 9 : 1);   // always "countdown"; what it counts to sits under the number; a passed day says done
+        const num = done ? 'done' : isNaN(d) ? '–' : d > 0 ? d : 'today', unit = !done && d > 0 ? (d === 1 ? 'day' : 'days') : '';
+        if (s === 'S') return `<div class="pv">${num}</div>${unit ? `<div class="pm">${unit}</div>` : ''}`;
+        return title('countdown') + `<div class="pv${s === 'B' ? ' big' : ''}">${num}${unit ? ` <small>${unit}</small>` : ''}</div>${!done && lab ? `<div class="pm${s === 'B' ? ' wrap' : ''}">${esc(lab)}</div>` : ''}${dots}`; }
       return '';
     }
 
